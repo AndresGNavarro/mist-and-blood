@@ -34,6 +34,18 @@ describe('la vista del pueblo', () => {
       rueda(-tramo(antes.radius) / 0.11); expect(como().radius, id).toBeCloseTo(antes.radius); expect(como().phi, id).toBeCloseTo(antes.phi);
     }
   });
+  it('en la portada se ve a los cuatro héroes en cualquier pantalla, y no atiende la rueda', () => {
+    for (const aspecto of [21 / 9, 16 / 9, 4 / 3, 1, 9 / 19.5]) {
+      nueva(); camara.aspect = aspecto; vista.posar(datos.portada); pasa(20);
+      const antes = camara.position.clone(); rueda(10); expect(camara.position.distanceTo(antes)).toBeLessThan(1.5); // solo se mece
+      camara.updateMatrixWorld();
+      for (const { x, z } of datos.portada.heroes) for (const y of [6.5, 8.3]) {
+        const p = new THREE.Vector3(x, y, z).project(camara);
+        expect(Math.abs(p.x), `ancho ${aspecto}`).toBeLessThan(0.98); expect(p.y, `alto ${aspecto}`).toBeGreaterThan(aspecto > 1.2 ? -0.93 : -0.62); expect(p.y).toBeLessThan(0.35); // en vertical, el menú ocupa la parte de abajo
+      }
+    }
+    vista.posar(null); ir('loma'); const antes = como(); rueda(-3); expect(como().radius).toBeLessThan(antes.radius); // al salir, la vista responde otra vez
+  });
   it('si el grupo se veía antes de subir, sigue a la vista desde el aire', () => {
     const [x, z] = centro(datos.inicio), grupo = new THREE.Vector3(x, 0, z), pasa2 = () => { for (let i = 0; i < 120; i++) { vista.actualizar(1 / 60, 3, grupo); camara.updateMatrixWorld(); } };
     ir('loma'); camara.updateMatrixWorld(); pasa2(); for (let i = 0; i < 12; i++) lienzo.dispatchEvent(evento('wheel', { deltaY: 100, deltaMode: 0, ctrlKey: false })); pasa2();
@@ -82,5 +94,31 @@ describe('la vista del pueblo', () => {
       arrastra(boton, 200, 40); expect(Math.abs(como().theta - antes.theta)).toBeGreaterThan(1); expect(como().phi).toBeCloseTo(antes.phi);
       arrastra(boton, 0, 80); expect(como().phi).toBeLessThan(antes.phi - 0.3);
     }
+  });
+
+  describe('la cámara de juego', () => {
+    const heroe = new THREE.Vector3();
+    beforeEach(() => { ir('loma'); heroe.set(-2, 0, 14); vista.jugar(heroe); pasa(3); });
+    const sobre = () => Math.hypot(vista.mira.x - heroe.x, vista.mira.z - heroe.z);
+
+    it('llega volando hasta el grupo y no gira ni cabecea', () => {
+      const antes = como(); expect(vista.fija).toBe(true); expect(sobre()).toBeLessThan(0.05);
+      ventana.dispatchEvent(evento('keydown', { code: 'KeyE' })); pasa(0.5); ventana.dispatchEvent(evento('keyup', { code: 'KeyE' }));
+      arrastra(2, 200, 80); rueda(5);
+      expect(como().theta).toBeCloseTo(antes.theta); expect(como().phi).toBeCloseTo(antes.phi);
+    });
+    it('la rueda acerca y aleja sin pasar de la altura permitida', () => {
+      rueda(60); expect(camara.position.y - vista.mira.y).toBeLessThanOrEqual(LEJOS); expect(vista.aire).toBe(1);
+      const lejos = como().radius; rueda(-60); expect(como().radius).toBeLessThan(lejos / 2); expect(vista.aire).toBe(0);
+    });
+    it('acompaña a quien camina; al arrastrar se suelta y al volver a caminar lo alcanza', () => {
+      for (let i = 0; i < 120; i++) { heroe.x += 2 / 60; vista.actualizar(1 / 60, 3); } pasa(2); expect(sobre()).toBeLessThan(0.05);
+      arrastra(0, -300, 0); expect(sobre()).toBeGreaterThan(2);
+      vista.jugar(heroe); pasa(2); expect(sobre()).toBeLessThan(0.05);
+    });
+    it('al ir a otro lugar vuelve la vista libre, con su lente', () => {
+      expect(camara.fov).toBeLessThan(30); ir('puente'); pasa(3); expect(vista.fija).toBe(false); expect(camara.fov).toBe(38);
+      const antes = como(); arrastra(2, 200, 0); expect(Math.abs(como().theta - antes.theta)).toBeGreaterThan(1);
+    });
   });
 });

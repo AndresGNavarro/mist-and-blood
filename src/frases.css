@@ -1,0 +1,34 @@
+/* La ventanita con lo que alguien dice o piensa. Papel claro y línea de tinta, para leerse sobre cualquier luz. */
+.frases { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.frase {
+  --papel: #ece7da;
+  --linea: #05070d;
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: max-content;
+  max-inline-size: min(19rem, calc(100vw - 1.5rem));
+  padding: 0.55rem 0.85rem 0.65rem;
+  border: 2.5px solid var(--linea);
+  border-radius: 14px 18px 15px 20px / 18px 14px 20px 15px;
+  background: var(--papel);
+  color: #1b1712;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease-out, visibility 0s 120ms;
+}
+.frase.abierta { opacity: 1; visibility: visible; transition: opacity 120ms ease-out; }
+.frase strong { display: block; font: 400 1.0625rem/1.2 'IM Fell Double Pica', 'Palatino Linotype', serif; color: #7c2a22; }
+.frase p { margin: 0.1rem 0 0; line-height: 1.3; text-wrap: pretty; }
+
+/* Quien habla lleva pico; a quien piensa le salen dos burbujas. */
+.frase::before, .frase::after { content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: var(--punta, 28%); translate: -50% 0; }
+.frase::before { border: solid transparent; border-width: 14px 9px 0; border-block-start-color: var(--linea); }
+.frase::after { border: solid transparent; border-width: 9.5px 5.5px 0; border-block-start-color: var(--papel); inset-block-start: calc(100% - 1.5px); }
+/* Una voz que viene de la niebla. */
+.eco { --papel: #a9cbcc; }
+.eco strong { color: #17464c; }
+.piensa p { font-style: italic; }
+.piensa::before, .piensa::after { border: 2.5px solid var(--linea); border-radius: 50%; background: var(--papel); }
+.piensa::before { inline-size: 13px; block-size: 11px; margin-block-start: 0; }
+.piensa::after { inline-size: 8px; block-size: 7px; inset-block-start: calc(100% + 10px); margin-inline-start: 7px; }
+@media (prefers-reduced-motion: reduce) { .frase, .frase.abierta { transition: none; } }

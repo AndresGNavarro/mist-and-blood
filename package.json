@@ -1,7 +1,7 @@
 {
-  "name": "lengua-arcana",
+  "name": "mist-and-blood",
   "version": "0.1.0",
-  "description": "RPG táctico cooperativo con lengua arcana",
+  "description": "Mist & Blood: RPG táctico cooperativo donde los hechizos se dicen en voz alta",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -13,6 +13,14 @@
     "edificios": "node arte3d/exportar.mjs edificios",
     "arboles": "node arte3d/exportar.mjs arboles",
     "gente": "node arte3d/exportar.mjs aldeanos",
+    "interior": "node arte3d/exportar.mjs interior",
+    "parroquianos": "node arte3d/exportar.mjs parroquianos",
+    "sentados": "node arte3d/exportar.mjs sentados",
+    "apertura": "node arte3d/exportar.mjs apertura",
+    "sonidos": "node arte3d/exportar.mjs ../musica/sonidos",
+    "pintar": "node arte3d/exportar.mjs pintar",
+    "musica": "node arte3d/exportar.mjs ../musica/componer",
+    "cancion": "node arte3d/exportar.mjs ../musica/preparar",
     "imprimir": "node impresion/generar.ts"
   },
   "private": "true",

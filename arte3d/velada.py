@@ -7,6 +7,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import materiales as m  # noqa: E402
 from comun import TAU, linea, mezcla, rango, rombo, simbolo, suave, vista, volteado  # noqa: E402
+from habilidades_velada import habilidades  # noqa: E402
 from persona import Persona, claves  # noqa: E402
 from taller import exportar  # noqa: E402
 
@@ -175,7 +176,7 @@ def golpe(k):
     return q
 
 
-ANIMACIONES = {'reposo': (reposo, 4.5), 'caminar': (caminar, 1.0), 'golpe': (golpe, 1.9)}
+ANIMACIONES = {'reposo': (reposo, 4.5), 'caminar': (caminar, 1.0), 'golpe': (golpe, 1.9), **habilidades(P, REPOSO)}
 TOMAS = [('reposo', .5, 1), ('caminar', 0, 1), ('caminar', .25, 0), ('caminar', .5, 1), ('golpe', .26, 0), ('golpe', .357, 0), ('golpe', .357, 1), ('golpe', .43, 0)]
 
 if __name__ == '__main__':

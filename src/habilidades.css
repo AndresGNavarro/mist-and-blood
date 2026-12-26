@@ -25,12 +25,29 @@ main { display: grid; grid-template-columns: 20rem minmax(0, 1fr); block-size: 1
 .mazo { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1rem 1rem; overflow-y: auto; border-inline-end: 1px solid var(--hierro); }
 h1 { display: flex; align-items: center; gap: 0.6rem; font: 400 2rem/1 var(--titulo); }
 .simbolo { flex: none; inline-size: 1.9rem; color: var(--hilo); }
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; }
+.cabecera button { display: inline-flex; align-items: center; gap: .42rem; border-color: var(--hilo); font-size: .89rem; }
+.cabecera button[aria-pressed="false"]:enabled { color: var(--oro); }
+.cabecera button::before { content: ""; width: .59rem; height: .65rem; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
+.cabecera button[aria-pressed="true"]::before { clip-path: none; height: .59rem; }
+#piloto { display: grid; gap: .4rem; padding: .55rem; background: #1b2129; border-block: 1px solid #675638; }
+#piloto h2 { margin: 0; color: var(--hueso); font: 400 1.18rem/1.2 var(--titulo); }
+#piloto :is(button, label) { min-block-size: 1.9rem; font-size: .87rem; }
+#version:disabled label { opacity: .6; cursor: default; }
+#atajos { display: flex; gap: .3rem; }
+#atajos button { flex: 1; padding-inline: .25rem; line-height: 1.06; }
+#atajos button:first-child { color: #ffac7e; }
+#atajos button:nth-child(2) { color: #91e6fc; }
+#atajos button:last-child { color: #ffe191; }
+#atajos button[aria-current] { color: var(--noche); }
+#estado-piloto { color: var(--niebla); font-size: .86rem; }
+#estado-piloto:empty { display: none; }
 ol { display: grid; gap: 0.7rem; list-style: none; }
 li { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.4rem; }
 li h2 { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; font: 400 1.1875rem/1.2 var(--titulo); }
 .ini { display: grid; place-content: center; min-inline-size: 1.75rem; padding: 0.05rem 0.25rem; border-radius: 2px; background: var(--vino); font: 700 0.9375rem/1.4 'Alegreya Sans', sans-serif; }
 
-button, .opciones a, .opciones label {
+button, .opciones a, fieldset label {
   min-block-size: 2.25rem;
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--hierro-claro);
@@ -43,11 +60,11 @@ button, .opciones a, .opciones label {
   cursor: pointer;
   transition: background-color 150ms ease-out;
 }
-button:hover:enabled, .opciones a:hover, .opciones label:hover { background: #353d47; }
+button:hover:enabled, .opciones a:hover, fieldset label:hover { background: #353d47; }
 button:disabled { color: #8c959e; cursor: default; }
 button.hechizo:enabled:not([aria-current]) { color: var(--oro); }
 button[aria-current='true'], [aria-pressed='true'], label:has(:checked) { background: var(--hueso); border-color: var(--hueso); color: var(--noche); }
-button[aria-current='true']:hover:enabled, [aria-pressed='true']:hover:enabled, .opciones label:has(:checked):hover { background: #fffaf0; }
+button[aria-current='true']:hover:enabled, [aria-pressed='true']:hover:enabled, fieldset label:has(:checked):hover { background: #fffaf0; }
 :focus-visible, label:has(:focus-visible) { outline: 2px solid var(--hueso); outline-offset: 2px; }
 
 .campo { position: relative; overflow: hidden; }
@@ -55,14 +72,25 @@ canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: none
 .listo canvas { opacity: 1; }
 .letreros { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .letrero { position: absolute; inset: 0 auto auto 0; padding: 0.1rem 0.5rem; border-radius: 3px; background: rgb(12 15 19 / 0.78); font-weight: 700; white-space: nowrap; will-change: transform; }
+.golpe-1, .voz-1 { font-size: 0.9375rem; color: #a9b2bb; }
+.golpe-2 { font-size: 1.375rem; }
+.golpe-3 { font-size: 2.25rem; line-height: 1.1; }
+.voz-2 { color: var(--oro); }
+.voz-3 { background: var(--oro); color: var(--noche); font-size: 1.5rem; }
 .opciones { position: absolute; inset-block-start: 1rem; inset-inline: 1rem; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; pointer-events: none; }
 .opciones > * { pointer-events: auto; }
 fieldset { display: flex; align-items: center; border: 0; }
 legend { float: inline-start; padding: 0 0.5rem 0 0; text-shadow: 0 1px 4px rgb(12 15 19 / 0.9); }
-.opciones :is(a, label) { display: grid; place-content: center; }
-.opciones label { border-radius: 0; margin-inline-start: -1px; }
-.opciones label:first-of-type { border-radius: 3px 0 0 3px; }
-.opciones label:last-of-type { border-radius: 0 3px 3px 0; }
+.opciones a, fieldset label { display: grid; place-content: center; }
+fieldset label { border-radius: 0; margin-inline-start: -1px; }
+fieldset label:first-of-type { border-radius: 3px 0 0 3px; }
+fieldset label:last-of-type { border-radius: 0 3px 3px 0; }
+.grupo label { flex: 1; }
+[hidden] { display: none !important; }
+.accion { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; min-block-size: 2.75rem; text-align: start; }
+.accion .ini { color: var(--hueso); }
+.accion small { margin-inline-start: auto; color: var(--hilo); font-size: 0.875rem; }
+.accion[aria-current='true'] small { color: var(--vino); }
 label input { position: absolute; opacity: 0; pointer-events: none; }
 .detalle { position: absolute; inset-block-end: 1.25rem; inset-inline-start: 1.25rem; max-inline-size: min(34rem, calc(100% - 2.5rem)); padding: 0.7rem 1rem 0.8rem; border-radius: 3px; background: rgb(12 15 19 / 0.82); pointer-events: none; }
 .detalle:empty { display: none; }
@@ -78,3 +106,8 @@ label input { position: absolute; opacity: 0; pointer-events: none; }
   .opciones { inset: 0.5rem; inset-block-end: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Cuatro héroes en una sola fila: el rótulo queda solo para lectores de pantalla. */
+#heroes legend { position: absolute; clip-path: inset(50%); }
+.grupo label { padding-inline: 7px; font-size: 14px; }
+.volumen { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.25rem; padding-inline: 0.6rem; border-radius: 3px; background: rgb(12 15 19 / 0.78); }
+.volumen input { position: static; inline-size: 5.5rem; accent-color: var(--hilo); opacity: 1; pointer-events: auto; cursor: pointer; }

@@ -1,6 +1,7 @@
 @import '@fontsource/alegreya-sans/latin-400.css';
 @import '@fontsource/alegreya-sans/latin-700.css';
 @import '@fontsource/im-fell-double-pica/latin-400.css';
+@import './frases.css';
 
 :root {
   color-scheme: dark;
@@ -82,3 +83,8 @@ button:active { background: #353d47; }
   button, a { padding-inline: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Barra de volumen de la música */
+.volumen { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 2.5rem; padding-inline: 0.7rem; border-radius: 3px; }
+.volumen input { inline-size: 6.5rem; accent-color: var(--hilo); cursor: pointer; }
+@media (width >= 64rem) { .opciones .volumen { background: rgb(18 22 27 / 0.75); } }

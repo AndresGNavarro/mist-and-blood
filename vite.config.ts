@@ -11,7 +11,7 @@ export default defineConfig({
   preview: { headers },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
-  build: { rolldownOptions: { input: ['index.html', 'junquera.html', 'habilidades.html'] }, chunkSizeWarningLimit: 900 },
+  build: { rolldownOptions: { input: ['index.html', 'taberna.html', 'junquera.html', 'habilidades.html', 'voz.html'] }, chunkSizeWarningLimit: 900 },
   // El lore y las láminas originales (PNG) son material de trabajo: se quedan en la carpeta del proyecto y no se publican con la demo.
   plugins: [{ name: 'sin-originales', apply: 'build', closeBundle: () => {
     rmSync('dist/lore', { recursive: true, force: true });

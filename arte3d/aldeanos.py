@@ -511,7 +511,8 @@ def modelar(quienes=None):
     return hechos, mats
 
 
-def exportar():
+def exportar(nombre='gente', calidad=88):
+    """Hornea y guarda a todos los de GENTE en public/heroes/<nombre>.glb."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     hechos, mats = modelar()
@@ -529,9 +530,9 @@ def exportar():
     for v in {v for p in me.polygons if p.material_index in caras for v in p.vertices}:
         me.vertices[v].co *= 2.1
     volver = lambda: [setattr(v, 'co', q) for v, q in zip(me.vertices, real)]
-    imagenes = taller.hornear(ob, mats, 'gente', al_repartir=volver)
+    imagenes = taller.hornear(ob, mats, nombre, al_repartir=volver)
     ob.data.materials.clear()
-    ob.data.materials.append(taller.material_final('gente', *imagenes))
+    ob.data.materials.append(taller.material_final(nombre, *imagenes))
     ob.data.uv_layers.remove(ob.data.uv_layers['loc'])
     partes = []
     for i, n in enumerate(cuenta):
@@ -555,10 +556,10 @@ def exportar():
     arm['utiles'] = ','.join(f'{a}:{u}' for a, u in UTIL_DE.items())
     taller.vestir(arm, partes)
     taller.animar(arm, pose, ANIMACIONES, paso=2)
-    salida = os.path.abspath(os.path.join(AQUI, '../public/heroes/gente.glb'))
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, 'gente.blend'), compress=True)
+    salida = os.path.abspath(os.path.join(AQUI, f'../public/heroes/{nombre}.glb'))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, f'{nombre}.blend'), compress=True)
     bpy.ops.export_scene.gltf(filepath=salida, export_format='GLB', export_yup=True, export_apply=False, export_animations=True, export_animation_mode='NLA_TRACKS', export_extras=True,
-                              export_force_sampling=False, export_optimize_animation_size=True, export_image_format='WEBP', export_image_quality=88, export_skins=True, export_tangents=False)
+                              export_force_sampling=False, export_optimize_animation_size=True, export_image_format='WEBP', export_image_quality=calidad, export_skins=True, export_tangents=False)
     print('LISTO', salida, round(os.path.getsize(salida) / 1e6, 2), 'MB,', cuenta, 'triángulos')
 
 

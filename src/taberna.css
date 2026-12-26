@@ -1,0 +1,9 @@
+@import './junquera.css';
+@import './escena.css';
+
+#taberna { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; opacity: 0; transition: opacity 900ms ease-out; }
+#taberna:focus-visible { outline-offset: -4px; }
+.listo #taberna { opacity: 1; }
+.saliendo #taberna { opacity: 0; transition-duration: 450ms; }
+/* El texto cabe en la esquina, sobre el agua, para no tapar la barra. */
+@media (width >= 64rem) { .texto, .guia { max-inline-size: 19rem; } }

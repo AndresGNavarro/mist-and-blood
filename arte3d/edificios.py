@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
+import barrio  # noqa: E402
 import mercado  # noqa: E402
 import superficies  # noqa: E402
 import taberna  # noqa: E402
@@ -162,6 +163,11 @@ def casa(o, largo, ancho, alto=2.9, cumbre=2.5, puerta=.6, sem=1, alda=False, mo
     chimenea(o, q * L * .46, -.42, alto + cumbre * .55, alto + cumbre + (.95 if sem % 2 else 1.25))
     if not molino and not alda and sem % 3 == 1:
         buhardilla(o, -q * L * .30, A, alto, cumbre, cal)
+    barrio.remiendos(o, largo, A, alto, cumbre, sem)
+    if not molino and not alda:
+        barrio.arrimos(o, L, A, sem)
+        if sem % 2:  # un cuervo en la cumbrera
+            barrio.cuervo(o, -q * L * .55, alto + cumbre + .30, .02, sem)
 
 
 def cobertizo(o, x, L, fondo, alto):
@@ -395,21 +401,24 @@ def capilla(o, p):
 
 
 # ---------- sombras de contacto y salida ----------
-LADO = 4096
+LADO, CELDAS = 5120, 6  # la imagen se reparte en 6 x 6 celdas
 
 
 def levantar():
     datos = json.load(open(MAPA, encoding='utf-8'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # El nombre dice medidas y semilla: mover o girar un edificio en el mapa no obliga a rehacerlo, cambiarle el tamaño sí
-    lista = [(f"{p['tipo']}_{round(p['largo'] * 10)}x{round(p['ancho'] * 10)}_{p.get('semilla', 4)}", p) for p in datos['piezas'] if p['tipo'] in ('casa', 'molino', 'capilla', 'taberna')]
-    celdas = [((j % 4) / 4, (j // 4) / 4, .25) for j in range(16)]
+    lista = [(f"{p['tipo']}_{round(p['largo'] * 10)}x{round(p['ancho'] * 10)}_{p.get('semilla', 4)}", p) for p in datos['piezas'] if p['tipo'] in ('casa', 'molino', 'capilla', 'taberna', *barrio.TIPOS)]
+    q = 1 / CELDAS
+    celdas = [((j % CELDAS) * q, (j // CELDAS) * q, q) for j in range(CELDAS ** 2)]
     plaza = lambda cosas: [(n, {'tipo': 'plaza', 'hace': f}) for n, f in cosas]
     lista += plaza((f'puesto_{n}', f) for n, f in mercado.PUESTOS.items())
-    assert len(lista) < 16, 'Ya no caben más edificios en el mapa de sombras'
-    x, y, _ = celdas[15]  # lo chico se reparte la última celda
-    celdas = celdas[:len(lista)] + [(x, y, .125), (x + .125, y, .125), (x, y + .125, .125)] + [(x + .125 + i % 2 * .0625, y + .125 + i // 2 * .0625, .0625) for i in range(4)]
-    lista += [('rueda', {'tipo': 'rueda'}), *plaza([('pozo', mercado.pozo), ('brasero', mercado.brasero), *mercado.MENORES.items()])]
+    assert len(lista) <= CELDAS ** 2 - 3, 'Ya no caben más edificios en el mapa de sombras'
+    parte = lambda c, n: [(c[0] + i % n * q / n, c[1] + i // n * q / n, q / n) for i in range(n * n)]
+    medianos = [('rueda', {'tipo': 'rueda'}), *plaza([('pozo', mercado.pozo), ('brasero', mercado.brasero), *barrio.SUELTOS.items()])]
+    chicos = plaza([*mercado.MENORES.items(), *barrio.CHICOS.items()])  # lo chico se reparte las últimas celdas
+    celdas = celdas[:len(lista)] + (parte(celdas[-3], 2) + parte(celdas[-2], 2))[:len(medianos)] + parte(celdas[-1], 4)[:len(chicos)]
+    lista += medianos + chicos
     assert len(lista) == len(celdas)
     hechos = []
     for j, (nombre, p) in enumerate(lista):
@@ -425,6 +434,8 @@ def levantar():
             capilla(o, p)
         elif p['tipo'] == 'taberna':
             taberna.taberna(o, p, sys.modules[__name__])
+        elif p['tipo'] in barrio.TIPOS:
+            barrio.TIPOS[p['tipo']](o, p, sys.modules[__name__])
         else:
             rueda(o)
         obs = o.malla(nombre, celdas[j])
@@ -467,7 +478,7 @@ def sombras(hechos, muestras=96):
             o.location = (60 * j, 0, 0)
         if len(obs) > 1:
             obs[1].hide_render = True
-        if nombre not in ('rueda', 'gallina_cabeza'):  # piso, para que la base quede más oscura
+        if nombre not in ('rueda', 'gallina_cabeza', 'cuervo'):  # piso, para que la base quede más oscura
             y1 = (p['ancho'] / 2 + .3) if p['tipo'] == 'molino' else 12
             h = -.22 if p['tipo'] == 'capilla' else -.03  # el último escalón de la capilla queda por debajo del piso
             me = bpy.data.meshes.new('piso')

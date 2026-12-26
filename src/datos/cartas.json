@@ -18,5 +18,25 @@
     { "nombre": "Remolino", "iniciativa": 45, "superior": { "tipo": "hechizo", "raiz": "nelua", "forma": "vanu", "alcance": 1, "atrae": 1 }, "inferior": { "tipo": "mover", "valor": 3, "cruza": true } },
     { "nombre": "Última campanada", "iniciativa": 65, "superior": { "tipo": "golpear", "valor": 4, "aturde": true, "olvida": true }, "inferior": { "tipo": "mover", "valor": 3, "levanta": true } },
     { "nombre": "Golpe devuelto", "iniciativa": 72, "superior": { "tipo": "golpear", "valor": 2, "devuelve": 3, "gasta": { "elemento": "fuego", "quema": true } }, "inferior": { "tipo": "escudo", "valor": 2 } }
+  ],
+  "ballestera": [
+    { "nombre": "Tiro adelantado", "iniciativa": 8, "superior": { "tipo": "disparar", "valor": 2, "alcance": 3, "adelanta": 1 }, "inferior": { "tipo": "mover", "valor": 2, "tarde": true } },
+    { "nombre": "Abrojos", "iniciativa": 13, "superior": { "tipo": "trampa", "valor": 2, "alcance": 2 }, "inferior": { "tipo": "mover", "valor": 3, "aleja": true } },
+    { "nombre": "Virote marcado", "iniciativa": 23, "superior": { "tipo": "disparar", "valor": 1, "alcance": 5, "marca": 2 }, "inferior": { "tipo": "avistar" } },
+    { "nombre": "Punta de fuego", "iniciativa": 33, "superior": { "tipo": "hechizo", "raiz": "zarka", "forma": "tir", "alcance": 3, "atraviesa": 1 }, "inferior": { "tipo": "mover", "valor": 2, "gasta": { "elemento": "fuego", "quema": true } } },
+    { "nombre": "Virote con cuerda", "iniciativa": 41, "superior": { "tipo": "disparar", "valor": 1, "alcance": 3, "atrae": 2 }, "inferior": { "tipo": "lapida", "alcance": 3 } },
+    { "nombre": "Grito de alto", "iniciativa": 53, "superior": { "tipo": "hechizo", "raiz": "palem", "forma": "vanu", "alcance": 1, "empuja": 1 }, "inferior": { "tipo": "recargar", "olvida": true } },
+    { "nombre": "Tiro asentado", "iniciativa": 63, "superior": { "tipo": "disparar", "valor": 4, "alcance": 4, "quieto": true }, "inferior": { "tipo": "apuntar", "valor": 2 } },
+    { "nombre": "Lluvia de virotes", "iniciativa": 76, "superior": { "tipo": "hechizo", "raiz": "palem", "forma": "tir", "alcance": 3, "blancos": 3 }, "inferior": { "tipo": "acechar", "valor": 2, "alcance": 3 } }
+  ],
+  "velada": [
+    { "nombre": "Toque de guía", "iniciativa": 6, "superior": { "tipo": "guiar", "valor": 2, "alcance": 3, "blancos": 2 }, "inferior": { "tipo": "mover", "valor": 2, "abriga": 1 } },
+    { "nombre": "Humo bajo", "iniciativa": 16, "superior": { "tipo": "humear", "alcance": 2 }, "inferior": { "tipo": "mover", "valor": 2, "vapor": 4 } },
+    { "nombre": "Traer de vuelta", "iniciativa": 24, "superior": { "tipo": "hechizo", "raiz": "nelua", "forma": "oma", "alcance": 3, "revive": true }, "inferior": { "tipo": "curar", "valor": 1, "todos": true, "gasta": { "elemento": "agua", "suma": 1 } } },
+    { "nombre": "Vuelta de cadena", "iniciativa": 31, "superior": { "tipo": "golpear", "valor": 3, "alcance": 2, "gasta": { "elemento": "fuego", "otro": true } }, "inferior": { "tipo": "avivar" } },
+    { "nombre": "Velo de humo", "iniciativa": 38, "superior": { "tipo": "hechizo", "raiz": "zarka", "forma": "vanu", "alcance": 1, "vela": true }, "inferior": { "tipo": "ocultar" } },
+    { "nombre": "Amarre", "iniciativa": 47, "superior": { "tipo": "golpear", "valor": 2, "alcance": 2, "sujeta": true }, "inferior": { "tipo": "traer", "alcance": 3 } },
+    { "nombre": "Respiro", "iniciativa": 59, "superior": { "tipo": "hechizo", "raiz": "palem", "forma": "oma", "alcance": 3, "recupera": true, "olvida": true }, "inferior": { "tipo": "velar", "valor": 1 } },
+    { "nombre": "Nadie se queda", "iniciativa": 71, "superior": { "tipo": "golpear", "valor": 3, "duelo": 1 }, "inferior": { "tipo": "mover", "valor": 3, "lleva": true } }
   ]
 }

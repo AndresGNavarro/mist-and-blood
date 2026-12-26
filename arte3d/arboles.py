@@ -281,7 +281,7 @@ def exportar():
     t = time.time()
     datos = json.load(open(MAPA, encoding='utf-8'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    edificios = [p for p in datos['piezas'] if p['tipo'] in ('casa', 'molino', 'capilla')]
+    edificios = [p for p in datos['piezas'] if p['tipo'] in ('casa', 'casona', 'molino', 'capilla', 'cordeleria', 'ahumadero', 'atalaya', 'palafito')]
     cuenta, cortezas = {}, []
     for p in datos['piezas']:
         if p['tipo'] in ('sauce', 'arbol'):

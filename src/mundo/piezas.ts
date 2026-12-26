@@ -108,6 +108,24 @@ const lapida = (t: Taller, p: Pieza) => {
   t.poner('roca', extruir(f, 0.2), { r: [(a() - 0.6) * 0.3, 0, (a() - 0.5) * 0.24], tono: '#c4c3b8' });
 };
 
+/** Puntos a lo largo de una guirnalda, cada tantos metros. Baja en medio por su propio peso. */
+export function cuelga({ x, z, x2 = x, z2 = z, alto = 3, alto2 = alto }: Pieza, cada: number): THREE.Vector3[] {
+  const a = V(x, altura(x, z) + alto, z), b = V(x2, altura(x2, z2) + alto2, z2), n = Math.max(2, Math.round(a.distanceTo(b) / cada));
+  return Array.from({ length: n - 1 }, (_, i) => { const t = (i + 1) / n, p = a.clone().lerp(b, t); p.y -= a.distanceTo(b) * 0.055 * 4 * t * (1 - t); return p; });
+}
+/** Cuerda con farolitos de papel de un techo a otro. */
+function guirnalda(t: Taller, p: Pieza): void {
+  const orilla = [V(p.x, altura(p.x, p.z) + p.alto!, p.z), V(p.x2!, altura(p.x2!, p.z2!) + p.alto2!, p.z2!)], a = sembrar(p.x * 5 + p.z);
+  t.rama('junco', [orilla[0], ...cuelga(p, 0.8), orilla[1]], 0.022, 0.022, 4, '#c9b58c');
+  cuelga(p, 1.45).forEach((q, i) => {
+    const r = 0.10 + a() * 0.03, g = new THREE.LatheGeometry([[0.01, -1.1], [0.62, -0.9], [1, -0.2], [0.94, 0.35], [0.55, 0.9], [0.01, 1]].map(([u, v]) => new THREE.Vector2(u * r, v * r * 1.25)), 8), uv = g.getAttribute('uv') as THREE.BufferAttribute;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.3, 0.25 + uv.getY(k) * 0.15); // el vidrio más claro de la ventana
+    t.viga([q.x, q.y, q.z], [q.x, q.y - 0.12, q.z], 0.02, 'junco');
+    t.poner('ventana', g, { p: [q.x, q.y - 0.24, q.z], uv: false, tono: i % 3 ? '#ffffff' : '#ffd9b0' });
+    t.poner('hierro', new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.025, 8), { p: [q.x, q.y - 0.24 + r * 1.2, q.z] });
+  });
+}
+
 /** La trenza de tres cabos con hilo rojo que cuelga en la puerta de Alda. */
 function trenza(t: Taller, x: number, y: number, z: number): void {
   t.poner('hierro', new THREE.TorusGeometry(0.11, 0.02, 6, 16), { p: [x, y, z] });
@@ -128,10 +146,12 @@ function alPie(t: Taller, p: Pieza): void {
 /** Los objetos sueltos del mapa. Los edificios y los árboles llegan de `edificios.ts`; aquí va lo que tienen recargado. */
 export function construir(t: Taller, piezas: Pieza[]): void {
   for (const p of piezas) {
+    if (p.tipo === 'guirnalda') { guirnalda(t, p); continue; }
     const y = p.tipo === 'barca' ? NIVEL_AGUA - 0.02 : p.tipo === 'redes' ? Math.max(altura(p.x, p.z), NIVEL_AGUA) : altura(p.x, p.z);
     t.en(p.x, y, p.z, (p.giro ?? 0) * grados, () => {
       switch (p.tipo) {
         case 'molino': case 'capilla': case 'taberna': case 'sauce': case 'arbol': case 'puesto': case 'pozo': case 'brasero': case 'farol': case 'banca': break;
+        case 'casona': case 'cordeleria': case 'palafito': case 'ahumadero': case 'atalaya': case 'horno': case 'huerto': case 'espantapajaros': break;
         case 'casa': alPie(t, p); break;
         case 'roca': t.piedra(p.radio! * 1.15, [0, p.radio! * 0.25, 0], p.semilla!); break;
         case 'muro': muro(t, p); break;

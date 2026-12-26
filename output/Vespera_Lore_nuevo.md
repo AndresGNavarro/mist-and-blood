@@ -55,6 +55,8 @@ El acero solo sale de tres objetos gigantes. Nadie sabe quién los hizo. Las ciu
 
 **Por qué ahora.** La gran Campana de Belforte se está rajando y cada año da menos acero. La Corona rompe cada vez más campanas para armar a su ejército, porque Sierna y Aquisgrán quieren el lago. De ahí el nombre: el reino de las campanas rotas.
 
+**Los bandidos.** Alguien compra acero robado. Por eso hay bandas que asaltan pueblos para llevarse la campana. Al principio nadie sabe quién es: se descubre poco a poco. Cruzan la niebla con campanillas de acero, envueltas en trapo para que no suenen ni brillen.
+
 ## 4. El secreto
 
 Los tres objetos no se hicieron para dar acero. **Son tapas.** La niebla sale de debajo de la tierra y alguien los puso ahí para contenerla.
@@ -79,9 +81,9 @@ Es un pueblo de cordeleros a la orilla del lago. A lo lejos, la gran Campana aso
 
 Cuatro forasteros cenan en El Plato de Más, cada uno en su mesa. Los cuatro llevan acero sin permiso y lo esconden.
 
-Esa noche, los soldados rompen la campana y se llevan el acero. La niebla entra al pueblo, y con ella se descubre el secreto de los cuatro: **su acero empieza a brillar debajo de la capa.**
+Esa noche, una banda de bandidos irrumpe en el pueblo, rompe la campana y se lleva el acero. El pueblo había pagado su tributo y aun así la pierde. La niebla entra, y con ella se descubre el secreto de los cuatro: **su acero empieza a brillar debajo de la capa.**
 
-En La Junquera nadie más puede salir. Mencía tiene un pedazo escondido, pero solo alcanza para proteger la taberna, donde se refugia todo el pueblo. Les pide que vayan a la capital por los nueve vecinos y por el acero de la campana. Aceptan ir juntos porque con el acero de los cuatro se ve más lejos, y porque cada uno ya tenía un motivo para ir.
+En La Junquera nadie más puede salir. Mencía tiene un pedazo escondido, pero solo alcanza para proteger la taberna, donde se refugia todo el pueblo. Les pide que vayan a la capital por los nueve vecinos. Después de la primera pelea descubren que el carro con la campana tomó ese mismo camino. Aceptan ir juntos porque con el acero de los cuatro se ve más lejos, y porque cada uno ya tenía un motivo para ir.
 
 | Héroe | Dónde esconde su acero | Por qué va a la capital |
 | --- | --- | --- |
@@ -106,7 +108,7 @@ En la capilla sonó un golpe de metal. Luego otro.
 
 —Eso es un mazo —dijo el Baluarte, sin levantar la vista del plato—. La están rompiendo.
 
-Mencía abrió la ventana. Los soldados de la Corona ya subían el acero al carro. Cuando se alejaron, la niebla cruzó el puente detrás de ellos.
+Mencía abrió la ventana. Los bandidos ya subían el acero al carro. Cuando se alejaron, la niebla cruzó el puente detrás de ellos.
 
 El aire frío apagó las velas. La taberna quedó a oscuras un momento. Después, debajo de cuatro capas, empezó a brillar una luz dorada.
 
@@ -132,19 +134,25 @@ Era la voz de su hermano. Mencía ya tenía la mano en el cerrojo cuando la Ball
 
 ## 7. La trama del Libro I
 
-Usa las tres misiones, los lugares y los enemigos que ya están en el plan.
+Son cuatro misiones. La primera es la de los bandidos; las otras tres ya estaban en el plan.
 
-### Misión 1. Los Ecos · La Junquera
+### Misión 1. Los bandidos · La Junquera
 
-Los Ecos entran al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder salir de ella.
+El carro se va con el acero, pero el jefe regresa con parte de la banda. Ha visto brillar cuatro luces en la taberna y también quiere ese acero. Los héroes salen a cerrarle el paso en la plazoleta.
 
-### Misión 2. El altar · El Camino de las tumbas
+Cuando cae el jefe, los demás huyen. En la bolsa del jefe hay un pago por adelantado: alguien les encargó la campana. Nada dice quién. Las huellas del carro siguen el camino que los héroes ya iban a tomar.
+
+### Misión 2. Los Ecos · La Junquera
+
+El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder salir de ella.
+
+### Misión 3. El altar · El Camino de las tumbas
 
 El camino lo vigilan los Guardianes, estatuas de piedra con acero dentro. Antes protegían a los viajeros. Ahora la Corona les ha ordenado cerrar el paso.
 
 Junto al altar encuentran a Lope, vivo. Escapó de la mina sin acero y se perdió en la niebla; por eso un Eco tenía su voz. Lo salvó el acero de las estatuas, que mantiene despejado el altar. Les cuenta que la Corona no piensa devolver a los otros ocho.
 
-### Misión 3. El Silenciador · Bajo la Campana
+### Misión 4. El Silenciador · Bajo la Campana
 
 Los mineros han cavado hasta el fondo de la Campana. Por el hueco sale niebla, y con ella salió el Silenciador, una criatura que apaga la magia. Por eso anula una raíz cada tres rondas.
 
@@ -185,6 +193,7 @@ Mencía mira las hogueras un rato y manda sacar más cuencos.
 
 ## 9. Preguntas para capítulos siguientes
 
+- ¿Quién compra el acero robado?
 - ¿Quién puso las tapas?
 - ¿Cómo sobreviven los once pueblos sin acero?
 - ¿Sierna y Aquisgrán saben lo que hay debajo de sus objetos?

@@ -9,7 +9,8 @@ import enemigos from '../src/datos/enemigos.json' with { type: 'json' };
 import misiones from '../src/datos/misiones.json' with { type: 'json' };
 import palabras from '../src/datos/palabras.json' with { type: 'json' };
 import reglas from '../src/datos/reglas.json' with { type: 'json' };
-import { basica, conjura, type Accion } from '../src/reglas/acciones.ts';
+import { basica, conjura, mejora, type Accion } from '../src/reglas/acciones.ts';
+import { describe, type AccionEnemiga } from '../src/reglas/enemigos.ts';
 import { simbolo, type Marca } from '../src/simbolo.ts';
 
 const url = (ruta: string) => pathToFileURL(resolve(ruta)).href;
@@ -23,7 +24,7 @@ const HEROES = {
 const cifras = (t: string) => t.replace(/\d+/g, '<b class="num">$&</b>');
 
 /** Mejora opcional de una carta, con el color de la ficha que se gasta. */
-const gasto = (a: Accion) => a.gasta ? `<p class="gasto"><b class="${a.gasta.elemento}">Gasta ${a.gasta.elemento}</b> ${a.gasta.quema ? 'Le dejas una quemadura.' : `Curas ${a.gasta.suma} más.`}</p>` : '';
+const gasto = (a: Accion) => a.gasta ? `<p class="gasto"><b class="${a.gasta.elemento}">Gasta ${a.gasta.elemento}</b> ${mejora(a)}</p>` : '';
 
 const arcos = (encendidos: number, clase = '') => `<svg class="arcos ${clase}" viewBox="0 0 40 22">${[6, 12, 18].map((r, i) => `<path d="M${20 - r} 21a${r} ${r} 0 0 1 ${2 * r} 0" class="${i < encendidos ? 'si' : 'no'}"/>`).join('')}</svg>`;
 
@@ -56,7 +57,10 @@ function hojaDeCartas(id: keyof typeof HEROES): string {
 const W = 22, R = W / Math.sqrt(3), centro = (x: number, y: number) => [W / 2 + x * W + (y % 2 ? W / 2 : 0) + 0.5, R + y * 1.5 * R + 0.5];
 const hex = (cx: number, cy: number, r: number) => Array.from({ length: 6 }, (_, i) => `${(cx + r * Math.sin((i * Math.PI) / 3)).toFixed(2)},${(cy - r * Math.cos((i * Math.PI) / 3)).toFixed(2)}`).join(' ');
 function mapa(): string {
-  const marcas = new Map<string, string>([...misiones.altar.enemigos.map(([t, x, y], i) => [`${x},${y}`, t === 'guardian' ? 'Guardián' : `Eco ${i}`] as const), ['8,3', 'Eco 3*']]);
+  const marcas = new Map<string, string[]>();
+  const marcar = (x: number, y: number, texto: string) => marcas.set(`${x},${y}`, [...(marcas.get(`${x},${y}`) ?? []), texto]);
+  misiones.altar.enemigos.forEach(([t, x, y], i) => marcar(x as number, y as number, t === 'guardian' ? 'Guardián' : `Eco ${i}`)); marcar(8, 3, 'Eco 3*');
+  misiones.bandidos.enemigos.forEach(([t, x, y], i) => marcar(x as number, y as number, t === 'jefe' ? 'Jefe' : `Bandido ${i}`));
   const casillas = misiones.mapa.flatMap((fila, y) => [...fila].map((l, x) => {
     const [cx, cy] = centro(x, y), marca = marcas.get(`${x},${y}`);
     let s = `<polygon points="${hex(cx, cy, R)}" class="${l === '#' ? 'muro' : l === 'H' ? 'inicio' : l === 'A' ? 'altar' : 'suelo'}"/>`;
@@ -64,20 +68,19 @@ function mapa(): string {
     if (l === 'H') s += `<text x="${cx}" y="${cy + 1}">Inicio</text>`;
     if (l === 'T') s += `<path class="tumba" d="M${cx - 6} ${cy + 3}l3-7h6l3 7z"/><text x="${cx}" y="${cy + 8}">Tumba</text>`;
     if (l === 'A') s += `<g transform="translate(${cx - 8} ${cy - 7}) scale(.4)" class="arcos">${[6, 12, 18].map((r) => `<path d="M${20 - r} 21a${r} ${r} 0 0 1 ${2 * r} 0" class="si"/>`).join('')}</g><text x="${cx}" y="${cy + 6}">Altar</text>`;
-    if (marca) s += `<text class="marca" x="${cx}" y="${cy + 1}">${marca}</text>`;
+    marca?.forEach((m, i) => { s += `<text class="marca" x="${cx}" y="${cy + 1 + (i - (marca.length - 1) / 2) * 4.2}">${m}</text>`; });
     return s;
   })).join('');
   const ancho = 11.5 * W + 1, alto = (8 * 1.5 + 2) * R + 1;
   return `<section class="hoja mapa"><svg style="width:${ancho}mm;height:${alto.toFixed(1)}mm" viewBox="0 0 ${ancho} ${alto.toFixed(1)}">${casillas}</svg>
-    <p><b>Lápida:</b> bloquea el paso y la vista. <b>Tumba:</b> se puede pisar; de ahí salen los Ecos nuevos. <b>*</b> Solo en la partida 1.</p></section>`;
+    <p><b>Lápida:</b> bloquea el paso y la vista. <b>Tumba:</b> se puede pisar; de ahí salen los enemigos nuevos. <b>*</b> Solo en la partida 2.</p></section>`;
 }
 
-const accion = (a: { nombre: string; iniciativa: number; mover: number; golpe: number; alcance: number; grupo?: number; escudo?: number }) =>
-  [a.escudo ? `<b>Escudo ${a.escudo}</b> hasta el final de la ronda.` : '', a.mover ? `<b>Mover ${a.mover}.</b>` : '<b>No se mueve.</b>', `<b>Golpear ${a.golpe}</b> ${a.alcance === 1 ? 'a un héroe adyacente' : `a ${a.alcance} casillas o menos, si lo ve`}.`, a.grupo ? `<b>+${a.grupo}</b> si otro Eco está junto a ese héroe.` : ''].filter(Boolean).map((x) => `<p>${x}</p>`).join('');
+const accion = (a: AccionEnemiga) => describe(a).map((x) => `<p>${x}</p>`).join('');
 const ficha = (clase: string, texto: string, n = 1) => `<span class="disco ${clase}">${clase in HEROES ? simbolo(clase as Marca) : ''}${texto}</span>`.repeat(n);
 const elemento = (clase: string, texto: string, n: number) => `<span class="elem ${clase}"><i>▲</i>${texto}</span>`.repeat(n);
 const enemigosYFichas = `<section class="hoja enemigos">
-  <div class="mazo">${Object.values(enemigos).flatMap((e) => e.acciones.map((a) => `<article class="accion ${e.nombre === 'Eco' ? 'eco' : 'guardian'}"><header><b class="ini">${a.iniciativa}</b><h3>${e.nombre}: ${a.nombre}</h3></header>${accion(a)}</article>`)).join('')}
+  <div class="mazo">${[enemigos.eco, enemigos.guardian].flatMap((e) => e.acciones.map((a) => `<article class="accion ${e.nombre === 'Eco' ? 'eco' : 'guardian'}"><header><b class="ini">${a.iniciativa}</b><h3>${e.nombre}: ${a.nombre}</h3></header>${accion(a)}</article>`)).join('')}
     </div>
   <h2>Fichas para recortar</h2>
   <div class="fichas">${ficha('baluarte', 'Baluarte')}${ficha('cronista', 'Cronista')}${ficha('guardian', 'Guardián')}${[1, 2, 3, 4].map((n) => ficha('eco', `Eco ${n}`)).join('')}</div>
@@ -87,15 +90,33 @@ const enemigosYFichas = `<section class="hoja enemigos">
   <div class="vidas">${[1, 2, 3, 4].map((n) => `<b>Eco ${n}</b>${pista(enemigos.eco.vida)}`).join('')}<b>Guardián élite</b>${pista(enemigos.guardian.vidaElite)}</div>
 </section>`;
 
+const { bandido, jefe } = enemigos, dosHeroes = 2;
+const hojaDeBandidos = `<section class="hoja enemigos bandidos">
+  <h1>Los bandidos</h1>
+  <div class="mazo">${[bandido, jefe].flatMap((e) => (e.acciones as AccionEnemiga[]).map((a) => `<article class="accion ${e === jefe ? 'jefe' : 'bandido'}"><header><b class="ini">${a.iniciativa}</b><h3>${e.nombre}: ${a.nombre}</h3></header>${accion(a)}</article>`)).join('')}</div>
+  <div class="aparte"><div>
+    <h2>Reglas de esta partida</h2>
+    <p><b>Atado.</b> No te mueves en tu siguiente turno, pero puedes atacar y recitar. Si un aliado está junto a ti cuando empieza tu turno, quedas libre.</p>
+    <p><b>Atraer y empujar.</b> Atraer acerca al héroe a quien lo golpeó; empujar lo aleja. Solo a casillas libres. Si anulas el golpe, no te mueve ni te ata.</p>
+    <p><b>Llamar a la banda.</b> El bandido nuevo sale en la tumba más cercana a un héroe y actúa desde la ronda siguiente. Nunca hay más de ${misiones.bandidos.enemigos.length - 1}. Un hechizo débil no calla al jefe.</p>
+  </div><div>
+    <h2>Fichas y vida</h2>
+    <div class="fichas">${ficha('jefe', 'Jefe')}${[1, 2, 3].map((n) => ficha('bandido', `Bandido ${n}`)).join('')}</div>
+    <div class="vidas">${[1, 2, 3].map((n) => `<b>Bandido ${n}</b>${pista(bandido.vida)}`).join('')}</div>
+    <div class="vidas larga"><b>Jefe</b>${pista(jefe.vidaPorHeroe * dosHeroes)}</div>
+  </div></div>
+</section>`;
+
 const reglasHtml = `<section class="hoja texto">
-  <h1>Lengua arcana: prueba en papel</h1>
+  <h1>Mist &amp; Blood: prueba en papel</h1>
   <p class="intro">Dos héroes, un mapa y una lengua que hay que pronunciar bien. Juegan dos personas, una por héroe, o una sola con ambos. Hacen falta un d20, tijeras, lápiz, una regla y diez marcadores pequeños, como monedas o frijoles, para la vida y los escudos.</p>
   <div class="columnas">
     <h2>Preparar</h2>
-    <p>Recorten las cartas y las fichas. Pongan al Baluarte y al Cronista en casillas de inicio y a los enemigos en las casillas con su nombre. Cada jugador toma sus 8 cartas. Barajen por separado las acciones de los Ecos y las del Guardián.</p>
+    <p>Recorten las cartas y las fichas. Pongan al Baluarte y al Cronista en casillas de inicio y a los enemigos de la partida en las casillas con su nombre. Cada jugador toma sus 8 cartas. Barajen por separado las acciones de cada tipo de enemigo.</p>
     <h2>Partidas</h2>
-    <p><b>Partida 1, los Ecos.</b> Tres Ecos, sin Guardián. Ganan al vencerlos. Sirve para aprender.</p>
-    <p><b>Partidas 2 a 5, el altar.</b> Un Guardián élite, con ${enemigos.guardian.vidaElite} de vida, y los Ecos 1 y 2. Ganan si, al final de una ronda, el Guardián está vencido y todos los héroes en pie están en el altar o junto a él.</p>
+    <p><b>Partida 1, los bandidos.</b> El jefe y tres bandidos. Ganan en cuanto cae el jefe, porque los demás huyen. Sus reglas están en la hoja de los bandidos.</p>
+    <p><b>Partida 2, los Ecos.</b> Tres Ecos, sin Guardián. Ganan al vencerlos.</p>
+    <p><b>Partidas 3 a 5, el altar.</b> Un Guardián élite, con ${enemigos.guardian.vidaElite} de vida, y los Ecos 1 y 2. Ganan si, al final de una ronda, el Guardián está vencido y todos los héroes en pie están en el altar o junto a él.</p>
     <p>En las partidas del altar, al final de cada ronda sale un Eco nuevo en la tumba más cercana a un héroe. No sale si ya hay ${misiones.altar.refuerzos.tope} Ecos o si esa tumba está ocupada. Actúa desde la ronda siguiente.</p>
     <p>Pierden si no queda ningún héroe en pie.</p>
     <h2>Cada ronda</h2>
@@ -130,7 +151,7 @@ const reglasHtml = `<section class="hoja texto">
     <h2>Caer</h2>
     <p>Con 0 de vida caes. Un aliado puede gastar su turno en levantarte con 4 de vida: si no está a tu lado, antes se mueve con una de sus cartas. Cada héroe se levanta una sola vez por partida.</p>
     <h2>Enemigos</h2>
-    <p>Cada enemigo va por el héroe que tenga a menos pasos; si hay empate, por el de menor iniciativa en esa ronda. Se mueve solo lo necesario para atacar. Si no lo alcanza o no lo ve, se acerca todo lo que pueda. Pueden pasar entre ellos, pero no por la casilla de un héroe. Los Ecos actúan en orden de número.</p>
+    <p>Cada enemigo va por el héroe que tenga a menos pasos; si hay empate, por el de menor iniciativa en esa ronda. Se mueve solo lo necesario para atacar. Si no lo alcanza o no lo ve, se acerca todo lo que pueda. Pueden pasar entre ellos, pero no por la casilla de un héroe. Los que son del mismo tipo actúan en orden de número.</p>
   </div>
 </section>
 <section class="hoja texto">
@@ -153,7 +174,7 @@ const reglasHtml = `<section class="hoja texto">
 
 const preguntas = ['Fecha', 'Minutos', '¿Ganaron? ¿Cuántas rondas?', 'Débiles, normales y potentes', '¿Gastaron elementos? ¿Sirvió el vapor?', 'Golpes resistidos y descansos cortos y largos', 'Turno más aburrido', 'Regla que causó dudas', 'Carta que nadie quiso usar'];
 const notas = `<section class="hoja notas"><h1>Notas de las cinco partidas</h1><p>Anoten al terminar cada una, mientras está fresco. Lo más útil son las dudas y los momentos aburridos.</p>
-  <table><tr><th></th>${[1, 2, 3, 4, 5].map((n) => `<th>${n}. ${n === 1 ? 'Los Ecos' : 'El altar'}</th>`).join('')}</tr>${preguntas.map((p) => `<tr><th>${p}</th>${'<td></td>'.repeat(5)}</tr>`).join('')}</table></section>`;
+  <table><tr><th></th>${[1, 2, 3, 4, 5].map((n) => `<th>${n}. ${['Los bandidos', 'Los Ecos'][n - 1] ?? 'El altar'}</th>`).join('')}</tr>${preguntas.map((p) => `<tr><th>${p}</th>${'<td></td>'.repeat(5)}</tr>`).join('')}</table></section>`;
 
 const fuente = (paquete: string, archivo: string) => url(`node_modules/@fontsource/${paquete}/files/${archivo}`);
 const css = `
@@ -185,7 +206,9 @@ h1, h2, h3, .grande, .conjuro { font-family: Fell; font-weight: 400; line-height
 .mapa text { font: 3.1px Alegreya; text-anchor: middle; fill: #4c545c; } .mapa .marca { font-size: 3.6px; font-weight: 700; fill: #6d2030; }
 polygon { fill: #fff; stroke: #59636e; stroke-width: .35; } .muro { fill: #b9bfc5; } .inicio { fill: #e4e8f3; } polygon.altar { fill: #fdf0d2; } .lapida { fill: #6b747d; } .tumba { fill: none; stroke: #6d2030; stroke-width: .5; }
 .enemigos { padding: 11mm 13mm; } .mazo { display: grid; grid-template-columns: repeat(3, 63mm); }
-.accion { min-height: 36mm; border: .25mm solid #9aa1a8; padding: 2.5mm 3mm; } .accion header { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.5mm; } .accion h3 { font-size: 13pt; } .accion .ini { background: #3a4048; color: #fff; } .guardian .ini { background: #6d2030; }
+.accion { min-height: 36mm; border: .25mm solid #9aa1a8; padding: 2.5mm 3mm; } .accion header { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.5mm; } .accion h3 { font-size: 13pt; } .accion .ini { background: #3a4048; color: #fff; } .guardian .ini { background: #6d2030; } .jefe .ini { background: #8a6212; }
+.bandidos h1 { margin-bottom: 4mm; } .bandidos .accion { min-height: 41mm; } .bandidos .accion h3 { font-size: 12pt; } .aparte { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; } .aparte p + p { margin-top: 1.5mm; }
+.disco.bandido { background: #e8e2d6; border-color: #8a6212; } .disco.jefe { background: #8a6212; border-color: #8a6212; color: #fff; } .aparte .vidas { grid-template-columns: 18mm auto; } .aparte .vidas .pista { grid-column: auto !important; } .larga .pista { display: grid !important; grid-template-columns: repeat(6, 9mm); }
 .vidas { display: grid; grid-template-columns: 18mm auto 18mm auto; gap: 2mm 3mm; align-items: center; justify-content: start; margin-top: 2mm; } .vidas .pista { display: flex; padding: 0; } .vidas .pista i { width: 9mm; } .vidas .pista:last-child { grid-column: 2 / -1; }
 h2 { font-size: 14pt; color: #6d2030; } .enemigos h2 { margin: 5mm 0 2mm; } .fichas { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-bottom: 4mm; }
 .disco { display: grid; place-content: center; justify-items: center; line-height: 1.1; gap: .4mm; width: 17mm; height: 17mm; border-radius: 50%; border: .8mm solid; font-weight: 700; font-size: 8.6pt; } .disco svg { width: 7mm; } .disco.baluarte { background: #6d2030; color: #fff; border-color: #6d2030; } .disco.cronista { background: #33386b; color: #fff; border-color: #33386b; } .disco.guardian { background: #d9dde0; border-color: #6d2030; } .disco.eco { border-color: #3a4048; }
@@ -198,7 +221,7 @@ const salida = resolve('impresion/prueba-en-papel.pdf');
 const navegador = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 if (!navegador) throw new Error('Se necesita Chrome o Edge para crear el PDF');
 const temporal = mkdtempSync(join(tmpdir(), 'lengua-'));
-writeFileSync(join(temporal, 'hoja.html'), `<!doctype html><html lang="es"><meta charset="utf-8"><title>Lengua arcana: prueba en papel</title><style>${css}</style>${reglasHtml}${mapa()}${hojaDeCartas('baluarte')}${hojaDeCartas('cronista')}${enemigosYFichas}${notas}</html>`);
+writeFileSync(join(temporal, 'hoja.html'), `<!doctype html><html lang="es"><meta charset="utf-8"><title>Mist &amp; Blood: prueba en papel</title><style>${css}</style>${reglasHtml}${mapa()}${hojaDeCartas('baluarte')}${hojaDeCartas('cronista')}${hojaDeBandidos}${enemigosYFichas}${notas}</html>`);
 spawnSync(navegador, ['--headless=new', `--user-data-dir=${join(temporal, 'perfil')}`, '--no-pdf-header-footer', '--virtual-time-budget=5000', `--print-to-pdf=${salida}`, pathToFileURL(join(temporal, 'hoja.html')).href], { stdio: 'ignore' });
 rmSync(temporal, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 if (!existsSync(salida)) throw new Error('No se pudo crear el PDF');

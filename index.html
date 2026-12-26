@@ -3,57 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prueba de voz: lengua arcana</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235c1d2a'/%3E%3Cg fill='none' stroke='%23f0b04a' stroke-width='2.4'%3E%3Cpath d='M5 21a11 11 0 0 1 22 0M9 21a7 7 0 0 1 14 0M13 21a3 3 0 0 1 6 0'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/src/estilo.css">
+  <title>Mist &amp; Blood</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/src/junquera.css">
+  <link rel="stylesheet" href="/src/escena.css">
+  <link rel="stylesheet" href="/src/portada.css">
 </head>
-<body>
-  <canvas id="escena" aria-hidden="true"></canvas>
+<body class="en-portada">
+  <script>if (['#junquera', '#muelle', '#niebla'].includes(location.hash)) document.body.className = '';</script>
+  <canvas id="pueblo" role="img" aria-label="El pueblo de La Junquera en 3D: molino, puente, casas de paja, capilla y lago"></canvas>
+  <div id="senales" aria-hidden="true"></div>
   <main>
-    <h1 class="oculto">Prueba de voz de la lengua arcana</h1>
-
-    <fieldset class="hechizos" id="hechizos"><legend>Elige un hechizo</legend></fieldset>
-
-    <section class="altar" aria-label="Recitar">
-      <h2 id="conjuro" class="conjuro"></h2>
-      <p id="lectura" class="lectura"></p>
-      <button id="recitar" class="recitar" type="button" disabled>Preparando la voz</button>
-      <progress id="carga" max="100" aria-label="Carga del modelo de voz"></progress>
-      <p id="aviso" class="aviso"></p>
-      <p class="otras">
-        <select id="micro" aria-label="Micrófono" hidden></select>
-        <button id="ejemplo" type="button" hidden>Oír ejemplo</button>
-        <label class="archivo">Usar una grabación<input id="archivo" type="file" accept="audio/*" disabled></label>
-        <a href="./junquera.html">Ir a La Junquera</a>
-      </p>
-    </section>
-
-    <aside class="lado">
-      <section id="resultado" class="resultado" aria-label="Resultado" hidden>
-        <h2 id="calificacion"></h2>
-        <p id="puntaje" class="puntaje"></p>
-        <p id="efecto" class="efecto"></p>
-        <p id="tirada"></p>
-        <p id="oido" class="oido"></p>
-        <button id="repetir" type="button">Escuchar mi recitado</button>
-        <fieldset class="intencion">
-          <legend>¿Cómo lo dijiste?</legend>
-          <label><input type="radio" name="intencion" value="bien">Bien</label>
-          <label><input type="radio" name="intencion" value="mal">Mal, a propósito</label>
-        </fieldset>
+    <header>
+      <h1 id="titulo">La Junquera</h1>
+      <p id="texto" class="texto"></p>
+      <p id="guia" class="guia">Pon el puntero sobre la gente para saber qué dice o qué piensa. Haz clic en el suelo para caminar y en un personaje para verlo atacar. Arrastra para mirar alrededor y acércate o aléjate con la rueda. En las demás vistas puedes girar con Q y E o con el botón derecho.</p>
+      <section id="mision" class="mision" aria-labelledby="titulo" hidden>
+        <ul id="rivales"></ul>
+        <p>El combate todavía no se juega aquí: es lo siguiente por construir.</p>
+        <nav aria-label="La misión">
+          <a class="principal" href="./habilidades.html#jefe">Ver sus habilidades</a>
+          <button id="repetir" type="button">Repetir el encuentro</button>
+        </nav>
       </section>
-      <details class="registro">
-        <summary>Registro de la prueba</summary>
-        <label class="quien">Quién recita<input id="quien" type="text" maxlength="40" autocomplete="off"></label>
-        <p id="resumen"></p>
-        <p class="acciones">
-          <button id="descargar" type="button">Descargar resultados</button>
-          <button id="borrar" type="button">Borrar registro</button>
-        </p>
-      </details>
-    </aside>
+    </header>
+    <footer>
+      <nav id="lugares" aria-label="Lugares del pueblo"></nav>
+      <nav id="heroes" aria-label="Personajes"></nav>
+      <div id="opciones" class="opciones">
+        <button id="golpe" type="button">Golpear</button>
+        <button id="hexagonos" type="button" aria-pressed="false">Ver hexágonos</button>
+        <a id="volver" href="./taberna.html">Taberna</a>
+        <a href="./habilidades.html">Habilidades</a>
+        <button id="inicio" type="button">Inicio</button>
+      </div>
+    </footer>
   </main>
-  <div id="anuncio" class="oculto" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="/src/main.ts"></script>
+  <div id="frases" class="frases"></div>
+  <section id="escena" class="escena" aria-label="El encuentro" hidden>
+    <p id="relato" class="relato" aria-live="polite"></p>
+    <div class="mandos"><button id="saltar" type="button">Saltar la escena</button></div>
+  </section>
+  <section id="portada" class="portada" aria-labelledby="nombre">
+    <h1 id="nombre"><img src="/titulo.svg" alt="Mist &amp; Blood" width="474" height="188" fetchpriority="high"></h1>
+    <button id="entrar" class="entrar" type="button" hidden>Pulsa cualquier tecla</button>
+    <div id="menu" class="menu" hidden>
+      <nav aria-label="Menú principal">
+        <button id="jugar" type="button">Jugar</button>
+        <a href="./habilidades.html">Habilidades</a>
+        <a href="./voz.html">Prueba de voz</a>
+      </nav>
+      <div id="ajustes" class="ajustes"><button id="completa" type="button" hidden>Pantalla completa</button></div>
+    </div>
+  </section>
+  <p id="cargando" class="cargando" role="status">Construyendo el pueblo…</p>
+  <script type="module" src="/src/junquera.ts"></script>
 </body>
 </html>

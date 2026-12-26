@@ -4,25 +4,37 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import datos from '../datos/escenarios/junquera.json';
-import { base, libre, MODELADAS, ocupa, piezas } from '../reglas/escenario.ts';
+import { base, libre, MODELADAS, ocupa, piezas, SOBRE_AGUA, TECHO } from '../reglas/escenario.ts';
+import { FORMACION } from '../reglas/encuentro.ts';
 import { ANCHO, camino, celdaEn, centro, clave, RADIO, type Celda } from '../reglas/hexagonos.ts';
+import { ACERO } from './animo.ts';
 import { agua, calado, cascada, detallar, lluvia, reflejos, tiempo, vapores, vegetacion } from './ambiente.ts';
-import { BRUMA, capital, CLARO, pintarCielo } from './cielo.ts';
+import { armarGolpe, Sacudida, type Golpe } from './ataques.ts';
+import { Belforte } from './belforte.ts';
+import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
+import { Efectos, fogata } from './efectos.ts';
+import { Encuentro } from './encuentro.ts';
 import { cargarObra, levantar, materiales, type Obra } from './edificios.ts';
+import { Frases } from './frases.ts';
 import { Gente } from './gente.ts';
+import type { Figura, Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
-import { construir, muelle, puente } from './piezas.ts';
-import { acabado } from './pintura.ts';
+import { Luces, type Lampara } from './luces.ts';
+import { Niebla } from './niebla.ts';
+import { construir, cuelga, muelle, puente } from './piezas.ts';
+import { acabadoTinta } from './pintura.ts';
+import { estandarte } from './estandarte.ts';
+import { Tormenta } from './tormenta.ts';
 import { limitar, mezcla, ruido, suave } from './ruido.ts';
 import { guijarros, suelo } from './suelo.ts';
 import { Taller, type Material } from './taller.ts';
-import { altura, piso } from './terreno.ts';
+import { altura, muelles, piso } from './terreno.ts';
+import { abrirHuecos, dibujarConTinta, entintar } from './tinta.ts';
 import { Vista } from './vista.ts';
 
 export type Lugar = (typeof datos.lugares)[number];
-/** Quien tiene `modelo` sale en 3D; los demás usan su retrato mientras se modelan. */
-export type Figura = { nombre: string; retrato: string; color: string; modelo?: string };
 
+dibujarConTinta();
 // Un solo píxel roto o altísimo se vuelve una mancha blanca al pasar por el resplandor: se limita al salir de cada material.
 THREE.ShaderChunk.opaque_fragment = `outgoingLight = clamp(outgoingLight, vec3(0.), vec3(6.));\n${THREE.ShaderChunk.opaque_fragment}`;
 
@@ -42,14 +54,23 @@ function envejecer(g: THREE.BufferGeometry, m: Material): void {
 /** La Junquera: el pueblo, la vista y el grupo que lo recorre. */
 export class Pueblo {
   private render: THREE.WebGLRenderer;
-  private sol = new THREE.DirectionalLight('#dfe6ee', 2.1);
+  private sol = new THREE.DirectionalLight('#7fc4d8', 1.5);
+  private contraluz = new THREE.DirectionalLight('#5a6cff', 0.25);
   private escena = new THREE.Scene();
   private camara = new THREE.PerspectiveCamera(38, 1, 0.3, 900);
   readonly vista: Vista;
+  private frases: Frases;
   private compositor: EffectComposer;
-  private acabado = acabado();
+  private acabado = acabadoTinta(this.camara);
+  private luces: Luces;
+  private efectos = new Efectos();
+  private golpes = new Map<number, Golpe>();
+  private sacudida = new Sacudida();
   private rueda = new THREE.Group();
   private campana = new THREE.Group();
+  private ciudad = new Belforte(tiempo);
+  private tormenta!: Tormenta;
+  private estandarte = estandarte(tiempo);
   private materialCampana = new THREE.MeshStandardMaterial({ color: '#8a6a3a', metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide });
   private suelo: THREE.Mesh;
   private matas = vegetacion();
@@ -60,9 +81,13 @@ export class Pueblo {
   private figuras: THREE.Group[] = [];
   private heroes = new Map<number, Heroe>(); // por su lugar en la fila
   private gente: Gente;
+  readonly niebla: Niebla;
+  readonly encuentro: Encuentro;
+  private aceros: string[] = []; // el hueso que lleva el acero de cada quien
   private quien = -1; // a quién acompaña la vista; -1 es a nadie
   private fijos: THREE.Object3D[] = []; // lo que puede tapar la vista de cerca
   private sombras = 0;
+  private hueco = 0; // cuánto se abren los techos sobre el grupo
   private rastro: Celda[] = [];
   private origen: Celda[] = [];
   private ruta: Celda[] = [];
@@ -81,64 +106,73 @@ export class Pueblo {
   senales: HTMLElement[] = [];
   /** Avisa cuando el grupo echa a andar. */
   alCaminar: () => void = () => {};
+  /** Avisa cuando se hace clic en la taberna. */
+  alEntrar: () => void = () => {};
 
-  /** Trae los edificios y arma la escena. */
-  static async crear(lienzo: HTMLCanvasElement, figuras: Figura[]): Promise<Pueblo> {
-    const pueblo = new Pueblo(lienzo, figuras, await cargarObra());
+  /** Trae los edificios y arma la escena. En `capa` se abren las ventanitas de la gente. */
+  static async crear(lienzo: HTMLCanvasElement, figuras: Figura[], capa: HTMLElement): Promise<Pueblo> {
+    const pueblo = new Pueblo(lienzo, figuras, capa, await cargarObra());
     await pueblo.listo;
     return pueblo;
   }
-  private constructor(private lienzo: HTMLCanvasElement, figuras: Figura[], obra: Obra) {
+  private constructor(private lienzo: HTMLCanvasElement, figuras: Figura[], capa: HTMLElement, obra: Obra) {
+    this.frases = new Frases(capa);
     this.render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
-    this.render.toneMapping = THREE.ACESFilmicToneMapping;
-    this.render.toneMappingExposure = 1.5;
+    this.render.toneMapping = THREE.NeutralToneMapping; // respeta los colores planos
+    this.render.toneMappingExposure = 1.35;
     this.render.info.autoReset = false; // para medir el cuadro completo, no solo la última pasada
     this.render.shadowMap.enabled = true;
     this.render.shadowMap.type = THREE.PCFShadowMap;
     this.render.shadowMap.autoUpdate = false; // las casas no se mueven; se actualiza cuando camina el grupo
 
-    const { fondo, ambiente } = pintarCielo(this.render);
-    this.escena.background = fondo; this.escena.environment = ambiente; this.escena.environmentIntensity = 0.95;
-    this.escena.fog = new THREE.FogExp2(BRUMA, 0.0055);
+    const { fondo, ambiente } = pintarCielo(this.render, true);
+    this.escena.background = fondo; this.escena.environment = ambiente; this.escena.environmentIntensity = 0.22;
+    this.escena.fog = new THREE.FogExp2(NOCHE, 0.006);
     const sol = this.sol;
-    sol.position.set(-43, 46, 30); sol.target.position.set(-9, 0, -2); // alumbra las fachadas que se ven desde la loma
-    const contraluz = new THREE.DirectionalLight('#c9d6e4', 0.9); contraluz.position.copy(CLARO).multiplyScalar(60);
-    sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.06; sol.shadow.radius = 4;
-    Object.assign(sol.shadow.camera, { left: -46, right: 46, top: 38, bottom: -38, near: 5, far: 150 });
+    sol.position.set(-43, 46, 21); sol.target.position.set(-9, 0, -11); // alumbra las fachadas que se ven desde la loma
+    const contraluz = this.contraluz; contraluz.position.copy(CLARO).multiplyScalar(60);
+    sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.06; sol.shadow.radius = 1; // orilla dura: difusa se llena de puntos al pasar por los escalones
+    Object.assign(sol.shadow.camera, { left: -50, right: 50, top: 46, bottom: -46, near: 5, far: 160 });
     this.escena.add(sol, sol.target, contraluz);
 
     const t = new Taller(), mats = materiales(obra, tiempo), { fijos, rueda, salidas } = levantar(obra, piezas, mats);
-    this.suelo = suelo(obra);
-    construir(t, piezas); guijarros(t); puente(t, datos.puente); muelle(t, datos.muelle);
+    this.suelo = suelo(obra, [...salidas.velas, ...salidas.fuego, ...salidas.puertas, ...salidas.faroles, ...piezas.filter((p) => p.tipo === 'guirnalda').flatMap((p) => cuelga(p, 2.6))]);
+    construir(t, piezas); guijarros(t); puente(t, datos.puente); for (const m of muelles) muelle(t, m);
     this.fijos = [...fijos, ...t.terminar(mats, envejecer)];
-    this.escena.add(this.suelo, ...this.fijos, agua(salidas.rueda, ambiente), ...this.matas, cascada(salidas.caida), reflejos(salidas.reflejos), ...piezas.filter((p) => p.tipo === 'taberna').map(calado), this.rueda, this.campana);
+    this.escena.add(this.suelo, ...this.fijos, agua(salidas.rueda, ambiente), ...this.matas, cascada(salidas.caida), reflejos(salidas.reflejos), ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
     this.gente = new Gente(obra, mats); this.escena.add(this.gente.grupo);
     this.rueda.add(...rueda); this.rueda.position.copy(salidas.rueda);
     this.humo = vapores(salidas.humo, salidas.caida, salidas.vapor); this.escena.add(this.humo, this.lluvia);
-    const lejos = capital(); lejos.position.set(112, -1.5, -196); lejos.rotation.y = -0.45; this.escena.add(lejos, this.reflejo(lejos.position));
+    const lejos = this.ciudad.grupo; lejos.position.set(177, -0.6, -331); /* a unos 420 m de la loma, en la misma dirección */ lejos.rotation.y = -0.45; lejos.scale.setScalar(1.42); this.tormenta = new Tormenta(this.render, tiempo, Math.atan2(118, 246), this.ciudad.rayo); this.escena.add(lejos, this.tormenta.malla, this.estandarte);
 
-    const [puerta, ...ventanas] = salidas.velas;
-    for (const [p, fuerza, alcance] of [[puerta, 5, 8], ...salidas.fuego.map((v) => [v, 6, 7]), ...salidas.puertas.map((v) => [v, 4, 9]), ...ventanas.slice(0, 4).map((v) => [v, 3, 5])] as [THREE.Vector3, number, number][]) { const l = new THREE.PointLight('#ff8f3a', fuerza, alcance, 1.8); l.position.copy(p); this.escena.add(l); }
+    const lampara = (color: string, fuerza: number, alcance: number) => (en: THREE.Vector3): Lampara => ({ en, color, fuerza, alcance, tiembla: true });
+    const lamparas: Lampara[] = [...salidas.velas.map(lampara('#ff8a3c', 10, 7.5)), ...salidas.fuego.map(lampara('#ff6a2a', 18, 9)), ...salidas.puertas.map(lampara('#ff8a3c', 10, 10)), ...salidas.faroles.map(lampara('#ff9a4a', 20, 10)),
+      ...datos.luces.map(({ x, y, z, color, fuerza, alcance }) => ({ en: new THREE.Vector3(x, altura(x, z) + y, z), color, fuerza, alcance }))];
+    this.luces = new Luces(lamparas);
+    this.niebla = new Niebla({ escena: this.escena, sol, foco: this.luces.foco, lamparas, ventana: mats.ventana, ausentes: [this.campana, this.gente.grupo], reloj: tiempo, cuantos: figuras.length });
+    this.escena.add(this.niebla.grupo, this.luces.grupo, this.efectos.grupo, ...salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo)));
 
     this.hacerCampana(salidas.campana, salidas.giroCampana);
-    for (const d of [{ w: datos.puente.ancho, l: datos.puente.largo, x: datos.puente.x, z: datos.puente.z, g: 0, y: 0.75 }, { w: datos.muelle.largo, l: datos.muelle.ancho, x: datos.muelle.x, z: datos.muelle.z, g: (datos.muelle.giro * Math.PI) / 180, y: 0.12 }]) {
+    for (const d of [{ w: datos.puente.ancho, l: datos.puente.largo, x: datos.puente.x, z: datos.puente.z, g: 0, y: 0.75 }, ...muelles.map((m) => ({ w: m.largo, l: m.ancho, x: m.x, z: m.z, g: (m.giro * Math.PI) / 180, y: 0.12 }))]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(d.w, 0.05, d.l)); m.position.set(d.x, d.y, d.z); m.rotation.y = d.g; m.updateMatrixWorld(); this.pisables.add(m);
     }
 
     for (const p of piezas) if (p.largo && MODELADAS.includes(p.tipo) || p.tipo === 'puesto') {
-      const [w, h, d] = p.largo ? [p.largo + 0.6, 5, p.ancho! + 0.6] : [3, 2.5, 2.1], m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(p.x, base(p) + h / 2 - 0.3, p.z); m.rotation.y = ((p.giro ?? 0) * Math.PI) / 180; m.updateMatrixWorld(); this.bultos.add(m);
+      const [w, h, d] = p.largo ? [p.largo + 0.6, Math.max(5, (TECHO[p.tipo] ?? 0) - 1.5), p.ancho! + 0.6] : [3, 2.5, 2.1], m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(p.x, base(p) + h / 2 - 0.3, p.z); m.rotation.y = ((p.giro ?? 0) * Math.PI) / 180; m.updateMatrixWorld(); m.name = p.tipo; this.bultos.add(m);
     }
 
-    for (let y = -16; y <= 16; y++) for (let x = -24; x <= 14; x++) if (libre({ x, y })) this.libres.set(clave({ x, y }), { x, y });
+    for (let y = -30; y <= 16; y++) for (let x = -24; x <= 16; x++) if (libre({ x, y })) this.libres.set(clave({ x, y }), { x, y });
     this.cuadricula = this.hacerCuadricula(); this.escena.add(this.cuadricula);
     const anillo = new THREE.RingGeometry(RADIO * 0.72, RADIO * 0.86, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
     this.marcas = new THREE.InstancedMesh(anillo, new THREE.MeshBasicMaterial({ color: '#ece7da', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), MAX_RUTA);
     this.marcas.count = 0; this.marcas.frustumCulled = false; this.escena.add(this.marcas);
     this.formar(figuras);
+    this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => this.hacerCuadricula(c), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
+    this.aceros = figuras.map((f) => ACERO[(f as Miembro).marca]);
 
     const casas = piezas.filter((p) => p.largo && MODELADAS.includes(p.tipo));
-    this.vista = new Vista(this.camara, lienzo, datos.limites, this.quieto, (x, z) => Math.max(...casas.map((p) => (ocupa(p, x, z, 1.5) ? base(p) + 6.8 : -Infinity))));
-    this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    this.vista = new Vista(this.camara, lienzo, datos.limites, this.quieto, (x, z) => Math.max(...casas.map((p) => (ocupa(p, x, z, 1.5) ? base(p) + (TECHO[p.tipo] ?? 6.8) : -Infinity))));
+    this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
     this.compositor.addPass(new RenderPass(this.escena, this.camara));
     this.compositor.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 1));
     this.compositor.addPass(new OutputPass()); this.compositor.addPass(this.acabado);
@@ -152,18 +186,25 @@ export class Pueblo {
     this.listo = this.preparar(figuras);
   }
   private async preparar(figuras: Figura[]): Promise<void> {
-    await Promise.all([...figuras.map((f, i) => (f.modelo ? this.vestir(i, f.modelo) : null)), this.gente.cargar().catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
+    await Promise.all([...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
+    this.efectos.calentar(); this.frases.hablantes = this.gente.hablantes;
+    await this.compilar();
+    this.render.shadowMap.needsUpdate = true;
+    this.render.setAnimationLoop((ahora) => this.cuadro(ahora));
+  }
+  private async compilar(): Promise<void> {
     this.render.setRenderTarget(this.compositor.readBuffer);
     const compila = this.render.compileAsync(this.escena, this.camara);
     this.render.setRenderTarget(null);
     await compila;
-    this.render.shadowMap.needsUpdate = true;
-    this.render.setAnimationLoop((ahora) => this.cuadro(ahora));
   }
   /** Cambia el retrato por el personaje modelado. Si el archivo no carga, se queda el retrato. */
-  private async vestir(i: number, archivo: string): Promise<void> {
+  private async vestir(i: number, { modelo: archivo = '', pintura, proporcion, ataque }: Figura): Promise<void> {
     try {
-      const h = await Heroe.cargar(archivo);
+      const [h, textura] = await Promise.all([Heroe.cargar(archivo, proporcion), pintura ? new THREE.TextureLoader().loadAsync(pintura) : undefined]);
+      if (textura) { textura.flipY = false; textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8; }
+      entintar(h.modelo, textura);
+      if (ataque) { const g = armarGolpe(h, this.efectos, ataque); this.golpes.set(i, g); this.escena.add(g.grupo); }
       this.figuras[i].clear().add(h.modelo); this.heroes.set(i, h);
       h.mirar(-0.55 + [0, 0.3, -0.25, 0.2][i % 4], true);
     } catch (error) { console.error(`No se pudo cargar ${archivo}`, error); }
@@ -173,9 +214,37 @@ export class Pueblo {
   ir(lugar: Lugar, directo = this.quieto.matches): void {
     const mira = new THREE.Vector3(...(lugar.mira as [number, number, number])), desde = new THREE.Vector3(...(lugar.desde as [number, number, number]));
     desde.sub(mira).multiplyScalar(Math.max(1, 1.45 / Math.max(this.camara.aspect, 0.7))).clampLength(0, 60).add(mira); // en pantallas angostas se aleja
-    this.quien = -1; this.vista.volar(desde, mira, directo);
+    this.quien = -1; this.alumbrar(false); this.vista.volar(desde, mira, directo);
   }
-  /** Acerca la vista a un personaje y lo acompaña mientras camina. */
+  /** Pone al grupo en la loma, de espaldas, mirando hacia la capital. */
+  portada(): void {
+    this.quien = -1; this.vista.posar(datos.portada); this.alumbrar(true);
+    this.figuras.forEach((f, i) => { const { x, z, rumbo } = datos.portada.heroes[i]; f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(rumbo, true); });
+    this.render.shadowMap.needsUpdate = true;
+  }
+  /** En la portada, el grupo se ve a contraluz de la ciudad y hay un estandarte clavado en la loma. */
+  private alumbrar(portada: boolean): void {
+    this.contraluz.color.set(portada ? '#ff5a30' : '#5a6cff'); this.contraluz.intensity = portada ? 1.1 : 0.25; this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.5;
+    const { x, z, giro } = datos.portada.estandarte; this.estandarte.visible = portada; this.estandarte.position.set(x, altura(x, z) - 0.15, z); this.estandarte.rotation.y = giro;
+  }
+  /** El grupo acaba de salir de la taberna: aparece en el muelle, de cara al pueblo. */
+  salirDeTaberna(): void {
+    this.origen = this.rastro = datos.salida;
+    this.figuras.forEach((f, i) => { const [x, z] = centro(this.rastro[i]); f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(-Math.PI / 2 + [0, 0.3, -0.25, 0.2][i % 4], true); });
+    this.jugar(true); this.render.shadowMap.needsUpdate = true;
+  }
+  /** Entra la niebla: la gente ya está en la taberna y en la plazoleta espera la banda. */
+  conNiebla(): void {
+    this.niebla.poner(); this.frases.hablantes = []; this.render.shadowMap.needsUpdate = true;
+    this.encuentro.cargar().catch((error) => console.error('No se pudo cargar a los bandidos', error));
+  }
+  /** Todos están en sus casillas: la vista de juego se queda sobre el tablero. */
+  private asentar(p: THREE.Vector3): void {
+    this.origen = this.rastro = FORMACION; this.quien = 0; this.vista.jugar(p, true); this.vista.mira.copy(p); this.vista.acercarse(this.camara.aspect < 1.3 ? 38 : 32); this.render.shadowMap.needsUpdate = true;
+  }
+  /** Pasa a la cámara de juego, que acompaña a quien va al frente. */
+  jugar(directo = this.quieto.matches): void { this.quien = 0; this.alumbrar(false); this.vista.jugar(this.figuras[0].position, directo); }
+  /** Acerca la vista a un personaje. */
   verHeroe(i = 0): void {
     const f = this.figuras[i], frente = this.heroes.get(i)?.modelo.rotation.y ?? 0, mira = f.position.clone().add(new THREE.Vector3(0, 1.02, 0)), rayo = new THREE.Raycaster(), hacia = new THREE.Vector3();
     const lejos = 4.6 * Math.max(1, 0.8 / this.camara.aspect), desde = [-0.35, 0.35, -0.8, 0.8, -1.3, 1.3, 2.2, Math.PI].map((a) => mira.clone().add(new THREE.Vector3(Math.sin(frente + a), 0.16, Math.cos(frente + a)).normalize().multiplyScalar(lejos)));
@@ -185,17 +254,6 @@ export class Pueblo {
     let lugar = desde[0], mejor = -1;
     for (const d of desde) { const n = seVen(d); if (n > mejor) { mejor = n; lugar = d; } if (n === cuerpo.length) break; }
     this.quien = i; this.vista.volar(lugar, mira);
-  }
-  /** Si al caminar algo se interpone entre la cámara y el personaje, pasa al lado despejado más cercano. */
-  private rodear(): void {
-    const f = this.figuras[this.quien].position, c = this.camara.position, r = Math.hypot(c.x - f.x, c.z - f.z), a = Math.atan2(c.x - f.x, c.z - f.z);
-    if (this.vista.volando || r > 9 || c.y - f.y > 3.2) return; // desde arriba o de lejos se ve igual
-    const tapado = ([x, z]: number[], g: number) => [0.25, 0.45, 0.65, 0.85, 1].some((k) => piezas.some((p) => p.tipo !== 'lapida' && ocupa(p, x + Math.sin(g) * r * k, z + Math.cos(g) * r * k, 0.3)));
-    if (!tapado([f.x, f.z], a)) return;
-    const sigue = [[f.x, f.z], ...[...this.rastro.slice(0, this.quien).reverse(), ...this.ruta].slice(0, 4).map(centro)]; // también donde estará enseguida
-    let mejor = a, menos = Infinity;
-    for (let i = 1; i <= 6; i++) for (const g of [a - (i * Math.PI) / 8, a + (i * Math.PI) / 8]) { const n = sigue.filter((p) => tapado(p, g)).length; if (n < menos) { menos = n; mejor = g; } }
-    this.vista.volar(new THREE.Vector3(f.x + Math.sin(mejor) * r, c.y, f.z + Math.cos(mejor) * r), this.vista.mira.clone());
   }
   /** ¿Algún compañero se atraviesa antes de llegar a esa distancia? */
   private tapan(rayo: THREE.Ray, lejos: number, menos: number): boolean {
@@ -211,18 +269,10 @@ export class Pueblo {
     this.campana.position.copy(p); this.campana.rotation.y = giro;
   }
 
-  /** Brillo de la grieta sobre el lago. */
-  private reflejo(ciudad: THREE.Vector3): THREE.Mesh {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTiempo: tiempo }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 vUv; uniform float uTiempo; void main(){ float x = abs(vUv.x - .5) * 2.; float o = .55 + .45 * sin(vUv.y * 90. + uTiempo * .8 + sin(vUv.x * 14.) * 1.4); float a = smoothstep(1., 0., x) * smoothstep(0., .5, vUv.y) * o; gl_FragColor = vec4(vec3(.95, .6, .2) * a * .2, a); }' }));
-    m.rotation.x = -Math.PI / 2; m.scale.set(9, 95, 1); m.position.set(ciudad.x * 0.72, -0.4, ciudad.z * 0.72 + 10); m.rotation.z = -Math.atan2(ciudad.x, -ciudad.z - 30); m.renderOrder = 1;
-    return m;
-  }
-
   /** Contorno de cada casilla libre, pegado al relieve. */
-  private hacerCuadricula(): THREE.LineSegments {
+  private hacerCuadricula(celdas: Iterable<Celda> = this.libres.values()): THREE.LineSegments {
     const pos: number[] = [];
-    for (const c of this.libres.values()) {
+    for (const c of celdas) {
       const [x, z] = centro(c), y0 = piso(x, z), v = Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3 + Math.PI / 6, px = x + Math.cos(a) * RADIO * 0.95, pz = z + Math.sin(a) * RADIO * 0.95; return [px, Math.max(altura(px, pz), y0 - 0.25) + 0.09, pz]; });
       v.forEach((p, i) => pos.push(...p, ...v[(i + 1) % 6]));
     }
@@ -265,16 +315,22 @@ export class Pueblo {
       const bajo = [...this.heroes.keys()].filter((i) => { const f = this.figuras[i].position; return rayo.ray.distanceSqToSegment(f, f.clone().setY(f.y + 1.8)) < 0.2 && !(tapa && tapa.distance < f.distanceTo(o)); });
       return bajo.sort((a, c) => this.figuras[a].position.distanceTo(o) - this.figuras[c].position.distanceTo(o))[0] ?? -1;
     };
-    const rutaA = (c: Celda | null) => (c ? camino(this.rastro[0], c, (v) => this.libres.has(clave(v))) : null);
+    /** Quién o qué está bajo el puntero, si no lo tapa un edificio. Los puestos no cuentan: su gente está adentro. */
+    const mirar = () => { const tapa = rayo.intersectObjects(this.bultos.children).find((t) => t.object.name !== 'puesto'); return { quien: this.frases.buscar(rayo.ray, (tapa?.distance ?? Infinity) + 1), taberna: tapa?.object.name === 'taberna' }; };
+    const rutaA = (c: Celda | null) => (c && this.encuentro.estado === 'lejos' ? camino(this.rastro[0], c, (v) => this.libres.has(clave(v))) : null);
     this.lienzo.addEventListener('pointerdown', (e) => { abajo = e.button === 0 ? [e.clientX, e.clientY] : null; this.vista.soltar(); });
     this.lienzo.addEventListener('pointermove', (e) => {
       if (espera || this.ruta.length || e.buttons) return;
-      espera = true; requestAnimationFrame(() => { espera = false; const r = rutaA(celda(e)), h = tocaHeroe() >= 0; this.marcar(h ? null : r); this.lienzo.style.cursor = h || r?.length ? 'pointer' : ''; });
+      espera = true; requestAnimationFrame(() => { espera = false; const r = rutaA(celda(e)), h = tocaHeroe() >= 0, { quien, taberna } = mirar(), habla = h || e.pointerType === 'touch' ? null : quien;
+        this.frases.mostrar(habla); this.marcar(h || habla ? null : r); this.lienzo.style.cursor = habla ? 'help' : h || taberna || r?.length ? 'pointer' : ''; this.lienzo.title = !h && !habla && taberna ? 'Entrar a El Plato de Más' : '';
+      });
     });
-    this.lienzo.addEventListener('pointerleave', () => { if (!this.ruta.length) this.marcar(null); });
+    this.lienzo.addEventListener('pointerleave', () => { this.frases.mostrar(null); if (!this.ruta.length) this.marcar(null); });
     this.lienzo.addEventListener('pointerup', (e) => {
       if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6 || this.ruta.length) return;
-      const r = rutaA(celda(e)), h = tocaHeroe(); if (h >= 0) this.golpear(h); else if (r?.length) this.caminar(r);
+      const r = rutaA(celda(e)), h = tocaHeroe(), { quien, taberna } = mirar();
+      this.frases.mostrar(h < 0 ? quien : null, e.pointerType === 'touch');
+      if (h >= 0) this.golpear(h); else if (quien) return; else if (taberna) this.alEntrar(); else if (r?.length) this.caminar(r);
     });
   }
   private marcar(ruta: Celda[] | null): void {
@@ -284,7 +340,7 @@ export class Pueblo {
   }
   /** El grupo camina en fila: cada quien pisa donde pisó el de adelante. */
   caminar(ruta: Celda[]): void {
-    this.marcar(ruta); this.alCaminar(); this.lienzo.style.cursor = '';
+    this.jugar(); this.frases.mostrar(null); this.marcar(ruta); this.alCaminar(); this.lienzo.style.cursor = '';
     this.ruta = [...ruta]; this.avance = 0; this.origen = this.rastro; this.rastro = [this.ruta[0], ...this.origen].slice(0, this.figuras.length);
   }
   private andar(dt: number): void {
@@ -295,14 +351,13 @@ export class Pueblo {
       this.avance = this.ruta.length ? this.avance - 1 + (this.quieto.matches ? 1 : 0) : 1;
       if (this.ruta.length) { this.origen = this.rastro; this.rastro = [this.ruta[0], ...this.origen].slice(0, this.figuras.length); }
     }
-    const t = limitar(this.avance), sigue = this.ruta.length > 0, visto = this.figuras[Math.max(0, this.quien)].position, antes = visto.clone();
+    const t = limitar(this.avance), sigue = this.ruta.length > 0;
     this.figuras.forEach((f, i) => {
       const [ax, az] = centro(this.origen[i]), [bx, bz] = centro(this.rastro[i]), x = mezcla(ax, bx, t), z = mezcla(az, bz, t);
       const h = this.heroes.get(i), anda = sigue && (ax !== bx || az !== bz);
       f.position.set(x, mezcla(piso(ax, az), piso(bx, bz), t) + (h ? 0 : Math.abs(Math.sin(t * Math.PI * 2)) * 0.07), z);
       h?.caminar(anda ? ANCHO / PASO : 0); if (ax !== bx || az !== bz) h?.mirar(Math.atan2(bx - ax, bz - az));
     });
-    if (this.quien >= 0) { this.vista.mover(visto.clone().sub(antes)); this.rodear(); }
     if (!this.ruta.length) { this.origen = this.rastro; this.marcar(null); }
   }
 
@@ -311,12 +366,23 @@ export class Pueblo {
     if (!this.quieto.matches) { tiempo.value += dt; this.rueda.rotation.z -= dt * 0.5; }
     this.lluvia.visible = !this.quieto.matches;
     this.andar(dt);
+    if (this.niebla.puesta && this.ruta.length && this.encuentro.toca(this.origen[0])) { this.ruta = []; this.marcar(null); this.encuentro.empezar(); }
     // Las sombras del pueblo son fijas: se rehacen seguido solo cuando alguien se mueve.
-    let mueve = this.ruta.length > 0;
+    let mueve = this.ruta.length > 0 || this.encuentro.mueve;
     for (const h of this.heroes.values()) { h.actualizar(dt, !this.quieto.matches); mueve ||= !h.enReposo; }
-    if (!this.quieto.matches) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position)) || mueve;
+    if (!this.quieto.matches && !this.niebla.puesta) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position)) || mueve;
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
     this.vista.actualizar(dt, this.quien >= 0 ? 9 : 3, this.figuras.reduce((v, f) => v.addScaledVector(f.position, 1 / this.figuras.length), new THREE.Vector3()));
+    this.encuentro.actualizar(dt, this.vista.mira);
+    if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => this.heroes.get(i)?.lugar(hueso, this.niebla.aceros[i].en)); this.niebla.actualizar(dt, this.camara); }
+    for (const [i, g] of this.golpes) if (g.actualizar(dt, this.heroes.get(i)!.va('golpe'), piso) && !this.quieto.matches) this.sacudida.dar((this.vista.fija ? 0.3 : 0.08) * (i ? 0.45 : 1)); // el mazazo es el que más pesa
+    this.efectos.actualizar(dt);
+    const temblor = this.sacudida.paso(dt); if (temblor.lengthSq()) this.camara.position.add(temblor.applyQuaternion(this.camara.quaternion));
+    this.camara.updateMatrixWorld(); this.frases.actualizar(dt, this.camara);
+    this.hueco += ((this.vista.fija ? 1 : 0) - this.hueco) * Math.min(1, dt * 5); abrirHuecos(this.camara, this.figuras.map((f) => f.position), this.hueco, this.compositor.readBuffer.width, this.compositor.readBuffer.height);
+    this.render.toneMappingExposure += ((this.quien >= 0 ? 1.35 : 1.95) - this.render.toneMappingExposure) * Math.min(1, dt * 3); // en las vistas de lejos no llega la luz que acompaña al grupo
+    this.luces.actualizar(dt, this.vista.mira, this.encuentro.alumbra ?? this.figuras[Math.max(0, this.quien)].position, this.quieto.matches ? 0 : tiempo.value);
+    this.tormenta.actualizar(dt, this.camara.position, this.quieto.matches);
     this.senalar();
     detallar(this.matas, this.camara.position);
     (this.lluvia.material as THREE.ShaderMaterial).uniforms.uCentro.value.copy(this.camara.position).lerp(this.vista.mira, 0.45);
@@ -328,12 +394,14 @@ export class Pueblo {
     }
 
     this.render.info.reset();
+    this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture; // los dos lienzos se turnan
+    const alto = (this.lienzo.clientHeight * this.densidad) / (2 * Math.tan((this.camara.fov * Math.PI) / 360)); (this.humo.material as THREE.ShaderMaterial).uniforms.uAlto.value = alto; this.efectos.alto = alto;
     this.compositor.render();
     this.cuidarRitmo(dt);
   }
 
   private senalar(): void {
-    const aire = this.vista.aire, { clientWidth: w, clientHeight: h } = this.lienzo, p = new THREE.Vector3(); this.camara.updateMatrixWorld();
+    const aire = this.vista.aire, { clientWidth: w, clientHeight: h } = this.lienzo, p = new THREE.Vector3();
     this.senales.forEach((s, i) => {
       s.hidden = !aire; if (!aire) return;
       p.copy(this.figuras[i].position).setY(p.y + 1.9).project(this.camara);
@@ -362,7 +430,7 @@ export class Pueblo {
     this.render.setPixelRatio(this.densidad); this.render.setSize(w, h, false);
     this.compositor.setPixelRatio(this.densidad); this.compositor.setSize(w, h);
     this.acabado.uniforms.uPaso.value.set(1 / (w * this.densidad), 1 / (h * this.densidad));
-    (this.humo.material as THREE.ShaderMaterial).uniforms.uAlto.value = (h * this.densidad) / (2 * Math.tan((this.camara.fov * Math.PI) / 360));
+    this.acabado.uniforms.uGrueso.value = Math.max(1, (h * this.densidad) / 1000); // la línea se ve igual de gruesa en cualquier pantalla
     this.camara.aspect = w / h; this.camara.updateProjectionMatrix();
   }
   /** Datos de dibujo, para medir el rendimiento. */

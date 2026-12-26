@@ -7,6 +7,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import materiales as m  # noqa: E402
 from comun import TAU, linea, mezcla, rango, simbolo, suave, tramos, vista, volteado  # noqa: E402
+from habilidades_ballestera import habilidades  # noqa: E402
 from persona import Persona, claves, espejo  # noqa: E402
 from taller import exportar  # noqa: E402
 
@@ -166,7 +167,7 @@ def construir(c, M):
 
 # ---------- posturas ----------
 def sujeta(p, M):
-    """La ballesta va anclada al pecho; las manos van a donde está la ballesta."""
+    """La ballesta va anclada al pecho; las manos van a donde está la ballesta, salvo que alguna quede libre."""
     pos, fr, ar = M['pecho'] @ Vector(p['arma']), Vector(p['frente']).normalized(), Vector(p['arriba'])
     ar = (ar - fr * ar.dot(fr)).normalized()
     R = Matrix(((-fr).cross(ar), -fr, ar)).transposed().to_4x4()
@@ -175,8 +176,16 @@ def sujeta(p, M):
     lejos, tam = p.get('virote', (0, 1))
     M['virote'] = A @ Matrix.Translation(VIROTE + Vector((0, -lejos, 0))) @ Matrix.Scale(max(tam, .001), 4) @ Matrix.Translation(-VIROTE)
     r3 = A.to_3x3()
-    return {'R': P.en_mano('R', A @ (ARMA + Vector((-.004, .135, -.008))), r3 @ Vector((-.10, -.80, .45)), r3 @ Vector((.40, -.55, -.75))),
+    manos = {'R': P.en_mano('R', A @ (ARMA + Vector((-.004, .135, -.008))), r3 @ Vector((-.10, -.80, .45)), r3 @ Vector((.40, -.55, -.75))),
             'L': P.en_mano('L', A @ (ARMA + Vector((.004, -.150, -.020))), r3 @ Vector((.10, -1, .05)), r3 @ Vector((-1, -.15, .25)))}
+    for l in 'LR':
+        libre = p.get('libre_' + l, 0)
+        if libre > .001:
+            mano, dedos, palma = p['mano_' + l]
+            c3 = M['pecho'].to_3x3()
+            d, q = c3 @ Vector(dedos).normalized(), c3 @ Vector(palma).normalized()
+            manos[l] = manos[l].lerp(P.en_mano(l, M['pecho'] @ Vector(mano), d.cross(q) if l == 'R' else q.cross(d), d), libre)
+    return manos
 
 
 P.sujeta = sujeta
@@ -214,7 +223,7 @@ def golpe(k):
     return q
 
 
-ANIMACIONES = {'reposo': (reposo, 4.0), 'caminar': (caminar, 1.0), 'golpe': (golpe, 1.7)}
+ANIMACIONES = {'reposo': (reposo, 4.0), 'caminar': (caminar, 1.0), 'golpe': (golpe, 1.7), **habilidades(P, REPOSO)}
 
 if __name__ == '__main__':
     exportar('ballestera', materiales, construir, P.huesos(), P.pose, ANIMACIONES, LARGO * 2, crecen=('virote',))

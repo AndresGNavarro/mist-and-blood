@@ -1,0 +1,102 @@
+{
+  "nombre": "El Plato de Más",
+  "texto": "Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa larga. Hoy hay nueve.",
+  "cuarto": { "ancho": 17, "fondo": 11.4, "alto": 3.3 },
+  "limites": { "x": [-8.15, 8.15], "z": [-5.35, 5.35] },
+  "puerta": { "x": -2.2, "celda": { "x": -2, "y": -3 } },
+  "muebles": [
+    { "tipo": "barra", "x": -5.7, "z": -1.4, "giro": 90, "largo": 5.6, "ancho": 0.9 },
+    { "tipo": "alacena", "x": -8.2, "z": -1.6, "giro": 90, "largo": 5.2, "ancho": 0.6 },
+    { "tipo": "toneles", "x": -7.2, "z": -5.0, "largo": 2.4, "ancho": 1.2 },
+    { "tipo": "hogar", "x": 5.2, "z": -5.05, "largo": 3.0, "ancho": 1.5 },
+    { "tipo": "mesa_larga", "x": 0.4, "z": 0, "largo": 5.4, "ancho": 2.15 },
+    { "tipo": "mesa", "de": "ballestera", "x": 0.2, "z": -4.12, "giro": 0, "radio": 0.45 },
+    { "tipo": "mesa", "de": "baluarte", "x": 7.55, "z": -3.75, "giro": 8, "radio": 0.5 },
+    { "tipo": "mesa", "de": "cronista", "x": 7.0, "z": 3.72, "giro": 30, "radio": 0.5 },
+    { "tipo": "mesa", "de": "velada", "x": -2.35, "z": 4.22, "giro": 22, "radio": 0.45 },
+    { "tipo": "mesa_dados", "x": 2.7, "z": 3.95, "giro": 35, "radio": 0.6 },
+    { "tipo": "barril", "x": 7.75, "z": 0.75, "radio": 0.5 },
+    { "tipo": "banca", "x": 3.1, "z": -4.55, "giro": 78, "largo": 1.5, "ancho": 0.45 },
+    { "tipo": "cajas", "x": -7.6, "z": 5.0, "largo": 1.3, "ancho": 0.9 }
+  ],
+  "heroes": [
+    { "x": 7.42, "z": -4.62, "giro": 8, "sube": 0 },
+    { "x": 0.2, "z": -4.92, "giro": 0, "sube": 0 },
+    { "x": 6.6, "z": 3.03, "giro": 30, "sube": 0 },
+    { "x": -2.65, "z": 3.48, "giro": 22, "sube": 0 }
+  ],
+  "gente": [
+    {
+      "quien": "mencia", "nombre": "Mencía", "hace": "andar", "ruta": [[-7.0, -3.3], [-7.0, -1.3], [-7.0, 0.7]], "espera": "limpiar", "frente": 90,
+      "frases": [["dice", "¿Caldo o caldo? Hoy hay de los dos."], ["piensa", "Nueve cuencos. Los mismos que ayer."], ["piensa", "Cuatro forasteros, y ninguno se quita la capa."]],
+      "tras": [["dice", "Aquí adentro caben todos. Nadie sale solo."], ["piensa", "Era su voz. Era su misma voz."], ["piensa", "Nueve cuencos. Ahí se quedan."]]
+    },
+    {
+      "quien": "tejedora", "nombre": "La moza", "hace": "andar_bandeja", "espera": "esperar_bandeja", "ruta": [[-7.5, 3.6], [-5.4, 3.0], [-3.6, 1.8], [0.4, 1.8], [4.6, 1.8], [5.0, 3.6]],
+      "frases": [["dice", "¡Cuidado, que quema!"], ["piensa", "El del rincón no ha dicho ni su nombre."], ["dice", "Si el plato vuelve lleno, Mencía se ofende."]],
+      "tras": [["dice", "Se apagaron todas a la vez. ¡Todas!"], ["piensa", "Así que eso escondía el del rincón."]]
+    },
+    {
+      "quien": "musico", "nombre": "El músico", "hace": "tocar", "x": -3.95, "z": -4.85, "giro": 22, "asiento": "cajon",
+      "frases": [["dice", "Esta me la sé entera. La otra, a la mitad."], ["piensa", "Si dejo de tocar, se oye el lago."], ["dice", "¿Una alegre? Me queda una."]],
+      "tras": [["piensa", "Ahora sí se oye el lago."], ["dice", "No me pidan una alegre. Hoy no."]]
+    },
+    {
+      "quien": "pescador", "nombre": "Pescador", "hace": "beber", "x": -4.62, "z": -2.9, "giro": -90, "asiento": "alto",
+      "frases": [["dice", "Con niebla no se pesca. Sin acero, tampoco."], ["piensa", "Mi barca lleva un mes mirando la orilla."]],
+      "tras": [["dice", "La niebla ya está en el muelle."], ["piensa", "Mi barca se quedó allá afuera."]]
+    },
+    {
+      "quien": "cordelera", "nombre": "Cordelera", "hace": "platicar", "x": -4.62, "z": -1.7, "giro": -112, "asiento": "alto",
+      "frases": [["dice", "Una jarra y me voy. Eso dije hace dos jarras."], ["piensa", "¿Quién compra cuerda si no hay a dónde ir?"]],
+      "tras": [["dice", "Yo ya me iba. Ahora me quedo."], ["piensa", "Que alguien cuente cuántos estamos."]]
+    },
+    {
+      "quien": "anciana", "nombre": "Anciana", "hace": "calentarse", "x": 3.12, "z": -4.2, "giro": 82, "asiento": "banca",
+      "frases": [["dice", "De joven, desde el puente veía el pueblo de enfrente."], ["piensa", "Cada invierno, la niebla se para un poco más cerca."]],
+      "tras": [["dice", "Nunca la había visto de este lado del puente."], ["piensa", "Se detiene justo donde empieza la luz."]]
+    },
+    {
+      "quien": "marinero", "nombre": "Cordelero viejo", "hace": "trenzar", "x": 3.2, "z": -2.75, "giro": 118, "asiento": "taburete",
+      "frases": [["dice", "La cuerda buena es la que nadie nota."], ["piensa", "Esta es para Lope. Que la encuentre hecha cuando vuelva."]],
+      "tras": [["dice", "Toda la vida oí esa campana. Mañana no va a sonar."], ["piensa", "Si Lope toca a esa puerta, tampoco podré abrirle."]]
+    },
+    {
+      "quien": "mozo", "nombre": "Jugador", "hace": "dados", "x": 2.05, "z": 3.02, "giro": 35, "asiento": "taburete",
+      "frases": [["dice", "¡Seis! Tú pagas la ronda."], ["piensa", "Que nadie cuente los dados."]],
+      "tras": [["dice", "Ya no se ven los dados. Quedamos en empate."], ["piensa", "Y justo iba ganando sin trampa."]]
+    },
+    {
+      "quien": "alfarero", "nombre": "Jugador", "hace": "beber", "x": 3.62, "z": 3.3, "giro": -55, "asiento": "taburete",
+      "frases": [["dice", "Esos dados están más torcidos que mis primeros platos."], ["piensa", "Una más y ya. Bueno, dos."]],
+      "tras": [["dice", "¿Eso que brilla es acero?"], ["piensa", "Por menos que eso cuelgan a la gente."]]
+    },
+    {
+      "quien": "marinero", "nombre": "Jugador", "hace": "platicar", "x": 1.78, "z": 4.6, "giro": 125, "asiento": "taburete", "tono": "#b9c6da",
+      "frases": [["dice", "Ya perdí la jarra, el gorro y la paciencia."], ["piensa", "Con la próxima me recupero. Llevo un año diciéndolo."]],
+      "tras": [["dice", "Perdí la jarra, el gorro y ahora la campana."], ["piensa", "Que no se apague esa luz."]]
+    },
+    {
+      "quien": "vendedora", "nombre": "Vendedora", "hace": "charlar", "x": 5.05, "z": -0.55, "giro": 62,
+      "frases": [["dice", "El tributo no baja, aunque cada vez seamos menos."], ["piensa", "Mañana le toca a mi calle. Que no sea mi puerta."]],
+      "tras": [["dice", "¡Pagamos el tributo! ¡Siempre lo pagamos!"], ["piensa", "Les dimos nueve vecinos y se la llevaron igual."]]
+    },
+    {
+      "quien": "pescador", "nombre": "Vecino", "hace": "escuchar", "x": 5.95, "z": -0.1, "giro": -115, "tono": "#d8c2a4",
+      "frases": [["dice", "Habla bajito, que hay gente de fuera."], ["piensa", "¿Y si alguno de esos cuatro trae acero?"]],
+      "tras": [["dice", "Te dije que alguno de los cuatro traía acero."], ["piensa", "Y qué bueno que lo traía."]]
+    },
+    {
+      "quien": "alfarero", "nombre": "Vecino dormido", "hace": "dormir", "x": 7.35, "z": 0.05, "giro": 30, "asiento": "taburete", "tono": "#c3b7c9",
+      "frases": [["piensa", "Zzz… una vez al año… se hace a la mar…"], ["piensa", "Zzz… nomás cierro los ojos un ratito…"]],
+      "tras": [["piensa", "Zzz… cierren esa ventana… hace frío…"], ["piensa", "Zzz… ya zarpamos… ya era hora…"]]
+    }
+  ],
+  "gato": { "x": 3.9, "z": -3.4, "giro": -62, "frases": [["piensa", "El fuego es mío. Los demás vienen de visita."], ["piensa", "Pescado. Alguien pensó en pescado."]], "tras": [["piensa", "El fuego se hizo chico. Sigue siendo mío."], ["piensa", "Hay alguien afuera. No huele a nadie."]] },
+  "luces": [
+    { "x": -8.0, "y": 1.7, "z": 4.1, "color": "#ff7a3a", "fuerza": 9, "alcance": 6 },
+    { "x": 0.7, "y": 2.0, "z": -5.0, "color": "#3f9ae8", "fuerza": 9, "alcance": 6 },
+    { "x": 9.8, "y": 0.2, "z": 5.4, "color": "#24d6b0", "fuerza": 11, "alcance": 5 },
+    { "x": -3.5, "y": 1.0, "z": 7.4, "color": "#3f9ae8", "fuerza": 14, "alcance": 8 }
+  ]
+}

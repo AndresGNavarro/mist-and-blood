@@ -55,8 +55,8 @@ describe('cartas', () => {
       }
     }
   });
-  it('en el mazo del Baluarte no se repite ninguna mitad', () => {
-    expect(new Set(cartas.baluarte.flatMap((c) => [c.superior, c.inferior]).map((a) => JSON.stringify(a))).size).toBe(16);
+  it('en los mazos del Baluarte, la Ballestera y la Velada no se repite ninguna mitad', () => {
+    expect(new Set([cartas.baluarte, cartas.ballestera, cartas.velada].flat().flatMap((c) => [c.superior, c.inferior]).map((a) => JSON.stringify(a))).size).toBe(48);
   });
   it('ningún héroe ni enemigo empata en iniciativa con otro', () => {
     const todas = [...Object.values(cartas).flat(), ...Object.values(enemigos).flatMap((e) => e.acciones)].map((c) => c.iniciativa);
@@ -65,13 +65,13 @@ describe('cartas', () => {
 });
 
 describe('elementos y descansos', () => {
-  const mitades = Object.values(cartas).flat().flatMap((c) => [c.superior, c.inferior]) as { tipo: string; raiz?: string; valor?: number; gasta?: { elemento: string; suma?: number; quema?: boolean } }[];
+  const mitades = Object.values(cartas).flat().flatMap((c) => [c.superior, c.inferior]) as { tipo: string; raiz?: string; valor?: number; gasta?: { elemento: string; suma?: number; quema?: boolean; otro?: boolean } }[];
   it('cada carta que gasta un elemento da una sola mejora, y otra carta deja ese elemento', () => {
     const deja = { fuego: 'zarka', agua: 'nelua' }, gastan = mitades.filter((m) => m.gasta);
     expect(gastan.length).toBeGreaterThan(0);
     for (const { tipo, gasta } of gastan) {
-      expect(Number(!!gasta!.suma) + Number(!!gasta!.quema)).toBe(1);
-      expect(tipo).toBe(gasta!.quema ? 'golpear' : 'curar');
+      expect(Number(!!gasta!.suma) + Number(!!gasta!.quema) + Number(!!gasta!.otro)).toBe(1);
+      expect(gasta!.suma ? ['curar'] : ['golpear', 'mover']).toContain(tipo);
       expect(mitades.some((m) => m.raiz === deja[gasta!.elemento as 'fuego'])).toBe(true);
     }
   });
@@ -86,6 +86,32 @@ describe('elementos y descansos', () => {
   it('el altar usa al Guardián élite, con más vida que el normal', () => {
     expect(misiones.altar.enemigos[0]).toEqual(['guardian', 8, 4, 'elite']);
     expect(enemigos.guardian.vidaElite).toBeGreaterThan(enemigos.guardian.vida);
+  });
+});
+
+describe('los bandidos', () => {
+  const { bandidos } = misiones, puestos = [...bandidos.enemigos, ...bandidos.conTres, ...bandidos.conCuatro] as [string, number, number][];
+  it('cada uno tiene dos habilidades base, dos veces en su mazo, y sus especiales una sola vez', () => {
+    for (const [quien, especiales] of [['bandido', 1], ['jefe', 2]] as const) {
+      const veces = new Map<string, number>(), mazo: { nombre: string; especial?: boolean }[] = enemigos[quien].acciones;
+      for (const a of mazo) veces.set(a.nombre, (veces.get(a.nombre) ?? 0) + 1);
+      const unicas = new Set(mazo.filter((a) => a.especial).map((a) => a.nombre));
+      expect(unicas.size).toBe(especiales);
+      expect(veces.size).toBe(2 + especiales);
+      for (const [nombre, n] of veces) expect(n).toBe(unicas.has(nombre) ? 1 : 2);
+    }
+  });
+  it('hay un jefe y tres bandidos por cada dos héroes', () => {
+    const cuantos = (lista: unknown[][]) => lista.filter(([t]) => t === 'bandido').length;
+    expect(puestos.filter(([t]) => t === 'jefe')).toHaveLength(1);
+    expect(cuantos(bandidos.enemigos)).toBe(3);
+    expect(cuantos(puestos)).toBe(6);
+  });
+  it('en todas las misiones, cada enemigo empieza solo en una casilla libre', () => {
+    for (const lista of [puestos, misiones.practica.enemigos, misiones.altar.enemigos] as [string, number, number][][]) {
+      expect(new Set(lista.map(([, x, y]) => `${x},${y}`)).size).toBe(lista.length);
+      for (const [, x, y] of lista) expect(misiones.mapa[y][x]).toBe('.');
+    }
   });
 });
 

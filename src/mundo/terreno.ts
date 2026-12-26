@@ -2,7 +2,9 @@ import datos from '../datos/escenarios/junquera.json' with { type: 'json' };
 import { capas, mezcla, suave } from './ruido.ts';
 
 export const NIVEL_AGUA = -0.45;
-const { puente, muelle, plaza } = datos;
+const { puente, plaza } = datos;
+/** El muelle y las pasarelas: lo que se pisa sobre el agua. */
+export const muelles = [datos.muelle, ...datos.pasarelas];
 const rad = Math.PI / 180;
 
 function aLinea(x: number, z: number, linea: number[][]): number {
@@ -20,7 +22,7 @@ export const alCamino = (x: number, z: number) => Math.min(...datos.caminos.map(
 
 /** Metros hacia dentro del lago; negativo en tierra. El lago rodea el pueblo por el este y el norte. */
 export function lago(x: number, z: number): number {
-  const este = x - (18.6 + 2 * Math.sin(z * 0.17 + 1) + 4 * suave(12, 32, z)), norte = -32 + 2 * Math.sin(x * 0.15) - z;
+  const este = x - (18.6 + 2 * Math.sin(z * 0.17 + 1) + 4 * suave(12, 32, z)), norte = -43 + 2 * Math.sin(x * 0.15) - z;
   return Math.max(este, norte);
 }
 
@@ -40,8 +42,10 @@ export function altura(x: number, z: number): number {
 export const lomoDelPuente = (dz: number) => 0.2 + 0.85 * (1 - (dz / (puente.largo / 2)) ** 2);
 
 export function enMuelle(x: number, z: number): boolean {
-  const a = muelle.giro * rad, dx = x - muelle.x, dz = z - muelle.z;
-  return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < muelle.largo / 2 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < muelle.ancho / 2;
+  return muelles.some((m) => {
+    const a = m.giro * rad, dx = x - m.x, dz = z - m.z;
+    return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < m.largo / 2 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < m.ancho / 2;
+  });
 }
 export const enPuente = (x: number, z: number) => Math.abs(x - puente.x) < puente.ancho / 2 && Math.abs(z - puente.z) < puente.largo / 2;
 

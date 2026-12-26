@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import datos from '../datos/escenarios/junquera.json';
-import { ocupa, piezas, type Pieza } from '../reglas/escenario.ts';
+import { ocupa, piezas, SOBRE_AGUA, type Pieza } from '../reglas/escenario.ts';
 import { capas, sembrar, suave } from './ruido.ts';
 import { armar } from './taller.ts';
 import { alArroyo, alCamino, altura, enMuelle, enPlaza, enPuente, lago, NIVEL_AGUA } from './terreno.ts';
@@ -10,7 +10,7 @@ export const tiempo = { value: 0 };
 type Shader = { uniforms: Record<string, THREE.IUniform>; vertexShader: string; fragmentShader: string };
 
 /** Malla con más detalle al centro, donde se juega. */
-export function malla(limite: number, paso: number, [x0, x1] = [-50, 31], [z0, z1] = [-31, 31]): { geo: (h: (x: number, z: number) => number) => THREE.BufferGeometry } {
+export function malla(limite: number, paso: number, [x0, x1] = [-50, 31], [z0, z1] = [-52, 31]): { geo: (h: (x: number, z: number) => number) => THREE.BufferGeometry } {
   const linea = (a: number, b: number): number[] => {
     const medio: number[] = []; for (let v = a; v <= b + 1e-6; v += paso) medio.push(v);
     const hacia = (v: number, s: number) => { const l: number[] = []; for (let d = paso * 1.6; v * s < limite; d *= 1.32) l.push((v = s * Math.min(limite, v * s + d))); return l; };
@@ -26,13 +26,13 @@ export function malla(limite: number, paso: number, [x0, x1] = [-50, 31], [z0, z
 }
 
 export function agua(rueda: THREE.Vector3, cielo: THREE.Texture): THREE.Mesh {
-  const g = malla(420, 1.1, [-50, 33], [-33, 33]).geo(() => NIVEL_AGUA), p = g.getAttribute('position'), extra = new Float32Array(p.count * 2);
+  const g = malla(420, 1.1, [-50, 36], [-54, 33]).geo(() => NIVEL_AGUA), p = g.getAttribute('position'), extra = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), l = lago(x, z), rapido = (1 - suave(-3, 2, l)) * (1 - suave(3, 6, alArroyo(x, z)));
     extra.set([NIVEL_AGUA - altura(x, z), rapido * (0.5 + 0.5 * (1 - suave(1, 7, Math.hypot(x - rueda.x - 1.5, z - rueda.z))))], i * 2);
   }
   g.setAttribute('extra', new THREE.BufferAttribute(extra, 2));
-  const material = new THREE.MeshStandardMaterial({ color: '#39424b', roughness: 0.13, metalness: 0.45, transparent: true, envMap: cielo, envMapIntensity: 0.55 });
+  const material = new THREE.MeshStandardMaterial({ color: '#1f5a68', roughness: 0.13, metalness: 0.45, transparent: true, envMap: cielo, envMapIntensity: 0.55 });
   material.onBeforeCompile = (s: Shader) => {
     s.uniforms.uTiempo = tiempo; s.uniforms.uOndas = { value: ondas() };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 extra; varying vec2 vExtra, vPlano;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvExtra = extra; vPlano = position.xz;');
@@ -42,7 +42,7 @@ export function agua(rueda: THREE.Vector3, cielo: THREE.Texture): THREE.Mesh {
         o1 = texture2D(uOndas, (vPlano * mix(vec2(.05,.13), vec2(.16,.3), vExtra.y) + corre * .22)).xyz; o2 = texture2D(uOndas, (vPlano * .27 + corre * .34 + .37)).xyz;
         float espuma = .85 * smoothstep(.62, 1., vExtra.y) * smoothstep(.6 - .08*vExtra.y, .82, o1.z*.55 + o2.z*.5 + .06*vExtra.y);
         espuma = max(espuma, .55 * smoothstep(.16, .02, vExtra.x) * smoothstep(.45,.7,o2.z));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.38,.41), espuma);
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(.72, 1.25, smoothstep(.50, .53, o1.z * .5 + o2.z * .5)), vec3(.62, .86, .88), smoothstep(.30, .36, espuma));
         diffuseColor.a = max(smoothstep(.0, .5, vExtra.x) * .94, espuma * .8);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, .45, vExtra.y), .8, espuma);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1. - espuma);')
       .replace('#include <normal_fragment_maps>', `vec2 r = (o1.xy - .5) * mix(.10, .5, vExtra.y) + (o2.xy - .5) * mix(.09, .4, vExtra.y);
@@ -87,18 +87,18 @@ export function detallar(matas: THREE.InstancedMesh[], { x, y, z }: THREE.Vector
 
 /** Juncos en las orillas y hierba seca en el resto. */
 export function vegetacion(): THREE.InstancedMesh[] {
-  const a = sembrar(70), juncos: [number, number, number][] = [], hierbas: [number, number, number][] = [], arena = (x: number, z: number) => alCamino(x, z) > 1.7 && enPlaza(x, z) > 1.04 && !enPuente(x, z) && !enMuelle(x, z) && !piezas.some((p) => ocupa(p, x, z, p.tipo === 'casa' || p.tipo === 'molino' ? 0.5 : 0.1));
+  const a = sembrar(70), juncos: [number, number, number][] = [], hierbas: [number, number, number][] = [], arena = (x: number, z: number) => alCamino(x, z) > 1.7 && enPlaza(x, z) > 1.04 && !enPuente(x, z) && !enMuelle(x, z) && !piezas.some((p) => ocupa(p, x, z, ['casa', 'casona', 'molino', 'cordeleria'].includes(p.tipo) ? 0.5 : 0.1));
   const [mx, mz] = datos.limites.x;
-  for (let i = 0; i < 34000 && juncos.length < 2700; i++) {
-    const x = mx - 22 + a() * (mz - mx + 52), z = -48 + a() * 84, l = lago(x, z), arroyo = alArroyo(x, z), grupo = capas(x * 0.13 + 5, z * 0.13);
+  for (let i = 0; i < 46000 && juncos.length < 3500; i++) {
+    const x = mx - 22 + a() * (mz - mx + 52), z = -64 + a() * 100, l = lago(x, z), arroyo = alArroyo(x, z), grupo = capas(x * 0.13 + 5, z * 0.13);
     const enBorde = l > -2.4 && l < 1.3 && grupo > 0.36, isla = l > 4 && l < 26 && capas(x * 0.075 + 60, z * 0.16) > 0.64, ribera = arroyo > 1.7 && arroyo < 3.6 && l < 0 && grupo > 0.5, loma = z > 17 && l < 0 && grupo > 0.56 && a() > 0.55;
     if ((enBorde || isla || ribera || loma) && (l > 0 || arena(x, z)) && !(enMuelle(x, z) || (Math.hypot(x - 21, z - 9.4) < 2.4))) juncos.push([x, z, enBorde || isla ? 1 : 0.72]);
   }
-  for (let i = 0; i < 60000 && hierbas.length < 8200; i++) { // más baja y rala junto a los caminos
-    const x = mx - 12 + a() * (mz - mx + 20), z = -32 + a() * 68, c = alCamino(x, z);
+  for (let i = 0; i < 80000 && hierbas.length < 3500; i++) { // más baja y rala junto a los caminos
+    const x = mx - 12 + a() * (mz - mx + 20), z = -46 + a() * 82, c = alCamino(x, z);
     if (lago(x, z) < -1.2 && alArroyo(x, z) > 2.3 && c > 1.45 + a() * 1.3 && capas(x * 0.55, z * 0.55) > 0.33 && arena(x, z)) hierbas.push([x, z, 0.5 + 0.5 * suave(1.5, 4.5, c) + 0.35 * suave(0.5, 0.75, capas(x * 0.2 + 30, z * 0.2))]);
   }
-  const flotan = piezas.filter((p) => p.tipo === 'taberna'), enAgua = juncos.filter(([x, z]) => !flotan.some((p) => ocupa(p, x, z, 0.5))); // que no atraviesen la cubierta
+  const flotan = piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)), enAgua = juncos.filter(([x, z]) => !flotan.some((p) => ocupa(p, x, z, 0.5))); // que no atraviesen la cubierta
   const q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0);
   const sembrarMatas = (lugares: typeof juncos, cerca: THREE.BufferGeometry, lejos: THREE.BufferGeometry, tonos: string[]) => {
     const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 });
@@ -121,7 +121,7 @@ export function vegetacion(): THREE.InstancedMesh[] {
       return r;
     });
   };
-  return [...sembrarMatas(enAgua, mata(8, 1.75, 0.42, 0.024, 71, [[0, 1], [0.55, 0.8], [1, 0.12]]), mata(7, 1.75, 0.42, 0.03, 71, [[0, 1], [1, 0.12]]), ['#a17f49', '#8a6b3b', '#b89458', '#75592f', '#96794a']), ...sembrarMatas(hierbas, mata(11, 0.36, 0.2, 0.011, 72, [[0, 1], [0.6, 0.75], [1, 0.1]]), mata(6, 0.36, 0.2, 0.019, 72, [[0, 1], [1, 0.1]]), ['#b09a5c', '#c4ac6a', '#8f8a4e', '#a98d58', '#7f8448'])];
+  return [...sembrarMatas(enAgua, mata(8, 1.75, 0.42, 0.04, 71, [[0, 1], [0.55, 0.8], [1, 0.12]]), mata(7, 1.75, 0.42, 0.045, 71, [[0, 1], [1, 0.12]]), ['#8a7a5c', '#6f6a62', '#a5906a', '#5c5f6e', '#7f7a6c']), ...sembrarMatas(hierbas, mata(7, 0.6, 0.34, 0.05, 72, [[0, 1], [0.6, 0.75], [1, 0.1]]), mata(6, 0.6, 0.34, 0.055, 72, [[0, 1], [1, 0.1]]), ['#3f9c86', '#2f7f78', '#58b58c', '#6a5a9c', '#3c8a94'])];
 }
 
 /** Humo de chimeneas, niebla baja y salpicaduras del molino en un solo dibujo. */
@@ -129,21 +129,24 @@ export function vapores(humo: THREE.Vector3[], caida: THREE.Vector3, caldero: TH
   const a = sembrar(80), pos: number[] = [], dato: number[] = [];
   const poner = (p: THREE.Vector3, tipo: number, n: number) => { for (let i = 0; i < n; i++) { pos.push(p.x, p.y, p.z); dato.push(tipo, i / n + a() * 0.05, a()); } };
   humo.forEach((p) => poner(p, 0, 9)); caldero.forEach((p) => poner(p, 3, 7));
-  for (let i = 0; i < 34; i++) { const x = -30 + a() * 75, z = -44 + a() * 48; if (lago(x, z) > -6 || z < -16) poner(new THREE.Vector3(x, 0.5 + a() * 1.1, z), 1, 1); }
+  for (let i = 0; i < 40; i++) { const x = -30 + a() * 75, z = -62 + a() * 66; if (lago(x, z) > -6 || z < -34) poner(new THREE.Vector3(x, 0.5 + a() * 1.1, z), 1, 1); }
   poner(new THREE.Vector3(caida.x + 1.4, NIVEL_AGUA + 0.1, caida.z), 2, 26);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('dato', new THREE.Float32BufferAttribute(dato, 3));
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTiempo: tiempo, uAlto: { value: 900 }, uBruma: { value: new THREE.Color('#a9b0b6') } },
+    transparent: true, depthWrite: false, uniforms: { uTiempo: tiempo, uAlto: { value: 900 }, uBruma: { value: new THREE.Color('#3d7480') } },
     vertexShader: /* glsl */ `attribute vec3 dato; uniform float uTiempo, uAlto; varying float vAlfa, vGiro; varying vec2 vNivel;
       void main(){ vec3 p = position; float t, talla; vNivel = vec2(9., 0.); vGiro = dato.z * 6.28;
         if (dato.x < .5) { t = fract(dato.y + uTiempo * .06); p += vec3(t*t*2.6 + sin(t*7. + dato.z*6.)*.22, t*4.4, -t*.9); talla = .55 + t*2.5; vAlfa = .34 * smoothstep(0., .12, t) * (1.-t); }
-        else if (dato.x < 1.5) { t = uTiempo * .02 + dato.z * 9.; p += vec3(sin(t)*5., 0., cos(t*.7)*2.); talla = 9. + dato.z * 6.; vAlfa = .13; vNivel = vec2(p.y + .45, talla * viewMatrix[1][1]); }
+        else if (dato.x < 1.5) { t = uTiempo * .02 + dato.z * 9.; p += vec3(sin(t)*5., 0., cos(t*.7)*2.); talla = 15. + dato.z * 11.; vAlfa = .25; vNivel = vec2(p.y + .45, talla * viewMatrix[1][1]); }
         else if (dato.x > 2.5) { t = fract(dato.y + uTiempo * .16); p += vec3(t*.5 + sin(t*6. + dato.z*6.)*.08, t*1.5, -t*.15); talla = .28 + t*.9; vAlfa = .26 * smoothstep(0., .15, t) * (1.-t); }
         else { t = fract(dato.y + uTiempo * .9); float g = dato.z * 6.28; p += vec3(cos(g)*t*.95, sin(t*3.14)*.55*dato.z, sin(g)*t*.7); talla = .25 + t*.7; vAlfa = .42*(1.-t); }
         vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = min(talla * uAlto / -v.z, 700.); vAlfa *= smoothstep(1.5, 6., -v.z); }`,
     fragmentShader: /* glsl */ `varying float vAlfa, vGiro; varying vec2 vNivel; uniform vec3 uBruma;
       float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float r(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
-      void main(){ vec2 u = gl_PointCoord - .5; float c = cos(vGiro), s = sin(vGiro); vec2 q = mat2(c,-s,s,c) * u; float a = smoothstep(.5, .08, length(u)) * (.35 + .9 * r(q*4.5 + vGiro*3.)); a *= smoothstep(0., 2.6, vNivel.x - u.y * vNivel.y); // la niebla se apoya en el agua sin cortarse
+      void main(){ vec2 u = gl_PointCoord - .5; float c = cos(vGiro), s = sin(vGiro); vec2 q = mat2(c,-s,s,c) * u; bool banco = vNivel.y > 0.; // los bancos del lago son jirones tendidos, no bolas
+        vec2 e = banco ? vec2(u.x, u.y * 3.6 + .30 * (r(vec2(u.x * 7. + vGiro * 5., vGiro)) - .5)) : u * 1.7 + .5 * (vec2(r(q * 5. + vGiro), r(q * 5. + 7.3)) - .5); // el humo se deshilacha
+        float n = banco ? r(vec2(u.x * 8., u.y * 26.) + vGiro * 3.) * .65 + r(vec2(u.x * 19., u.y * 60.) + vGiro) * .35 : r(q*4.5 + vGiro*3.);
+        float a = smoothstep(.30, .36, smoothstep(.5, .08, length(e)) * (banco ? .12 + 1.15 * n : .35 + .9 * n)) * .8; a *= smoothstep(0., 2.6, vNivel.x - u.y * vNivel.y); // la niebla se apoya en el agua sin cortarse
         gl_FragColor = vec4(uBruma, a * vAlfa); }`,
   });
   const puntos = new THREE.Points(g, m); puntos.frustumCulled = false; puntos.renderOrder = 3;

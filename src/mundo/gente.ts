@@ -4,8 +4,10 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import datos from '../datos/escenarios/junquera.json';
 import { gente, ocupa, piezas, type Habitante } from '../reglas/escenario.ts';
 import { preparar, type Obra } from './edificios.ts';
+import type { Hablante } from './frases.ts';
 import { sembrar } from './ruido.ts';
 import type { Material } from './taller.ts';
+import { entintar } from './tinta.ts';
 import { altura, enPuente, piso } from './terreno.ts';
 
 const FUNDIDO = 0.35, PAUSA = 4, CERCA = 1.7; // segundos, segundos y metros
@@ -13,8 +15,20 @@ const FUNDIDO = 0.35, PAUSA = 4, CERCA = 1.7; // segundos, segundos y metros
 const ESPERA: Record<string, string> = { andar: 'escuchar', andar_cesto: 'cesto', andar_atado: 'esperar_atado' };
 const giroHacia = (de: number, a: number) => { const d = (a - de) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
 
+/** Lo que trae un archivo de gente: los cuerpos, lo que hacen y con qué. */
+type Elenco = { base: THREE.Object3D; clips: THREE.AnimationClip[]; utiles: Map<string, string>; zancada: number };
+
+export async function cargarElenco(archivo: string): Promise<Elenco> {
+  const { scene, animations } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}heroes/${archivo}.glb`), e: Elenco = { base: scene, clips: animations, utiles: new Map(), zancada: 1.1 };
+  scene.traverse((o) => {
+    if (typeof o.userData.zancada === 'number') { e.zancada = o.userData.zancada; e.utiles = new Map((o.userData.utiles as string).split(',').map((p) => p.split(':') as [string, string])); }
+    if (o instanceof THREE.Mesh) { const m = o.material as THREE.MeshStandardMaterial; m.envMapIntensity = 1.45; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8; }
+  });
+  return e;
+}
+
 /** Alguien del pueblo: hace lo suyo en su sitio o va y viene por su ruta. */
-class Vecino {
+export class Vecino {
   readonly modelo: THREE.Object3D;
   private mezclador: THREE.AnimationMixer;
   private actual: THREE.AnimationAction;
@@ -23,8 +37,12 @@ class Vecino {
   private sentido = 1;
   private pausa = 0;
   private esfera: THREE.Sphere;
+  private clips: THREE.AnimationClip[];
+  private zancada: number;
+  private actua = false; // sigue una escena en lugar de lo suyo
 
-  constructor(private dato: Habitante, base: THREE.Object3D, private clips: THREE.AnimationClip[], utiles: Map<string, string>, private zancada: number, semilla: number) {
+  constructor(readonly dato: Habitante, { base, clips, utiles, zancada }: Elenco, private semilla: number, private suelo = piso) {
+    this.clips = clips; this.zancada = zancada;
     const a = sembrar(semilla * 7 + 1), escala = dato.escala ?? 1, [x, z] = dato.ruta?.[0] ?? [dato.x!, dato.z!];
     this.modelo = clone(base); this.modelo.scale.setScalar(escala);
     const lleva = utiles.get(dato.hace), sobra: THREE.Object3D[] = [];
@@ -35,8 +53,8 @@ class Vecino {
       o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.5); // cabe en cualquiera de sus posturas
       if (dato.tono) { const m = (o.material as THREE.MeshStandardMaterial).clone(); m.color.set(dato.tono); o.material = m; }
     });
-    sobra.forEach((o) => o.removeFromParent());
-    this.modelo.position.set(x, piso(x, z), z);
+    sobra.forEach((o) => o.removeFromParent()); entintar(this.modelo);
+    this.modelo.position.set(x, suelo(x, z), z);
     this.modelo.rotation.y = dato.ruta ? this.rumbo() : ((dato.giro ?? 0) * Math.PI) / 180;
     this.esfera = new THREE.Sphere(this.modelo.position.clone().setY(this.modelo.position.y + 0.9), 1.6);
     this.mezclador = new THREE.AnimationMixer(this.modelo);
@@ -53,6 +71,21 @@ class Vecino {
     const nueva = this.accion(nombre); if (nueva === this.actual) return;
     nueva.reset().play(); this.actual.crossFadeTo(nueva, FUNDIDO, false); this.actual = nueva;
   }
+  /** Para una escena: deja lo suyo y hace esto, ahí mismo o de golpe en otro lugar. */
+  actuar(nombre: string, lugar?: { x: number; z: number; giro: number }): void {
+    this.actua = true;
+    if (lugar) this.poner(lugar.x, lugar.z, (lugar.giro * Math.PI) / 180);
+    this.pasar(nombre); this.actual.timeScale = 0.92 + (this.semilla % 5) * 0.04; if (!lugar) return;
+    this.mezclador.stopAllAction(); this.actual.reset().play();
+  }
+  /** Termina la escena y vuelve a lo suyo, en su lugar. */
+  volver(): void {
+    if (!this.actua) return;
+    const { ruta, x, z, giro = 0 } = this.dato; this.actua = false; this.meta = 1; this.sentido = 1; this.pausa = 0;
+    this.poner(ruta?.[0][0] ?? x!, ruta?.[0][1] ?? z!, (giro * Math.PI) / 180); if (ruta) this.modelo.rotation.y = this.rumbo();
+    this.pasar(this.dato.hace);
+  }
+  private poner(x: number, z: number, giro: number): void { const y = this.suelo(x, z); this.modelo.position.set(x, y, z); this.modelo.rotation.y = giro; this.esfera.center.set(x, y + 0.9, z); }
   private rumbo(): number { const [x, z] = this.dato.ruta![this.meta], p = this.modelo.position; return Math.atan2(x - p.x, z - p.z); }
 
   /** Avanza por su ruta. Espera en las puntas y cuando alguien del grupo se le atraviesa. */
@@ -60,25 +93,32 @@ class Vecino {
     const ruta = this.dato.ruta!, p = this.modelo.position, escala = this.dato.escala ?? 1;
     const frente = grupo.some((g) => { const dx = g.x - p.x, dz = g.z - p.z, d = Math.hypot(dx, dz); return d < 0.7 || (d < CERCA && Math.abs(giroHacia(Math.atan2(dx, dz), this.rumbo())) < 1.1); });
     this.pausa = frente ? Math.max(this.pausa, 0.8) : this.pausa - dt;
-    if (this.pausa > 0) { this.pasar(ESPERA[this.dato.hace]); return; }
+    if (this.pausa > 0) {
+      this.pasar(this.dato.espera ?? ESPERA[this.dato.hace]);
+      if (this.dato.frente !== undefined) this.modelo.rotation.y += giroHacia(this.modelo.rotation.y, (this.dato.frente * Math.PI) / 180) * Math.min(1, dt * 4.5);
+      return;
+    }
     this.pasar(this.dato.hace);
     const [mx, mz] = ruta[this.meta], falta = Math.hypot(mx - p.x, mz - p.z), paso = (this.zancada * escala * dt) / this.actual.getClip().duration;
     const gira = giroHacia(this.modelo.rotation.y, this.rumbo()); this.modelo.rotation.y += gira * Math.min(1, dt * 4.5);
     const avanza = Math.min(falta, paso * Math.max(0.15, Math.cos(gira))); // primero voltea y luego camina
     if (falta > 1e-3) { p.x += ((mx - p.x) / falta) * avanza; p.z += ((mz - p.z) / falta) * avanza; }
-    p.y = piso(p.x, p.z); this.esfera.center.set(p.x, p.y + 0.9, p.z);
+    p.y = this.suelo(p.x, p.z); this.esfera.center.set(p.x, p.y + 0.9, p.z);
     if (falta - avanza > 0.12) return;
+    if (this.dato.frente !== undefined) this.pausa = PAUSA * (1.5 + (this.meta % 2)); // quien atiende se queda un rato en cada lugar
     if (this.meta + this.sentido < 0 || this.meta + this.sentido >= ruta.length) { this.sentido *= -1; this.pausa = PAUSA; }
     this.meta += this.sentido;
   }
+  /** Para poder leer lo que dice o piensa. */
+  get hablante(): Hablante | null { const { nombre, frases, asiento, escala = 1 } = this.dato; return nombre && frases ? { nombre, frases, pies: this.modelo.position, alto: (asiento ? 1.36 : 1.78) * escala } : null; }
   /** Devuelve si se movió a la vista y de cerca, para saber si hay que rehacer las sombras. */
   actualizar(dt: number, vista: THREE.Frustum, ojo: THREE.Vector3, grupo: THREE.Vector3[]): boolean {
-    if (this.dato.ruta) this.andar(dt, grupo);
+    if (this.dato.ruta && !this.actua) this.andar(dt, grupo);
     this.atras += dt;
     const lejos = ojo.distanceTo(this.esfera.center); this.modelo.visible = lejos > 1.8; // que nadie tape la vista
     if (!vista.intersectsSphere(this.esfera) || this.atras < (lejos > 45 ? 0.12 : lejos > 24 ? 0.045 : 0)) return false; // de lejos basta con menos cuadros
     this.mezclador.update(this.atras); this.atras = 0;
-    return !!this.dato.ruta && this.pausa <= 0 && lejos < 22;
+    return !!this.dato.ruta && !this.actua && this.pausa <= 0 && lejos < 22;
   }
 }
 
@@ -143,15 +183,11 @@ export class Gente {
   constructor(obra: Obra, mats: Record<Material, THREE.Material>) { this.gallinas = new Gallinas(obra, mats); this.grupo.add(...this.gallinas.mallas); }
 
   async cargar(): Promise<void> {
-    const { scene, animations } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}heroes/gente.glb`);
-    let zancada = 1.1, utiles = new Map<string, string>();
-    scene.traverse((o) => {
-      if (typeof o.userData.zancada === 'number') { zancada = o.userData.zancada; utiles = new Map((o.userData.utiles as string).split(',').map((p) => p.split(':') as [string, string])); }
-      if (o instanceof THREE.Mesh) { const m = o.material as THREE.MeshStandardMaterial; m.envMapIntensity = 1.45; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8; }
-    });
-    this.vecinos = gente.map((g, i) => new Vecino(g, scene, animations, utiles, zancada, i));
+    const elenco = await cargarElenco('gente');
+    this.vecinos = gente.map((g, i) => new Vecino(g, elenco, i));
     this.grupo.add(...this.vecinos.map((v) => v.modelo));
   }
+  get hablantes(): Hablante[] { return this.vecinos.flatMap((v) => v.hablante ?? []); }
   actualizar(dt: number, camara: THREE.Camera, grupo: THREE.Vector3[]): boolean {
     this.vista.setFromProjectionMatrix(this.m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
     this.gallinas.mover(dt, grupo);

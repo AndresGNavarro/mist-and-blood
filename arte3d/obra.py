@@ -221,7 +221,7 @@ class Obra:
                 s0, s1 = S * max(0, i / hiladas - .05), S * (i + 1) / hiladas + (0 if ult else .05)
                 a0, a1 = .10, .10 + (.10 if not ult else .10)
                 filas = [(0, a0, 0), (.55, mezcla(a0, a1, .6), 0), (1, a1, 1), (.985, a1 - (.10 if not ult else .20), .8)] + ([(.93, -.16, .6), (.55, -.14, 0)] if ult else [])
-                tj = .96 + .22 * azar(i * 3.3 + sem, k)
+                tj = .98 + .12 * azar(i * 3.3 + sem, k)
 
                 def capa(u, j, i=i, s0=s0, s1=s1, filas=filas, k=k):
                     q, al, r = filas[j]
@@ -232,9 +232,9 @@ class Obra:
                 self.rejilla(capa, us, list(range(len(filas))), 'paja', (0, 1 if not ult else .6, k * .8), tono * tj)
                 if flecos and not ult:  # puntas sueltas que caen sobre la capa de abajo
                     def puntas(u, j, i=i, s1=s1, a1=a1, k=k):
-                        s = s1 + .10 * azar(u * L * 1.7 + sem, i * 4 + k) + (-.05, .30)[j]
+                        s = s1 + .10 * azar(u * L * 1.7 + sem, i * 4 + k) + (-.05, .13 + .07 * azar(u * L * 2.3, i + sem))[j]
                         return sup(u * .995, s, (a1 + .015, .10 + .10 * s / S + .02)[j], k), (u * L / 1.7 + i * .31, 1 - j)
-                    self.rejilla(puntas, rango(-1, 1, max(5, nx // 3)), [0, 1], 'fleco', (0, 1, k * .8), tono * tj * .86)
+                    self.rejilla(puntas, rango(-1, 1, max(5, nx // 3)), [0, 1], 'fleco', (0, 1, k * .8), tono * tj * 1.15)
             # Costado del techo, visto desde el hastial
             for e in (-1, 1):
                 def costado(s, j, e=e, k=k):

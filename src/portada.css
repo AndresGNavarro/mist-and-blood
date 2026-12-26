@@ -1,0 +1,44 @@
+/* La pantalla inicial: el nombre en el cielo y el menú sobre la loma. El pueblo se ve detrás, en vivo. */
+.portada { --sangre: #d8342c; display: none; }
+.en-portada .portada { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; }
+.en-portada main { visibility: hidden; }
+.en-portada .cargando { place-content: end center; padding-block-end: 12svh; }
+
+.portada h1 { margin: 0; padding: clamp(1rem, 4.5svh, 3.25rem) clamp(1.25rem, 4vw, 5rem) 0; line-height: 0; }
+.portada h1 img { inline-size: min(100%, 46vw, 94svh); block-size: auto; } /* el dibujo ya trae su contorno de tinta */
+
+.portada button, .portada a { font: 400 clamp(1.5rem, 2.4vw, 2.25rem)/1.1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
+.portada :is(button, a):hover { background: none; }
+.entrar { grid-row: 3; justify-self: center; margin-block-end: 9svh; text-shadow: 0 0 0.5rem #04090d, 0 0 0.15rem #04090d; animation: latir 2.6s ease-in-out infinite alternate; }
+@keyframes latir { from { opacity: 0.55; } }
+
+.menu { grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 5rem clamp(1.25rem, 5vw, 6rem) clamp(1rem, 4.5svh, 2.75rem); background: linear-gradient(to top, rgb(4 9 13 / 0.86), rgb(4 9 13 / 0.6) 45%, transparent); animation: subir 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu[hidden], .entrar[hidden] { display: none; }
+@keyframes subir { from { opacity: 0; translate: 0 1rem; } }
+.menu nav { gap: 0.25rem clamp(1rem, 2.2vw, 2.25rem); }
+/* La opción elegida lleva el rombo de sangre a un lado y un tajo debajo. */
+.menu nav :is(button, a) { position: relative; padding: 0.6rem 0.4rem; color: #c9d3d3; text-shadow: 0 0 0.6rem #04090d, 0 0 0.2rem #04090d; transition: color 150ms ease-out; }
+.menu nav :is(button, a)::after { content: ''; position: absolute; inset: auto 0.2rem 0.2rem 0.1rem; block-size: 0.3rem; background: var(--sangre); clip-path: polygon(0 78%, 55% 8%, 100% 0, 60% 62%); scale: 0 1; transform-origin: left; transition: scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu nav :is(button, a)::before { content: ''; position: absolute; inset: calc(50% - 0.42rem) auto auto -0.35rem; inline-size: 0.6rem; block-size: 0.9rem; background: var(--sangre); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); scale: 0; transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu nav :is(button, a):is(:hover, :focus-visible) { color: #fffaf0; }
+.menu nav :is(button, a):is(:hover, :focus-visible)::after, .menu nav :is(button, a):is(:hover, :focus-visible)::before { scale: 1; }
+.menu nav :is(button, a):focus-visible { outline: none; }
+.menu nav:hover :is(button, a):not(:hover)::after { scale: 0 1; }
+.menu nav:hover :is(button, a):not(:hover)::before { scale: 0; } /* solo una a la vez */
+.menu nav > :first-child { color: var(--hueso); }
+.menu nav:not(:has(:hover, :focus-visible)) > :first-child::after, .menu nav:not(:has(:hover, :focus-visible)) > :first-child::before { scale: 1; }
+.ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
+.ajustes button { font: inherit; }
+.ajustes button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* El paso entre la portada y el pueblo. */
+body::after { content: ''; position: fixed; inset: 0; background: #04090d; opacity: 0; pointer-events: none; transition: opacity 450ms ease-in-out; }
+body.pasando::after { opacity: 1; pointer-events: auto; }
+
+@media (width < 40rem) {
+  .portada h1 img { inline-size: min(100%, 27rem); }
+  .menu { flex-direction: column; align-items: start; }
+  .menu nav { flex-direction: column; align-items: start; gap: 0; }
+  .ajustes { margin-inline-start: -0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .portada * { animation: none !important; } }

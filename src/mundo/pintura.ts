@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { TINTA } from './tinta.ts';
 
 /** Acabado final: marca los contornos y ajusta el tono. Lo pintado va en las texturas, no en un filtro que borre el detalle. */
 export function acabado(): ShaderPass {
@@ -21,4 +22,36 @@ export function acabado(): ShaderPass {
         gl_FragColor = vec4(c, 1.);
       }`,
   });
+}
+
+/** Acabado de tinta: dibuja la línea donde la escena se corta, según la profundidad, y oscurece las orillas en azul. */
+export function acabadoTinta(camara: THREE.PerspectiveCamera): ShaderPass {
+  const { near, far } = camara, altura = new THREE.Vector4(); // la altura de cada punto es x + distancia * (y + z * u + w * v)
+  const pase = new ShaderPass({
+    uniforms: { uAltura: { value: new THREE.Vector4() }, tDiffuse: { value: null }, tFondo: { value: null }, uPaso: { value: new THREE.Vector2(1, 1) }, uGrueso: { value: 1 }, uTinta: { value: TINTA } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: /* glsl */ `varying vec2 vUv; uniform sampler2D tDiffuse, tFondo; uniform vec2 uPaso; uniform float uGrueso; uniform vec3 uTinta; uniform vec4 uAltura;
+      const float N = ${near.toFixed(4)}, F = ${far.toFixed(1)};
+      // 1/distancia es recta sobre cualquier plano: lo que se dobla es una orilla de verdad, aunque el suelo se vea de lado.
+      float cerca(vec2 u){ return (F - texture2D(tFondo, u).r * (F - N)) / (N * F); }
+      float corte(float c, float r){
+        vec2 e = uPaso * r * uGrueso;
+        return max(abs(cerca(vUv + vec2(e.x, 0.)) + cerca(vUv - vec2(e.x, 0.)) - 2. * c), abs(cerca(vUv + vec2(0., e.y)) + cerca(vUv - vec2(0., e.y)) - 2. * c)) / (c * c);
+      }
+      void main(){
+        vec3 c = texture2D(tDiffuse, vUv).rgb; float k = cerca(vUv), z = 1. / k, ciudad = smoothstep(250., 300., z) * (1. - smoothstep(570., 620., z)) * smoothstep(14., 40., uAltura.x + z * dot(uAltura.yzw, vec3(1., vUv))), pide = (1. + max(0., z - 30.) * .06) * mix(1., .55, ciudad); // la capital, al fondo, también lleva línea, salvo donde la tapa la niebla
+        float lejos = smoothstep(26., 55., z), fina = smoothstep(.10, .22, corte(k, 1.) / pide) * mix(mix(.70, .25, lejos), .50, ciudad), r = mix(2., 1., lejos), gruesa = smoothstep(.55, .95, min(corte(k, r), corte(k, r + .9)) / pide) * mix(.96, .72, lejos); // a lo lejos, trazo más fino para no tapar juncos y ramas; con dos medidas, un píxel suelto no deja una cruz
+        c = mix(c, uTinta, max(fina, gruesa) * max(smoothstep(170., 60., z), ciudad));
+        float l = dot(c, vec3(.3, .55, .15)); c = max(mix(vec3(l), c, 1.04), 0.);
+        c = mix(c, c * c * (3. - 2. * c), .45);
+        vec2 u = (vUv - vec2(.5, .52)) * vec2(1.1, 1.25); c = mix(c, c * vec3(.14, .20, .30), smoothstep(.34, .98, length(u) * 1.25) * .82);
+        gl_FragColor = vec4(c, 1.);
+      }`,
+  });
+  const dibujar = pase.render.bind(pase);
+  pase.render = (...a: Parameters<typeof dibujar>) => {
+    const m = camara.matrixWorld.elements, p = camara.projectionMatrix.elements, x = m[1] / p[0], y = m[5] / p[5];
+    pase.uniforms.uAltura.value = altura.set(m[13], -m[9] - x - y, 2 * x, 2 * y); dibujar(...a);
+  };
+  return pase;
 }

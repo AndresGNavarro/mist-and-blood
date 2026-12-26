@@ -1,24 +1,22 @@
+import enemigos from './datos/enemigos.json';
 import datos from './datos/escenarios/junquera.json';
+import guion from './datos/escenas/encuentro.json';
+import misiones from './datos/misiones.json';
+import { GRUPO } from './mundo/grupo.ts';
 import { Pueblo, type Lugar } from './mundo/pueblo.ts';
-import { simbolo, type Marca } from './simbolo.ts';
+import { Musica } from './musica.ts';
+import { abrirPortada, irA } from './portada.ts';
+import { puestos } from './reglas/encuentro.ts';
+import { simbolo } from './simbolo.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const texto = $('texto'), lugares = $('lugares'), hexagonos = $<HTMLButtonElement>('hexagonos'), cargando = $('cargando');
-const arte = (nombre: string) => `${import.meta.env.BASE_URL}arte/${nombre}.webp`;
-const modelo = (nombre: string) => `${import.meta.env.BASE_URL}heroes/${nombre}.glb`;
-const heroe = (nombre: string, marca: Marca, color: string, accion: string) => ({ nombre, marca, color, accion, retrato: arte(marca), modelo: modelo(marca) });
-const GRUPO = [
-  heroe('Baluarte', 'baluarte', '#6d2030', 'Golpear'),
-  heroe('Ballestera', 'ballestera', '#47553a', 'Disparar'),
-  heroe('Cronista', 'cronista', '#33386b', 'Recitar'),
-  heroe('Velada', 'velada', '#cfc5ae', 'Golpear'),
-];
-
+const musica = new Musica();
 // Deja que se pinte el aviso de carga antes de construir, porque la construcción ocupa el hilo principal.
 requestAnimationFrame(() => setTimeout(async () => {
   let pueblo: Pueblo;
   try {
-    pueblo = await Pueblo.crear($<HTMLCanvasElement>('pueblo'), GRUPO);
+    pueblo = await Pueblo.crear($<HTMLCanvasElement>('pueblo'), GRUPO, $('frases'));
   } catch (error) {
     console.error(error);
     cargando.textContent = 'No se pudo iniciar el pueblo en 3D. Activa la aceleración por hardware del navegador y recarga la página.';
@@ -30,6 +28,10 @@ requestAnimationFrame(() => setTimeout(async () => {
     boton.setAttribute('aria-current', 'true');
   };
   const mostrar = (lugar: Lugar, boton: HTMLButtonElement) => { elegir(boton); texto.textContent = lugar.texto; golpe.textContent = GRUPO[0].accion; };
+  const jugar = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Jugar' });
+  const seguir = () => { elegir(jugar); texto.textContent = pueblo.niebla.puesta ? guion.texto : ''; golpe.textContent = GRUPO[0].accion; };
+  jugar.addEventListener('click', () => { pueblo.jugar(); seguir(); });
+  lugares.append(jugar);
   datos.lugares.forEach((lugar, i) => {
     const boton = Object.assign(document.createElement('button'), { type: 'button', textContent: lugar.nombre });
     boton.addEventListener('click', () => { pueblo.ir(lugar); mostrar(lugar, boton); });
@@ -51,7 +53,37 @@ requestAnimationFrame(() => setTimeout(async () => {
   });
   const pie = document.querySelector('footer')!, medir = () => { pueblo.vista.margen = pie.offsetHeight / innerHeight; };
   medir(); new ResizeObserver(medir).observe(pie);
-  pueblo.alCaminar = () => $('guia').classList.add('vista');
-  if (import.meta.env.DEV) Object.assign(window, { pueblo });
+  pueblo.alCaminar = () => { $('guia').classList.add('vista'); seguir(); };
+  pueblo.alEntrar = () => irA(pueblo.niebla.puesta ? './taberna.html#niebla' : './taberna.html');
+  musica.control($('opciones'));
+  /** Después de la escena de la taberna: el pueblo con niebla y, en la plazoleta, la banda. */
+  const salirConNiebla = () => {
+    const cuerpo = document.body.classList, escena = $('escena'), relato = $('relato'), mision = $('mision'), { encuentro } = pueblo, { nombre } = misiones.bandidos;
+    void musica.tocar('niebla'); pueblo.conNiebla(); pueblo.salirDeTaberna(); cuerpo.add('en-niebla'); seguir(); $('guia').textContent = guion.guia; $<HTMLAnchorElement>('volver').href = './taberna.html#niebla';
+    encuentro.sonar = (s, fuerza, rapidez) => void musica.sonar(s, fuerza, rapidez); for (const s of ['asta', 'silbido', 'acero'] as const) musica.traer(s).catch(() => {});
+    const bandidos = puestos(GRUPO.length).length - 1;
+    $('rivales').innerHTML = `<li><b>1</b> jefe, con ${enemigos.jefe.vidaPorHeroe * GRUPO.length} de vida</li><li><b>${bandidos}</b> bandidos, con ${enemigos.bandido.vida} de vida cada uno</li>`;
+    encuentro.alCambiar = (paso) => {
+      if (paso === 'frente') { relato.textContent = nombre; relato.classList.add('entra'); return; }
+      const listo = paso === 'listo'; escena.hidden = listo; mision.hidden = !listo; cuerpo.toggle('en-escena', !listo); cuerpo.toggle('en-mision', listo); relato.textContent = ''; relato.classList.remove('entra');
+      if (!listo) { $('saltar').focus({ preventScroll: true }); return; }
+      $('titulo').textContent = nombre; texto.textContent = guion.objetivo; document.title = nombre;
+    };
+    $('saltar').addEventListener('click', () => { if (encuentro.estado === 'escena') encuentro.terminar(); });
+    $('repetir').addEventListener('click', () => encuentro.repetir());
+    // La pantalla inicial es de antes de la niebla: se abre de nuevo.
+    $('inicio').addEventListener('click', (e) => { e.stopImmediatePropagation(); irA('./index.html'); }, { capture: true });
+  };
+  // La loma es la toma de entrada: tras un momento baja sola a la cámara de juego, salvo que la persona ya esté haciendo otra cosa.
+  const llegar = () => {
+    if (location.hash === '#niebla') { salirConNiebla(); return; }
+    if (location.hash === '#muelle') { pueblo.salirDeTaberna(); seguir(); return; }
+    lugares.querySelectorAll('button')[1].click(); // la loma va justo después de «Jugar»
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fin = new AbortController(), espera = setTimeout(() => { fin.abort(); jugar.click(); }, 3500);
+    for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { clearTimeout(espera); fin.abort(); }, { signal: fin.signal, capture: true, passive: true });
+  };
+  abrirPortada(pueblo, musica, llegar);
+  if (import.meta.env.DEV) Object.assign(window, { pueblo, musica });
   document.body.classList.add('listo');
 }));

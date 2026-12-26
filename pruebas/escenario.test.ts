@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import datos from '../src/datos/escenarios/junquera.json';
 import { base, gente, libre, MODELADAS, nombreDe, ocupa, piezas } from '../src/reglas/escenario.ts';
-import { altura, enMuelle, NIVEL_AGUA } from '../src/mundo/terreno.ts';
+import { altura, enMuelle, enPlaza, NIVEL_AGUA, piso } from '../src/mundo/terreno.ts';
 import { camino, celdaEn, centro, distancia, vecinas, type Celda } from '../src/reglas/hexagonos.ts';
 
 /** Lo que declara un archivo de modelos: sus piezas y sus animaciones. */
@@ -38,12 +38,21 @@ describe('La Junquera', () => {
     for (const { quien, ruta } of gente) for (let i = 1; i < (ruta?.length ?? 0); i++) for (let t = 0; t <= 1; t += 0.05) {
       const [x, z] = [0, 1].map((k) => ruta![i - 1][k] * (1 - t) + ruta![i][k] * t);
       expect(piezas.filter((p) => ocupa(p, x, z, 0.25)).map((p) => p.tipo), `${quien} en ${x.toFixed(1)}, ${z.toFixed(1)}`).toEqual([]);
-      expect(altura(x, z)).toBeGreaterThan(-0.32);
+      expect(piso(x, z), `${quien} se moja en ${x.toFixed(1)}, ${z.toFixed(1)}`).toBeGreaterThan(-0.32);
+    }
+  });
+  it('los edificios no se enciman ni tapan los caminos', () => {
+    const grandes = piezas.filter((p) => p.largo && MODELADAS.includes(p.tipo));
+    const puntos = (p: (typeof piezas)[number]) => { const a = ((p.giro ?? 0) * Math.PI) / 180, l: [number, number][] = []; for (let u = -0.5; u <= 0.5; u += 0.1) for (let v = -0.5; v <= 0.5; v += 0.1) { const dx = u * p.largo!, dz = v * p.ancho!; l.push([p.x + dx * Math.cos(a) + dz * Math.sin(a), p.z - dx * Math.sin(a) + dz * Math.cos(a)]); } return l; };
+    for (const p of grandes) for (const [x, z] of puntos(p)) expect(grandes.filter((q) => q !== p && ocupa(q, x, z, 0.3)).map(nombreDe), `${nombreDe(p)} en ${x.toFixed(1)}, ${z.toFixed(1)}`).toEqual([]);
+    for (const linea of datos.caminos) for (let i = 1; i < linea.length; i++) for (let t = 0; t <= 1; t += 0.05) {
+      const [x, z] = [0, 1].map((k) => linea[i - 1][k] * (1 - t) + linea[i][k] * t);
+      if (z < 30 && enPlaza(x, z) > 1) expect.soft(piezas.filter((q) => q.tipo !== 'muro' && ocupa(q, x, z, 0.5)).map(nombreDe), `camino en ${x.toFixed(1)}, ${z.toFixed(1)}`).toEqual([]);
     }
   });
   it('empieza al sur del arroyo, en una casilla libre', () => { expect(libre(inicio)).toBe(true); });
   it('todos los lugares del pueblo se alcanzan a pie', () => {
-    for (const [x, z] of [[-2, 3.4], [2, -2.4], [7, -5.6], [12, 4], [23, -0.8], [27, -1.7], [-6, -19], [-7.4, -8.6], [-1, -10.4], [-20, -7], [-34, -8], [-42, -9]]) expect(camino(inicio, cerca(x, z), libre), `${x}, ${z}`).not.toBeNull();
+    for (const [x, z] of [[-2, 3.4], [2, -2.4], [7, -5.6], [12, 4], [23, -0.8], [27, -1.7], [-6, -19], [-7.4, -8.6], [-1, -10.4], [-20, -7], [-34, -8], [-42, -9], [-24, -23.6], [-34, -20], [-7.6, -36], [-9.4, -50], [2, -31], [14, -26.4], [28, -27.4]]) expect(camino(inicio, cerca(x, z), libre), `${x}, ${z}`).not.toBeNull();
   });
   it('la taberna flota al final del muelle sin tocar nada', () => {
     const t = piezas.find((p) => p.tipo === 'taberna')!, a = (t.giro! * Math.PI) / 180;

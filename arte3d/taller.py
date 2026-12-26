@@ -189,6 +189,16 @@ def material_final(nombre, color, orm, normal):
     return m.m
 
 
+def guardar_zonas(ob, nombre):
+    """Anota de qué material es cada parte de la imagen, para que pintar.py sepa qué es tela, cuero o metal."""
+    import numpy as np
+    ob.data.calc_loop_triangles()
+    uv = ob.data.uv_layers['atlas'].data
+    puntos = np.array([[uv[i].uv[:] for i in t.loops] for t in ob.data.loop_triangles], np.float32)
+    puntos[..., 1] = 1 - puntos[..., 1]  # la primera fila de la imagen es la de arriba
+    np.savez_compressed(os.path.join(AQUI, 'texturas', f'zonas_{nombre}.npz'), uv=puntos, zona=np.array([t.material_index for t in ob.data.loop_triangles], np.uint8), nombres=np.array([m.name.split('.')[0] for m in ob.data.materials]))
+
+
 def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=()):
     """Arma el personaje completo y lo guarda en public/heroes. Las piezas con material «luz» no se hornean: brillan solas."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -213,6 +223,7 @@ def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, 
     for o in brillan:
         o.hide_render = True
     imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre)
+    guardar_zonas(ob, nombre)
     ob.data.materials.clear()
     ob.data.materials.append(material_final(nombre, *imagenes))
     ob.data.uv_layers.remove(ob.data.uv_layers['loc'])

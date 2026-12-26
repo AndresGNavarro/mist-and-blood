@@ -1,27 +1,28 @@
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { base, MODELADAS, nombreDe, type Pieza } from '../reglas/escenario.ts';
+import { base, MODELADAS, nombreDe, SOBRE_AGUA, type Pieza } from '../reglas/escenario.ts';
 import { mezcla, sembrar, suave } from './ruido.ts';
 import type { Material } from './taller.ts';
 import { altura } from './terreno.ts';
 import { red, superficie } from './texturas.ts';
+import { conHueco } from './tinta.ts';
 
 /** Datos que el pueblo necesita después de construir: humo, luces, la campana y el agua. */
-export type Salidas = { humo: THREE.Vector3[]; velas: THREE.Vector3[]; campana: THREE.Vector3; giroCampana: number; rueda: THREE.Vector3; caida: THREE.Vector3; fuego: THREE.Vector3[]; vapor: THREE.Vector3[]; puertas: THREE.Vector3[]; reflejos: THREE.Vector3[] };
+export type Salidas = { humo: THREE.Vector3[]; velas: THREE.Vector3[]; campana: THREE.Vector3; giroCampana: number; rueda: THREE.Vector3; caida: THREE.Vector3; fuego: THREE.Vector3[]; vapor: THREE.Vector3[]; puertas: THREE.Vector3[]; faroles: THREE.Vector3[]; reflejos: THREE.Vector3[] };
 type Puntos = Partial<Record<'humo' | 'vela' | 'altar' | 'campana' | 'rueda' | 'caida' | 'fuego' | 'vapor' | 'farol' | 'puerta' | 'reflejo', [number, number, number][]>>;
 type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
 
 const CARPETA = `${import.meta.env.BASE_URL}pueblo/`;
 const FOTOS = ['paja', 'piedra', 'yeso', 'madera', 'roca', 'corteza', 'lona'] as const, SUELOS = ['lodo', 'pasto', 'empedrado'];
 
-/** Lo que hacen `npm run edificios` y `npm run arboles`: el modelo de cada cosa y las texturas de sus materiales. */
+/** Lo que hacen `npm run edificios`, `npm run arboles` y `npm run pintar`: el modelo de cada cosa y las texturas de sus materiales. */
 export type Obra = { modelo: THREE.Group; fotos: Map<string, THREE.Texture> };
 
 export async function cargarObra(): Promise<Obra> {
   const imagenes = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), draco = new DRACOLoader(), fotos = new Map<string, THREE.Texture>();
-  const foto = async (nombre: string, color = false) => {
-    const t = new THREE.Texture(await imagenes.loadAsync(`${CARPETA}${nombre}.webp`)); // se descomprime fuera del hilo principal
+  const foto = async (nombre: string, color = false, de = CARPETA) => {
+    const t = new THREE.Texture(await imagenes.loadAsync(`${de}${nombre}.webp`)); // se descomprime fuera del hilo principal
     t.flipY = false; t.needsUpdate = true;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
     if (color) t.colorSpace = THREE.SRGBColorSpace;
@@ -30,7 +31,7 @@ export async function cargarObra(): Promise<Obra> {
   const modelo = (n: string) => new GLTFLoader().setDRACOLoader(draco).loadAsync(`${CARPETA}${n}.glb`);
   const [gltf, arboles] = await Promise.all([
     modelo('edificios'), modelo('arboles'),
-    ...FOTOS.flatMap((n) => [foto(n, true), foto(`${n}_relieve`), foto(`${n}_brillo`)]), ...SUELOS.flatMap((n) => [foto(n, true), foto(`${n}_relieve`), foto(`${n}_altura`)]), foto('fleco', true), foto('ventana', true), foto('sombras'),
+    ...[...FOTOS, ...SUELOS].flatMap((n) => [foto(n, true, `${CARPETA}tinta/`), foto(`${n}_relieve`, false, `${CARPETA}tinta/`)]), ...FOTOS.map((n) => foto(`${n}_brillo`)), ...SUELOS.map((n) => foto(`${n}_altura`)), foto('fleco', true), foto('ventana', true), foto('sombras'),
   ]);
   const s = fotos.get('sombras')!; s.format = THREE.RedFormat; s.wrapS = s.wrapT = THREE.ClampToEdgeWrapping; // un solo canal: ocupa la cuarta parte
   draco.dispose(); gltf.scene.add(arboles.scene);
@@ -54,9 +55,9 @@ function intemperie(musgo: number, ruido3: THREE.Data3DTexture, trepa = 0) {
       float nube(vec3 p){ return texture(uNubes, p / 32.).r; }`)
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
         float grande = nube(vLugar * .75 + 7.), claro = dot(diffuseColor.rgb, vec3(.3, .6, .1));
-        diffuseColor.rgb *= mix(.80, 1.16, grande);
-        float verde = ${musgo.toFixed(2)} * smoothstep(${(0.12 - trepa).toFixed(2)}, ${(0.8 - trepa).toFixed(2)}, normalize(vCielo).y) * smoothstep(.50, .70, nube(vLugar * 1.1) * .55 + nube(vLugar * 4.7) * .28 + nube(vLugar * 17.) * .17);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.030, .040, .012), vec3(.115, .130, .045), smoothstep(.02, .30, claro)), verde);`)
+        diffuseColor.rgb *= mix(vec3(.74, .80, .96), vec3(1.10, 1.07, 1.), smoothstep(.46, .54, grande));
+        float verde = ${musgo.toFixed(2)} * smoothstep(${(0.12 - trepa).toFixed(2)}, ${(0.8 - trepa).toFixed(2)}, normalize(vCielo).y) * smoothstep(.56, .60, nube(vLugar * 1.1) * .55 + nube(vLugar * 4.7) * .28 + nube(vLugar * 17.) * .17);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.016, .070, .066), vec3(.070, .200, .150), smoothstep(.10, .16, claro)), verde);`)
       .replace('#include <aomap_fragment>', /* glsl */ `#include <aomap_fragment>
         #ifdef USE_AOMAP
           reflectedLight.directDiffuse *= mix(1., ambientOcclusion, .55); reflectedLight.directSpecular *= ambientOcclusion;
@@ -64,12 +65,14 @@ function intemperie(musgo: number, ruido3: THREE.Data3DTexture, trepa = 0) {
   };
 }
 
-/** Materiales de todo el pueblo. Los edificios y los objetos sueltos usan los mismos. */
-export function materiales({ fotos }: Obra, tiempo: { value: number }): Record<Material, THREE.MeshStandardMaterial> {
+/** Materiales de todo el pueblo. Los edificios y los objetos sueltos usan los mismos. Lo `techado` no cría musgo. */
+export function materiales({ fotos }: Obra, tiempo: { value: number }, techado = false): Record<Material, THREE.MeshStandardMaterial> {
   const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, ...o });
   const sombras = fotos.get('sombras')!, ruido3 = nubes(); sombras.channel = 1;
   const de = (n: (typeof FOTOS)[number], relieve: number, musgo: number, o: THREE.MeshStandardMaterialParameters = {}, trepa = 0) => {
-    const m = std({ map: fotos.get(n), normalMap: fotos.get(`${n}_relieve`), normalScale: new THREE.Vector2(relieve, relieve), roughnessMap: fotos.get(`${n}_brillo`), roughness: 1, aoMap: sombras, ...o });
+    if (techado) musgo = 0;
+    const foto = (c: string) => fotos.get(c) ?? null; // cada escenario carga solo lo que usa
+    const m = std({ map: foto(n), normalMap: foto(`${n}_relieve`), normalScale: new THREE.Vector2(relieve, relieve), roughnessMap: foto(`${n}_brillo`), roughness: 1, aoMap: sombras, ...o });
     m.onBeforeCompile = intemperie(musgo, ruido3, trepa); m.customProgramCacheKey = () => `intemperie${musgo}_${trepa}`;
     return m;
   };
@@ -79,18 +82,20 @@ export function materiales({ fotos }: Obra, tiempo: { value: number }): Record<M
     s.vertexShader = `uniform float uTiempo;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz += vec2(sin(uTiempo * 1.1 + position.x * .8 + position.z), cos(uTiempo * .8 + position.z)) * vec2(.16, .07) * uv.y * uv.y;')}`;
   };
   const liso = (o: THREE.MeshStandardMaterialParameters) => std({ aoMap: sombras, ...o });
-  return {
+  const todos: Record<Material, THREE.MeshStandardMaterial> = {
     yeso: de('yeso', 1, 0), madera: de('madera', 1, 0.35), paja: de('paja', 1.1, 0.8, { side: THREE.DoubleSide }), piedra: de('piedra', 1.1, 0.9), roca: de('roca', 1, 0.8), corteza: de('corteza', 1.6, 0.9, { aoMap: null }, 0.6),
-    fleco: std({ map: fotos.get('fleco'), alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), ventana: std({ color: '#000000', emissive: '#ffffff', emissiveMap: fotos.get('ventana'), emissiveIntensity: 1.5, roughness: 0.4 }),
+    fleco: std({ map: fotos.get('fleco') ?? null, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), ventana: std({ color: '#000000', emissive: '#ffffff', emissiveMap: fotos.get('ventana'), emissiveIntensity: 1.5, roughness: 0.4 }),
     lona: de('lona', 1, 0, { side: THREE.DoubleSide }), barro: liso({ roughness: 0.62, side: THREE.DoubleSide }), brasa: std({ color: '#160703', emissive: '#ff5a18', emissiveIntensity: 1.7 }),
     hierro: liso({ color: '#2b2d30', metalness: 0.6, roughness: 0.55 }), junco: liso({ ...junco, bumpScale: 2 }), oscuro: std({ color: '#0a0908' }), hoja: std({ side: THREE.DoubleSide, roughness: 0.7 }), cera: liso({ color: '#cdbb93', emissive: '#ff9a3c', emissiveIntensity: 0.12, roughness: 0.6 }),
     rojo: std({ color: '#b3201f' }), red: std({ map: red(), alphaToCoverage: true, side: THREE.DoubleSide }), ramitas,
   };
+  Object.values(todos).forEach(conHueco); // cualquiera puede quedar entre la cámara y el grupo
+  return todos;
 }
 
 /** Pone cada edificio en su lugar del mapa y junta todo por material: pocas llamadas, y lo que queda fuera de la vista no se dibuja. */
 export function levantar({ modelo }: Obra, piezas: Pieza[], mats: Record<Material, THREE.MeshStandardMaterial>): { fijos: THREE.Mesh[]; rueda: THREE.Mesh[]; salidas: Salidas } {
-  const s: Salidas = { humo: [], velas: [], campana: new THREE.Vector3(), giroCampana: 0, rueda: new THREE.Vector3(), caida: new THREE.Vector3(), fuego: [], vapor: [], puertas: [], reflejos: [] };
+  const s: Salidas = { humo: [], velas: [], campana: new THREE.Vector3(), giroCampana: 0, rueda: new THREE.Vector3(), caida: new THREE.Vector3(), fuego: [], vapor: [], puertas: [], faroles: [], reflejos: [] };
   const lotes = new Map<Material, THREE.BufferGeometry[]>(), deRueda = new Map<Material, THREE.BufferGeometry[]>();
   const reunir = (nombre: string, m: THREE.Matrix4, suelo: number | null, en: Map<Material, THREE.BufferGeometry[]>): Puntos => {
     const raiz = modelo.getObjectByName(nombre);
@@ -105,9 +110,9 @@ export function levantar({ modelo }: Obra, piezas: Pieza[], mats: Record<Materia
   };
   for (const p of piezas) if (MODELADAS.includes(p.tipo)) {
     const y = base(p), giro = ((p.giro ?? 0) * Math.PI) / 180, m = new THREE.Matrix4().makeRotationY(giro).setPosition(p.x, y, p.z);
-    const puntos = reunir(nombreDe(p), m, p.tipo === 'taberna' ? null : y, lotes), // al agua no le salpica lodo
+    const puntos = reunir(nombreDe(p), m, SOBRE_AGUA.includes(p.tipo) ? null : y, lotes), // al agua no le salpica lodo
        en = (n: keyof Puntos) => (puntos[n] ?? []).map((v) => new THREE.Vector3(...v).applyMatrix4(m));
-    s.humo.push(...en('humo')); s.velas.push(...en('vela')); s.velas.unshift(...en('altar')); s.fuego.push(...en('fuego')); s.vapor.push(...en('vapor')); s.puertas.push(...en('puerta')); s.reflejos.push(...en('reflejo'));
+    s.humo.push(...en('humo')); s.velas.push(...en('vela')); s.velas.unshift(...en('altar')); s.fuego.push(...en('fuego')); s.vapor.push(...en('vapor')); s.puertas.push(...en('puerta')); s.faroles.push(...en('farol')); s.reflejos.push(...en('reflejo'));
     if (puntos.campana) { s.campana = en('campana')[0]; s.giroCampana = giro; }
     if (puntos.rueda) { s.rueda = en('rueda')[0]; s.caida = en('caida')[0]; }
   }

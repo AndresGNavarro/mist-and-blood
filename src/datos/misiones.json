@@ -10,6 +10,10 @@
     ".....#.....",
     "...#....T.."
   ],
+  "bandidos": {
+    "nombre": "Los bandidos", "objetivo": "jefe", "enemigos": [["jefe", 8, 4], ["bandido", 6, 2], ["bandido", 6, 6], ["bandido", 5, 4]],
+    "conTres": [["bandido", 7, 1]], "conCuatro": [["bandido", 7, 7], ["bandido", 7, 3]], "refuerzos": null
+  },
   "practica": { "nombre": "Los Ecos", "objetivo": "vencer", "enemigos": [["eco", 6, 2], ["eco", 6, 6], ["eco", 8, 3]], "refuerzos": null },
   "altar": { "nombre": "El altar", "objetivo": "altar", "enemigos": [["guardian", 8, 4, "elite"], ["eco", 6, 2], ["eco", 6, 6]], "refuerzos": { "cada": 1, "tope": 4 } }
 }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Plato de Más · Mist &amp; Blood</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/src/taberna.css">
+</head>
+<body>
+  <canvas id="taberna" tabindex="0" role="application" aria-label="El interior de la taberna en 3D. Con las flechas izquierda y derecha recorres a la gente para leer lo que dice o piensa."></canvas>
+  <main>
+    <header>
+      <h1 id="nombre"></h1>
+      <p id="texto" class="texto"></p>
+      <p id="guia" class="guia">Pon el puntero sobre la gente para saber qué dice o qué piensa. Elige un personaje y haz clic en el piso para que se levante y camine.</p>
+      <button id="historia" type="button" class="principal">Empezar la historia</button>
+    </header>
+    <footer>
+      <nav id="heroes" aria-label="Personajes"></nav>
+      <div id="opciones" class="opciones">
+        <button id="cuarto" type="button">Ver todo el cuarto</button>
+        <button id="hexagonos" type="button" aria-pressed="false">Ver hexágonos</button>
+        <button id="salir" type="button">Salir al muelle</button>
+        <a href="./index.html">Inicio</a>
+      </div>
+    </footer>
+  </main>
+  <section id="escena" class="escena" aria-label="Escena de apertura" hidden>
+    <p id="relato" class="relato" role="status"></p>
+    <div class="mandos">
+      <button id="saltar" type="button">Saltar la escena</button>
+      <button id="seguir" type="button" class="principal">Seguir</button>
+    </div>
+  </section>
+  <div id="frases" class="frases"></div>
+  <p id="cargando" class="cargando" role="status">Abriendo la taberna…</p>
+  <script type="module" src="/src/taberna.ts"></script>
+</body>
+</html>

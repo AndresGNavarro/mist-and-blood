@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const FUNDIDO = 0.25; // segundos para pasar de una animación a otra
 const GIRO = 7; // qué tan rápido voltea
+
+/** Cuánto crece cada hueso respecto a como se modeló, para que se lea de lejos. */
+export type Proporcion = Record<string, number>;
 
 const TODOS = ['reposo', 'caminar', 'golpe']; // las que trae cualquier personaje
 
@@ -10,6 +14,7 @@ const TODOS = ['reposo', 'caminar', 'golpe']; // las que trae cualquier personaj
 export class Heroe {
   private mezclador: THREE.AnimationMixer;
   private acciones: Map<string, THREE.AnimationAction>;
+  private anclas = new Map<string, { hueso: THREE.Bone; inversa: THREE.Matrix4 }>();
   private actual = 'reposo';
   private luego = 'reposo'; // lo que sigue al terminar una habilidad
   private rumbo = 0;
@@ -26,6 +31,10 @@ export class Heroe {
     modelo.traverse((o) => {
       if (typeof o.userData.zancada === 'number') this.zancada = o.userData.zancada;
       if (!(o instanceof THREE.Mesh)) return;
+      if (o instanceof THREE.SkinnedMesh) {
+        const esqueleto: THREE.Skeleton = o.skeleton;
+        esqueleto.bones.forEach((hueso, i) => this.anclas.set(hueso.name, { hueso, inversa: esqueleto.boneInverses[i] }));
+      }
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false; // las armas y las capas salen de la caja de reposo
       const m = o.material as THREE.MeshStandardMaterial;
@@ -34,10 +43,19 @@ export class Heroe {
     });
   }
 
-  static async cargar(archivo: string): Promise<Heroe> {
+  static async cargar(archivo: string, proporcion: Proporcion = {}): Promise<Heroe> {
     const { scene, animations } = await new GLTFLoader().loadAsync(archivo);
+    for (const [hueso, k] of Object.entries(proporcion)) {
+      const o = scene.getObjectByName(hueso);
+      if (!o) throw new Error(`Al modelo le falta el hueso «${hueso}»`);
+      o.scale.multiplyScalar(k);
+      for (const c of animations) for (const t of c.tracks) if (t.name === `${hueso}.scale`) t.values = t.values.map((v) => v * k); // las animaciones traen su propia escala
+    }
     return new Heroe(scene, animations);
   }
+
+  /** Otro igual, que se mueve por su cuenta y comparte forma y textura. */
+  copia(): Heroe { return new Heroe(clone(this.modelo), [...this.acciones.values()].map((a) => a.getClip())); }
 
   /** Está quieto salvo por la respiración y el viento. */
   get enReposo(): boolean { return this.actual === 'reposo'; }
@@ -55,19 +73,38 @@ export class Heroe {
     accion.setLoop(luego === nombre ? THREE.LoopRepeat : THREE.LoopOnce, Infinity).clampWhenFinished = true;
     this.luego = luego; this.pasar(nombre, 0.14);
   }
+  /** Aprende un movimiento que viene en otro archivo, hecho para su mismo esqueleto. Si trae varios, toma el que se llama igual. */
+  async aprender(nombre: string, archivo: string): Promise<void> {
+    const { animations } = await new GLTFLoader().loadAsync(archivo), clip = animations.find((c) => c.name === nombre) ?? animations[0];
+    const escala = (t: THREE.KeyframeTrack) => t.name.endsWith('.scale'), reposo = this.acciones.get('reposo')!.getClip();
+    clip.tracks = [...clip.tracks.filter((t) => !escala(t)), ...reposo.tracks.filter(escala)]; // el tamaño de cada parte, y lo que va oculto, es como en reposo
+    this.acciones.set(nombre, this.mezclador.clipAction(clip));
+  }
   reposar(directo = false): void {
     if (directo) { this.mezclador.stopAllAction(); this.actual = 'reposo'; this.acciones.get('reposo')!.reset().play(); } else this.pasar('reposo', 0.35);
   }
   /** Dónde está ahora un punto del modelo que se mueve con ese hueso. `p` es su lugar con los brazos en reposo de modelado. */
   punto(hueso: string, p: THREE.Vector3): THREE.Vector3 {
-    let lugar = p.clone();
-    this.modelo.updateWorldMatrix(true, true);
-    this.modelo.traverse((o) => {
-      if (!(o instanceof THREE.SkinnedMesh)) return;
-      const i = o.skeleton.bones.findIndex((b) => b.name === hueso);
-      if (i >= 0) lugar = p.clone().applyMatrix4(o.skeleton.boneInverses[i]).applyMatrix4(o.skeleton.bones[i].matrixWorld);
-    });
-    return lugar;
+    const ancla = this.anclas.get(hueso);
+    if (!ancla) return p.clone();
+    // Solo hace falta recorrer la rama de esta mano, aun cuando la sigan muchas partículas.
+    ancla.hueso.updateWorldMatrix(true, false);
+    return p.clone().applyMatrix4(ancla.inversa).applyMatrix4(ancla.hueso.matrixWorld);
+  }
+
+  /** Dónde está ahora ese hueso. */
+  lugar(hueso: string, en = new THREE.Vector3()): THREE.Vector3 { return this.anclas.get(hueso)!.hueso.getWorldPosition(en); }
+
+  dura(animacion: string): number { return this.acciones.get(animacion)!.getClip().duration; }
+  /** En qué segundo de esa animación va, o -1 si está haciendo otra cosa. */
+  va(animacion: string): number { return this.actual === animacion ? this.acciones.get(animacion)!.time : -1; }
+  /** Por dónde pasan esos puntos a lo largo de una animación, vistos desde el propio personaje. */
+  recorrer(animacion: string, pasos: number, puntos: [string, THREE.Vector3][]): THREE.Vector3[][] {
+    const m = new THREE.AnimationMixer(this.modelo), clip = this.acciones.get(animacion)!.getClip(), lista: THREE.Vector3[][] = [];
+    this.mezclador.stopAllAction(); m.clipAction(clip).play();
+    for (let i = 0; i < pasos; i++) { m.setTime((i / pasos) * clip.duration); lista.push(puntos.map(([h, p]) => this.modelo.worldToLocal(this.punto(h, p)))); }
+    m.stopAllAction(); m.uncacheRoot(this.modelo); this.reposar(true); this.mezclador.update(0);
+    return lista;
   }
 
   /** Velocidad en metros por segundo; 0 es quedarse quieto. */

@@ -16,5 +16,26 @@
       { "nombre": "Losa", "iniciativa": 82, "mover": 2, "golpe": 4, "alcance": 1 },
       { "nombre": "Piedra viva", "iniciativa": 14, "mover": 1, "golpe": 2, "alcance": 3, "escudo": 2 }
     ]
+  },
+  "bandido": {
+    "nombre": "Bandido", "vida": 5,
+    "acciones": [
+      { "nombre": "Tajo", "iniciativa": 36, "mover": 3, "golpe": 2, "alcance": 1 },
+      { "nombre": "Tajo", "iniciativa": 56, "mover": 3, "golpe": 2, "alcance": 1 },
+      { "nombre": "Cuerda con gancho", "iniciativa": 46, "mover": 1, "golpe": 1, "alcance": 3, "atrae": 2 },
+      { "nombre": "Cuerda con gancho", "iniciativa": 66, "mover": 2, "golpe": 1, "alcance": 3, "atrae": 2 },
+      { "nombre": "A traición", "iniciativa": 68, "mover": 4, "golpe": 1, "alcance": 1, "solo": 2, "especial": true }
+    ]
+  },
+  "jefe": {
+    "nombre": "Jefe", "vidaPorHeroe": 9,
+    "acciones": [
+      { "nombre": "Tajo ancho", "iniciativa": 62, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },
+      { "nombre": "Tajo ancho", "iniciativa": 78, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },
+      { "nombre": "Empellón", "iniciativa": 27, "mover": 3, "golpe": 2, "alcance": 1, "empuja": 2 },
+      { "nombre": "Empellón", "iniciativa": 49, "mover": 3, "golpe": 2, "alcance": 1, "empuja": 2 },
+      { "nombre": "Con la soga", "iniciativa": 74, "mover": 2, "golpe": 1, "alcance": 3, "ata": true, "especial": true },
+      { "nombre": "Llamar a la banda", "iniciativa": 85, "mover": 0, "golpe": 0, "alcance": 0, "llama": { "mover": 2, "golpe": 1 }, "especial": true }
+    ]
   }
 }

@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+import { avivar, brillo, lucir, PALIDO, RUIDO, type Acero } from './animo.ts';
+import type { Lampara } from './luces.ts';
+import { lumbre } from './suelo.ts';
+import { altura, NIVEL_AGUA } from './terreno.ts';
+
+const LEJOS = new THREE.Color().setRGB(0.036, 0.132, 0.152), ESPESA = 0.021; // el color en que se pierde lo lejano, y qué tan pronto
+const ZONA = { x: [-60, 36], z: [-52, 46], paso: 1.5 }, ALTOS = [0.12, 0.40, 0.72]; // dónde se arrastra, y a qué altura va cada capa
+const FUEGO = '#ff6a2a';
+
+type Cosas = {
+  escena: THREE.Scene; sol: THREE.DirectionalLight; foco: THREE.SpotLight; lamparas: Lampara[]; ventana: THREE.MeshStandardMaterial;
+  /** Lo que ya no está cuando entra la niebla: la campana y la gente, que se refugió en la taberna. */
+  ausentes: THREE.Object3D[]; reloj: THREE.IUniform<number>; cuantos: number;
+};
+
+/** El pueblo después de que rompen la campana: sin velas y cubierto de niebla, que se abre alrededor del acero de cada héroe. */
+export class Niebla {
+  readonly grupo = new THREE.Group();
+  readonly aceros: Acero[];
+  puesta = false;
+  private lugares: { value: THREE.Vector4[] };
+  private halos: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[];
+
+  constructor(private c: Cosas) {
+    this.aceros = Array.from({ length: c.cuantos }, () => ({ en: new THREE.Vector3(), k: 0, meta: 1 }));
+    this.lugares = { value: this.aceros.map(() => new THREE.Vector4()) };
+    this.halos = this.aceros.map(() => brillo(c.reloj)); this.grupo.add(this.manto(), ...this.halos); this.grupo.visible = false;
+  }
+
+  /** Cubre el pueblo. No se quita: al volver a la pantalla inicial, la página se abre de nuevo. */
+  poner(): void {
+    if (this.puesta) return;
+    this.puesta = this.grupo.visible = true;
+    const { escena, sol, foco, lamparas, ventana, ausentes } = this.c;
+    escena.fog = new THREE.FogExp2(LEJOS.getHex(), ESPESA); escena.background = LEJOS; escena.environmentIntensity = 0.2;
+    sol.intensity = 1.25; sol.color.set('#8fd6de'); foco.intensity *= 0.6; ventana.emissiveIntensity = 0.03; lumbre.value = 0;
+    for (const o of ausentes) o.visible = false;
+    for (const l of lamparas) l.fuerza *= l.color === FUEGO ? 0.6 : l.tiembla ? 0 : 0.7; // el aire frío apagó las velas; las fogatas solo se encogen
+    for (const a of this.aceros) { a.k = 1; lamparas.push({ en: a.en, color: PALIDO, alcance: 5.6, fuerza: 15, cambia: true }); }
+  }
+
+  actualizar(dt: number, camara: THREE.Camera): void {
+    if (!this.puesta) return;
+    this.aceros.forEach((a, i) => { avivar(a, dt); this.lugares.value[i].set(a.en.x, a.en.y, a.en.z, a.k); lucir(this.halos[i], a, camara, this.c.reloj.value, i); });
+  }
+
+  /** Tres capas de jirones que siguen el relieve. Lejos de los héroes se cierran. */
+  private manto(): THREE.InstancedMesh {
+    const { x: [x0, x1], z: [z0, z1], paso } = ZONA, n = Math.round((x1 - x0) / paso), m = Math.round((z1 - z0) / paso);
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, m).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) p.setY(i, Math.max(altura(p.getX(i), p.getZ(i)), NIVEL_AGUA));
+    const tela = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { uT: this.c.reloj, uAceros: this.lugares },
+      vertexShader: 'varying vec3 vP; varying float vCapa; void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vCapa = float(gl_InstanceID); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }',
+      fragmentShader: /* glsl */ `varying vec3 vP; varying float vCapa; uniform float uT; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO}
+        void main(){
+          vec2 p = vP.xz, v = vec2(p.x * .94 - p.y * .34, (p.x * .34 + p.y * .94) * 2.1); // jirones a lo largo del viento
+          float n = r(v * .20 + vec2(-uT * .10, uT * .03) + vCapa * 3.7) * .56 + r(v * .58 + vec2(-uT * .20, 0.) + vCapa * 7.) * .30 + r(v * 1.8 - vec2(uT * .34, 0.)) * .14, libre = 0., cerca = 99.;
+          for (int i = 0; i < ${this.c.cuantos}; i++) { float d = distance(p, uAceros[i].xz); cerca = min(cerca, d); libre = max(libre, uAceros[i].w * smoothstep(3.9, 1.7, d + (n - .5) * 2.)); }
+          float lejos = smoothstep(6., 19., cerca), d = n + .34 * lejos - .07 * vCapa - libre * .8 - .43; if (d < 0.) discard;
+          float tono = floor(min(d, .34) * 9.) / 3.;
+          gl_FragColor = vec4(mix(vec3(.040, .150, .175), vec3(.105, .290, .305), tono), smoothstep(0., .07, d) * mix(.22, .50, tono) * (1. + .45 * lejos));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        }`,
+    });
+    const malla = new THREE.InstancedMesh(g, tela, ALTOS.length); ALTOS.forEach((y, i) => malla.setMatrixAt(i, new THREE.Matrix4().makeTranslation(0, y, 0)));
+    malla.frustumCulled = false; malla.renderOrder = 2; return malla;
+  }
+}

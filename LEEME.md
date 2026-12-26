@@ -1,9 +1,15 @@
-# Lengua arcana
+# Mist & Blood
 
-- **Fase 0, prueba de voz:** tres hechizos que se recitan en voz alta, con puntaje de pronunciación y d20.
+- **Pantalla inicial:** http://localhost:5173, con el pueblo en vivo detrás, el menú y la música.
+- **Fase 0, prueba de voz:** http://localhost:5173/voz.html, tres hechizos que se recitan en voz alta, con puntaje de pronunciación y d20.
 - **Fase 1, prueba en papel:** `impresion/prueba-en-papel.pdf`, con reglas, mapa, cartas y fichas. Imprimir en tamaño carta, al 100%.
-- **La Junquera:** el primer pueblo en 3D, en http://localhost:5173/junquera.html.
-- **Habilidades del Baluarte:** las 16 mitades de sus cartas animadas, en http://localhost:5173/habilidades.html.
+- **El Plato de Más:** la taberna por dentro, donde empieza la aventura. Se entra con «Jugar», o directo en http://localhost:5173/taberna.html. Con «Empezar la historia» se ve la escena de apertura, que dura lo que tardes en leerla y se puede saltar. Con «Salir al muelle» se pasa al pueblo.
+- **La Junquera:** el primer pueblo en 3D. Se llega al salir de la taberna, o directo en http://localhost:5173/#junquera. Con clic en la barcaza se vuelve a la taberna.
+- **Los bandidos:** después de la escena de la taberna, sal al muelle: el pueblo está cubierto de niebla y sin gente. Camina hasta la plazoleta y la banda les sale al paso; al final todos quedan en sus casillas, listos para la primera misión. Para verlo directo: http://localhost:5173/index.html#niebla. El combate todavía no se juega en el navegador.
+- En el [patio de habilidades](http://localhost:5173/habilidades.html) puedes probar las dos mitades de cada carta de los cuatro héroes, 64 acciones en total. Usa **Ver hechizos** para recorrer los 14 conjuros desde el héroe elegido. Durante la muestra puedes cambiar la voz, activar la cámara lenta o elegir una carta para detener el recorrido. [Iniciar con voz potente](http://localhost:5173/habilidades.html?muestra=potente#cronista).
+- [Probar Effekseer con voz potente](http://localhost:5173/habilidades.html?muestra=piloto#cronista) reproduce Dardo de fuego, Remolino y Traer de vuelta. En **Prueba de efectos**, elige una carta o usa **Ver los 3**. Cambia entre **Original** y **Effekseer** para repetir el hechizo con la misma cámara y voz. Si el motor no carga, el patio conserva los efectos originales.
+- En ese mismo patio están los enemigos de la primera misión: el [bandido](http://localhost:5173/habilidades.html#bandido) y su [jefe](http://localhost:5173/habilidades.html#jefe), que usan sus siete habilidades contra los héroes. Su ficha está en `output/Bandidos_mision_1.md`.
+- Los mazos de la **Ballestera** y la **Velada** ya tienen sus efectos por carta en el patio. Falta incorporarlos a la prueba en papel. Los detalles están en `output/Mazos_Ballestera_y_Velada.md`.
 
 | Comando | Qué hace |
 | --- | --- |
@@ -12,11 +18,19 @@
 | `npm run dev` | Abre el juego en http://localhost:5173 |
 | `npm test` | Comprueba las reglas, el dado y el puntaje |
 | `npm run imprimir` | Vuelve a crear el PDF con los datos actuales (usa Chrome o Edge) |
-| `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular practica 1000` cambia misión y cantidad |
-| `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos. Nombres: `baluarte`, `ballestera`, `cronista` y `velada` |
-| `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna y el mercado con Blender, en unos 20 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
+| `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular bandidos 1000` cambia misión y cantidad (`bandidos`, `practica` o `altar`), y `npm run simular altar 300 baluarte,velada`, la pareja |
+| `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos. Nombres: `baluarte`, `ballestera`, `cronista` y `velada`. Para los enemigos, `npm run heroe -- bandidos bandido` y `npm run heroe -- bandidos jefe`; después corre `npm run pintar -- bandido jefe` |
+| `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna, el mercado y los barrios nuevos con Blender, en unos 30 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
 | `npm run arboles` | Vuelve a crear el sauce y los demás árboles con Blender, en unos 10 segundos |
 | `npm run gente` | Vuelve a crear a los habitantes del pueblo con Blender, en unos 35 segundos |
+| `npm run interior` | Vuelve a crear el interior de la taberna con Blender, en unos 20 segundos. `npm run interior -- borrador` lo hace más rápido, con sombras menos finas |
+| `npm run parroquianos` | Vuelve a crear a la gente de la taberna y lo que hace, en unos 40 segundos |
+| `npm run sentados` | Vuelve a crear la postura sentada de los cuatro héroes, en unos 5 segundos. Córrelo si cambias el esqueleto de un héroe |
+| `npm run apertura` | Vuelve a crear los gestos de la escena de apertura, en unos 10 segundos. Córrelo si cambias el esqueleto de un héroe o a la gente de la taberna |
+| `npm run sonidos` | Vuelve a crear por código los sonidos de las escenas: el mazo, la campana que se rompe, la ventana, el aire, el acero, los toquidos, el asta y el silbido del jefe |
+| `npm run pintar` | Vuelve a pintar las texturas de tinta del pueblo y las de los personajes, en alrededor de un minuto. `npm run pintar -- piedra baluarte` hace solo esas. Córrelo después de cambiar las texturas de los edificios o de volver a crear a un héroe |
+| `npm run cancion -- portada musica/suno/portada.mp3` | Prepara una canción de Suno para el juego: la recorta para que se repita sin corte e iguala su volumen. También con `pueblo` y `patio` |
+| `npm run musica` | Vuelve a componer por código las piezas que todavía no tienen canción de Suno |
 | `npm run medir` | Califica las grabaciones de `pruebas/audio` |
 
 ## Dónde cambiar cada cosa
@@ -25,19 +39,43 @@
 - `src/datos/palabras.json`: palabras, sílabas y sonidos.
 - `src/datos/hechizos.json`: hechizos disponibles.
 - `src/datos/cartas.json`: las 8 cartas de cada héroe. Cambiar nombres o números basta ahí; una acción nueva también necesita su texto en `src/reglas/acciones.ts` y su regla en `pruebas/simular.ts`.
-- `src/datos/enemigos.json` y `src/datos/misiones.json`: vida y acciones de los enemigos, mapa y refuerzos. `vidaElite` es la vida del enemigo cuando la misión lo marca como `elite`.
-- `src/datos/escenarios/junquera.json`: casas, caminos, plazoleta, puestos, habitantes, gallinas, arroyo, vistas y textos de La Junquera. Cada habitante dice quién es (`quien`), qué hace (`hace`) y dónde está; con `ruta` va y viene por esos puntos. `npm test` avisa si algún lugar queda sin paso. Mover o girar un edificio se ve al recargar; si cambias su tamaño o agregas uno, corre `npm run edificios`. Si agregas o cambias un árbol, o mueves un edificio que tenga uno al lado, corre `npm run arboles`: las ramas esquivan los techos.
-- `src/datos/simbolos.json`: el símbolo de cada héroe. De ahí lo toman las cartas, las pantallas y la ropa de los modelos; si lo cambias, corre `npm run imprimir` y `npm run heroe` con cada personaje. Nara e Ilyas ya tienen el suyo guardado, sin usar.
+- `src/datos/enemigos.json` y `src/datos/misiones.json`: vida y acciones de los enemigos, mapa y refuerzos. `vidaElite` es la vida del enemigo cuando la misión lo marca como `elite`, y `vidaPorHeroe`, la de un jefe según cuántos héroes jueguen. `src/reglas/enemigos.ts` escribe el texto de cada acción y dice qué animación le toca.
+- `src/datos/escenarios/junquera.json`: casas, caminos, plazoleta, puestos, huertas, habitantes, gallinas, arroyo, vistas y textos de La Junquera. `pasarelas` son los muelles que se pueden pisar y `guirnalda`, una cuerda de farolitos entre dos puntos. Cada habitante dice quién es (`quien`), qué hace (`hace`) y dónde está; con `ruta` va y viene por esos puntos. `npm test` avisa si algún lugar queda sin paso. Mover o girar un edificio se ve al recargar; si cambias su tamaño o agregas uno, corre `npm run edificios`. Si agregas o cambias un árbol, o mueves un edificio que tenga uno al lado, corre `npm run arboles`: las ramas esquivan los techos.
+- `src/datos/escenarios/taberna.json`: el cuarto, los muebles, dónde se sienta cada héroe, la gente, el gato y las luces de la taberna. Si mueves un mueble, un asiento o a alguien sentado, corre `npm run interior`; los demás cambios se ven al recargar.
+- `src/datos/escenas/apertura.json`: la escena que arranca la historia, momento por momento. `texto` es lo que se lee; con `quien`, sale sobre su cabeza. `toma` coloca la cámara: hacia dónde mira, giro, altura en grados y distancia en metros; `entra` es lo que avanza mientras se lee. `pasa` dice qué ocurre. Los textos se cambian ahí y se ven al recargar.
+- `src/datos/escenas/encuentro.json`: el encuentro con los bandidos. `cerca` es a cuántas casillas del jefe empieza; `heroes`, `jefe` y `bandidos`, de qué casilla sale cada quien y en cuál queda; `tomas`, las cuatro cámaras. Cuántos enemigos hay sale de `misiones.json`.
+- `frases`, en `taberna.json` y en `junquera.json`: lo que se lee al poner el puntero sobre alguien. `dice` es en voz alta y `piensa`, un pensamiento. Cada quien necesita `nombre` y al menos dos frases de hasta 76 letras. La ventanita está en `src/mundo/frases.ts` y `src/frases.css`.
+- `tras`, en `taberna.json`: lo que dice o piensa cada quien después de la escena, cuando ya entró la niebla.
+- `portada`, dentro de `junquera.json`: dónde se para cada héroe y desde dónde se ve. `ancha` es para computadora y `alta`, para celular. El estandarte solo aparece ahí. El menú está en `index.html`; lo que hace, en `src/portada.ts`, y cómo se ve, en `src/portada.css`.
+- `public/logo.svg`: el logotipo del juego, una campana que se deshace en ecos como niebla, con una gota de sangre por badajo. El título completo, con la campana y el tajo, es `public/titulo.svg`; se vuelve a armar con `python arte3d/titulo/titulo.py`.
+- `src/mundo/belforte.ts`: Belforte, la ciudad de la campana rota: muralla, casas, catedral, viaductos, grieta, niebla y cuervos. El cielo rojo con sus rayos está en `src/mundo/tormenta.ts`. Los dos se ven en la portada y desde el pueblo. Qué tan lejos queda la ciudad se cambia en `src/mundo/pueblo.ts` (`lejos.position`); cuánta niebla la rodea, en `neblina` y `vapor`, dentro de `belforte.ts`.
+- `musica/suno/`: las canciones originales, hechas en Suno; de dónde salió cada una está en `musica/prompts_suno.md`. **Se generaron con el plan gratuito, que no incluye derechos comerciales:** antes de vender el juego hay que resolverlo.
+- `musica/componer.py`: la primera versión de la música, hecha por código. Hoy solo se usa en el patio. Tiene las melodías, los acordes y el volumen de cada instrumento. Las notas se escriben como «D4 1.5» (re, tiempo y medio). `instrumentos.py` tiene cómo suena cada uno. Después de cambiar algo, corre `npm run musica`. No usa grabaciones de nadie.
+- `src/musica.ts`: cómo se repite y se funde la música, y la barra de volumen. La prueba de voz no lleva música, para que no entre por el micrófono.
+- `src/datos/simbolos.json`: el símbolo de cada héroe. De ahí lo toman las cartas, las pantallas y la ropa de los modelos; si lo cambias, corre `npm run imprimir` y `npm run heroe` con cada personaje. Nara e Ilyas ya tienen el suyo guardado, sin usar. `banda` es la marca de los bandidos; en su ropa se dibuja aparte, en `arte3d/bandidos.py`.
 - `src/mundo/`: cómo se construye y se ilumina el pueblo. `suelo.ts` tiene el lodo, las rodadas, los charcos y las piedras sueltas; `ambiente.ts`, el agua, los juncos, la hierba y la lluvia; `gente.ts`, cómo se mueven los habitantes y las gallinas; `vista.ts`, la cámara: arriba están la distancia máxima, el ángulo de la vista aérea y la velocidad de la rueda y del giro.
+- `src/mundo/taberna.ts`: la escena de la taberna: luz del hogar, velas, lago, y cómo se levantan, caminan y se sientan los héroes. `src/reglas/taberna.ts` dice qué casillas están libres.
+- `src/mundo/apertura.ts`: lleva la escena: la cámara, quién habla y lo que hace cada persona. `src/mundo/animo.ts` cambia la luz: apaga las velas, cierra la niebla y enciende el acero, que la aparta a su alrededor.
+- `src/mundo/niebla.ts`: cubre el pueblo de niebla, apaga las velas y abre un claro alrededor del acero de cada héroe. `src/mundo/encuentro.ts` lleva la escena de los bandidos y `src/mundo/encuadre.ts` coloca la cámara de las dos escenas.
+- `src/mundo/tinta.ts`: el estilo ilustrado del pueblo (luz por escalones, contornos y huecos en los techos). `luces.ts` lleva las lámparas; `grupo.ts`, los colores, las proporciones y el ataque de cada héroe; `ataques.ts`, el rastro de sus golpes; `vista.ts`, la cámara de juego. Las luces de color se colocan en `luces`, dentro de `junquera.json`.
 - `arte3d/baluarte.py`, `ballestera.py`, `cronista.py` y `velada.py`: forma, materiales y animaciones de cada personaje. Después de cambiar uno, vuelve a crearlo con `npm run heroe`. Para verlo en Blender, abre su archivo `.blend`; lo que cambies ahí se pierde al volver a crearlo.
-- `arte3d/habilidades_baluarte.py`: las posturas y los tiempos de cada carta del Baluarte. Después de cambiarlo, corre `npm run heroe -- baluarte`.
-- `src/mundo/habilidades.ts`: lo que pasa alrededor en cada carta: a dónde camina, cuándo saltan chispas, qué hacen los muñecos. `efectos.ts` tiene el fuego, el agua, los escudos y los arcos de voz; `campo.ts`, el patio de práctica. Los segundos de contacto deben coincidir con los del archivo anterior.
+- `arte3d/habilidades_<héroe>.py` define las posturas y los tiempos de cada carta. Después de cambiar uno, corre `npm run heroe -- <héroe>`. En `posturas.py`, la función `voces` crea las tres versiones de cada hechizo según la voz (débil, normal y potente).
+- En `src/mundo/`, los guiones del Baluarte están en `habilidades.ts`, los del Cronista en `habilidades_cronista.ts` y los de la Ballestera y la Velada en `guiones.ts`. Sincroniza los contactos con el gesto de Blender. `campo.ts` coordina el patio y `fuerza.ts` ajusta la carga y el impacto según la voz.
+- Los cinco proyectos de partículas se editan directamente con [Effekseer 1.80.8](https://github.com/effekseer/Effekseer/releases/tag/1808) en `public/effekseer/`. El Dardo usa `cometa.efkefc` para el vuelo y `pira.efkefc` para el impacto. Remolino usa `marea.efkefc` para la corriente y `rocio.efkefc` en cada blanco. Traer de vuelta usa `anima.efkefc` junto con las alas. Conserva la carpeta relativa `texturas/` al guardarlos. `src/mundo/piloto.ts` carga la distribución WebGL local de `runtime/` (licencia MIT) y comparte la cámara, la profundidad y el tiempo del patio.
+- `sellos.ts` dibuja cada forma arcana (tir, oma y vanu) con el emblema del héroe y levanta las runas hacia la mano o el arma. `estelas.ts` traza vuelos y corrientes en 3D. `utileria.ts` anima cuerdas, cadenas, abrojos y naipes.
+- `efectos.ts` gestiona las partículas, las luces, el fuego, el agua, el humo y los escudos. En `materia.ts`, `huella` deja una marca en el punto de contacto, `brote` levanta el frente del impacto y `alas` y `polillas` animan los efectos de la Velada. Todas estas marcas son temporales y se limpian al cambiar de carta.
 - `src/reglas/acciones.ts`: el texto de cada acción, para el PDF y la pantalla de habilidades, y qué animación le toca.
-- `arte3d/persona.py`: el cuerpo que comparten la Ballestera, el Cronista y la Velada. `materiales.py` tiene sus telas, cueros y metales, y `taller.py` arma y exporta a los cuatro.
+- `arte3d/bandidos.py`: el bandido y su jefe. Sus posturas y tiempos están en `habilidades_bandidos.py`; lo que pasa en el patio con cada habilidad, en `src/mundo/guiones_bandidos.ts`.
+- `arte3d/persona.py`: el cuerpo que comparten la Ballestera, el Cronista, la Velada y los bandidos. `materiales.py` tiene sus telas, cueros y metales, y `taller.py` arma y exporta a todos.
 - `arte3d/edificios.py`: forma de las casas, el molino y la capilla. `obra.py` tiene las piezas de construcción (vigas, piedras, techo de paja, ventanas y puertas) y `superficies.py`, las texturas de paja, piedra, yeso, madera, roca, lodo, hierba y corteza. `arboles.py` hace el sauce y los demás árboles.
+- `arte3d/pintar.py`: los colores y las líneas de tinta de cada textura. Los colores de cada material están en su lista de tonos, del más oscuro al más claro.
 - `arte3d/taberna.py`: El Plato de Más, con su pasarela, letrero, mástil y lo que hay en cubierta. Se crea con `npm run edificios`. La pasarela va pegada a la barcaza: si mueves una, revisa que siga llegando al muelle. Para cambiar el letrero, edita los textos en `arte3d/letras.mjs`, corre `node arte3d/letras.mjs` y luego `npm run edificios`.
+- `arte3d/barrio.py`: las casonas de piso alto, la cordelería, los palafitos, el ahumadero y la atalaya; también el horno, los huertos, el espantapájaros, los cuervos y lo que cada casa guarda contra sus muros. Se crean con `npm run edificios`.
 - `arte3d/mercado.py`: los puestos, el pozo, el brasero, los faroles, la banca y la gallina. Se crean con `npm run edificios`.
 - `arte3d/aldeanos.py`: los seis habitantes, lo que cargan y sus animaciones. Se crean con `npm run gente`.
+- `arte3d/interior.py`: la taberna por dentro, abierta por el lado de la cámara. Toma las medidas de `taberna.json`.
+- `arte3d/parroquianos.py`: Mencía (diseño provisional), el músico, la cordelera y el marinero, más los vecinos de `aldeanos.py`, y lo que hace cada quien en la taberna. `sentados.py` sienta a los héroes y `sentarse.py` acomoda la ropa sobre las piernas.
+- `arte3d/apertura.py`: los gestos de la escena, como asustarse, asomarse a la ventana, tapar el acero o detener a Mencía en la puerta. `musica/sonidos.py` crea los sonidos.
 - `arte3d/preparar_caras.py`: saca los rostros de las ilustraciones. Solo hace falta repetirlo si cambias una ilustración.
 - `src/datos/sonidos.json`: qué sonidos se aceptan como equivalentes, de 0 a 1.
 

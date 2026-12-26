@@ -2,61 +2,15 @@
 Mira hacia -Y y su izquierda, la del escudo, es +X. La maza cuelga de la mano derecha, a escuadra con el antebrazo.
 Los momentos en que golpea o recita también los usa src/mundo/habilidades.ts: si cambias uno aquí, cámbialo allá."""
 import math
-from comun import TAU, mezcla, suave
+from comun import TAU, suave
+from posturas import ENTRA, PAREJO, SALE, VAIVEN, entre, pasos, secuencia, voces
 
-ENTRA = lambda t: t * t
-SALE = lambda t: 1 - (1 - t) ** 3
-VAIVEN = lambda t: t * t * (3 - 2 * t)
-PAREJO = lambda t: t
 NORMALES = dict(yaw=0, torso=0, inclina=0, ladea=0, cabeza=0, mira=0, respira=0, gira=0, arrastre=0, holgura=0, viento=1.2, codo_d=(-.75, .6, -.3), esc_yaw=0, esc_cae=0, esc_ladea=0)
-
-
-def entre(A, B, t):
-    """Postura intermedia. El pie que cambia de lugar se levanta en el camino."""
-    q = {}
-    for c in A:
-        a, b = A[c], B[c]
-        if c.startswith('pie_'):
-            (pa, ga, oa), (pb, gb, ob) = a, b
-            lejos = math.dist(pa[:2], pb[:2])
-            p = [mezcla(x, y, t) for x, y in zip(pa, pb)]
-            p[2] += min(.13, lejos * .4) * math.sin(math.pi * t)
-            q[c] = (tuple(p), mezcla(ga, gb, t), mezcla(oa, ob, t))
-        elif isinstance(a, tuple):
-            q[c] = tuple(mezcla(x, y, t) for x, y in zip(a, b))
-        else:
-            q[c] = mezcla(a, b, t)
-    return q
 
 
 def habilidades(reposo):
     base = {**NORMALES, **reposo}
     R = lambda **k: {**base, **k}
-
-    def secuencia(posturas):
-        dura = posturas[-1][0]
-
-        def fn(k):
-            s = k * dura
-            i = min(len(posturas) - 2, max(j for j, p in enumerate(posturas) if p[0] <= s + 1e-6))
-            a, b = posturas[i], posturas[i + 1]
-            return {**entre(a[1], b[1], b[2]((s - a[0]) / (b[0] - a[0]))), 't': k}
-        return fn, dura
-
-    def pasos(k, zancada, contacto, alto, sube, abre=.125):
-        """Piernas de quien corre o avanza agachado. `contacto` es la parte del ciclo con el pie en el suelo."""
-        def pie(f, s):
-            f %= 1.0
-            largo = zancada * contacto
-            if f < contacto:
-                q = f / contacto
-                talon = suave(.55, 1, q)
-                return ((s * abre, -largo * .5 + largo * q, .105 + .10 * talon), -16 * suave(.2, 0, q) + 46 * talon, 7)
-            q = (f - contacto) / (1 - contacto)
-            e = VAIVEN(q)
-            return ((s * abre, largo * .5 - largo * e, .105 + .10 * (1 - q) ** 2 + alto * math.sin(math.pi * q)), 46 * (1 - suave(0, .6, q)) - 16 * suave(.6, 1, q), 7)
-        a = k * TAU
-        return dict(t=k, pie_i=pie(k, 1), pie_d=pie(k + .5, -1), cadera=(.016 * math.cos(a), -.03, sube + .026 * math.cos(2 * a + .9)))
 
     # ---------- posturas que se repiten ----------
     inicio = R()
@@ -95,10 +49,10 @@ def habilidades(reposo):
 
     # ---------- Fila de bronce ----------
     eleva = dict(cadera=(-.01, .0, .0), inclina=-8, mira=-10, torso=-4, cabeza=4, puno=(-.52, -.06, 1.06), maza=(-.62, -.40, -.62), mano=(-.45, -.1, -.8))
-    A['fila'] = secuencia([(0, inicio, PAREJO), (.30, R(cadera=(0, .0, -.10), inclina=12, mira=6, escudo=(.26, -.40, .98), esc_yaw=6), VAIVEN),
+    voces(A, 'fila', [(0, inicio, PAREJO), (.30, R(cadera=(0, .0, -.10), inclina=12, mira=6, escudo=(.26, -.40, .98), esc_yaw=6), VAIVEN),
                            (.95, R(**eleva, escudo=(.20, -.36, 1.66), esc_yaw=2, esc_cae=-16), VAIVEN), (1.45, R(**{**eleva, 'mira': -12}, escudo=(.20, -.36, 1.69), esc_yaw=2, esc_cae=-17), PAREJO),
                            (1.62, R(**zancada_i, cadera=(.01, -.24, -.17), inclina=14, torso=-14, cabeza=14, mira=-6, puno=(-.52, .04, 1.0), maza=(-.42, .10, -.90), escudo=(.15, -.66, 1.17), esc_yaw=0, esc_cae=5), ENTRA),
-                           (2.0, R(**zancada_i, cadera=(.01, -.23, -.16), inclina=13, torso=-14, cabeza=14, mira=-6, puno=(-.52, .04, 1.0), maza=(-.42, .10, -.90), escudo=(.15, -.64, 1.16), esc_yaw=0, esc_cae=4), SALE), (2.6, inicio, VAIVEN)])
+                           (2.0, R(**zancada_i, cadera=(.01, -.23, -.16), inclina=13, torso=-14, cabeza=14, mira=-6, puno=(-.52, .04, 1.0), maza=(-.42, .10, -.90), escudo=(.15, -.64, 1.16), esc_yaw=0, esc_cae=4), SALE), (2.6, inicio, VAIVEN)], 2, base, .6)
 
     def relevo(k):
         """Pasos cortos de lado, con el brazo derecho abierto para llevar al compañero detrás del escudo."""
@@ -121,9 +75,9 @@ def habilidades(reposo):
     # ---------- Muro de brasas ----------
     yesca = dict(cadera=(-.01, -.01, -.08), inclina=8, escudo=(.24, -.40, 1.12), esc_yaw=8, esc_cae=-4)
     arde = R(**ancho, cadera=(0, -.02, -.12), inclina=9, torso=-8, cabeza=8, mira=-6, escudo=(.15, -.52, 1.17), esc_yaw=1, esc_cae=1, puno=(-.50, -.08, 1.04), maza=(-.45, -.50, -.74), mano=(-.2, .1, -1))
-    A['brasas'] = secuencia([(0, inicio, PAREJO), (.44, R(**yesca, torso=16, cabeza=-10, puno=(-.19, -.60, 1.50), maza=(.72, -.42, .55), mano=(.45, -.60, -.35), codo_d=(-.9, .1, .1)), VAIVEN), (.56, R(**yesca, torso=17, cabeza=-10, puno=(-.18, -.61, 1.50), maza=(.72, -.42, .55), mano=(.45, -.60, -.35), codo_d=(-.9, .1, .1)), PAREJO),
+    voces(A, 'brasas', [(0, inicio, PAREJO), (.44, R(**yesca, torso=16, cabeza=-10, puno=(-.19, -.60, 1.50), maza=(.72, -.42, .55), mano=(.45, -.60, -.35), codo_d=(-.9, .1, .1)), VAIVEN), (.56, R(**yesca, torso=17, cabeza=-10, puno=(-.18, -.61, 1.50), maza=(.72, -.42, .55), mano=(.45, -.60, -.35), codo_d=(-.9, .1, .1)), PAREJO),
                              (.74, R(**yesca, torso=-4, cabeza=6, puno=(-.42, -.52, 1.02), maza=(.62, -.76, -.10), mano=(.1, -.25, -.95), codo_d=(-.9, .3, -.2)), ENTRA), (.90, R(**yesca, torso=-14, cabeza=8, puno=(-.64, -.24, .98), maza=(-.35, -.84, -.35), mano=(-.4, .0, -.9)), SALE),
-                             (1.18, arde, VAIVEN), (2.05, {**arde, 'respira': 1.5}, PAREJO), (2.6, inicio, VAIVEN)])
+                             (1.18, arde, VAIVEN), (2.05, {**arde, 'respira': 1.5}, PAREJO), (2.6, inicio, VAIVEN)], 1, base, .8)
     apoya = dict(hincado, inclina=20, cabeza=2, mira=10, torso=8, escudo=(.42, -.24, .915), esc_yaw=18, esc_cae=0)
     A['absorber'] = secuencia([(0, inicio, PAREJO), (.50, R(**apoya, puno=(-.32, -.46, .78), maza=(.06, -.30, -.95), mano=(.1, -.90, -.35)), VAIVEN), (.58, R(**{**apoya, 'inclina': 22}, puno=(-.32, -.47, .74), maza=(.06, -.28, -.96), mano=(.1, -.90, -.35)), ENTRA),
                                (1.25, R(**{**apoya, 'inclina': 16, 'mira': 2}, puno=(-.32, -.46, .75), maza=(.06, -.28, -.96), mano=(.1, -.90, -.35), respira=2), VAIVEN),
@@ -132,8 +86,8 @@ def habilidades(reposo):
     # ---------- Remolino ----------
     vuela = dict(cadera=(0, 0, -.13), inclina=9, torso=16, ladea=-3, cabeza=-14, mira=-3, puno=(-.70, -.32, 1.24), maza=(-.84, -.52, .02), mano=(-.45, .72, -.40), codo_d=(-.5, .7, -.4), escudo=(.52, -.16, 1.10), esc_yaw=44, viento=2.6, arrastre=22)
     gira = lambda g, s=0, **k: R(**{**vuela, **k}, gira=g, pie_i=((.23, .06 - s, .105), 0, 20), pie_d=((-.23, -.06 + s, .105), 0, 14))
-    A['remolino'] = secuencia([(0, inicio, PAREJO), (.50, gira(-52, torso=-30, cabeza=34, cadera=(0, .02, -.19), puno=(-.52, .18, 1.08), maza=(-.62, .76, -.10), mano=(-.55, -.45, -.65), codo_d=(-.8, .3, -.5)), VAIVEN),
-                               (.72, gira(60, .16), ENTRA), (.90, gira(180, -.16), PAREJO), (1.08, gira(300, .16), PAREJO), (1.34, gira(384, 0, cadera=(0, -.02, -.17), torso=24), SALE), (1.62, gira(384, 0, cadera=(0, -.02, -.16), torso=22), PAREJO), (2.2, {**inicio, 'gira': 360}, VAIVEN)])
+    voces(A, 'remolino', [(0, inicio, PAREJO), (.50, gira(-52, torso=-30, cabeza=34, cadera=(0, .02, -.19), puno=(-.52, .18, 1.08), maza=(-.62, .76, -.10), mano=(-.55, -.45, -.65), codo_d=(-.8, .3, -.5)), VAIVEN),
+                               (.72, gira(60, .16), ENTRA), (.90, gira(180, -.16), PAREJO), (1.08, gira(300, .16), PAREJO), (1.34, gira(384, 0, cadera=(0, -.02, -.17), torso=24), SALE), (1.62, gira(384, 0, cadera=(0, -.02, -.16), torso=22), PAREJO), (2.2, {**inicio, 'gira': 360}, VAIVEN)], 1, base, .7, pies=True)
 
     def atravesar(k):
         a = k * TAU

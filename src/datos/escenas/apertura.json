@@ -1,0 +1,24 @@
+{
+  "momentos": [
+    { "toma": {"mira": [0.2, -1.2, 0.1], "giro": 22, "alza": 42, "lejos": 37, "entra": -3}, "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar. Nunca ha salido del lago." },
+    { "toma": {"mira": [2.2, 0.3, -0.5], "giro": 34, "alza": 30, "lejos": 27, "entra": -2}, "texto": "Esa noche había cuatro forasteros, cada uno en su mesa. Ninguno se había quitado la capa." },
+    { "pasa": ["cena"], "toma": {"mira": [-0.7, 0.8, 0.1], "giro": 28, "alza": 30, "lejos": 10.5, "entra": -1}, "texto": "Mencía sirvió la cena y dejó nueve cuencos boca abajo en la mesa larga." },
+    { "pasa": ["pregunta"], "toma": {"mira": [-2.5, 1.0, 2.0], "giro": 40, "alza": 17, "lejos": 9}, "quien": "Velada", "texto": "¿Espera gente?" },
+    { "toma": {"mira": [-2.4, 1.15, 0.5], "giro": 48, "alza": 14, "lejos": 7, "entra": -0.6}, "quien": "Mencía", "texto": "A mi hermano y a ocho más. Están en la mina de la capital. Es lo que nos cobran por dejarnos la campana." },
+    { "pasa": ["golpe"], "toma": {"mira": [0.4, 0.4, -0.8], "giro": 34, "alza": 32, "lejos": 21, "entra": -1.5}, "texto": "En la capilla sonó un golpe de metal. Luego otro." },
+    { "toma": {"mira": [7.4, 0.95, -4.3], "giro": 20, "alza": 14, "lejos": 6, "entra": -0.5}, "quien": "Baluarte", "texto": "Eso es un mazo. La están rompiendo." },
+    { "pasa": ["ventana"], "toma": {"mira": [-7.7, 1.45, 2.75], "giro": 66, "alza": 12, "lejos": 7.5, "entra": -0.8}, "texto": "Mencía abrió la ventana. Los bandidos ya subían el acero al carro." },
+    { "pasa": ["niebla"], "toma": {"mira": [-0.4, 2.2, -2.2], "giro": 34, "alza": 19, "lejos": 38, "entra": -5}, "texto": "Cuando se alejaron, la niebla cruzó el puente detrás de ellos." },
+    { "pasa": ["soplo"], "toma": {"mira": [0.2, 0.3, -0.4], "giro": 34, "alza": 30, "lejos": 24, "entra": -2}, "texto": "El aire frío apagó las velas. La taberna quedó a oscuras un momento." },
+    { "pasa": ["acero"], "toma": {"mira": [2.5, 0.2, -0.6], "giro": 34, "alza": 35, "lejos": 28, "entra": -1.5}, "texto": "Después, debajo de cuatro capas, empezó a brillar una luz dorada." },
+    { "pasa": ["miradas"], "toma": {"mira": [6.9, 0.9, -0.6], "giro": 26, "alza": 16, "lejos": 14.5, "entra": -1.5}, "texto": "Los forasteros se miraron. Por mucho menos acero colgaban a la gente." },
+    { "pasa": ["quinta"], "toma": {"mira": [-7.4, 1.15, -0.6], "giro": 78, "alza": 20, "lejos": 7.5, "entra": -0.6}, "texto": "Había una quinta luz en la cocina. Mencía le echó un trapo encima." },
+    { "pasa": ["cuida"], "toma": {"mira": [-7.3, 1.25, -0.6], "giro": 74, "alza": 14, "lejos": 6.5, "entra": -0.5}, "quien": "Mencía", "texto": "La mía alcanza para cuidar la taberna. Las de ustedes, para llegar a la capital." },
+    { "pasa": ["toquidos"], "toma": {"mira": [-2.1, 1.2, -5.0], "giro": 14, "alza": 9, "lejos": 7.5, "entra": -0.8}, "texto": "Alguien tocó a la puerta." },
+    { "toma": {"mira": [-2.1, 1.25, -5.0], "giro": 14, "alza": 8, "lejos": 6, "entra": -0.6}, "quien": "Alguien", "texto": "Mencía, ábreme. Ya volví." },
+    { "pasa": ["cerrojo"], "toma": {"mira": [-1.9, 1.15, -4.9], "giro": 20, "alza": 13, "lejos": 8, "entra": -0.7}, "texto": "Era la voz de su hermano. Mencía ya tenía la mano en el cerrojo cuando la Ballestera la detuvo." },
+    { "toma": {"mira": [-1.75, 1.3, -4.9], "giro": -20, "alza": 9, "lejos": 6.2}, "quien": "Ballestera", "texto": "¿Su hermano tiene acero?" },
+    { "quien": "Mencía", "texto": "No.", "toma": {"mira": [-1.9, 1.3, -4.9], "giro": 34, "alza": 9, "lejos": 5.6} },
+    { "toma": {"mira": [-1.7, 1.35, -4.9], "giro": -24, "alza": 7, "lejos": 5.4, "entra": -0.5}, "quien": "Ballestera", "texto": "Entonces no pudo llegar hasta aquí." }
+  ]
+}

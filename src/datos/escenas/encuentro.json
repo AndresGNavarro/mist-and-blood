@@ -1,0 +1,24 @@
+{
+  "texto": "Cruza el pueblo hasta la plazoleta.",
+  "guia": "Haz clic en el suelo para caminar. Arrastra para mirar alrededor y acércate o aléjate con la rueda.",
+  "objetivo": "Vence al jefe. Cuando cae, los demás huyen.",
+  "cerca": 7,
+  "centro": [-0.4, -2.6],
+  "heroes": [[2, -2], [3, -3], [3, -2], [3, -1]],
+  "vuelven": [[5, -2], [6, -2], [6, -1], [5, -1]],
+  "jefe": { "sale": [-5, -4], "va": [-4, -2] },
+  "bandidos": [
+    { "sale": [-4, -4], "va": [-2, -2] },
+    { "sale": [-3, -6], "va": [-1, -4] },
+    { "sale": [-2, 2], "va": [-2, 0] },
+    { "sale": [-3, -7], "va": [-2, -5] },
+    { "sale": [-4, -1], "va": [-3, -1] },
+    { "sale": [-5, -5], "va": [-3, -4] }
+  ],
+  "tomas": {
+    "llega": { "mira": [-8.4, 1.1, -4.4], "giro": 70, "alza": 8, "lejos": 10, "entra": -1.5 },
+    "llama": { "mira": [-8, 1.35, -3.5], "giro": 52, "alza": 4, "lejos": 6.4, "entra": -0.6 },
+    "banda": { "mira": [-4.6, 1.3, -4.2], "giro": 82, "alza": 12, "lejos": 13.8, "entra": -1.2 },
+    "frente": { "mira": [0.2, 0.9, -3.4], "giro": 84, "alza": 11, "lejos": 17.8, "entra": -1.2 }
+  }
+}

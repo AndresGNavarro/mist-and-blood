@@ -7,8 +7,13 @@ import { piso } from './terreno.ts';
 export const LEJOS = 28, AEREA = 0.5;
 const CERCA = 2.6, CENITAL = 0.12, BAJA = 1.55; // lo más cerca, y lo más arriba y abajo que se puede inclinar
 const RUEDA = 0.0011, GIRO = 1.7; // qué tanto aleja la rueda y cuántos radianes por segundo giran las teclas
+/** La cámara de juego: siempre el mismo ángulo, con lente larga para que el pueblo se lea como un tablero. */
+const FIJA = { giro: 0.62, inclina: Math.PI / 2 - 0.8, lente: 24, lejos: 25, min: 14, max: 38 };
 /** Lo que hay que mover la rueda para llegar hasta arriba: unas seis vueltas o más, según la distancia. */
 export const tramo = (desde: number) => Math.max(0.66, Math.abs(Math.log(LEJOS / desde)));
+
+/** Un encuadre fijo. `alta` es para pantallas más altas que anchas. */
+export type Toma = { desde: number[]; mira: number[]; lente: number };
 
 /** La vista del pueblo: se arrastra, se gira, vuela a los lugares y al alejarse sube hasta ver a los personajes desde el aire. */
 export class Vista {
@@ -28,12 +33,19 @@ export class Vista {
   private giro = 0;
   private esfera = new THREE.Spherical();
   private brazo = new THREE.Vector3();
+  private jugando = false;
+  private sigue: THREE.Vector3 | null = null; // a quién acompaña la cámara de juego
+  private lejos = FIJA.lejos;
+  private libre: number; // la lente de las demás vistas
+  private toma: { ancha: Toma; alta: Toma; t: number } | null = null; // la portada
 
   constructor(private camara: THREE.PerspectiveCamera, lienzo: HTMLElement, private limites: { x: number[]; z: number[] }, private quieto: { matches: boolean }, private tejado: (x: number, z: number) => number = () => -Infinity) {
+    this.libre = camara.fov;
     // La rueda se atiende aquí, antes que en los controles, para que acerque y aleje sin brincos.
     lienzo.addEventListener('wheel', (e) => {
       e.preventDefault(); e.stopImmediatePropagation(); this.soltar();
       const avance = e.deltaY * [1, 33, 400][e.deltaMode] * (e.ctrlKey ? 8 : 1); // con Control llega el gesto de pellizcar, que es más corto
+      if (this.jugando) { this.meta = this.enTablero(this.meta * Math.exp(limitar(avance, -240, 240) * RUEDA)); return; }
       this.meta = this.caber(this.meta + limitar(avance, -240, 240) * RUEDA);
     }, { passive: false });
     this.control = new MapControls(camara, lienzo);
@@ -50,19 +62,41 @@ export class Vista {
   get mira(): THREE.Vector3 { return this.control.target; }
   get volando(): boolean { return !!this.vuelo; }
   /** Qué tan desde el aire se ve: 0 es desde el pueblo y 1 es desde arriba. */
-  get aire(): number { return suave(16, 22, this.camara.position.y - this.mira.y); }
+  get aire(): number { return this.jugando ? (this.vuelo ? 0 : suave(33, 36, this.lejos)) : suave(16, 22, this.camara.position.y - this.mira.y); }
 
+  /** Se está usando la cámara de juego. */
+  get fija(): boolean { return this.jugando; }
+  /** Pasa a la cámara de juego y acompaña a quien está en `p`, que puede moverse. */
+  jugar(p: THREE.Vector3, directo = this.quieto.matches, lejos = FIJA.lejos): void {
+    if (!this.jugando) { this.lejos = this.meta = lejos; this.alza = 0; this.vuelo = { t: directo ? 1 : 0, de: [this.camara.position.clone(), this.mira.clone()], a: [] }; }
+    this.jugando = true; this.control.enableRotate = false; this.sigue = p;
+  }
+  /** Acerca o aleja la cámara de juego, poco a poco, hasta esa distancia. */
+  acercarse(lejos: number): void { this.meta = this.enTablero(lejos); }
   volar(desde: THREE.Vector3, mira: THREE.Vector3, directo = this.quieto.matches): void {
+    this.jugando = false; this.control.enableRotate = true; this.sigue = null;
     this.sobre = false; this.vuelo = { t: directo ? 1 : 0, de: [this.camara.position.clone(), this.mira.clone()], a: [desde, mira] };
   }
+  /** Se queda en la toma de la portada, sin atender la mano; sin tomas, devuelve la vista. */
+  posar(tomas: { ancha: Toma; alta: Toma } | null): void {
+    this.toma = tomas && { ...tomas, t: 0 };
+    if (!tomas) { this.camara.fov = this.libre; this.camara.updateProjectionMatrix(); }
+  }
+  /** La portada entra despacio hacia el grupo y luego se mece. */
+  private contemplar(dt: number): void {
+    const { camara, mira, toma } = this, { ancha, alta } = toma!, k = suave(1.5, 0.6, camara.aspect), t = (toma!.t += dt), quieta = this.quieto.matches;
+    const entra = quieta ? 0 : Math.exp(-t / 2.2), mece = quieta ? 0 : 1 - Math.exp(-t / 5), de = (i: number) => mezcla(ancha.desde[i], alta.desde[i], k), a = (i: number) => mezcla(ancha.mira[i], alta.mira[i], k);
+    mira.set(a(0), a(1) + entra * 1.6, a(2));
+    camara.position.set(de(0) + Math.sin(t * 0.16) * 0.9 * mece, de(1) + entra * 1.2 + Math.sin(t * 0.11) * 0.22 * mece, de(2) + entra * 4);
+    camara.fov = mezcla(ancha.lente, alta.lente, k); camara.updateProjectionMatrix(); camara.lookAt(mira);
+  }
   /** Deja la vista donde está para que la persona la mueva. */
-  soltar(): void { if (this.vuelo) { this.vuelo = null; this.fijar(); } }
-  /** Acompaña a quien camina. */
-  mover(d: THREE.Vector3): void { for (const v of [this.camara.position, this.mira, ...(this.vuelo ? [...this.vuelo.de, ...this.vuelo.a] : [])]) v.add(d); }
-
+  soltar(): void { if (this.vuelo && !this.jugando) { this.vuelo = null; this.fijar(); } }
   /** Avanza un cuadro. Si el grupo se veía antes de subir, no deja que se salga de la vista. */
   actualizar(dt: number, techo: number, grupo?: THREE.Vector3): void {
     const { camara, mira, esfera, vuelo } = this;
+    if (this.toma) { this.contemplar(dt); return; }
+    this.enfocar(dt); if (this.jugando) { this.tablero(dt); return; }
     if (vuelo) {
       vuelo.t = Math.min(1, vuelo.t + dt / 1.7); const k = suave(0, 1, vuelo.t);
       camara.position.lerpVectors(vuelo.de[0], vuelo.a[0], k); mira.lerpVectors(vuelo.de[1], vuelo.a[1], k); this.alza = 0;
@@ -92,6 +126,29 @@ export class Vista {
     const p = camara.position, casa = Math.max(0, this.sobre ? this.tejado(p.x, p.z) - p.y : 0);
     this.alza = Math.max(0, piso(p.x, p.z) + 1.3 - p.y, this.quieto.matches ? casa : mezcla(this.alza, casa, 1 - Math.exp(-dt * 9)));
     p.y += this.alza; camara.lookAt(mira);
+  }
+
+  /** La cámara de juego: no gira ni cabecea. Arrastrar la suelta de quien acompañaba, hasta que vuelva a caminar. */
+  private tablero(dt: number): void {
+    const { camara, mira, esfera, vuelo, control } = this, antes = this.brazo.copy(mira).clone(), lejos = this.medir().radius, directo = this.quieto.matches;
+    control.dampingFactor = directo ? 1 : 1 - Math.exp(-dt * 11); this.avanzar();
+    if (vuelo) mira.copy(antes); else {
+      this.meta = this.enTablero((this.meta * this.medir().radius) / lejos); // dos dedos
+      if (mira.distanceTo(antes) > 0.004) this.sigue = null;
+    }
+    this.lejos = directo ? this.meta : this.lejos + (this.meta - this.lejos) * (1 - Math.exp(-dt * 9));
+    const llega = this.sigue ? this.sigue.clone().add(new THREE.Vector3(0, 1, 0)) : mira.clone(), { x, z } = this.limites;
+    llega.set(limitar(llega.x, x[0], x[1]), llega.y, limitar(llega.z, z[0], z[1]));
+    if (!vuelo) mira.lerp(llega, directo ? 1 : 1 - Math.exp(-dt * 5));
+    esfera.set(this.lejos, FIJA.inclina, FIJA.giro); camara.position.setFromSpherical(esfera);
+    if (vuelo) { vuelo.t = Math.min(1, vuelo.t + dt / 1.7); const k = suave(0, 1, vuelo.t); camara.position.add(llega).lerp(vuelo.de[0], 1 - k); mira.lerpVectors(vuelo.de[1], llega, k); if (vuelo.t === 1) this.vuelo = null; } else camara.position.add(mira);
+    camara.lookAt(mira);
+  }
+  private enTablero(lejos: number): number { return limitar(lejos, FIJA.min, FIJA.max); }
+  /** Cambia de lente poco a poco, junto con el vuelo. */
+  private enfocar(dt: number): void {
+    const meta = this.jugando ? FIJA.lente : this.libre, falta = meta - this.camara.fov; if (!falta) return;
+    this.camara.fov = this.quieto.matches || Math.abs(falta) < 0.02 || (!this.vuelo && Math.abs(falta) < 0.4) ? meta : this.camara.fov + falta * (1 - Math.exp(-dt * 4)); this.camara.updateProjectionMatrix();
   }
 
   /** Cambia la inclinación. Si se puede, al acercarse la vista vuelve a bajar como antes; si no, se queda en esta. */
