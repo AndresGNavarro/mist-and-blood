@@ -1,0 +1,233 @@
+"""Lo que comparten todos los héroes: movimiento de huesos, animación, horneado de texturas y exportación."""
+import math
+import os
+import bpy
+from mathutils import Matrix, Vector
+from comun import Cuerpo, Mat
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CUADROS = 24
+
+
+def giro(eje, grados, punto):
+    return Matrix.Translation(punto) @ Matrix.Rotation(math.radians(grados), 4, Vector(eje)) @ Matrix.Translation(-Vector(punto))
+
+
+def marco(y, x):
+    y = Vector(y).normalized()
+    x = (Vector(x) - y * Vector(x).dot(y)).normalized()
+    z = x.cross(y)
+    return Matrix((x, y, z)).transposed()
+
+
+def dos_huesos(padre, a, b, c, meta, polo, polo_reposo):
+    """Cinemática inversa: lleva la punta c a la meta doblando hacia el polo. Devuelve los movimientos de ambos huesos."""
+    a2, l1, l2 = padre @ a, (b - a).length, (c - b).length
+    d = meta - a2
+    largo = min(max(d.length, abs(l1 - l2) + .02), l1 + l2 - .002)
+    u = d.normalized()
+    n = (Vector(polo) - u * Vector(polo).dot(u)).normalized()
+    co = (l1 * l1 + largo * largo - l2 * l2) / (2 * l1 * largo)
+    b2 = a2 + u * l1 * co + n * l1 * math.sqrt(max(0, 1 - co * co))
+    c2 = a2 + u * largo
+    ur = (c - a).normalized()
+    nr = (Vector(polo_reposo) - ur * Vector(polo_reposo).dot(ur)).normalized()
+    eje, eje_r = u.cross(n), ur.cross(nr)
+
+    def mover(p0, p1, q0, q1):
+        R = (marco(q1 - q0, eje) @ marco(p1 - p0, eje_r).transposed()).to_4x4()
+        return Matrix.Translation(q0) @ R @ Matrix.Translation(-p0)
+    return mover(a, b, a2, b2), mover(b, c, b2, c2)
+
+
+def esqueleto(huesos, nombre):
+    esc = bpy.context.scene
+    esc.render.fps = CUADROS
+    arm = bpy.data.objects.new(nombre, bpy.data.armatures.new('esqueleto'))
+    esc.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    for n, a, b, padre in huesos:
+        e = arm.data.edit_bones.new(n)
+        e.head, e.tail = a, b
+        if padre:
+            e.parent = arm.data.edit_bones[padre]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for pb in arm.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+    return arm
+
+
+def poner(arm, M):
+    """Coloca cada hueso según su movimiento, en el espacio del personaje."""
+    for pb in arm.pose.bones:
+        reposo_ = pb.bone.matrix_local
+        padre = M[pb.parent.name] if pb.parent else Matrix()
+        loc, rot, tam = ((padre @ reposo_).inverted() @ M[pb.name] @ reposo_).decompose()
+        if pb.rotation_quaternion.dot(rot) < 0:
+            rot = -rot
+        pb.location, pb.rotation_quaternion, pb.scale = loc, rot, tam
+
+
+def animar(arm, pose, animaciones, crecen=(), paso=1):
+    arm.animation_data_create()
+    for nombre, (fn, dura) in animaciones.items():
+        ac = bpy.data.actions.new(nombre)
+        arm.animation_data.action = ac
+        n = round(dura * CUADROS)
+        for f in sorted({*range(0, n + 1, paso), n}):
+            poner(arm, pose(fn(f / n)))
+            for pb in arm.pose.bones:
+                pb.keyframe_insert('location', frame=f)
+                pb.keyframe_insert('rotation_quaternion', frame=f)
+                if pb.name in crecen:
+                    pb.keyframe_insert('scale', frame=f)
+        pista = arm.animation_data.nla_tracks.new()
+        pista.name = nombre
+        franja = pista.strips.new(nombre, 0, ac)
+        franja.name = nombre
+        arm.animation_data.action = None
+
+
+def vestir(arm, piezas):
+    for o in piezas:
+        o.parent = arm
+        m = o.modifiers.new('esqueleto', 'ARMATURE')
+        m.object = arm
+
+
+# ---------- horneado y salida ----------
+LADO = 2048
+
+
+def hornear(ob, mats, nombre, al_repartir=None):
+    """Pasa los materiales de nodos a tres imágenes que el juego puede usar: color, normales y oclusión/rugosidad/metal.
+    al_repartir se llama cuando cada cara ya tiene su lugar en la imagen."""
+    import numpy as np
+    esc = bpy.context.scene
+    esc.render.engine, esc.cycles.device = 'CYCLES', 'GPU'
+    pref = bpy.context.preferences.addons['cycles'].preferences
+    for tipo in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try:
+            pref.compute_device_type = tipo
+        except TypeError:
+            continue
+        pref.get_devices()
+        if any(d.type == tipo for d in pref.devices):
+            for d in pref.devices:
+                d.use = d.type == tipo
+            break
+    else:
+        esc.cycles.device = 'CPU'
+    esc.world = esc.world or bpy.data.worlds.new('mundo')
+    esc.world.light_settings.distance = .22
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    ob.data.uv_layers.new(name='atlas')
+    ob.data.uv_layers.active = ob.data.uv_layers['atlas']
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0022, area_weight=.3, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    if al_repartir:
+        al_repartir()
+
+    def pasada(clase, tipo, canal, color, muestras):
+        im = bpy.data.images.new(f'{nombre}_{clase}', LADO, LADO, alpha=False, float_buffer=False)
+        im.colorspace_settings.name = 'sRGB' if color else 'Non-Color'
+        for m in mats.values():
+            m.emitir(canal)
+            n = m.t.nodes.new('ShaderNodeTexImage')
+            n.image = im
+            m.t.nodes.active = n
+        esc.cycles.samples = muestras
+        bpy.ops.object.bake(type=tipo, margin=10, use_clear=True, uv_layer='atlas')
+        return im
+    for m in mats.values():
+        r, k = m.canales['rugosidad'], m.canales['metal']
+        n = m.t.nodes.new('ShaderNodeCombineColor')
+        m.pon(n.inputs[1], r)
+        m.pon(n.inputs[2], k)
+        m.canales['orm'] = n.outputs[0]
+    color = pasada('color', 'EMIT', 'color', True, 24)
+    orm = pasada('orm', 'EMIT', 'orm', False, 16)
+    normal = pasada('normal', 'NORMAL', None, False, 24)
+    ao = pasada('ao', 'AO', None, False, 64)
+    a, b = np.empty(LADO * LADO * 4, np.float32), np.empty(LADO * LADO * 4, np.float32)
+    orm.pixels.foreach_get(a)
+    ao.pixels.foreach_get(b)
+    a[0::4] = b[0::4]
+    orm.pixels.foreach_set(a)
+    orm.update()
+    return color, orm, normal
+
+
+def material_final(nombre, color, orm, normal):
+    """Un solo material para todo el personaje: el juego lo dibuja de una vez."""
+    m = Mat(nombre)
+    uv = m.nodo('ShaderNodeUVMap', uv_map='atlas')
+
+    def foto(im):
+        im.pack()
+        n = m.t.nodes.new('ShaderNodeTexImage')
+        n.image = im
+        m.pon(n.inputs[0], uv)
+        return n.outputs[0]
+    c = foto(color)
+    sep = m.t.nodes.new('ShaderNodeSeparateColor')
+    m.pon(sep.inputs[0], foto(orm))
+    n = m.nodo('ShaderNodeNormalMap', {'Color': foto(normal)}, uv_map='atlas')
+    m.bsdf = m.t.nodes.new('ShaderNodeBsdfPrincipled')
+    for k, v in (('Base Color', c), ('Roughness', sep.outputs[1]), ('Metallic', sep.outputs[2]), ('Normal', n)):
+        m.pon(m.bsdf.inputs[k], v)
+    m.t.links.new(m.bsdf.outputs[0], m.salida.inputs[0])
+    grupo = bpy.data.node_groups.new('glTF Material Output', 'ShaderNodeTree')
+    grupo.interface.new_socket('Occlusion', in_out='INPUT', socket_type='NodeSocketFloat')
+    g = m.t.nodes.new('ShaderNodeGroup')
+    g.node_tree = grupo
+    m.pon(g.inputs[0], sep.outputs[0])
+    return m.m
+
+
+def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=()):
+    """Arma el personaje completo y lo guarda en public/heroes. Las piezas con material «luz» no se hornean: brillan solas."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version = 0  # sin copias .blend1
+    M, mats = materiales()
+    c = Cuerpo()
+    construir(c, M)
+
+    def unir(piezas, como):
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        for o in piezas:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = piezas[0]
+        if len(piezas) > 1:
+            bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active
+        ob.name = ob.data.name = como
+        return ob
+    brillan = [o for o in c.piezas if o.data.materials[0].name == 'luz']
+    ob = unir([o for o in c.piezas if o not in brillan], 'cuerpo')
+    for o in brillan:
+        o.hide_render = True
+    imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre)
+    ob.data.materials.clear()
+    ob.data.materials.append(material_final(nombre, *imagenes))
+    ob.data.uv_layers.remove(ob.data.uv_layers['loc'])
+    todo = [ob]
+    if brillan:
+        luz = unir(brillan, 'luz')
+        luz.hide_render = False
+        todo.append(luz)
+    arm = esqueleto(huesos, nombre.capitalize())
+    arm['zancada'] = zancada
+    vestir(arm, todo)
+    animar(arm, pose, animaciones, crecen)
+    salida = os.path.abspath(os.path.join(AQUI, f'../public/heroes/{nombre}.glb'))
+    os.makedirs(os.path.dirname(salida), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, f'{nombre}.blend'), compress=True)
+    bpy.ops.export_scene.gltf(filepath=salida, export_format='GLB', export_yup=True, export_apply=False, export_animations=True, export_animation_mode='NLA_TRACKS', export_extras=True,
+                              export_force_sampling=False, export_optimize_animation_size=True, export_image_format='WEBP', export_image_quality=88, export_skins=True, export_tangents=False)
+    print('LISTO', salida, round(os.path.getsize(salida) / 1e6, 2), 'MB,', sum(len(p.vertices) - 2 for o in todo for p in o.data.polygons), 'triángulos')

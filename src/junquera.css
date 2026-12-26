@@ -1,0 +1,84 @@
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/im-fell-double-pica/latin-400.css';
+
+:root {
+  color-scheme: dark;
+  --noche: #12161b;
+  --hierro: #262c34;
+  --hierro-claro: #59636e;
+  --niebla: #c3ccd4;
+  --hueso: #ece7da;
+  --hilo: #c4a264;
+  font: 1.0625rem/1.45 'Alegreya Sans', 'Segoe UI', sans-serif;
+  color: var(--hueso);
+  background: var(--noche);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; block-size: 100svh; overflow: hidden; }
+#pueblo { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; opacity: 0; transition: opacity 900ms ease-out; }
+.listo #pueblo { opacity: 1; }
+
+/* Marca de cada personaje en la vista aérea: la punta queda sobre su cabeza. */
+#senales { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.senal { position: absolute; inset: 0 auto auto 0; }
+.senal::before { content: ''; position: absolute; inset: -1.95rem auto auto -0.8rem; inline-size: 1.6rem; block-size: 1.6rem; border: 1.5px solid var(--hueso); border-radius: 50% 50% 0; rotate: 45deg; background: var(--noche); }
+.senal .simbolo { position: absolute; inset: -1.67rem auto auto -0.52rem; inline-size: 1.04rem; color: var(--hueso); }
+
+main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  block-size: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.listo main { visibility: visible; }
+header { padding: 1.5rem 1.75rem 4rem; background: linear-gradient(to bottom, rgb(12 15 19 / 0.68), rgb(12 15 19 / 0.4) 55%, transparent); }
+h1 { margin: 0; font: 400 2.5rem/1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
+.texto { margin: 0.5rem 0 0; max-inline-size: 34rem; text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); }
+.guia { margin: 0.25rem 0 0; max-inline-size: 34rem; font-size: 0.9375rem; color: var(--niebla); text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); transition: opacity 400ms ease-out; }
+.guia.vista { opacity: 0; }
+footer { grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.75rem 1rem; background: rgb(18 22 27 / 0.9); pointer-events: auto; }
+nav, .opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+
+button, a {
+  min-block-size: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+#heroes button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.simbolo { flex: none; inline-size: 1.35rem; color: var(--hilo); }
+button:hover, a:hover { background: var(--hierro); }
+button:active { background: #353d47; }
+[aria-current='true'] { background: var(--hierro); border-color: var(--hierro-claro); }
+.opciones button { border-color: var(--hierro-claro); }
+[aria-pressed='true'] { background: var(--hueso); color: var(--noche); }
+[aria-pressed='true']:hover { background: #fffaf0; }
+:focus-visible { outline: 2px solid var(--hueso); outline-offset: 2px; }
+
+.cargando { position: fixed; inset: 0; display: grid; place-content: center; margin: 0; padding: 2rem; text-align: center; color: var(--niebla); }
+.listo .cargando { display: none; }
+
+/* Con espacio, las opciones van arriba a la derecha y la barra queda en un solo renglón. */
+@media (width >= 64rem) {
+  footer { padding-inline: 1.25rem; }
+  nav button { padding-inline: 0.6rem; }
+  .opciones { position: fixed; inset-block-start: 1.5rem; inset-inline-end: 1.75rem; }
+  .opciones :is(button, a):not(:hover, :active, [aria-pressed='true']) { background: rgb(18 22 27 / 0.75); }
+}
+@media (width < 48rem) {
+  header { padding: 1rem 1rem 3rem; }
+  h1 { font-size: 2rem; }
+  footer { padding: 0.5rem 0.5rem 0.75rem; }
+  button, a { padding-inline: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

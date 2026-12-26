@@ -1,0 +1,22 @@
+{
+  "cronista": [
+    { "nombre": "Dardo de fuego", "iniciativa": 30, "superior": { "tipo": "hechizo", "raiz": "zarka", "forma": "tir", "alcance": 3 }, "inferior": { "tipo": "mover", "valor": 2 } },
+    { "nombre": "Círculo de brasas", "iniciativa": 60, "superior": { "tipo": "hechizo", "raiz": "zarka", "forma": "vanu", "alcance": 1 }, "inferior": { "tipo": "mover", "valor": 3 } },
+    { "nombre": "Lanza de agua", "iniciativa": 40, "superior": { "tipo": "hechizo", "raiz": "nelua", "forma": "tir", "alcance": 3 }, "inferior": { "tipo": "curar", "valor": 1, "gasta": { "elemento": "agua", "suma": 2 } } },
+    { "nombre": "Manto de agua", "iniciativa": 15, "superior": { "tipo": "hechizo", "raiz": "nelua", "forma": "oma", "alcance": 2 }, "inferior": { "tipo": "mover", "valor": 2 } },
+    { "nombre": "Palabra pura", "iniciativa": 50, "superior": { "tipo": "hechizo", "raiz": "palem", "forma": "tir", "alcance": 4 }, "inferior": { "tipo": "mover", "valor": 2 } },
+    { "nombre": "Golpe de grimorio", "iniciativa": 25, "superior": { "tipo": "golpear", "valor": 2, "gasta": { "elemento": "fuego", "quema": true } }, "inferior": { "tipo": "mover", "valor": 3 } },
+    { "nombre": "Guardia", "iniciativa": 10, "superior": { "tipo": "escudo", "valor": 2 }, "inferior": { "tipo": "golpear", "valor": 1 } },
+    { "nombre": "Carrera", "iniciativa": 20, "superior": { "tipo": "golpear", "valor": 2 }, "inferior": { "tipo": "mover", "valor": 4 } }
+  ],
+  "baluarte": [
+    { "nombre": "Desafío", "iniciativa": 5, "superior": { "tipo": "provocar", "alcance": 3 }, "inferior": { "tipo": "ventaja", "alcance": 2 } },
+    { "nombre": "Pie firme", "iniciativa": 12, "superior": { "tipo": "postura", "valor": 1 }, "inferior": { "tipo": "interponer", "alcance": 2 } },
+    { "nombre": "Fila de bronce", "iniciativa": 18, "superior": { "tipo": "hechizo", "raiz": "palem", "forma": "oma", "alcance": 2, "reparte": true }, "inferior": { "tipo": "cambiar", "alcance": 3 } },
+    { "nombre": "Embestida", "iniciativa": 28, "superior": { "tipo": "golpear", "valor": 1, "empuja": 2, "choque": 2 }, "inferior": { "tipo": "mover", "valor": 4, "carga": 1 } },
+    { "nombre": "Muro de brasas", "iniciativa": 35, "superior": { "tipo": "hechizo", "raiz": "zarka", "forma": "oma", "alcance": 0, "represalia": 1 }, "inferior": { "tipo": "mover", "valor": 2, "absorbe": 2 } },
+    { "nombre": "Remolino", "iniciativa": 45, "superior": { "tipo": "hechizo", "raiz": "nelua", "forma": "vanu", "alcance": 1, "atrae": 1 }, "inferior": { "tipo": "mover", "valor": 3, "cruza": true } },
+    { "nombre": "Última campanada", "iniciativa": 65, "superior": { "tipo": "golpear", "valor": 4, "aturde": true, "olvida": true }, "inferior": { "tipo": "mover", "valor": 3, "levanta": true } },
+    { "nombre": "Golpe devuelto", "iniciativa": 72, "superior": { "tipo": "golpear", "valor": 2, "devuelve": 3, "gasta": { "elemento": "fuego", "quema": true } }, "inferior": { "tipo": "escudo", "valor": 2 } }
+  ]
+}

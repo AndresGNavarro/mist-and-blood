@@ -1,0 +1,33 @@
+{
+  "name": "lengua-arcana",
+  "version": "0.1.0",
+  "description": "RPG táctico cooperativo con lengua arcana",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "modelo": "node pruebas/descargar-modelo.ts",
+    "medir": "node pruebas/extraer.ts && node pruebas/medir.ts",
+    "simular": "node pruebas/simular.ts",
+    "heroe": "node arte3d/exportar.mjs",
+    "edificios": "node arte3d/exportar.mjs edificios",
+    "arboles": "node arte3d/exportar.mjs arboles",
+    "gente": "node arte3d/exportar.mjs aldeanos",
+    "imprimir": "node impresion/generar.ts"
+  },
+  "private": "true",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/im-fell-double-pica": "^6.0.0",
+    "@huggingface/transformers": "^4.3.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

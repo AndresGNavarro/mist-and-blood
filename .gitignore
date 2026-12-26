@@ -1,0 +1,17 @@
+# Se instala o se vuelve a crear con un comando
+node_modules
+dist
+public/modelos
+pruebas/salidas
+__pycache__
+*.blend
+*.blend1
+*.tsbuildinfo
+
+# Temporales y ajustes de cada equipo
+tmp
+*.log
+.env*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

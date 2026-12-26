@@ -1,0 +1,190 @@
+# El reino de las campanas rotas
+
+*Historia vigente desde el 26 de diciembre de 2026. Libro I: Nueve cuencos.*
+
+Reemplaza todas las versiones anteriores. Los nombres nuevos son provisionales. Cuenta también el secreto del mundo, así que es para quien diseña y no para quien juega.
+
+---
+
+## 1. La idea central
+
+> **La niebla separa a los pueblos. Solo quien tiene acero puede cruzarla. Y el acero lo tienen las ciudades.**
+
+El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja, quién se defiende y quién se queda encerrado.
+
+## 2. Las reglas
+
+**La niebla**
+
+- Cubre todo lo que hay entre un pueblo y otro. La gente la ve como un fenómeno natural, igual que la lluvia.
+- Quien entra sin acero se pierde.
+- Dentro viven los **Ecos**, criaturas que imitan la voz de quien se ha perdido en ella.
+
+**El acero resonante**
+
+- Aparta la niebla de quien lo lleva. Mientras lo tenga, puede viajar.
+- Cuanto más acero, más lejos se ve.
+- Potencia la magia. Se incrusta en armas y ropa, y quien lleva más lanza hechizos más fuertes.
+- Brilla con luz dorada dentro de la niebla.
+- Solo se consigue en las ciudades. A los pueblos llega muy poco, y tenerlo sin permiso es delito.
+
+**La magia**
+
+- Se invoca recitando palabras arcanas. Sirve para atacar, proteger y curar.
+- Los **guerreros magos** la combinan con armas y ropa de acero.
+
+| Objeto de acero | Para qué sirve |
+| --- | --- |
+| **Campana de pueblo** | Mantiene la niebla fuera de un pueblo |
+| **Farol** | Permite viajar a un grupo entero |
+| **Armas y ropa** | Potencian los hechizos y permiten viajar a quien las lleva |
+
+## 3. Las tres ciudades
+
+El acero solo sale de tres objetos gigantes. Nadie sabe quién los hizo. Las ciudades crecieron a su alrededor porque ahí no entra la niebla.
+
+| | Belforte | Sierna | Aquisgrán |
+| --- | --- | --- | --- |
+| Objeto | La Campana | El Arpa | El Cuerno |
+| Domina | El lago | Las montañas | La costa |
+| Lo que mejor fabrica | Armas | Armaduras y ropa | Escudos |
+
+**Más acero es más poder.** Una ciudad con acero ve más lejos, abre más rutas y tiene a los guerreros magos más fuertes. Los pueblos no pueden comerciar, huir ni pedir ayuda sin su permiso.
+
+**La opresión.** Cada pueblo recibe el acero justo para su campana. A cambio, manda gente a trabajar a la mina y paga tributo. Si no cumple, o si la ciudad necesita más acero, llegan los soldados, rompen la campana y se lo llevan. El pueblo se queda encerrado en la niebla.
+
+**Por qué ahora.** La gran Campana de Belforte se está rajando y cada año da menos acero. La Corona rompe cada vez más campanas para armar a su ejército, porque Sierna y Aquisgrán quieren el lago. De ahí el nombre: el reino de las campanas rotas.
+
+## 4. El secreto
+
+Los tres objetos no se hicieron para dar acero. **Son tapas.** La niebla sale de debajo de la tierra y alguien los puso ahí para contenerla.
+
+Cada pedazo de acero que se saca deja salir un poco más. Por eso hay más niebla en cada generación.
+
+Los jugadores lo descubren al final del Libro I. Desde ahí, la pregunta de la campaña es: ¿repartir el acero entre los pueblos o devolverlo a su lugar?
+
+---
+
+## 5. La Junquera
+
+Es un pueblo de cordeleros a la orilla del lago. A lo lejos, la gran Campana asoma por encima de la niebla: se ve adónde ir, pero no por dónde. Sin acero, nadie del pueblo puede ir a ninguna parte.
+
+**La campana de la capilla** mantiene la niebla al otro lado del puente.
+
+**El Plato de Más** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa.
+
+**Mencía** es la tabernera. Su hermano Lope y otros ocho vecinos trabajan en la mina de la capital. Es lo que paga el pueblo por conservar su campana.
+
+## 6. La reunión en la taberna
+
+Cuatro forasteros cenan en El Plato de Más, cada uno en su mesa. Los cuatro llevan acero sin permiso y lo esconden.
+
+Esa noche, los soldados rompen la campana y se llevan el acero. La niebla entra al pueblo, y con ella se descubre el secreto de los cuatro: **su acero empieza a brillar debajo de la capa.**
+
+En La Junquera nadie más puede salir. Mencía tiene un pedazo escondido, pero solo alcanza para proteger la taberna, donde se refugia todo el pueblo. Les pide que vayan a la capital por los nueve vecinos y por el acero de la campana. Aceptan ir juntos porque con el acero de los cuatro se ve más lejos, y porque cada uno ya tenía un motivo para ir.
+
+| Héroe | Dónde esconde su acero | Por qué va a la capital |
+| --- | --- | --- |
+| Baluarte | En el escudo | Fue soldado de la Corona y rompió campanas. Desertó |
+| Ballestera | En los virotes | Rompieron la campana de su pueblo y no ha sabido volver a él |
+| Cronista | En los anillos | Dibuja mapas de los pueblos perdidos y quiere saber de dónde sale la niebla |
+| Velada | En el incensario | Busca a la gente que se pierde en la niebla, para traerla o para enterrarla |
+
+### Escena de apertura
+
+La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar. Nunca ha salido del lago.
+
+Esa noche había cuatro forasteros, cada uno en su mesa. Ninguno se había quitado la capa.
+
+Mencía sirvió la cena y dejó nueve cuencos boca abajo en la mesa larga.
+
+—¿Espera gente? —preguntó la Velada.
+
+—A mi hermano y a ocho más. Están en la mina de la capital. Es lo que nos cobran por dejarnos la campana.
+
+En la capilla sonó un golpe de metal. Luego otro.
+
+—Eso es un mazo —dijo el Baluarte, sin levantar la vista del plato—. La están rompiendo.
+
+Mencía abrió la ventana. Los soldados de la Corona ya subían el acero al carro. Cuando se alejaron, la niebla cruzó el puente detrás de ellos.
+
+El aire frío apagó las velas. La taberna quedó a oscuras un momento. Después, debajo de cuatro capas, empezó a brillar una luz dorada.
+
+Los forasteros se miraron. Por mucho menos acero colgaban a la gente.
+
+Había una quinta luz en la cocina. Mencía le echó un trapo encima.
+
+—La mía alcanza para cuidar la taberna —dijo—. Las de ustedes, para llegar a la capital.
+
+Alguien tocó a la puerta.
+
+—Mencía, ábreme. Ya volví.
+
+Era la voz de su hermano. Mencía ya tenía la mano en el cerrojo cuando la Ballestera la detuvo.
+
+—¿Su hermano tiene acero?
+
+—No.
+
+—Entonces no pudo llegar hasta aquí.
+
+---
+
+## 7. La trama del Libro I
+
+Usa las tres misiones, los lugares y los enemigos que ya están en el plan.
+
+### Misión 1. Los Ecos · La Junquera
+
+Los Ecos entran al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder salir de ella.
+
+### Misión 2. El altar · El Camino de las tumbas
+
+El camino lo vigilan los Guardianes, estatuas de piedra con acero dentro. Antes protegían a los viajeros. Ahora la Corona les ha ordenado cerrar el paso.
+
+Junto al altar encuentran a Lope, vivo. Escapó de la mina sin acero y se perdió en la niebla; por eso un Eco tenía su voz. Lo salvó el acero de las estatuas, que mantiene despejado el altar. Les cuenta que la Corona no piensa devolver a los otros ocho.
+
+### Misión 3. El Silenciador · Bajo la Campana
+
+Los mineros han cavado hasta el fondo de la Campana. Por el hueco sale niebla, y con ella salió el Silenciador, una criatura que apaga la magia. Por eso anula una raíz cada tres rondas.
+
+Al vencerlo, los héroes liberan a los ocho y recuperan el acero de La Junquera. También ven con sus propios ojos de dónde viene la niebla.
+
+### Final
+
+La campana de La Junquera vuelve a su sitio y la niebla se retira hasta el puente. En El Plato de Más, Mencía va dando la vuelta a los nueve cuencos.
+
+Esa noche, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos. Una está donde la Ballestera dice que estaba su casa.
+
+Desde la más cercana, alguien lanza al cielo un hechizo de luz que en el reino nadie enseña.
+
+Mencía mira las hogueras un rato y manda sacar más cuencos.
+
+---
+
+## 8. Cómo se refleja en el juego
+
+**Dos formas de potenciar un hechizo:**
+
+1. **La voz.** Es la primera que se implementa: cuanto mejor se recita, más fuerte sale.
+2. **El acero en armas y ropa.** Queda para más adelante, como sistema de mejoras.
+
+**Lo demás:**
+
+- **La niebla** marca hasta dónde se puede ir en el mapa del mundo. Con más acero se llega más lejos.
+- **Olvidar una carta** al descansar sigue igual. Para que no suene a recuerdos, se podría llamar «agotar».
+- **De 2 a 6 jugadores:** cada héroe es otra luz debajo de una capa.
+
+### Qué cambia en lo ya construido
+
+- **La campana de la capilla** se ve siempre. Los héroes la ven al llegar, antes de que la rompan.
+- **La casa de Alda** ya es la de Lope. La trenza de su puerta señala que está fuera.
+- **Los textos** de los ocho lugares ya cuentan esta historia.
+- **La taberna** ya se ve por fuera, al final del muelle. Falta su interior.
+- **El plan** todavía habla de un maestro y de una lengua olvidada que ya no hacen falta.
+
+## 9. Preguntas para capítulos siguientes
+
+- ¿Quién puso las tapas?
+- ¿Cómo sobreviven los once pueblos sin acero?
+- ¿Sierna y Aquisgrán saben lo que hay debajo de sus objetos?

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de voz: lengua arcana</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235c1d2a'/%3E%3Cg fill='none' stroke='%23f0b04a' stroke-width='2.4'%3E%3Cpath d='M5 21a11 11 0 0 1 22 0M9 21a7 7 0 0 1 14 0M13 21a3 3 0 0 1 6 0'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body>
+  <canvas id="escena" aria-hidden="true"></canvas>
+  <main>
+    <h1 class="oculto">Prueba de voz de la lengua arcana</h1>
+
+    <fieldset class="hechizos" id="hechizos"><legend>Elige un hechizo</legend></fieldset>
+
+    <section class="altar" aria-label="Recitar">
+      <h2 id="conjuro" class="conjuro"></h2>
+      <p id="lectura" class="lectura"></p>
+      <button id="recitar" class="recitar" type="button" disabled>Preparando la voz</button>
+      <progress id="carga" max="100" aria-label="Carga del modelo de voz"></progress>
+      <p id="aviso" class="aviso"></p>
+      <p class="otras">
+        <select id="micro" aria-label="Micrófono" hidden></select>
+        <button id="ejemplo" type="button" hidden>Oír ejemplo</button>
+        <label class="archivo">Usar una grabación<input id="archivo" type="file" accept="audio/*" disabled></label>
+        <a href="./junquera.html">Ir a La Junquera</a>
+      </p>
+    </section>
+
+    <aside class="lado">
+      <section id="resultado" class="resultado" aria-label="Resultado" hidden>
+        <h2 id="calificacion"></h2>
+        <p id="puntaje" class="puntaje"></p>
+        <p id="efecto" class="efecto"></p>
+        <p id="tirada"></p>
+        <p id="oido" class="oido"></p>
+        <button id="repetir" type="button">Escuchar mi recitado</button>
+        <fieldset class="intencion">
+          <legend>¿Cómo lo dijiste?</legend>
+          <label><input type="radio" name="intencion" value="bien">Bien</label>
+          <label><input type="radio" name="intencion" value="mal">Mal, a propósito</label>
+        </fieldset>
+      </section>
+      <details class="registro">
+        <summary>Registro de la prueba</summary>
+        <label class="quien">Quién recita<input id="quien" type="text" maxlength="40" autocomplete="off"></label>
+        <p id="resumen"></p>
+        <p class="acciones">
+          <button id="descargar" type="button">Descargar resultados</button>
+          <button id="borrar" type="button">Borrar registro</button>
+        </p>
+      </details>
+    </aside>
+  </main>
+  <div id="anuncio" class="oculto" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

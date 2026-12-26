@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import { ocupa, piezas } from '../reglas/escenario.ts';
+import { malla, tiempo } from './ambiente.ts';
+import type { Obra } from './edificios.ts';
+import { capas, limitar, mezcla, ruido, sembrar, suave } from './ruido.ts';
+import type { Taller } from './taller.ts';
+import { alArroyo, alCamino, altura, enMuelle, enPlaza, enPuente, lago, NIVEL_AGUA } from './terreno.ts';
+
+const X0 = -52, Z0 = -32, LX = 84, LZ = 64, NX = 672, NZ = 512; // el mapa de control cubre 84 × 64 m, a 12.5 cm por punto
+const casas = piezas.filter((p) => ['casa', 'molino', 'capilla'].includes(p.tipo)).map((p) => { const r = ((p.giro ?? 0) * Math.PI) / 180; return { x: p.x, z: p.z, c: Math.cos(r), s: Math.sin(r), l: p.largo! / 2, a: p.ancho! / 2 }; });
+
+/** Metros hasta el muro más cercano; negativo adentro. */
+function aCasa(x: number, z: number): number {
+  let mejor = 9;
+  for (const { x: cx, z: cz, c, s, l, a } of casas) {
+    const dx = x - cx, dz = z - cz; if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue;
+    const u = Math.abs(dx * c - dz * s) - l, v = Math.abs(dx * s + dz * c) - a;
+    mejor = Math.min(mejor, Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(0, Math.max(u, v)));
+  }
+  return mejor;
+}
+
+/** Guarda una función del mapa cada tantos metros y la lee entre esos puntos: mucho más rápido que volver a calcularla. */
+function rejilla(paso: number, f: (x: number, z: number) => number): (x: number, z: number) => number {
+  const n = LX / paso + 1, filas = LZ / paso + 1, v = new Float32Array(n * filas);
+  for (let j = 0; j < filas; j++) for (let i = 0; i < n; i++) v[j * n + i] = f(X0 + i * paso, Z0 + j * paso);
+  return (x, z) => {
+    const u = limitar((x - X0) / paso, 0, n - 1.001), w = limitar((z - Z0) / paso, 0, filas - 1.001), i = Math.floor(u), j = Math.floor(w), k = j * n + i;
+    return mezcla(mezcla(v[k], v[k + 1], u - i), mezcla(v[k + n], v[k + n + 1], u - i), w - j);
+  };
+}
+
+const VUELTA = [[0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42]];
+/** Mapa de control: distancia al centro del camino, cuánta hierba (en negativo, cuánto empedrado), hasta qué altura llega el agua y sombra bajo las cosas. */
+function control(): THREE.DataTexture {
+  const dato = new Uint16Array(NX * NZ * 4), media = THREE.DataUtils.toHalfFloat, via = rejilla(0.2, alCamino), alto = rejilla(0.5, altura);
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const x = X0 + ((i + 0.5) / NX) * LX, z = Z0 + ((j + 0.5) / NZ) * LZ, n = capas(x * 0.55, z * 0.55), c = via(x, z), casa = aCasa(x, z);
+    const pisado = Math.max(1 - suave(0.9, 2.5, c + (n - 0.5) * 2), 1 - suave(0.5, 2.6, casa + (n - 0.5) * 2.4));
+    const orilla = Math.max(suave(-2.2, -0.2, lago(x, z)), 1 - suave(1.8, 3.4, alArroyo(x, z)));
+    const plaza = enPlaza(x, z) + (n - 0.5) * 0.3, losas = 1 - suave(0.8, 1.02, plaza); // el empedrado se deshace en la orilla
+    const hierba = losas > 0.02 ? -losas : limitar((1 - pisado) * suave(0.2, 0.46, n + 0.12) - orilla * 0.6) * suave(1, 1.35, plaza);
+    let nivel = Math.max(pisado * suave(0.5, 0.74, capas(x * 0.42 + 40, z * 0.42)), (1 - suave(0.7, 1.3, c)) * suave(0.34, 0.6, ruido(x * 0.4 + 9, z * 0.4)) * 0.9) * (1 - orilla) * suave(0.25, 0.9, casa);
+    if (nivel > 0.02) nivel *= 1 - suave(0.05, 0.14, Math.hypot(alto(x + 0.5, z) - alto(x - 0.5, z), alto(x, z + 0.5) - alto(x, z - 0.5))); // el agua no se queda en las cuestas
+    let eje = c;
+    if (c < 2.4) { const u = x + (ruido(x * 0.45, z * 0.45 + 60) - 0.5) * 0.7, w = z + (ruido(x * 0.45 + 60, z * 0.45) - 0.5) * 0.7; eje = 0; for (const [a, b] of VUELTA) eje += via(u + a, w + b) / 4; } // las rodadas doblan sin esquinas
+    const v = [Math.min(4, eje + (ruido(x * 0.55, z * 0.55) - 0.5) * 0.3), hierba, mezcla(-0.17, 0.012, nivel), (0.42 + 0.58 * suave(-0.1, 1.15, casa)) * (1 - 0.3 * orilla)];
+    for (let k = 0; k < 4; k++) dato[(j * NX + i) * 4 + k] = media(v[k]);
+  }
+  const t = new THREE.DataTexture(dato, NX, NZ, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+}
+
+const FUNCIONES = /* glsl */ `#include <common>
+  varying vec3 vSuelo, vArriba; uniform float uTiempo;
+  uniform sampler2D uControl, uLodo, uLodoRelieve, uLodoAltura, uPasto, uPastoRelieve, uPastoAltura, uEmpedrado, uEmpedradoRelieve, uEmpedradoAltura;
+  vec4 ctl; vec2 pend; float charco, mojado, verde, hl, losa;
+  const vec2 ORIGEN = vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)}), TALLA = vec2(${LX.toFixed(1)}, ${LZ.toFixed(1)});
+  vec2 girar(vec2 p){ return vec2(.829 * p.x - .559 * p.y, .559 * p.x + .829 * p.y); }
+  vec2 cuesta(sampler2D t, vec2 uv){ vec3 n = texture2D(t, uv).xyz * 2. - 1.; return n.xy / max(n.z, .25); }
+  // Rodada de carreta: un canal con el lodo levantado a los lados.
+  float rodada(float d){ float a = abs(d - .62); return .35 * exp(-pow((a - .2) / .06, 2.)) - smoothstep(.17, .06, a); }
+  // Anillos que deja cada gota de lluvia.
+  vec2 gota(vec2 p, float t){
+    vec2 c = floor(p), f = fract(p) - .5; float a = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453), k = fract(t + a), n = floor(t + a);
+    vec2 d = f - (vec2(fract(a * 17.3 + n * .37), fract(a * 31.7 + n * .61)) - .5) * .5; float r = length(d), o = r - k * .42;
+    return d / max(r, .001) * sin(o * 70.) * smoothstep(.055, 0., abs(o)) * (1. - k) * (1. - k);
+  }`;
+
+const COLOR = /* glsl */ `
+  vec2 s = vSuelo.xz; float lejos = length(vViewPosition);
+  ctl = mix(vec4(4., .8, -.3, .95), texture2D(uControl, (s - ORIGEN) / TALLA), smoothstep(0., 3., min(min(s.x - ORIGEN.x, ORIGEN.x + TALLA.x - s.x), min(s.y - ORIGEN.y, ORIGEN.y + TALLA.y - s.y))));
+  float piedras = max(-ctl.g, 0.); ctl.g = max(ctl.g, 0.);
+  hl = texture2D(uLodoAltura, s / 3.2).r;
+  float hp = texture2D(uPastoAltura, s / 2.6).r, hm = texture2D(uLodoAltura, girar(s) / 10.7).r, hg = texture2D(uLodoAltura, girar(s) / 37., 2.).r;
+  float he = texture2D(uEmpedradoAltura, s / 3.4).r;
+  // Las piedras asoman del lodo: enteras al centro de la plazoleta, sueltas en la orilla.
+  losa = smoothstep(-.06, .06, he - mix(1.05, .20 + .34 * smoothstep(.62, .30, hm), smoothstep(.0, .85, piedras))) * step(.001, piedras);
+  float marca = smoothstep(.36, .56, hg) * (1. - ctl.g) * (1. - piedras), rueda = rodada(ctl.r) * marca;
+  // La hierba entra al lodo mata por mata, según qué tan alto esté cada uno.
+  verde = smoothstep(-.10, .10, ctl.g - .5 + (hp - .5) * .55 - (hl - .5) * .35 + (hm - .5) * .5);
+  float alto = .045 * (hl - .5) + .075 * (hm - .5) * (1. - piedras * .7) + .075 * rueda + verde * .07 + losa * (.012 + .03 * he);
+  float hondo = ctl.b - alto;
+  charco = smoothstep(0., .005, hondo); mojado = max(smoothstep(-.045, 0., hondo), smoothstep(.42, .04, vSuelo.y - ${NIVEL_AGUA.toFixed(2)}));
+  // Pendiente del relieve, en metros de subida por metro.
+  const float e = .04; vec2 q = (s - ORIGEN) / TALLA;
+  vec2 canal = (vec2(rodada(texture2D(uControl, q + vec2(e / TALLA.x, 0.)).r), rodada(texture2D(uControl, q + vec2(0., e / TALLA.y)).r)) - rodada(ctl.r)) * marca * .075 / e;
+  vec2 medio = cuesta(uLodoRelieve, girar(s) / 10.7); medio = vec2(.829 * medio.x + .559 * medio.y, -.559 * medio.x + .829 * medio.y);
+  pend = mix(cuesta(uLodoRelieve, s / 3.2) * mix(1., .6, mojado) - canal * 1.3, cuesta(uPastoRelieve, s / 2.6), verde) + medio * .45 * (1. - piedras * .6);
+  pend = mix(pend, cuesta(uEmpedradoRelieve, s / 3.4), losa);
+  vec3 lodo = texture2D(uLodo, s / 3.2).rgb, pasto = texture2D(uPasto, s / 2.6).rgb;
+  float mancha = texture2D(uPastoAltura, girar(s) / 23., 3.).r;
+  lodo *= mix(.92, 1.36, hm) * mix(.86, 1.1, hg) * (1. + .30 * min(rueda, 0.) + .12 * max(rueda, 0.));
+  pasto *= mix(vec3(.70, .72, .60), vec3(1.26, 1.08, .86), smoothstep(.25, .75, mancha)) * mix(.8, 1.15, hm);
+  lodo *= 1. - .35 * smoothstep(.0, .5, verde); // sombra al pie de la hierba
+  vec3 roca = texture2D(uEmpedrado, s / 3.4).rgb * mix(.66, 1.0, hg) * mix(.80, 1.08, hm);
+  diffuseColor.rgb = mix(mix(lodo, pasto, verde), roca, losa) * mix(1., .52, mojado * (1. - .5 * verde) * (1. - .45 * losa)) * ctl.a;
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.060, .052, .044), vec3(.105, .112, .120), smoothstep(.0, .05, hondo)) * mix(.55, 1., ctl.a), charco);
+  if (charco > .01) { vec2 anillos = (gota(s * 2.3, uTiempo * .9) + gota(girar(s) * 3.1 + 7., uTiempo * 1.15)) * smoothstep(26., 8., lejos); pend = mix(pend, anillos * .16, charco); }
+`;
+
+/** Lodo, hierba seca, rodadas y charcos. Todo sale del mismo relieve, así que el agua llena lo que de verdad está hundido. */
+export function suelo({ fotos }: Obra): THREE.Mesh {
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.95 }), f = (n: string) => ({ value: fotos.get(n)! }), mapa = control();
+  material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uTiempo: tiempo, uControl: { value: mapa }, uLodo: f('lodo'), uLodoRelieve: f('lodo_relieve'), uLodoAltura: f('lodo_altura'), uPasto: f('pasto'), uPastoRelieve: f('pasto_relieve'), uPastoAltura: f('pasto_altura'), uEmpedrado: f('empedrado'), uEmpedradoRelieve: f('empedrado_relieve'), uEmpedradoAltura: f('empedrado_altura') });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSuelo, vArriba;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = position; vArriba = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', FUNCIONES).replace('#include <map_fragment>', COLOR)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(mix(mix(.72, .95, hl), .62, losa), .34, mojado * (1. - verde)), .045, charco);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = charco * .55;')
+      .replace('#include <normal_fragment_maps>', 'vec3 arriba = normalize(vArriba); normal = normalize((viewMatrix * vec4(normalize(vec3(arriba.xz / arriba.y * (1. - charco) + pend, 1.).xzy), 0.)).xyz);')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= mix(.35, .06, charco);')
+      .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(.78)); // sin destellos de sol: el cielo está cubierto\n#include <opaque_fragment>');
+  };
+  const m = new THREE.Mesh(malla(150, 0.6).geo(altura), material);
+  m.receiveShadow = true;
+  return m;
+}
+
+/** Piedras sueltas a la orilla de los caminos, junto a los muros y en la ribera. */
+export function guijarros(t: Taller): void {
+  const a = sembrar(90), tonos = ['#ffffff', '#f4ead8', '#e6e4df', '#d8cfc0']; // claras: al pie del suelo todo se oscurece a la mitad
+  for (let i = 0, n = 0; i < 12000 && n < 520; i++) {
+    const x = -48 + a() * 74, z = -28 + a() * 54, c = alCamino(x, z), l = lago(x, z), arroyo = alArroyo(x, z);
+    const vereda = c > 0.95 && c < 2.7, ribera = (l > -1.6 && l < 0.4) || (arroyo > 1.5 && arroyo < 2.9), muro = Math.abs(aCasa(x, z) - 0.45) < 0.3;
+    if (!(vereda || ribera || muro) || a() > (ribera ? 1 : 0.6) || enPlaza(x, z) < 1.02 || enPuente(x, z) || enMuelle(x, z) || aCasa(x, z) < 0.12 || piezas.some((p) => ocupa(p, x, z, 0.05))) continue;
+    const r = (ribera ? 0.07 : 0.045) + a() ** 3 * (ribera ? 0.24 : 0.13); n++;
+    t.piedra(r, [x, altura(x, z) + r * 0.12, z], Math.floor(a() * 900), 0.55 + a() * 0.3, 1, tonos[Math.floor(a() * 4)]);
+  }
+}

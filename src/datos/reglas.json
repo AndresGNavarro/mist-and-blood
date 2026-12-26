@@ -1,0 +1,18 @@
+{
+  "umbrales": { "normal": 60, "potente": 80 },
+  "dado": [{ "hasta": 8, "bono": 0 }, { "hasta": 18, "bono": 1 }, { "hasta": 20, "bono": 2 }],
+  "formas": {
+    "tir": { "debil": 2, "normal": 3, "potente": 5, "efecto": "de daño a un enemigo" },
+    "oma": { "debil": 2, "normal": 3, "potente": 5, "efecto": "de daño absorbido" },
+    "vanu": { "debil": 1, "normal": 2, "potente": 3, "efecto": "de daño a cada enemigo adyacente" }
+  },
+  "elementos": {
+    "zarka": { "bono": "daño" },
+    "nelua": { "bono": "curación" },
+    "palem": { "bono": "alcance" }
+  },
+  "basicas": { "golpear": 1, "mover": 2 },
+  "anular": { "mano": 1, "usadas": 2 },
+  "descansoLargo": { "iniciativa": 99, "cura": 2 },
+  "gastar": { "alcance": 2, "quemadura": 1 }
+}

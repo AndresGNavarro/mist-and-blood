@@ -1,0 +1,5 @@
+[
+  { "id": "zarka-tir", "raiz": "zarka", "forma": "tir", "nombre": "Dardo de fuego", "alcance": 3, "arte": "ballestera" },
+  { "id": "nelua-oma", "raiz": "nelua", "forma": "oma", "nombre": "Manto de agua", "alcance": 2, "arte": "velada" },
+  { "id": "palem-vanu", "raiz": "palem", "forma": "vanu", "nombre": "Onda pura", "alcance": 1, "arte": "cronista" }
+]

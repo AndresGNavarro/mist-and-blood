@@ -1,0 +1,20 @@
+{
+  "eco": {
+    "nombre": "Eco", "vida": 4,
+    "acciones": [
+      { "nombre": "Acecho", "iniciativa": 32, "mover": 3, "golpe": 1, "alcance": 1 },
+      { "nombre": "Enjambre", "iniciativa": 52, "mover": 3, "golpe": 1, "alcance": 1, "grupo": 1 },
+      { "nombre": "Grito", "iniciativa": 22, "mover": 2, "golpe": 1, "alcance": 2 },
+      { "nombre": "Oleada", "iniciativa": 42, "mover": 4, "golpe": 1, "alcance": 1, "grupo": 1 }
+    ]
+  },
+  "guardian": {
+    "nombre": "Guardián", "vida": 9, "vidaElite": 15,
+    "acciones": [
+      { "nombre": "Vigilia", "iniciativa": 70, "mover": 0, "golpe": 3, "alcance": 3 },
+      { "nombre": "Avance", "iniciativa": 58, "mover": 1, "golpe": 3, "alcance": 3 },
+      { "nombre": "Losa", "iniciativa": 82, "mover": 2, "golpe": 4, "alcance": 1 },
+      { "nombre": "Piedra viva", "iniciativa": 14, "mover": 1, "golpe": 2, "alcance": 3, "escudo": 2 }
+    ]
+  }
+}

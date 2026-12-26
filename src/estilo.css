@@ -1,0 +1,159 @@
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+
+:root {
+  color-scheme: dark;
+  --noche: #12161b;
+  --hierro: #262c34;
+  --hilo: #c4a264;
+  --hierro-claro: #59636e;
+  --niebla: #b4bec8;
+  --hueso: #ece7da;
+  --vino: #6d2030;
+  --lacre: #f08a7c;
+  --oro: #f3bb58; /* solo para la voz y los hechizos */
+  --titulo: 'IM Fell Double Pica', 'Palatino Linotype', serif;
+  font: 1.0625rem/1.45 'Alegreya Sans', 'Segoe UI', sans-serif;
+  color: var(--hueso);
+  background: var(--noche);
+}
+
+* { box-sizing: border-box; }
+body { position: relative; margin: 0; }
+h2, p, fieldset { margin: 0; }
+fieldset { min-inline-size: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#escena { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; }
+body::before { /* sombra para leer el texto sobre la calle */
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgb(12 15 19 / 0.94) 12%, rgb(12 15 19 / 0.72) 36%, transparent 58%),
+    linear-gradient(to right, rgb(12 15 19 / 0.7), transparent 30%, transparent 70%, rgb(12 15 19 / 0.7));
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr) 17.5rem;
+  gap: 1.5rem;
+  min-block-size: 100svh;
+  padding: 1.5rem;
+}
+
+button, input { font: inherit; color: inherit; }
+button, .archivo {
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--hierro-claro);
+  border-radius: 3px;
+  background: var(--hierro);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+button:hover, .archivo:hover { background: #353d47; }
+button:disabled { cursor: default; color: var(--niebla); }
+:where(button, input, select, summary):focus-visible, label:has(> input:focus-visible) { outline: 3px solid var(--hueso); outline-offset: 3px; }
+
+/* Hechizos: estandartes de la ciudad */
+.hechizos { display: flex; flex-direction: column; gap: 0.75rem; align-self: center; }
+.hechizos legend { margin-block-end: 0.75rem; font: 1.5rem/1.2 var(--titulo); }
+.hechizo {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-block-size: 8.75rem;
+  padding: 0.75rem 0.9rem;
+  overflow: clip;
+  border: 1px solid var(--hierro-claro);
+  border-radius: 3px;
+  background: linear-gradient(to top, rgb(12 15 19 / 0.94) 12%, rgb(12 15 19 / 0.05) 70%), var(--arte) var(--encuadre) / 100%;
+  cursor: pointer;
+}
+.hechizo input { position: absolute; opacity: 0; pointer-events: none; }
+.hechizo:hover { border-color: var(--niebla); }
+.hechizo:has(:checked) { border-color: var(--hueso); box-shadow: inset 0.4rem 0 0 var(--vino); padding-inline-start: 1.3rem; }
+.simbolo { position: absolute; inset: 0.75rem auto auto 0.8rem; inline-size: 2.1rem; color: var(--hilo); filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.9)); }
+.hechizo:has(:checked) .simbolo { inset-inline-start: 1.2rem; }
+.hechizo strong { font: 1.45rem/1.15 var(--titulo); }
+.hechizo span { color: var(--niebla); }
+
+/* Recitar */
+.altar { display: grid; justify-items: center; align-content: start; /* el botón no se mueve cuando aparece texto debajo */ gap: 0.6rem; padding-block: min(56svh, 100svh - 21.5rem) 0; text-align: center; }
+.conjuro { font: clamp(2.8rem, 6vw, 4.75rem)/1 var(--titulo); text-shadow: 0 2px 18px rgb(0 0 0 / 0.8); }
+.conjuro .palabra { display: inline-block; }
+.conjuro .palabra + .palabra { margin-inline-start: 0.28em; }
+.conjuro .silaba { display: inline-block; transition: color 300ms ease-out; }
+.conjuro .clara { color: var(--oro); }
+.conjuro .fallida { color: var(--lacre); text-decoration: underline wavy 2px; text-underline-offset: 0.18em; }
+.lectura { color: var(--niebla); }
+.recitar {
+  min-inline-size: 17rem;
+  min-block-size: 3.6rem;
+  margin-block-start: 0.4rem;
+  border-color: #a34355;
+  background: var(--vino);
+  font: 1.4rem/1 var(--titulo);
+  touch-action: none;
+  user-select: none;
+}
+.recitar { position: relative; overflow: clip; }
+.recitar::after { /* volumen del micrófono */
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 0.3rem;
+  background: var(--oro);
+  transform: scaleX(var(--nivel, 0));
+  transform-origin: left;
+}
+.recitar:hover { background: #7f293b; }
+.recitar:disabled { background: var(--hierro); border-color: var(--hierro-claro); }
+.recitar.grabando { border-color: var(--oro); background: #3b1520; color: var(--oro); box-shadow: 0 0 0 4px rgb(243 187 88 / 0.22); }
+progress { inline-size: 17rem; accent-color: var(--hueso); }
+.aviso { min-block-size: 1.5em; max-inline-size: 34rem; }
+.aviso.error { color: var(--lacre); }
+.otras { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.otras select { max-inline-size: 15rem; min-block-size: 2.25rem; padding: 0.35rem 0.6rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--hierro); font: inherit; color: inherit; text-overflow: ellipsis; }
+.otras a { display: inline-flex; align-items: center; min-block-size: 2.25rem; padding: 0.35rem 0.6rem; color: inherit; }
+.archivo { position: relative; display: inline-flex; align-items: center; }
+.archivo input { position: absolute; inset: 0; opacity: 0; inline-size: 100%; cursor: pointer; }
+
+/* Resultado y registro */
+.lado { display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+.resultado, .registro { padding: 1rem 1.1rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: rgb(18 22 27 / 0.9); }
+.resultado { display: grid; gap: 0.5rem; justify-items: start; }
+.resultado h2 { font: 2.6rem/1 var(--titulo); }
+.resultado[data-nivel='potente'] h2 { color: var(--oro); }
+.puntaje { color: var(--niebla); }
+.efecto { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.oido { color: var(--niebla); overflow-wrap: anywhere; }
+.intencion { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-block-start: 0.4rem; }
+.intencion legend { margin-block-end: 0.2rem; }
+.intencion label { display: inline-flex; align-items: center; gap: 0.4rem; min-block-size: 1.75rem; cursor: pointer; }
+input[type='radio'] { inline-size: 1.1rem; block-size: 1.1rem; margin: 0; accent-color: var(--hueso); }
+.registro summary { cursor: pointer; }
+.registro[open] summary { margin-block-end: 0.75rem; }
+.quien { display: grid; gap: 0.25rem; }
+.quien input { padding: 0.4rem 0.6rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--noche); }
+#resumen { margin-block: 0.75rem; white-space: pre-line; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (pointer: coarse) { button, .archivo { min-block-size: 2.75rem; } }
+
+@media (width < 62rem) {
+  #escena, body::before { position: absolute; }
+  #escena { block-size: 62svh; }
+  body::before { block-size: 100svh; background: linear-gradient(to top, var(--noche) 42%, transparent 66%); }
+  main { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .altar { order: -1; padding-block: 44svh 0; }
+  .hechizos { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-self: start; inline-size: 100%; }
+  .hechizo { min-block-size: 6rem; }
+}

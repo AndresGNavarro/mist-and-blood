@@ -1,0 +1,256 @@
+{
+  "nombre": "La Junquera",
+  "limites": {
+    "x": [-46, 28],
+    "z": [-27, 27]
+  },
+  "arroyo": [
+    [
+      [-60, -6],
+      [-40, 0],
+      [-24, 5.5],
+      [-16, 7.6],
+      [-9, 8],
+      [-3, 8.2],
+      [3, 9.4],
+      [9, 9],
+      [16, 7.4],
+      [28, 6]
+    ],
+    [
+      [3, 9.4],
+      [8, 13.6],
+      [14, 17],
+      [26, 19]
+    ]
+  ],
+  "caminos": [
+    [
+      [-7, 46],
+      [-5, 32],
+      [-3, 23],
+      [-3.6, 15.5],
+      [-2.4, 11.8],
+      [-2, 8.2],
+      [-1.6, 4.4],
+      [0, 1],
+      [3.4, -2.6],
+      [8, -2.8],
+      [12.6, -2.4]
+    ],
+    [
+      [0, 1],
+      [-2.2, -2.6],
+      [-4.6, -7.2],
+      [-6, -13],
+      [-6.6, -20],
+      [-8, -30]
+    ],
+    [
+      [-4.6, -7.2],
+      [-12, -7.6],
+      [-19, -6.6],
+      [-27, -8.4],
+      [-35, -7],
+      [-43, -9],
+      [-52, -12]
+    ],
+    [
+      [-1.6, 4.4],
+      [-6.4, 2.8]
+    ],
+    [
+      [8, -2.8],
+      [12, 1.4],
+      [15.4, 2.6],
+      [18.6, 0.4]
+    ]
+  ],
+  "plaza": {
+    "x": -4.6,
+    "z": -7.2,
+    "ancho": 14.8,
+    "fondo": 12.4
+  },
+  "puente": {
+    "x": -2,
+    "z": 8.2,
+    "ancho": 3.4,
+    "largo": 7.4
+  },
+  "muelle": {
+    "x": 23.2,
+    "z": -0.8,
+    "largo": 9,
+    "ancho": 2.6,
+    "giro": 14
+  },
+  "inicio": {
+    "x": -2,
+    "y": 9
+  },
+  "piezas": [
+    { "tipo": "molino", "x": -12, "z": 3.1, "giro": 0, "largo": 10, "ancho": 6 },
+    { "tipo": "capilla", "x": 15.2, "z": -6.8, "giro": -30, "largo": 5, "ancho": 7.4 },
+    { "tipo": "taberna", "x": 31.63, "z": -2.33, "giro": -76, "largo": 13.4, "ancho": 5.6 },
+    { "tipo": "casa", "x": 4.6, "z": 2.9, "giro": 205, "largo": 7.2, "ancho": 5, "alda": true, "semilla": 5 },
+    { "tipo": "casa", "x": -25.4, "z": -1.2, "giro": -8, "largo": 7.6, "ancho": 5, "semilla": 12 },
+    { "tipo": "casa", "x": 3.9, "z": -14.6, "giro": 311, "largo": 7.2, "ancho": 5, "semilla": 13 },
+    { "tipo": "casa", "x": -13.2, "z": -16.8, "giro": 35, "largo": 7.6, "ancho": 5.2, "semilla": 14 },
+    { "tipo": "casa", "x": 1.6, "z": -24.4, "giro": 272, "largo": 7.4, "ancho": 5, "semilla": 15 },
+    { "tipo": "casa", "x": -26.6, "z": -15.4, "giro": 12, "largo": 8, "ancho": 5.2, "semilla": 17 },
+    { "tipo": "casa", "x": -40.6, "z": -14.8, "giro": 30, "largo": 7, "ancho": 5, "semilla": 19 },
+    { "tipo": "casa", "x": 8.6, "z": -20, "giro": 196, "largo": 6.4, "ancho": 4.6, "semilla": 20 },
+    { "tipo": "sauce", "x": 9.6, "z": -7.2, "escala": 1.45, "semilla": 31 },
+    { "tipo": "arbol", "x": -11.5, "z": 22.5, "escala": 1.7, "semilla": 32 },
+    { "tipo": "arbol", "x": -18.5, "z": -10.6, "escala": 1.1, "semilla": 33 },
+    { "tipo": "arbol", "x": -10.8, "z": -26.2, "escala": 1.15, "semilla": 34 },
+    { "tipo": "arbol", "x": 5.4, "z": -24.6, "escala": 0.95, "semilla": 35 },
+    { "tipo": "arbol", "x": -34, "z": -17.2, "escala": 1.3, "semilla": 36 },
+    { "tipo": "arbol", "x": 17.6, "z": -14.6, "escala": 0.55, "semilla": 37 },
+    { "tipo": "arbol", "x": -19.8, "z": -20.6, "escala": 1.2, "semilla": 38 },
+    { "tipo": "arbol", "x": -46.4, "z": -5, "escala": 1.35, "semilla": 39 },
+    { "tipo": "lapida", "x": 18.6, "z": -2.8, "giro": -24, "semilla": 1 },
+    { "tipo": "lapida", "x": 18.7, "z": -5.2, "giro": -34, "semilla": 2 },
+    { "tipo": "lapida", "x": 16.6, "z": -0.7, "giro": -18, "semilla": 3 },
+    { "tipo": "lapida", "x": 14.4, "z": 0, "giro": -30, "semilla": 4 },
+    { "tipo": "muro", "x": 9.4, "z": -5, "giro": -8, "largo": 3.4 },
+    { "tipo": "muro", "x": 18.4, "z": 1.9, "giro": 12, "largo": 2.6 },
+    { "tipo": "muro", "x": 2.2, "z": 6.9, "giro": -6, "largo": 3 },
+    { "tipo": "muro", "x": -5.2, "z": 5.7, "giro": 4, "largo": 3.2 },
+    { "tipo": "cerca", "x": 0.6, "z": 18.4, "giro": -28, "largo": 7 },
+    { "tipo": "cerca", "x": -5.8, "z": 13.4, "giro": 74, "largo": 4 },
+    { "tipo": "cerca", "x": -32.6, "z": -4.6, "giro": -6, "largo": 7 },
+    { "tipo": "cerca", "x": -36.6, "z": -2.8, "giro": 78, "largo": 4 },
+    { "tipo": "cerca", "x": -41.6, "z": -6.4, "giro": 14, "largo": 5 },
+    { "tipo": "cerca", "x": -28.4, "z": -10.8, "giro": 6, "largo": 4 },
+    { "tipo": "cerca", "x": 10.6, "z": 4.6, "giro": 8, "largo": 4 },
+    { "tipo": "gavilla", "x": 4.4, "z": 15.6, "escala": 1.1 },
+    { "tipo": "gavilla", "x": 6.2, "z": 16.6, "escala": 1.3 },
+    { "tipo": "gavilla", "x": 13.4, "z": 5.2, "escala": 1 },
+    { "tipo": "gavilla", "x": 15, "z": 5.8, "escala": 1.15 },
+    { "tipo": "gavilla", "x": 15.6, "z": -2, "escala": 0.85 },
+    { "tipo": "gavilla", "x": -30.6, "z": -2.2, "escala": 1.1 },
+    { "tipo": "gavilla", "x": -32.8, "z": -1.4, "escala": 1.25 },
+    { "tipo": "gavilla", "x": -34.6, "z": -2.6, "escala": 1 },
+    { "tipo": "puesto", "clase": "cuerdas", "x": -9.6, "z": -11.6, "giro": 49 },
+    { "tipo": "puesto", "clase": "huerta", "x": -2, "z": -12.8, "giro": -24 },
+    { "tipo": "puesto", "clase": "pescado", "x": -10.6, "z": -3.7, "giro": 120 },
+    { "tipo": "puesto", "clase": "loza", "x": 2.3, "z": -8.6, "giro": -80 },
+    { "tipo": "pozo", "x": -4.6, "z": -7.4 },
+    { "tipo": "brasero", "x": -0.3, "z": -5.4, "giro": 20 },
+    { "tipo": "farol", "x": -8.4, "z": -2.2, "giro": 140 },
+    { "tipo": "farol", "x": 0.7, "z": -11.3, "giro": -40 },
+    { "tipo": "farol", "x": -12.4, "z": -5.7, "giro": 90 },
+    { "tipo": "banca", "x": -7.2, "z": -12.6, "giro": 16 },
+    { "tipo": "mesa", "x": -6.4, "z": -0.6, "giro": 12 },
+    { "tipo": "carreta", "x": -13.6, "z": -10.7, "giro": 20 },
+    { "tipo": "barril", "x": -5.6, "z": 1.2, "escala": 1 },
+    { "tipo": "barril", "x": -6.3, "z": 5, "escala": 0.9 },
+    { "tipo": "redes", "x": 18.6, "z": 12, "giro": 12, "largo": 5 },
+    { "tipo": "redes", "x": 18.2, "z": 4.6, "giro": -30, "largo": 3.4 },
+    { "tipo": "barca", "x": 22, "z": 8.6, "giro": 14 },
+    { "tipo": "barca", "x": 24.6, "z": 12.6, "giro": -22 },
+    { "tipo": "barca", "x": 25.6, "z": -3.4, "giro": 20 },
+    { "tipo": "roca", "x": -13.4, "z": 19.4, "radio": 1.7, "semilla": 41 },
+    { "tipo": "roca", "x": -10.4, "z": 18, "radio": 1.2, "semilla": 42 },
+    { "tipo": "roca", "x": -8.4, "z": 20.2, "radio": 0.9, "semilla": 43 },
+    { "tipo": "roca", "x": 7.6, "z": 23.2, "radio": 1.7, "semilla": 44 },
+    { "tipo": "roca", "x": 10.2, "z": 22.4, "radio": 1.1, "semilla": 45 },
+    { "tipo": "roca", "x": 5, "z": 24, "radio": 0.9, "semilla": 46 },
+    { "tipo": "roca", "x": -7.4, "z": 9.6, "radio": 0.75, "semilla": 47 },
+    { "tipo": "roca", "x": -6, "z": 7.4, "radio": 0.55, "semilla": 48 },
+    { "tipo": "roca", "x": 2.2, "z": 8.2, "radio": 0.7, "semilla": 49 },
+    { "tipo": "roca", "x": 1.4, "z": 11.6, "radio": 0.8, "semilla": 50 },
+    { "tipo": "roca", "x": -16.6, "z": 10.6, "radio": 1.1, "semilla": 51 },
+    { "tipo": "roca", "x": 18.6, "z": -10, "radio": 0.8, "semilla": 52 },
+    { "tipo": "roca", "x": 6.6, "z": 11.2, "radio": 0.6, "semilla": 53 },
+    { "tipo": "roca", "x": -45.4, "z": -13, "radio": 1.4, "semilla": 54 },
+    { "tipo": "roca", "x": -47.6, "z": -8, "radio": 1, "semilla": 55 },
+    { "tipo": "roca", "x": -39.2, "z": -3.4, "radio": 0.8, "semilla": 56 },
+    { "tipo": "roca", "x": -27, "z": -20.4, "radio": 1.1, "semilla": 57 },
+    { "tipo": "roca", "x": -17.4, "z": 1.8, "radio": 0.6, "semilla": 58 }
+  ],
+  "gente": [
+    { "quien": "anciana", "hace": "atender", "x": -9.78, "z": -11.76, "giro": 49 },
+    { "quien": "vendedora", "hace": "atender", "x": -1.9, "z": -13.02, "giro": -24 },
+    { "quien": "pescador", "hace": "acomodar", "x": -10.81, "z": -3.58, "giro": 120 },
+    { "quien": "alfarero", "hace": "acomodar", "x": 2.54, "z": -8.64, "giro": -80 },
+    { "quien": "tejedora", "hace": "cesto", "x": -6, "z": -5.3, "giro": 58 },
+    { "quien": "mozo", "hace": "conversar", "x": -4.75, "z": -4.95, "giro": -86 },
+    { "quien": "vendedora", "hace": "calentar", "x": -1.35, "z": -6.2, "giro": 51, "escala": 0.96, "tono": "#d9cdbf" },
+    { "quien": "pescador", "hace": "calentar", "x": 0.35, "z": -6.6, "giro": -28, "escala": 1.03, "tono": "#d6c4ae" },
+    { "quien": "mozo", "hace": "trenzar", "x": -7.2, "z": -12.55, "giro": 16, "escala": 0.98, "tono": "#c9c2b8" },
+    { "quien": "anciana", "hace": "apoyarse", "x": -2.42, "z": -11.1, "giro": 150, "escala": 0.95, "tono": "#ddc9b4" },
+    { "quien": "tejedora", "hace": "conversar", "x": 0.5, "z": -8.7, "giro": 98, "escala": 1.02, "tono": "#cfd0d2" },
+    { "quien": "anciana", "hace": "apoyarse", "x": -28.8, "z": -11.5, "giro": 22, "escala": 0.93 },
+    { "quien": "alfarero", "hace": "conversar", "x": -28, "z": -9.7, "giro": -156, "escala": 1.02, "tono": "#d5cbbd" },
+    { "quien": "mozo", "hace": "escuchar", "x": 17.4, "z": -1.4, "giro": 80, "tono": "#d8d2c6" },
+    { "quien": "pescador", "hace": "andar_atado", "ruta": [[-42, -9.3], [-35, -7.4], [-27, -8.8], [-19, -7], [-13.4, -7.8]] },
+    { "quien": "tejedora", "hace": "andar_cesto", "escala": 0.97, "tono": "#dccbb8", "ruta": [[-6.9, -22], [-6.5, -17], [-5.9, -12.9], [-5.5, -10.4]] },
+    { "quien": "alfarero", "hace": "andar", "escala": 1.01, "ruta": [[0.9, -3.2], [3.6, -3.1], [8, -3.3], [11.4, -3]] }
+  ],
+  "gallinas": [
+    { "x": -14.6, "z": -8.6, "cuantas": 3 },
+    { "x": 1.6, "z": -1.4, "cuantas": 2 },
+    { "x": -29.4, "z": -5.4, "cuantas": 4 }
+  ],
+  "lugares": [
+    {
+      "id": "loma",
+      "nombre": "La loma",
+      "texto": "Desde la loma se ve la campana de la capilla. A lo lejos, la gran Campana de la capital asoma por encima de la niebla.",
+      "desde": [-4, 13, 43],
+      "mira": [-1, 1.4, -2]
+    },
+    {
+      "id": "plazoleta",
+      "nombre": "La plazoleta",
+      "texto": "El mercado de La Junquera, alrededor del pozo. Las caravanas con farol pasan cada vez menos, y casi todo lo que se vende es del pueblo.",
+      "desde": [0.4, 5.2, 3.6],
+      "mira": [-4.2, 0.6, -8.2]
+    },
+    {
+      "id": "colina",
+      "nombre": "La colina",
+      "texto": "El camino de la colina, entre las últimas casas del pueblo. Más arriba empieza la niebla. Sin acero, nadie pasa de ahí.",
+      "desde": [-46, 8.4, -3],
+      "mira": [-24, 0.5, -9.5]
+    },
+    {
+      "id": "puente",
+      "nombre": "El puente del molino",
+      "texto": "La campana de la capilla mantiene la niebla al otro lado del puente. Sin ella, la niebla entraría al pueblo.",
+      "desde": [-5.4, 7.6, 27],
+      "mira": [-1.4, 1.2, 6]
+    },
+    {
+      "id": "lope",
+      "nombre": "La casa de Lope",
+      "texto": "Lope, el cordelero, está en la mina de la capital con otros ocho vecinos. La trenza seguirá en su puerta hasta que vuelva.",
+      "desde": [-1.4, 1.75, 0.2],
+      "mira": [5.45, 1.9, -1.2]
+    },
+    {
+      "id": "capilla",
+      "nombre": "La capilla",
+      "texto": "En el arco cuelga la campana con el acero que protege al pueblo. A cambio, la Corona se lleva vecinos a la mina.",
+      "desde": [9.2, 4.8, 9],
+      "mira": [14, 3.5, -5]
+    },
+    {
+      "id": "orilla",
+      "nombre": "La orilla",
+      "texto": "En verano, las familias cortan los juncos para techar sus casas. En invierno, los trenzan para hacer cuerda. Sin acero, las barcas no se alejan de la orilla.",
+      "desde": [13, 6.2, 19.5],
+      "mira": [22.5, 0.4, 1.5]
+    },
+    {
+      "id": "taberna",
+      "nombre": "El Plato de Más",
+      "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar, pero nunca ha salido del lago.",
+      "desde": [16.4, 3.6, 5.9],
+      "mira": [26.8, 2, -2.1]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "zarka": {"texto":"Zarka","lectura":"sarka","tipo":"raiz","significado":"fuego","silabas":[{"texto":"Zar","sonidos":["s","a","r"]},{"texto":"ka","sonidos":["k","a"]}]},
+  "nelua": {"texto":"Nelúa","lectura":"nelúa","tipo":"raiz","significado":"agua","silabas":[{"texto":"Ne","sonidos":["n","e"]},{"texto":"lú","sonidos":["l","u"]},{"texto":"a","sonidos":["a"]}]},
+  "palem": {"texto":"Pálem","lectura":"pálem","tipo":"raiz","significado":"sin elemento","silabas":[{"texto":"Pá","sonidos":["p","a"]},{"texto":"lem","sonidos":["l","e","m"]}]},
+  "tir": {"texto":"tir","lectura":"tir","tipo":"forma","significado":"proyectil","silabas":[{"texto":"tir","sonidos":["t","i","r"]}]},
+  "oma": {"texto":"oma","lectura":"oma","tipo":"forma","significado":"escudo","silabas":[{"texto":"o","sonidos":["o"]},{"texto":"ma","sonidos":["m","a"]}]},
+  "vanu": {"texto":"vanu","lectura":"banu","tipo":"forma","significado":"área alrededor de ti","silabas":[{"texto":"va","sonidos":["b","a"]},{"texto":"nu","sonidos":["n","u"]}]}
+}
