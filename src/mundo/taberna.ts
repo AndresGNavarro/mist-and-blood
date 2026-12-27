@@ -20,6 +20,7 @@ import { cargarElenco, Vecino } from './gente.ts';
 import { GRUPO, type Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
+import { cargarPaisaje } from './paisaje.ts';
 import { acabadoTinta } from './pintura.ts';
 import type { Material } from './taller.ts';
 import { dibujarConTinta, entintar } from './tinta.ts';
@@ -188,7 +189,8 @@ export class Taberna {
       if (color) t.colorSpace = THREE.SRGBColorSpace;
       fotos.set(nombre, t);
     };
-    const [gltf] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(`${CARPETA}taberna.glb`), ...FOTOS.flatMap((n) => [foto(n, `tinta/${n}`, true), foto(`${n}_relieve`, `tinta/${n}_relieve`), foto(`${n}_brillo`, `${n}_brillo`)]), foto('ventana', 'ventana', true), foto('sombras', 'taberna_sombras')]);
+    const [gltf] = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(`${CARPETA}taberna.glb`), cargarPaisaje(fotos, true),
+      ...FOTOS.flatMap((n) => [foto(n, `tinta/${n}`, true), foto(`${n}_relieve`, `tinta/${n}_relieve`), foto(`${n}_brillo`, `${n}_brillo`)]), foto('ventana', 'ventana', true), foto('sombras', 'taberna_sombras')]);
     const s = fotos.get('sombras')!; s.format = THREE.RedFormat; s.wrapS = s.wrapT = THREE.ClampToEdgeWrapping;
     draco.dispose();
     return { modelo: gltf.scene, fotos };
@@ -203,7 +205,7 @@ export class Taberna {
   /** Pone el cuarto, sus luces, sus llamas y el gato. */
   private amueblar(obra: Obra): void {
     const mats = materiales(obra, reloj, true);
-    mats.cera.emissiveIntensity = 0.45; this.cera = mats.cera; calmarPiso(mats.madera);
+    mats.cera.emissiveIntensity = 0.45; this.cera = mats.cera; calmarPiso(mats.madera, obra.fotos.get('desgaste'));
     const traer = (nombre: string, padre: THREE.Object3D, m: THREE.Matrix4): Puntos => {
       const raiz = obra.modelo.getObjectByName(nombre)!;
       for (const o of [raiz, obra.modelo.getObjectByName(`${nombre}_ligero`)]) o?.traverse((malla) => {
@@ -397,14 +399,31 @@ function conNoche(m: THREE.MeshStandardMaterial, u: { uSoplo: THREE.IUniform; uN
 }
 
 /** La veta del piso se junta en manchas: es lo más grande del cuarto y no debe competir con la gente. */
-function calmarPiso(m: THREE.MeshStandardMaterial): void {
+function calmarPiso(m: THREE.MeshStandardMaterial, desgaste?: THREE.Texture): void {
   const antes = m.onBeforeCompile.bind(m), clave = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (s: Shader, r) => {
     antes(s, r);
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', /* glsl */ `if (vLugar.y < .03 && vCielo.y > .9 && vLugar.y > -.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.167, 0.091, 0.065), .62) * vec3(.86, .92, 1.02);
       #include <color_fragment>`);
+    if (!desgaste) return;
+    s.uniforms.uDesgaste = { value: desgaste };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDesgaste;')
+      .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+        vec3 uso = texture2D(uDesgaste, vLugar.xz / vec2(${datos.cuarto.ancho.toFixed(2)}, ${datos.cuarto.fondo.toFixed(2)}) + .5).rgb;
+        float horizontal = smoothstep(.8,.97, vCielo.y);
+        float suela = uso.r * horizontal * (1. - smoothstep(.02,.05,abs(vLugar.y)));
+        float tabla = horizontal * step(.72,vLugar.y) * step(vLugar.y,1.13);
+        float bebida = smoothstep(.25,.58,uso.b) * tabla;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.19,.37,.51) + vec3(.003,.007,.015), suela);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.50,.235,.082), .34 * uso.g * tabla);`)
+      .replace('#include <metalnessmap_fragment>', /* glsl */ `#include <metalnessmap_fragment>
+        // El borde húmedo recoge un reflejo breve de las velas en el lado que mira la cámara.
+        float brillo = smoothstep(.03,.18,dFdy(uso.b)) * (1. - smoothstep(.35,.80,uso.b)) * tabla;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.22,.065,.04) + vec3(.04,.006,.002), bebida);
+        totalEmissiveRadiance += vec3(.38,.16,.037) * brillo * smoothstep(.18,.32,uso.b);
+        roughnessFactor = mix(roughnessFactor, .12, max(suela, bebida));`);
   };
-  m.customProgramCacheKey = () => `${clave()}|piso`;
+  m.customProgramCacheKey = () => `${clave()}|piso${desgaste ? '|desgaste' : ''}`;
 }
 
 /** Una llamita por vela, todas en una sola malla. */

@@ -1,6 +1,9 @@
 # Se instala o se vuelve a crear con un comando
 node_modules
 dist
+dist-web
+dist-r2
+.wrangler
 public/modelos
 pruebas/salidas
 __pycache__

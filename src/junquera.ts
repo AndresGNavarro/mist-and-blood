@@ -5,8 +5,10 @@ import misiones from './datos/misiones.json';
 import { GRUPO } from './mundo/grupo.ts';
 import { Pueblo, type Lugar } from './mundo/pueblo.ts';
 import { Musica } from './musica.ts';
+import { Narrador } from './narrador.ts';
 import { abrirPortada, irA } from './portada.ts';
-import { puestos } from './reglas/encuentro.ts';
+import { CERCA, JEFE, puestos } from './reglas/encuentro.ts';
+import { distancia } from './reglas/hexagonos.ts';
 import { simbolo } from './simbolo.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -58,16 +60,25 @@ requestAnimationFrame(() => setTimeout(async () => {
   musica.control($('opciones'));
   /** Después de la escena de la taberna: el pueblo con niebla y, en la plazoleta, la banda. */
   const salirConNiebla = () => {
-    const cuerpo = document.body.classList, escena = $('escena'), relato = $('relato'), mision = $('mision'), { encuentro } = pueblo, { nombre } = misiones.bandidos;
+    const cuerpo = document.body.classList, escena = $('escena'), relato = $('relato'), mision = $('mision'), { encuentro } = pueblo, { nombre } = misiones.bandidos, narrador = new Narrador(musica, $('subtitulo'));
     void musica.tocar('niebla'); pueblo.conNiebla(); pueblo.salirDeTaberna(); cuerpo.add('en-niebla'); seguir(); $('guia').textContent = guion.guia; $<HTMLAnchorElement>('volver').href = './taberna.html#niebla';
     encuentro.sonar = (s, fuerza, rapidez) => void musica.sonar(s, fuerza, rapidez); for (const s of ['asta', 'silbido', 'acero'] as const) musica.traer(s).catch(() => {});
     const bandidos = puestos(GRUPO.length).length - 1;
     $('rivales').innerHTML = `<li><b>1</b> jefe, con ${enemigos.jefe.vidaPorHeroe * GRUPO.length} de vida</li><li><b>${bandidos}</b> bandidos, con ${enemigos.bandido.vida} de vida cada uno</li>`;
+    // Por el camino, cada texto sale al llegar a cierta distancia de la plazoleta. Si no da tiempo de leerlo antes del encuentro, se omite.
+    const camino = [...guion.camino], contar = (faltan: number) => {
+      const toca = camino.findLastIndex((c) => faltan <= c.faltan); if (toca < 0 || narrador.habla || faltan <= CERCA + 2) return;
+      narrador.contar([camino.splice(0, toca + 1)[toca].texto]);
+    };
+    pueblo.alPisar = (c) => { if (encuentro.estado === 'lejos') contar(distancia(c, JEFE)); };
+    setTimeout(() => { if (camino.length === guion.camino.length) contar(camino[0].faltan); }, 900); // cuando ya se aclaró la pantalla
+    encuentro.narrador = narrador; narrador.alistar([...guion.camino.map((c) => c.texto), ...Object.values(guion.narracion)]);
     encuentro.alCambiar = (paso) => {
-      if (paso === 'frente') { relato.textContent = nombre; relato.classList.add('entra'); return; }
-      const listo = paso === 'listo'; escena.hidden = listo; mision.hidden = !listo; cuerpo.toggle('en-escena', !listo); cuerpo.toggle('en-mision', listo); relato.textContent = ''; relato.classList.remove('entra');
+      const vista = !escena.hidden; narrador.callar(); narrador.donde = paso === 'listo' ? $('subtitulo') : relato;
+      const listo = paso === 'listo'; escena.hidden = listo; mision.hidden = !listo; cuerpo.toggle('en-escena', !listo); cuerpo.toggle('en-mision', listo);
       if (!listo) { $('saltar').focus({ preventScroll: true }); return; }
       $('titulo').textContent = nombre; texto.textContent = guion.objetivo; document.title = nombre;
+      if (!vista) narrador.contar(Object.values(guion.narracion)); // sin movimiento no hay escena, pero sí se cuenta
     };
     $('saltar').addEventListener('click', () => { if (encuentro.estado === 'escena') encuentro.terminar(); });
     $('repetir').addEventListener('click', () => encuentro.repetir());

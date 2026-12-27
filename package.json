@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "web": "tsc && vite build --mode web",
+    "entrar": "node --use-system-ca node_modules/wrangler/bin/wrangler.js login",
+    "publicar": "npm run web && node --use-system-ca servidor/subir.mjs && node --use-system-ca node_modules/wrangler/bin/wrangler.js deploy",
     "test": "vitest run",
     "modelo": "node pruebas/descargar-modelo.ts",
     "medir": "node pruebas/extraer.ts && node pruebas/medir.ts",
@@ -18,7 +21,9 @@
     "sentados": "node arte3d/exportar.mjs sentados",
     "apertura": "node arte3d/exportar.mjs apertura",
     "sonidos": "node arte3d/exportar.mjs ../musica/sonidos",
+    "narrador": "node narrador/grabar.mjs",
     "pintar": "node arte3d/exportar.mjs pintar",
+    "paisaje": "node arte3d/paisaje.mjs",
     "musica": "node arte3d/exportar.mjs ../musica/componer",
     "cancion": "node arte3d/exportar.mjs ../musica/preparar",
     "imprimir": "node impresion/generar.ts"
@@ -34,8 +39,11 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "fastnoise-lite": "1.1.1",
+    "sharp": "0.35.6",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

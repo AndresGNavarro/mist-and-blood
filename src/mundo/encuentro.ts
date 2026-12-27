@@ -26,16 +26,19 @@ type Reparto = {
   /** Coloca la vista de juego en ese punto. */
   asentar: (p: THREE.Vector3) => void;
 };
-export type Paso = 'escena' | 'frente' | 'listo';
+export type Paso = 'escena' | 'listo';
+const SE_DETIENE = 1.1; // lo que el jefe mira al grupo antes de llamar a los suyos
 const punto = (c: Celda) => { const [x, z] = centro(c); return new THREE.Vector3(x, piso(x, z), z); };
 const rumbo = (de: THREE.Vector3, a: THREE.Vector3) => Math.atan2(a.x - de.x, a.z - de.z);
 
 /** La banda le sale al paso al grupo en la plazoleta, y todos quedan en sus casillas para empezar la misión. */
 export class Encuentro {
   estado: 'lejos' | 'escena' | 'listo' = 'lejos';
-  /** Avisa al empezar, cuando los dos grupos quedan frente a frente y cuando todo está en su lugar. */
+  /** Avisa al empezar y cuando todo está en su lugar. */
   alCambiar: (p: Paso) => void = () => {};
   sonar: (s: Sonido, fuerza: number, rapidez?: number) => void = () => {};
+  /** Cuenta lo que se ve, y dice cuánto tarda en contarlo: ninguna toma termina antes. */
+  narrador: { decir: (texto: string) => void; tarda: (texto: string) => number } = { decir: () => {}, tarda: () => 0 };
   /** A quién alumbra la luz del juego mientras dura la escena. */
   alumbra: THREE.Vector3 | null = null;
   private banda: Bandido[] = [];
@@ -76,20 +79,22 @@ export class Encuentro {
     this.estado = 'escena'; this.edad = this.tiembla = 0; this.luego = []; this.marchas = []; this.tablero.visible = false;
     if (this.r.quieto.matches) { this.terminar(); return; }
     this.alCambiar('escena');
-    const { figuras, heroes, efectos } = this.r, [jefe, ...otros] = this.banda, frente = punto(FORMACION[0]);
+    const { figuras, heroes, efectos } = this.r, [jefe, ...otros] = this.banda, frente = punto(FORMACION[0]), { narracion: cuenta } = guion, { narrador } = this;
     for (const b of this.banda) { b.raiz.visible = false; b.raiz.position.copy(punto(b.puesto.sale)); b.heroe.reposar(true); }
     figuras.forEach((f, i) => { const h = heroes.get(i), fin = FORMACION[i]; h?.caminar(ANCHO); this.marchar(f, h, this.ruta(celdaEn(f.position.x, f.position.z), fin, f.position), ANCHO, () => { h?.caminar(0); h?.mirar(rumbo(punto(fin), punto(JEFE))); }); });
     // El jefe sale solo, pega tres veces con el asta y silba.
-    this.cortar(guion.tomas.llega); this.alumbra = jefe.raiz.position; const llega = this.sale(jefe, PASO.jefe, 'caminar', frente) + 0.25, silba = llega + SILBA;
-    this.despues(llega, () => { this.cortar(guion.tomas.llama); jefe.heroe.hacer('llamar'); });
+    this.cortar(guion.tomas.llega); this.alumbra = jefe.raiz.position; narrador.decir(cuenta.llega);
+    const para = Math.max(this.sale(jefe, PASO.jefe, 'caminar', frente) + 0.25, narrador.tarda(cuenta.llega)), llega = para + SE_DETIENE, silba = llega + SILBA, salen = Math.max(silba + 0.95, para + narrador.tarda(cuenta.llama));
+    this.despues(para, () => { this.cortar(guion.tomas.llama); narrador.decir(cuenta.llama); });
+    this.despues(llega, () => jefe.heroe.hacer('llamar'));
     for (const t of GOLPES) this.despues(llega + t, () => { const p = jefe.raiz.position.clone().add(new THREE.Vector3(0.45, 0, 0.3)); efectos.onda(p, 1.1, 0.5, HUESO, 0.5); efectos.soltar({ n: 8, en: p, abre: 1.4, rapidez: [0.5, 1.6], color: VAHO, tam: 0.09, dura: [0.4, 0.8], cae: 1.5, tapa: 0.6 }); this.tiembla = 0.03; this.sonar('asta', 0.9); });
     this.despues(silba, () => { const p = jefe.raiz.position; efectos.voces(p.clone().setY(p.y + 1.95), rumbo(p, frente), 5, 0.6, HUESO); this.sonar('silbido', 0.8); });
     // Los demás aparecen entre la niebla.
-    this.despues(silba + 0.95, () => { this.cortar(guion.tomas.banda); this.alumbra = punto(otros[0].puesto.va); });
-    let ultimo = 0;
-    otros.forEach((b, i) => { const t = silba + 1.05 + i * 0.16; ultimo = Math.max(ultimo, t + this.largo(b) / PASO.bandido); this.despues(t, () => this.sale(b, PASO.bandido, 'sigilo', frente)); });
-    this.despues(ultimo + 0.35, () => { this.cortar(guion.tomas.frente); this.alumbra = frente; this.alCambiar('frente'); TONOS.slice(0, figuras.length).forEach((k, i) => this.despues(this.edad + 0.25 + i * 0.22, () => this.sonar('acero', 0.5, k))); });
-    this.despues(ultimo + 4.4, () => this.terminar());
+    this.despues(salen, () => { this.cortar(guion.tomas.banda); narrador.decir(cuenta.banda); this.alumbra = punto(otros[0].puesto.va); });
+    let ultimo = salen + narrador.tarda(cuenta.banda) - 0.35;
+    otros.forEach((b, i) => { const t = salen + 0.1 + i * 0.16; ultimo = Math.max(ultimo, t + this.largo(b) / PASO.bandido); this.despues(t, () => this.sale(b, PASO.bandido, 'sigilo', frente)); });
+    this.despues(ultimo + 0.35, () => { this.cortar(guion.tomas.frente); this.alumbra = frente; narrador.decir(cuenta.frente); TONOS.slice(0, figuras.length).forEach((k, i) => this.despues(this.edad + 0.25 + i * 0.22, () => this.sonar('acero', 0.5, k))); });
+    this.despues(ultimo + 0.35 + Math.max(4, narrador.tarda(cuenta.frente)), () => this.terminar());
   }
   /** Deja a todos en su casilla, con el tablero a la vista. También sirve para saltarse la escena. */
   terminar(): void {

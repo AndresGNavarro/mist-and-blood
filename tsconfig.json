@@ -5,5 +5,5 @@
     "strict": true, "noUnusedLocals": true, "noUnusedParameters": true,
     "allowImportingTsExtensions": true, "resolveJsonModule": true, "noEmit": true, "skipLibCheck": true
   },
-  "include": ["src", "pruebas", "impresion", "vite.config.ts"]
+  "include": ["src", "servidor", "pruebas", "impresion", "vite.config.ts"]
 }

@@ -1,20 +1,40 @@
-import { readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Estas cabeceras permiten que el modelo de voz use varios núcleos cuando no hay WebGPU.
+// Estas cabeceras permiten que el modelo de voz use varios núcleos cuando no hay WebGPU. En Cloudflare las pone `public/_headers`.
 const headers = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
+const MAXIMO = 25 * 1024 * 1024; // lo más que Cloudflare acepta por archivo estático
 
-export default defineConfig({
-  base: './',
-  appType: 'mpa',
-  server: { port: 5173, strictPort: true, headers },
-  preview: { headers },
-  worker: { format: 'es' },
-  optimizeDeps: { exclude: ['onnxruntime-web'] },
-  build: { rolldownOptions: { input: ['index.html', 'taberna.html', 'junquera.html', 'habilidades.html', 'voz.html'] }, chunkSizeWarningLimit: 900 },
-  // El lore y las láminas originales (PNG) son material de trabajo: se quedan en la carpeta del proyecto y no se publican con la demo.
-  plugins: [{ name: 'sin-originales', apply: 'build', closeBundle: () => {
-    rmSync('dist/lore', { recursive: true, force: true });
-    for (const f of readdirSync('dist/arte')) if (f.endsWith('.png')) rmSync(`dist/arte/${f}`);
-  } }],
+// `npm run build` compila todo en `dist`. `npm run web` (modo «web») prepara lo que se publica: `dist-web` y, aparte, `dist-r2` con el modelo de voz y su motor, que pasan del límite y los entrega `servidor/voz.ts`.
+export default defineConfig(({ mode }) => {
+  const web = mode === 'web', salida = web ? 'dist-web' : 'dist';
+  return {
+    base: './',
+    appType: 'mpa',
+    server: { port: 5173, strictPort: true, headers },
+    preview: { headers },
+    worker: { format: 'es' },
+    optimizeDeps: { exclude: ['onnxruntime-web'] },
+    build: { outDir: salida, rolldownOptions: { input: ['index.html', 'taberna.html', 'junquera.html', 'habilidades.html', 'voz.html'] }, chunkSizeWarningLimit: 900 },
+    plugins: [
+      // Al grabar al narrador se guarda esta lista después de cada frase: no debe reiniciar una partida abierta. Las voces nuevas se oyen al recargar.
+      { name: 'voces-sin-recargar', apply: 'serve', handleHotUpdate: ({ file }) => (file.endsWith('/src/datos/voces.json') ? [] : undefined) },
+      // El lore y las láminas originales (PNG) son material de trabajo: se quedan en la carpeta del proyecto y no se publican con la demo.
+      { name: 'sin-originales', apply: 'build', closeBundle: () => {
+        rmSync(`${salida}/lore`, { recursive: true, force: true });
+        for (const f of readdirSync(`${salida}/arte`)) if (f.endsWith('.png')) rmSync(`${salida}/arte/${f}`);
+      } },
+      web && { name: 'aparta-lo-pesado', apply: 'build', closeBundle: () => {
+        rmSync('dist-r2', { recursive: true, force: true });
+        for (const f of readdirSync(salida, { recursive: true, encoding: 'utf8' })) {
+          const { size } = statSync(`${salida}/${f}`);
+          if (size <= MAXIMO) continue;
+          if (!/\.(onnx|wasm)$/.test(f)) throw new Error(`${salida}/${f} pesa ${(size / 1024 / 1024).toFixed(1)} MiB y Cloudflare acepta hasta 25`);
+          mkdirSync(dirname(`dist-r2/${f}`), { recursive: true });
+          renameSync(`${salida}/${f}`, `dist-r2/${f}`);
+        }
+      } },
+    ],
+  };
 });

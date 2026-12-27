@@ -1,0 +1,275 @@
+{
+  "type": "graph",
+  "name": "Main",
+  "label": "La Junquera - Roble de la posada",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "parameters": {},
+  "nodes": [
+    {
+      "type": "perlin",
+      "name": "Nudos",
+      "node_position": {
+        "x": -1030,
+        "y": -400
+      },
+      "parameters": {
+        "scale_x": 5,
+        "scale_y": 4,
+        "iterations": 4,
+        "persistence": 0.56
+      },
+      "seed_int": 614
+    },
+    {
+      "type": "perlin",
+      "name": "Vetas",
+      "node_position": {
+        "x": -1030,
+        "y": 76
+      },
+      "parameters": {
+        "scale_x": 6,
+        "scale_y": 93,
+        "iterations": 4,
+        "persistence": 0.63
+      },
+      "seed_int": 8444
+    },
+    {
+      "type": "noise_anisotropic",
+      "name": "Fibra",
+      "node_position": {
+        "x": -1030,
+        "y": 565
+      },
+      "parameters": {
+        "scale_x": 7,
+        "scale_y": 235,
+        "interpolation": 1,
+        "smoothness": 1
+      },
+      "seed_int": 336
+    },
+    {
+      "type": "warp",
+      "name": "Anillos",
+      "node_position": {
+        "x": -566,
+        "y": -100
+      },
+      "parameters": {
+        "amount": 0.065,
+        "eps": 0.052,
+        "mode": 0
+      }
+    },
+    {
+      "type": "colorize",
+      "name": "Tinta",
+      "node_position": {
+        "x": -80,
+        "y": -314
+      },
+      "parameters": {
+        "gradient": {
+          "type": "Gradient",
+          "interpolation": 1,
+          "points": [
+            {
+              "pos": 0,
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            },
+            {
+              "pos": 0.29,
+              "r": 0.06,
+              "g": 0.06,
+              "b": 0.06,
+              "a": 1
+            },
+            {
+              "pos": 0.41,
+              "r": 0.32,
+              "g": 0.32,
+              "b": 0.32,
+              "a": 1
+            },
+            {
+              "pos": 0.435,
+              "r": 0.68,
+              "g": 0.68,
+              "b": 0.68,
+              "a": 1
+            },
+            {
+              "pos": 0.51,
+              "r": 0.52,
+              "g": 0.52,
+              "b": 0.52,
+              "a": 1
+            },
+            {
+              "pos": 0.66,
+              "r": 0.82,
+              "g": 0.82,
+              "b": 0.82,
+              "a": 1
+            },
+            {
+              "pos": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "colorize",
+      "name": "Poro",
+      "node_position": {
+        "x": -80,
+        "y": 479
+      },
+      "parameters": {
+        "gradient": {
+          "type": "Gradient",
+          "interpolation": 1,
+          "points": [
+            {
+              "pos": 0,
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            },
+            {
+              "pos": 0.16,
+              "r": 0.03,
+              "g": 0.03,
+              "b": 0.03,
+              "a": 1
+            },
+            {
+              "pos": 0.23,
+              "r": 0.62,
+              "g": 0.62,
+              "b": 0.62,
+              "a": 1
+            },
+            {
+              "pos": 0.5,
+              "r": 0.7,
+              "g": 0.7,
+              "b": 0.7,
+              "a": 1
+            },
+            {
+              "pos": 0.94,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            {
+              "pos": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "combine",
+      "name": "Roble",
+      "node_position": {
+        "x": 410,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "type": "material",
+      "name": "Material",
+      "node_position": {
+        "x": 950,
+        "y": 10
+      },
+      "parameters": {
+        "albedo_color": {
+          "a": 1,
+          "b": 1,
+          "g": 1,
+          "r": 1,
+          "type": "Color"
+        },
+        "metallic": 0,
+        "roughness": 1,
+        "normal": 1,
+        "ao": 1,
+        "size": 9,
+        "depth_scale": 0.08
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Nudos",
+      "from_port": 0,
+      "to": "Anillos",
+      "to_port": 1
+    },
+    {
+      "from": "Vetas",
+      "from_port": 0,
+      "to": "Anillos",
+      "to_port": 0
+    },
+    {
+      "from": "Anillos",
+      "from_port": 0,
+      "to": "Tinta",
+      "to_port": 0
+    },
+    {
+      "from": "Fibra",
+      "from_port": 0,
+      "to": "Poro",
+      "to_port": 0
+    },
+    {
+      "from": "Tinta",
+      "from_port": 0,
+      "to": "Roble",
+      "to_port": 0
+    },
+    {
+      "from": "Nudos",
+      "from_port": 0,
+      "to": "Roble",
+      "to_port": 1
+    },
+    {
+      "from": "Poro",
+      "from_port": 0,
+      "to": "Roble",
+      "to_port": 2
+    },
+    {
+      "from": "Roble",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    }
+  ]
+}

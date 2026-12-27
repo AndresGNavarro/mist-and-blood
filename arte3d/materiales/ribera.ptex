@@ -1,0 +1,287 @@
+{
+  "type": "graph",
+  "name": "Main",
+  "label": "La Junquera - Pizarra y liquenes",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "parameters": {},
+  "nodes": [
+    {
+      "type": "voronoi",
+      "name": "Lajas",
+      "node_position": {
+        "x": -1030,
+        "y": -480
+      },
+      "parameters": {
+        "scale_x": 9,
+        "scale_y": 12,
+        "randomness": 0.98,
+        "intensity": 1,
+        "stretch_x": 1,
+        "stretch_y": 1
+      },
+      "seed_int": 8713
+    },
+    {
+      "type": "perlin",
+      "name": "Erosion",
+      "node_position": {
+        "x": -1030,
+        "y": 40
+      },
+      "parameters": {
+        "scale_x": 6,
+        "scale_y": 6,
+        "iterations": 5,
+        "persistence": 0.56
+      },
+      "seed_int": 7364
+    },
+    {
+      "type": "perlin",
+      "name": "Liquen",
+      "node_position": {
+        "x": -1030,
+        "y": 525
+      },
+      "parameters": {
+        "scale_x": 19,
+        "scale_y": 21,
+        "iterations": 6,
+        "persistence": 0.7
+      },
+      "seed_int": 8214
+    },
+    {
+      "type": "warp",
+      "name": "Grietas",
+      "node_position": {
+        "x": -610,
+        "y": -440
+      },
+      "parameters": {
+        "amount": 0.078,
+        "eps": 0.036,
+        "mode": 0
+      }
+    },
+    {
+      "type": "colorize",
+      "name": "Juntas",
+      "node_position": {
+        "x": -225,
+        "y": -440
+      },
+      "parameters": {
+        "gradient": {
+          "type": "Gradient",
+          "interpolation": 1,
+          "points": [
+            {
+              "pos": 0,
+              "r": 0.04,
+              "g": 0.04,
+              "b": 0.04,
+              "a": 1
+            },
+            {
+              "pos": 0.012,
+              "r": 0.15,
+              "g": 0.15,
+              "b": 0.15,
+              "a": 1
+            },
+            {
+              "pos": 0.04,
+              "r": 0.72,
+              "g": 0.72,
+              "b": 0.72,
+              "a": 1
+            },
+            {
+              "pos": 0.062,
+              "r": 0.94,
+              "g": 0.94,
+              "b": 0.94,
+              "a": 1
+            },
+            {
+              "pos": 0.23,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "blend",
+      "name": "Manchas",
+      "node_position": {
+        "x": -608,
+        "y": 308
+      },
+      "parameters": {
+        "blend_type": 0,
+        "amount": 0.53
+      }
+    },
+    {
+      "type": "colorize",
+      "name": "Colonias",
+      "node_position": {
+        "x": -225,
+        "y": 125
+      },
+      "parameters": {
+        "gradient": {
+          "type": "Gradient",
+          "interpolation": 1,
+          "points": [
+            {
+              "pos": 0,
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 1
+            },
+            {
+              "pos": 0.39,
+              "r": 0.07,
+              "g": 0.07,
+              "b": 0.07,
+              "a": 1
+            },
+            {
+              "pos": 0.476,
+              "r": 0.21,
+              "g": 0.21,
+              "b": 0.21,
+              "a": 1
+            },
+            {
+              "pos": 0.54,
+              "r": 0.73,
+              "g": 0.73,
+              "b": 0.73,
+              "a": 1
+            },
+            {
+              "pos": 0.602,
+              "r": 0.94,
+              "g": 0.94,
+              "b": 0.94,
+              "a": 1
+            },
+            {
+              "pos": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "combine",
+      "name": "Pizarra",
+      "node_position": {
+        "x": 300,
+        "y": 10
+      },
+      "parameters": {}
+    },
+    {
+      "type": "material",
+      "name": "Material",
+      "node_position": {
+        "x": 950,
+        "y": 10
+      },
+      "parameters": {
+        "albedo_color": {
+          "a": 1,
+          "b": 1,
+          "g": 1,
+          "r": 1,
+          "type": "Color"
+        },
+        "metallic": 0,
+        "roughness": 1,
+        "normal": 1,
+        "ao": 1,
+        "size": 9,
+        "depth_scale": 0.08
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "Lajas",
+      "from_port": 1,
+      "to": "Grietas",
+      "to_port": 0
+    },
+    {
+      "from": "Erosion",
+      "from_port": 0,
+      "to": "Grietas",
+      "to_port": 1
+    },
+    {
+      "from": "Grietas",
+      "from_port": 0,
+      "to": "Juntas",
+      "to_port": 0
+    },
+    {
+      "from": "Erosion",
+      "from_port": 0,
+      "to": "Manchas",
+      "to_port": 0
+    },
+    {
+      "from": "Liquen",
+      "from_port": 0,
+      "to": "Manchas",
+      "to_port": 1
+    },
+    {
+      "from": "Manchas",
+      "from_port": 0,
+      "to": "Colonias",
+      "to_port": 0
+    },
+    {
+      "from": "Juntas",
+      "from_port": 0,
+      "to": "Pizarra",
+      "to_port": 0
+    },
+    {
+      "from": "Colonias",
+      "from_port": 0,
+      "to": "Pizarra",
+      "to_port": 1
+    },
+    {
+      "from": "Lajas",
+      "from_port": 2,
+      "to": "Pizarra",
+      "to_port": 2
+    },
+    {
+      "from": "Pizarra",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    }
+  ]
+}

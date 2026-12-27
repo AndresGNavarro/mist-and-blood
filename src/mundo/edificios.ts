@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { base, MODELADAS, nombreDe, SOBRE_AGUA, type Pieza } from '../reglas/escenario.ts';
+import { cargarPaisaje, UV_PAISAJE } from './paisaje.ts';
 import { mezcla, sembrar, suave } from './ruido.ts';
 import type { Material } from './taller.ts';
 import { altura } from './terreno.ts';
@@ -30,7 +31,7 @@ export async function cargarObra(): Promise<Obra> {
   };
   const modelo = (n: string) => new GLTFLoader().setDRACOLoader(draco).loadAsync(`${CARPETA}${n}.glb`);
   const [gltf, arboles] = await Promise.all([
-    modelo('edificios'), modelo('arboles'),
+    modelo('edificios'), modelo('arboles'), cargarPaisaje(fotos),
     ...[...FOTOS, ...SUELOS].flatMap((n) => [foto(n, true, `${CARPETA}tinta/`), foto(`${n}_relieve`, false, `${CARPETA}tinta/`)]), ...FOTOS.map((n) => foto(`${n}_brillo`)), ...SUELOS.map((n) => foto(`${n}_altura`)), foto('fleco', true), foto('ventana', true), foto('sombras'),
   ]);
   const s = fotos.get('sombras')!; s.format = THREE.RedFormat; s.wrapS = s.wrapT = THREE.ClampToEdgeWrapping; // un solo canal: ocupa la cuarta parte
@@ -73,7 +74,30 @@ export function materiales({ fotos }: Obra, tiempo: { value: number }, techado =
     if (techado) musgo = 0;
     const foto = (c: string) => fotos.get(c) ?? null; // cada escenario carga solo lo que usa
     const m = std({ map: foto(n), normalMap: foto(`${n}_relieve`), normalScale: new THREE.Vector2(relieve, relieve), roughnessMap: foto(`${n}_brillo`), roughness: 1, aoMap: sombras, ...o });
-    m.onBeforeCompile = intemperie(musgo, ruido3, trepa); m.customProgramCacheKey = () => `intemperie${musgo}_${trepa}`;
+    const clima = foto('clima'), roble = n === 'madera' ? foto('roble') : null;
+    const envejecer = intemperie(musgo, ruido3, trepa);
+    m.onBeforeCompile = (s) => {
+      envejecer(s);
+      if (!roble) return;
+      s.uniforms.uRoble = { value: roble };
+      if (clima) s.uniforms.uClima = { value: clima };
+      // En las vigas el primer eje UV ya sigue la fibra. El agua oscurece el pie
+      // de los pilotes y pule las tablas del muelle, lejos de la madera bajo techo.
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */ `#include <common>
+          uniform sampler2D uRoble;
+          ${clima ? `uniform sampler2D uClima; ${UV_PAISAJE}` : ''}`)
+        .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+          vec3 fibra = texture2D(uRoble, vMapUv).rgb;
+          float veta = smoothstep(.32, .71, fibra.r * .64 + fibra.g * .36);
+          float poro = 1. - smoothstep(.2, .55, fibra.b);
+          float remojo = ${clima ? 'texture2D(uClima, uvPaisaje(vLugar.xz)).r * (1. - smoothstep(.15, 1.18, vLugar.y + .34 * (fibra.g - .5)))' : '0.'};
+          vec3 detalle = mix(vec3(.63,.58,.59), vec3(1.47,1.28,1.10), veta) * (1. - .25 * poro);
+          diffuseColor.rgb *= ${techado ? 'mix(vec3(1.), detalle, .43 + .57 * smoothstep(.03,.22,abs(vLugar.y)))' : 'detalle'};
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.48,.79,.85) + vec3(.005,.021,.023), remojo);`)
+        .replace('#include <roughnessmap_fragment>', /* glsl */ `#include <roughnessmap_fragment>
+          roughnessFactor = mix(roughnessFactor, .52 - .15 * veta + .12 * poro, .22 + .64 * remojo);`);
+    };
+    m.customProgramCacheKey = () => `intemperie${musgo}_${trepa}${roble ? (clima ? '|muelle' : '|roble') : ''}`;
     return m;
   };
   const junco = superficie('junco'), ramitas = std({ map: junco.map });

@@ -2,6 +2,17 @@
   "texto": "Cruza el pueblo hasta la plazoleta.",
   "guia": "Haz clic en el suelo para caminar. Arrastra para mirar alrededor y acércate o aléjate con la rueda.",
   "objetivo": "Vence al jefe. Cuando cae, los demás huyen.",
+  "camino": [
+    { "faltan": 99, "texto": "La niebla había llenado La Junquera. No quedaba nadie en la calle ni una vela encendida." },
+    { "faltan": 14, "texto": "La niebla se abría delante de los cuatro y se cerraba detrás." },
+    { "faltan": 11, "texto": "En la plazoleta se oyeron pasos." }
+  ],
+  "narracion": {
+    "llega": "El jefe de los bandidos había vuelto.",
+    "llama": "Miró las cuatro luces, golpeó el suelo con el asta y silbó.",
+    "banda": "Los suyos salieron de entre los puestos, sin hacer ruido.",
+    "frente": "Los cuatro forasteros apenas se conocían. Esa noche les tocó pelear juntos."
+  },
   "cerca": 7,
   "centro": [-0.4, -2.6],
   "heroes": [[2, -2], [3, -3], [3, -2], [3, -1]],

@@ -32,6 +32,7 @@ function simularMotor(fallar = false) {
   const h = { exists: true, setScale: vi.fn(), setSpeed: vi.fn() };
   const contexto = {
     init: vi.fn(), update: vi.fn(), stopAll: vi.fn(), play: vi.fn(() => h),
+    setRestorationOfStatesFlag: vi.fn(), setProjectionMatrix: vi.fn(), setCameraMatrix: vi.fn(), draw: vi.fn(),
     loadEffect: (ruta: string, _: number, ok: () => void, error: (motivo: string, ruta: string) => void) => {
       if (fallar && ruta.endsWith('marea.efkefc')) error('Ausente', ruta);
       else ok();
@@ -41,7 +42,8 @@ function simularMotor(fallar = false) {
   vi.stubGlobal('window', { setTimeout });
   vi.stubGlobal('document', { createElement: () => ({}), head: { append: (script: HTMLScriptElement) => script.onload!(new Event('load')) } });
   vi.stubGlobal('effekseer', { initRuntime: (_: string, ok: () => void) => ok(), createContext: () => contexto });
-  const render = { getContext: vi.fn(), resetState: vi.fn() } as unknown as THREE.WebGLRenderer;
+  const destino = new THREE.WebGLRenderTarget(2, 2);
+  const render = { getContext: vi.fn(), resetState: vi.fn(), getRenderTarget: () => destino, setRenderTarget: vi.fn() } as unknown as THREE.WebGLRenderer;
   return { render, contexto, h, escena: new THREE.Scene() };
 }
 
@@ -72,4 +74,19 @@ test('si falla un proyecto, la escena conserva solo sus efectos originales', asy
   const { render, escena } = simularMotor(true);
   await expect(Piloto.cargar(render, escena)).rejects.toThrow('marea.efkefc');
   expect(escena.children).toHaveLength(0);
+});
+
+test('las partículas devuelven a Three el destino del patio antes del posprocesado', async () => {
+  const { render, contexto, escena } = simularMotor();
+  const p = await Piloto.cargar(render, escena);
+  p.lanzar('marea', new THREE.Vector3(), 1);
+  const m = escena.children[0] as THREE.Mesh;
+  const destino = render.getRenderTarget();
+  vi.mocked(render.resetState).mockClear();
+  m.onAfterRender(render, escena, new THREE.PerspectiveCamera(), m.geometry, m.material as THREE.Material, new THREE.Group());
+  expect(contexto.setRestorationOfStatesFlag).toHaveBeenCalledWith(false);
+  expect(contexto.draw).toHaveBeenCalledOnce();
+  expect(render.setRenderTarget).toHaveBeenCalledWith(destino);
+  expect(contexto.draw).toHaveBeenCalledBefore(vi.mocked(render.resetState));
+  expect(render.resetState).toHaveBeenCalledBefore(vi.mocked(render.setRenderTarget));
 });

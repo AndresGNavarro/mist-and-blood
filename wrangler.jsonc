@@ -1,0 +1,11 @@
+// Publicación en Cloudflare: archivos estáticos, y un Worker que solo entrega el modelo de voz y su motor desde R2. Se sube con `npm run publicar`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mist-and-blood", // la dirección es mist-and-blood.<tu subdominio>.workers.dev
+  "account_id": "2cc998da9bab53c6f99b524efbd799c3",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "main": "servidor/voz.ts",
+  "assets": { "directory": "./dist-web" },
+  "r2_buckets": [{ "binding": "VOZ", "bucket_name": "mist-and-blood-voz" }]
+}

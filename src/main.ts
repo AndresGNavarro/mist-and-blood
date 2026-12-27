@@ -308,6 +308,6 @@ try {
 } catch (error) {
   console.error(error);
   boton.textContent = 'La voz no está disponible';
-  avisar('No se pudo cargar el modelo de voz. Ejecuta «npm run modelo» y recarga la página.', true);
+  avisar(`No se pudo cargar el modelo de voz. ${import.meta.env.DEV ? 'Ejecuta «npm run modelo» y recarga' : 'Recarga'} la página.`, true);
 }
 $('carga').hidden = true;

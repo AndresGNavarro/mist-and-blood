@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ocupa, piezas } from '../reglas/escenario.ts';
 import { malla, tiempo } from './ambiente.ts';
 import type { Obra } from './edificios.ts';
+import { UV_PAISAJE } from './paisaje.ts';
 import { capas, limitar, mezcla, ruido, sembrar, suave } from './ruido.ts';
 import type { Taller } from './taller.ts';
 import { alArroyo, alCamino, altura, enMuelle, enPlaza, enPuente, lago, NIVEL_AGUA } from './terreno.ts';
@@ -72,6 +73,10 @@ const FUNCIONES = /* glsl */ `#include <common>
   varying vec3 vSuelo, vArriba; uniform float uTiempo;
   uniform float uLumbre; uniform sampler2D uResplandor, uControl, uLodo, uLodoRelieve, uLodoAltura, uPasto, uPastoRelieve, uPastoAltura, uEmpedrado, uEmpedradoRelieve, uEmpedradoAltura;
   vec4 ctl; vec3 calor; vec2 pend; float charco, mojado, verde, hl, losa;
+  #ifdef PAISAJE
+    uniform sampler2D uClima, uRibera;
+    ${UV_PAISAJE}
+  #endif
   const vec2 ORIGEN = vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)}), TALLA = vec2(${LX.toFixed(1)}, ${LZ.toFixed(1)});
   vec2 girar(vec2 p){ return vec2(.829 * p.x - .559 * p.y, .559 * p.x + .829 * p.y); }
   vec2 cuesta(sampler2D t, vec2 uv){ vec3 n = texture2D(t, uv).xyz * 2. - 1.; return n.xy / max(n.z, .25); }
@@ -98,6 +103,12 @@ const COLOR = /* glsl */ `
   verde = smoothstep(-.10, .10, ctl.g - .5 + (hp - .5) * .55 - (hl - .5) * .35 + (hm - .5) * .5);
   float alto = .045 * (hl - .5) + .075 * (hm - .5) * (1. - piedras * .7) + .03 * rueda + verde * .07 + losa * (.012 + .03 * he);
   float hondo = ctl.b - alto;
+  #ifdef PAISAJE
+    vec4 clima = texture2D(uClima, uvPaisaje(s));
+    vec3 laja = texture2D(uRibera, girar(s) / 2.85).rgb;
+    // Las variaciones de humedad solo amplían charcos donde el relieve ya retiene agua.
+    hondo += .019 * clima.r * smoothstep(-.10, -.025, ctl.b);
+  #endif
   charco = smoothstep(0., .005, hondo); mojado = max(smoothstep(-.045, 0., hondo), smoothstep(.42, .04, vSuelo.y - ${NIVEL_AGUA.toFixed(2)}));
   // Pendiente del relieve, en metros de subida por metro.
   const float e = .04; vec2 q = (s - ORIGEN) / TALLA;
@@ -112,6 +123,20 @@ const COLOR = /* glsl */ `
   lodo *= 1. - .45 * smoothstep(.10, .20, verde); // sombra al pie de la hierba
   vec3 roca = texture2D(uEmpedrado, s / 3.4).rgb * mix(.66, 1.0, hg) * mix(.80, 1.08, hm);
   roca = mix(roca, vec3(dot(roca, vec3(.33))), .35) * mix(vec3(.40, .52, .66), vec3(.62, .55, .60), smoothstep(.46, .54, hm)) * mix(1., .62, smoothstep(.52, .58, mancha)); // más oscuro que la gente que lo pisa
+  #ifdef PAISAJE
+    float liquen = smoothstep(.44, .69, laja.g + .28 * clima.r - .14 * senda);
+    float dorado = smoothstep(.27, .82, clima.g + .32 * (laja.g - .5) - .48 * clima.r);
+    vec3 musgo = mix(vec3(.038,.20,.166), vec3(.265,.206,.082), dorado);
+    pasto = mix(pasto, musgo * (.58 + .92 * hp), .55 + liquen * .26);
+    roca = mix(roca, musgo, .32 * liquen * smoothstep(.55,.95, piedras) * (1. - senda));
+    // Lajas que asoman del barro en el arcén y la orilla. El centro queda transitable a la vista.
+    float aflora = smoothstep(.27, .67, clima.b + .66 * (laja.b - .5) + .18 * (laja.g - .5)) * (1. - charco) * (1. - losa);
+    float piedra = smoothstep(.27, .70, laja.r);
+    vec3 pizarra = mix(vec3(.064,.092,.118), vec3(.30,.342,.365), laja.b);
+    lodo = mix(lodo, mix(lodo * .58, mix(pizarra, musgo, .44 * liquen), piedra), aflora);
+    verde *= 1. - .84 * aflora * piedra;
+    mojado = max(mojado, .64 * clima.r);
+  #endif
   diffuseColor.rgb = mix(mix(lodo, pasto, verde), roca, losa) * mix(1., .52, mojado * (1. - .5 * verde) * (1. - .45 * losa)) * ctl.a;
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.012, .028, .042), vec3(.030, .075, .095), smoothstep(.020, .028, hondo)) * mix(.55, 1., ctl.a), charco * .7);
   float luz = texture2D(uResplandor, q).r + (hl - .5) * .10 + (hm - .5) * .08;
@@ -122,7 +147,9 @@ const COLOR = /* glsl */ `
 /** Lodo, hierba seca, rodadas y charcos. Todo sale del mismo relieve, así que el agua llena lo que de verdad está hundido. */
 export function suelo({ fotos }: Obra, focos: THREE.Vector3[]): THREE.Mesh {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95 }), f = (n: string) => ({ value: fotos.get(n)! }), mapa = control(), luces = resplandor(focos);
+  if (fotos.has('clima')) material.defines = { ...material.defines, PAISAJE: 1 };
   material.onBeforeCompile = (s) => {
+    if (fotos.has('clima')) Object.assign(s.uniforms, { uClima: f('clima'), uRibera: f('ribera') });
     Object.assign(s.uniforms, { uTiempo: tiempo, uLumbre: lumbre, uResplandor: { value: luces }, uControl: { value: mapa }, uLodo: f('lodo'), uLodoRelieve: f('lodo_relieve'), uLodoAltura: f('lodo_altura'), uPasto: f('pasto'), uPastoRelieve: f('pasto_relieve'), uPastoAltura: f('pasto_altura'), uEmpedrado: f('empedrado'), uEmpedradoRelieve: f('empedrado_relieve'), uEmpedradoAltura: f('empedrado_altura') });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSuelo, vArriba;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = position; vArriba = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', FUNCIONES).replace('#include <map_fragment>', COLOR)

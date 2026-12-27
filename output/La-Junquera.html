@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Junquera · Materiales de Mist &amp; Blood</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--oro:#dfbe80;--lino:#f3e6ce}
+body{margin:0;background:radial-gradient(ellipse at 48% 8%,#1a2a32 0%,#10181e 40%,#090d12 90%);color:var(--lino);font:16px/1.4 'Segoe UI',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(94vw,1220px,calc((100svh - 298px)*16 / 9));min-width:min(94vw,600px);margin:14px auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+b,.etiqueta,small{font:600 11px/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--oro)}
+h1,h2{font:normal clamp(31px,4vw,48px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:3px 0 0}h2{font-size:clamp(24px,3vw,31px);letter-spacing:-.02em;white-space:nowrap}
+select,button{cursor:pointer;color:var(--lino);background:#101921;border:1px solid #746448;border-radius:4px;padding:10px 14px;font:15px 'Segoe UI',system-ui,sans-serif;min-height:44px}
+button:hover,select:hover{border-color:var(--oro);background:#273136}
+button{font-size:22px;padding:4px 14px}
+#vista{position:relative;overflow:hidden;aspect-ratio:16/9;outline:1px solid #a68c60;box-shadow:0 10px 40px #0006;margin:16px 0;--corte:42%;background:#0c1016;touch-action:pan-y}
+#vista:focus-within,select:focus-visible,button:focus-visible{outline:2px solid #fff3c9;outline-offset:3px}
+.toma{position:absolute;inset:0;overflow:hidden}
+.toma img{position:absolute;top:var(--fila);left:-102.708333%;width:204.583333%;height:auto;pointer-events:none;user-select:none}
+.antes{clip-path:inset(0 calc(100% - var(--corte)) 0 0)}.antes img{left:-1.875%}
+.despues{clip-path:inset(0 0 0 var(--corte))}
+.etiqueta{position:absolute;top:14px;padding:7px 11px;background:#071016db;border:1px solid #b79a5f66;color:#f5ebd8;border-radius:2px;font-size:10px}
+.antes .etiqueta{left:14px}.despues .etiqueta{right:14px;color:#ffda92}
+#guia{position:absolute;left:var(--corte);inset-block:0;width:2px;background:#f9dea0;box-shadow:0 0 5px #1119;transform:translateX(-50%)}
+#guia span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;height:40px;width:40px;background:#101820ed;border:2px solid #f9dea0;border-radius:50%;font:23px/1 Georgia;color:#f9dea0}
+input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize}
+p{color:#cad5d4;margin:5px 0;font-size:16px}
+footer{border-top:1px solid #bfad883d;margin-top:14px;padding-top:10px;color:#a3b2b6;font-size:13px}
+small{white-space:nowrap;font-size:10px}
+nav div{display:flex;align-items:center;gap:13px}
+@media(max-width:760px){body{place-items:start center}main{width:92vw;min-width:0}header,footer{align-items:start;flex-direction:column;gap:10px}select{width:100%}nav{gap:8px}nav div{gap:8px}h2{white-space:normal}p{font-size:15px}button{padding:4px 10px}.etiqueta{top:7px;font-size:9px}.antes .etiqueta{left:7px}.despues .etiqueta{right:7px}#guia span{width:32px;height:32px}small{letter-spacing:.05em}}
+</style>
+<main>
+<header><div><b>Mist &amp; Blood &nbsp; ◆ &nbsp; Arte del escenario</b><h1>La Junquera</h1></div><select aria-label="Elegir una vista"></select></header>
+<div id="vista">
+  <div class="toma despues"><img alt=""><span class="etiqueta">Actual</span></div>
+  <div class="toma antes"><img alt=""><span class="etiqueta">Original</span></div>
+  <div id="guia" aria-hidden="true"><span>‹ ›</span></div>
+  <input type="range" min="0" max="100" value="42" aria-label="Porcentaje de la imagen original">
+</div>
+<nav aria-label="Recorrer el escenario"><h2 aria-live="polite"></h2><div><small></small><button aria-label="Vista anterior">←</button><button aria-label="Vista siguiente">→</button></div></nav>
+<p></p>
+<footer><span>Arrastra la línea para comparar las capturas del juego.</span><b>Material Maker + FastNoise Lite</b></footer>
+</main>
+<script>
+const lugares=[
+  ['Puente del molino','Las lajas aparecen en los bordes del camino. El centro conserva las rodadas que llevan al puente.','Paisaje',0],
+  ['Entrada a la plazoleta','El musgo se mezcla con la piedra y las flores crecen entre las matas, fuera de la ruta del grupo.','Paisaje',1],
+  ['Vereda de las huertas','La tierra cambia de tono por zonas. Donde se desgasta el suelo asoman piedras claras entre los surcos.','Muelle',0],
+  ['Juncal','Las espigas doradas sobresalen de las hojas. En la orilla se distinguen hilos de espuma entre los juncos.','Paisaje',2],
+  ['La ribera','El fondo del lago pasa del verde de las aguas bajas al azul de las zonas profundas.','Muelle',1],
+  ['Muelle de la taberna','En los pilotes y las tablas bajas, el agua oscurece las vetas del roble y cambia su brillo.','Muelle',2],
+  ['Umbral de El Plato de Más','Las suelas dejan marcas en las tablas húmedas. El rastro se desvanece a unos pasos de la puerta.','Taberna',0],
+  ['Mesa de dados','La bebida derramada se extiende desde la boca de la jarra volcada hasta los dados.','Taberna',1],
+  ['La barra','Los tarros han dejado cercos en el roble. El borde donde se apoyan los clientes se ve más pulido.','Taberna',2]
+];
+const selector=document.querySelector('select'), zona=document.querySelector('#vista'), mando=document.querySelector('input');
+lugares.forEach(([nombre],i)=>selector.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+nombre,i)));
+function mostrar(i){
+  const n=(i+lugares.length)%lugares.length,[titulo,texto,archivo,fila]=lugares[n];
+  selector.selectedIndex=n;
+  zona.style.setProperty('--fila',-(90+594*fila)*100/540+'%');
+  zona.querySelectorAll('img').forEach(img=>img.src='La-Junquera-'+archivo+'.jpg');
+  document.querySelector('h2').textContent=titulo;document.querySelector('p').textContent=texto;
+  document.querySelector('small').textContent='0'+(n+1)+' / 09';
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>mostrar(selector.selectedIndex+(i?1:-1)));
+selector.onchange=()=>mostrar(selector.selectedIndex);
+mando.oninput=()=>zona.style.setProperty('--corte',mando.value+'%');
+mostrar(0);
+</script></html>

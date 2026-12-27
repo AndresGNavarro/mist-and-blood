@@ -28,6 +28,9 @@ export class Apertura {
   activa = false;
   /** Avisa en cada momento, y con null al terminar. */
   alCambiar: (m: Momento | null) => void = () => {};
+  /** Con `sola`, pasa al momento siguiente al terminar de contar este. `tarda` dice en cuántos segundos. */
+  sola = false;
+  tarda: (m: Momento) => number = () => Infinity;
   private i = -1;
   private edad = 0;
   private toma: Encuadre = momentos[0].toma!;
@@ -118,6 +121,7 @@ export class Apertura {
     const { camara, quieto } = this.r, fijo = quieto.matches; this.edad += dt;
     for (const l of this.luego.filter((x) => x.en <= this.edad)) { this.luego.splice(this.luego.indexOf(l), 1); l.hace(); }
     this.tiembla *= Math.exp(-dt * 5);
+    if (this.sola && !this.luego.length && this.edad > this.tarda(momentos[this.i])) { this.seguir(); if (!this.activa) return; }
     encuadrar(camara, this.toma, this.edad, fijo, this.tiembla);
   }
   /** Hacia dónde mira la toma, para seguir desde ahí al terminar. */

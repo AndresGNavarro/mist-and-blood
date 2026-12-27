@@ -73,7 +73,7 @@ export class Pueblo {
   private estandarte = estandarte(tiempo);
   private materialCampana = new THREE.MeshStandardMaterial({ color: '#8a6a3a', metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide });
   private suelo: THREE.Mesh;
-  private matas = vegetacion();
+  private matas: THREE.InstancedMesh[];
   private pisables = new THREE.Group();
   private bultos = new THREE.Group(); // cajas invisibles: tapan el suelo que está detrás de cada edificio
   private lluvia = lluvia();
@@ -106,6 +106,8 @@ export class Pueblo {
   senales: HTMLElement[] = [];
   /** Avisa cuando el grupo echa a andar. */
   alCaminar: () => void = () => {};
+  /** Avisa cada vez que quien va adelante llega a otra casilla. */
+  alPisar: (c: Celda) => void = () => {};
   /** Avisa cuando se hace clic en la taberna. */
   alEntrar: () => void = () => {};
 
@@ -138,8 +140,9 @@ export class Pueblo {
     const t = new Taller(), mats = materiales(obra, tiempo), { fijos, rueda, salidas } = levantar(obra, piezas, mats);
     this.suelo = suelo(obra, [...salidas.velas, ...salidas.fuego, ...salidas.puertas, ...salidas.faroles, ...piezas.filter((p) => p.tipo === 'guirnalda').flatMap((p) => cuelga(p, 2.6))]);
     construir(t, piezas); guijarros(t); puente(t, datos.puente); for (const m of muelles) muelle(t, m);
+    this.matas = vegetacion(obra.fotos.get('clima'));
     this.fijos = [...fijos, ...t.terminar(mats, envejecer)];
-    this.escena.add(this.suelo, ...this.fijos, agua(salidas.rueda, ambiente), ...this.matas, cascada(salidas.caida), reflejos(salidas.reflejos), ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
+    this.escena.add(this.suelo, ...this.fijos, agua(salidas.rueda, ambiente, obra.fotos), ...this.matas, cascada(salidas.caida), reflejos(salidas.reflejos), ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
     this.gente = new Gente(obra, mats); this.escena.add(this.gente.grupo);
     this.rueda.add(...rueda); this.rueda.position.copy(salidas.rueda);
     this.humo = vapores(salidas.humo, salidas.caida, salidas.vapor); this.escena.add(this.humo, this.lluvia);
@@ -347,7 +350,7 @@ export class Pueblo {
     if (!this.ruta.length) return;
     this.avance += this.quieto.matches ? 1 : dt / PASO;
     while (this.avance >= 1 && this.ruta.length) {
-      this.ruta.shift();
+      this.alPisar(this.ruta.shift()!);
       this.avance = this.ruta.length ? this.avance - 1 + (this.quieto.matches ? 1 : 0) : 1;
       if (this.ruta.length) { this.origen = this.rastro; this.rastro = [this.ruta[0], ...this.origen].slice(0, this.figuras.length); }
     }

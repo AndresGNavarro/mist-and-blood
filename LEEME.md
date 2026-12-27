@@ -6,6 +6,7 @@
 - **El Plato de Más:** la taberna por dentro, donde empieza la aventura. Se entra con «Jugar», o directo en http://localhost:5173/taberna.html. Con «Empezar la historia» se ve la escena de apertura, que dura lo que tardes en leerla y se puede saltar. Con «Salir al muelle» se pasa al pueblo.
 - **La Junquera:** el primer pueblo en 3D. Se llega al salir de la taberna, o directo en http://localhost:5173/#junquera. Con clic en la barcaza se vuelve a la taberna.
 - **Los bandidos:** después de la escena de la taberna, sal al muelle: el pueblo está cubierto de niebla y sin gente. Camina hasta la plazoleta y la banda les sale al paso; al final todos quedan en sus casillas, listos para la primera misión. Para verlo directo: http://localhost:5173/index.html#niebla. El combate todavía no se juega en el navegador.
+- **El narrador:** un anciano cuenta, con voz y subtítulos, lo que pasa en la taberna, al salir al pueblo con niebla y en el encuentro con los bandidos. La escena de la taberna corre sola; con «Avance automático» se cambia a pasarla con clics. Los diálogos de los personajes solo se leen.
 - En el [patio de habilidades](http://localhost:5173/habilidades.html) puedes probar las dos mitades de cada carta de los cuatro héroes, 64 acciones en total. Usa **Ver hechizos** para recorrer los 14 conjuros desde el héroe elegido. Durante la muestra puedes cambiar la voz, activar la cámara lenta o elegir una carta para detener el recorrido. [Iniciar con voz potente](http://localhost:5173/habilidades.html?muestra=potente#cronista).
 - [Probar Effekseer con voz potente](http://localhost:5173/habilidades.html?muestra=piloto#cronista) reproduce Dardo de fuego, Remolino y Traer de vuelta. En **Prueba de efectos**, elige una carta o usa **Ver los 3**. Cambia entre **Original** y **Effekseer** para repetir el hechizo con la misma cámara y voz. Si el motor no carga, el patio conserva los efectos originales.
 - En ese mismo patio están los enemigos de la primera misión: el [bandido](http://localhost:5173/habilidades.html#bandido) y su [jefe](http://localhost:5173/habilidades.html#jefe), que usan sus siete habilidades contra los héroes. Su ficha está en `output/Bandidos_mision_1.md`.
@@ -17,17 +18,24 @@
 | `npm run modelo` | Descarga el modelo de voz, 242 MB, si falta |
 | `npm run dev` | Abre el juego en http://localhost:5173 |
 | `npm test` | Comprueba las reglas, el dado y el puntaje |
+| `npm run web` | Compila lo que se publica: el juego en `dist-web` y, en `dist-r2`, el modelo de voz y su motor |
+| `npm run entrar` | Conecta este equipo con tu cuenta de Cloudflare (solo la primera vez) |
+| `npm run publicar` | Compila esa versión y la sube a Cloudflare: **queda a la vista de cualquiera que tenga la dirección** |
 | `npm run imprimir` | Vuelve a crear el PDF con los datos actuales (usa Chrome o Edge) |
 | `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular bandidos 1000` cambia misión y cantidad (`bandidos`, `practica` o `altar`), y `npm run simular altar 300 baluarte,velada`, la pareja |
 | `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos. Nombres: `baluarte`, `ballestera`, `cronista` y `velada`. Para los enemigos, `npm run heroe -- bandidos bandido` y `npm run heroe -- bandidos jefe`; después corre `npm run pintar -- bandido jefe` |
 | `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna, el mercado y los barrios nuevos con Blender, en unos 30 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
 | `npm run arboles` | Vuelve a crear el sauce y los demás árboles con Blender, en unos 10 segundos |
+| `npm run paisaje` | Regenera la humedad, las zonas de vegetación, las lajas y el desgaste de la taberna con FastNoise Lite. Con `npm run paisaje -- --materiales` exporta también los [materiales de piedra y roble](arte3d/materiales/LEEME.md) desde Material Maker |
 | `npm run gente` | Vuelve a crear a los habitantes del pueblo con Blender, en unos 35 segundos |
 | `npm run interior` | Vuelve a crear el interior de la taberna con Blender, en unos 20 segundos. `npm run interior -- borrador` lo hace más rápido, con sombras menos finas |
 | `npm run parroquianos` | Vuelve a crear a la gente de la taberna y lo que hace, en unos 40 segundos |
 | `npm run sentados` | Vuelve a crear la postura sentada de los cuatro héroes, en unos 5 segundos. Córrelo si cambias el esqueleto de un héroe |
 | `npm run apertura` | Vuelve a crear los gestos de la escena de apertura, en unos 10 segundos. Córrelo si cambias el esqueleto de un héroe o a la gente de la taberna |
 | `npm run sonidos` | Vuelve a crear por código los sonidos de las escenas: el mazo, la campana que se rompe, la ventana, el aire, el acero, los toquidos, el asta y el silbido del jefe |
+| `npm run narrador` | Graba la voz de los textos del narrador que cambiaron o son nuevos. Tarda unos 20 segundos por frase. Mientras un texto no tenga voz, sale solo como subtítulo |
+| `npm run narrador -- otra "parte del texto"` | Vuelve a grabar una frase, si no te convence cómo quedó |
+| `npm run narrador -- muestras` | Graba tres narradores para comparar, en `output/narrador`, en unos 5 minutos |
 | `npm run pintar` | Vuelve a pintar las texturas de tinta del pueblo y las de los personajes, en alrededor de un minuto. `npm run pintar -- piedra baluarte` hace solo esas. Córrelo después de cambiar las texturas de los edificios o de volver a crear a un héroe |
 | `npm run cancion -- portada musica/suno/portada.mp3` | Prepara una canción de Suno para el juego: la recorta para que se repita sin corte e iguala su volumen. También con `pueblo` y `patio` |
 | `npm run musica` | Vuelve a componer por código las piezas que todavía no tienen canción de Suno |
@@ -44,6 +52,7 @@
 - `src/datos/escenarios/taberna.json`: el cuarto, los muebles, dónde se sienta cada héroe, la gente, el gato y las luces de la taberna. Si mueves un mueble, un asiento o a alguien sentado, corre `npm run interior`; los demás cambios se ven al recargar.
 - `src/datos/escenas/apertura.json`: la escena que arranca la historia, momento por momento. `texto` es lo que se lee; con `quien`, sale sobre su cabeza. `toma` coloca la cámara: hacia dónde mira, giro, altura en grados y distancia en metros; `entra` es lo que avanza mientras se lee. `pasa` dice qué ocurre. Los textos se cambian ahí y se ven al recargar.
 - `src/datos/escenas/encuentro.json`: el encuentro con los bandidos. `cerca` es a cuántas casillas del jefe empieza; `heroes`, `jefe` y `bandidos`, de qué casilla sale cada quien y en cuál queda; `tomas`, las cuatro cámaras. Cuántos enemigos hay sale de `misiones.json`.
+- `camino` y `narracion`, en `encuentro.json`: lo que cuenta el narrador. En `camino`, `faltan` es a cuántas casillas de la plazoleta sale cada texto; en `narracion` hay uno por toma, y la toma dura lo que tarde en leerse.
 - `frases`, en `taberna.json` y en `junquera.json`: lo que se lee al poner el puntero sobre alguien. `dice` es en voz alta y `piensa`, un pensamiento. Cada quien necesita `nombre` y al menos dos frases de hasta 76 letras. La ventanita está en `src/mundo/frases.ts` y `src/frases.css`.
 - `tras`, en `taberna.json`: lo que dice o piensa cada quien después de la escena, cuando ya entró la niebla.
 - `portada`, dentro de `junquera.json`: dónde se para cada héroe y desde dónde se ve. `ancha` es para computadora y `alta`, para celular. El estandarte solo aparece ahí. El menú está en `index.html`; lo que hace, en `src/portada.ts`, y cómo se ve, en `src/portada.css`.
@@ -57,6 +66,8 @@
 - `src/mundo/taberna.ts`: la escena de la taberna: luz del hogar, velas, lago, y cómo se levantan, caminan y se sientan los héroes. `src/reglas/taberna.ts` dice qué casillas están libres.
 - `src/mundo/apertura.ts`: lleva la escena: la cámara, quién habla y lo que hace cada persona. `src/mundo/animo.ts` cambia la luz: apaga las velas, cierra la niebla y enciende el acero, que la aparta a su alrededor.
 - `src/mundo/niebla.ts`: cubre el pueblo de niebla, apaga las velas y abre un claro alrededor del acero de cada héroe. `src/mundo/encuentro.ts` lleva la escena de los bandidos y `src/mundo/encuadre.ts` coloca la cámara de las dos escenas.
+- `src/narrador.ts`: escribe los subtítulos, calcula cuánto dura cada uno y, si hay grabación en `public/voces`, la dice mientras baja la música. `src/datos/voces.json` lista las grabaciones y sus segundos; lo escribe `npm run narrador`.
+- `narrador/grabar.py`: graba la voz copiando la de `narrador/anciano.flac`, el final de la muestra elegida. Usa Qwen3-TTS (gratis, licencia Apache 2.0) en tu tarjeta de video y sin internet; el programa y sus dos modelos están en `Documentos/lengua-arcana-voz`, fuera del juego. `VOCES` describe a los tres narradores que se compararon.
 - `src/mundo/tinta.ts`: el estilo ilustrado del pueblo (luz por escalones, contornos y huecos en los techos). `luces.ts` lleva las lámparas; `grupo.ts`, los colores, las proporciones y el ataque de cada héroe; `ataques.ts`, el rastro de sus golpes; `vista.ts`, la cámara de juego. Las luces de color se colocan en `luces`, dentro de `junquera.json`.
 - `arte3d/baluarte.py`, `ballestera.py`, `cronista.py` y `velada.py`: forma, materiales y animaciones de cada personaje. Después de cambiar uno, vuelve a crearlo con `npm run heroe`. Para verlo en Blender, abre su archivo `.blend`; lo que cambies ahí se pierde al volver a crearlo.
 - `arte3d/habilidades_<héroe>.py` define las posturas y los tiempos de cada carta. Después de cambiar uno, corre `npm run heroe -- <héroe>`. En `posturas.py`, la función `voces` crea las tres versiones de cada hechizo según la voz (débil, normal y potente).
@@ -79,11 +90,25 @@
 - `arte3d/preparar_caras.py`: saca los rostros de las ilustraciones. Solo hace falta repetirlo si cambias una ilustración.
 - `src/datos/sonidos.json`: qué sonidos se aceptan como equivalentes, de 0 a 1.
 
-El PDF del lore, en `public/lore`, y las láminas PNG de `public/arte` no se incluyen al publicar (`npm run build`).
+El PDF del lore, en `public/lore`, y las láminas PNG de `public/arte` no se incluyen al compilar (`npm run build` y `npm run web`).
 
 Las grabaciones de prueba se llaman `hechizo_caso_voz.wav`, por ejemplo `zarka-tir_bien_Ana.wav`, en 16 kHz, mono y 16 bits.
 
 La voz se califica en el equipo y no se envía a ningún servidor. El registro guarda puntajes y nombres en el navegador, nunca el audio.
+
+## Publicar en la web
+
+El juego está en https://mist-and-blood.mist-and-blood.workers.dev. Se publica en Cloudflare desde este equipo, sin GitHub. Casi todo son archivos estáticos. El modelo de voz (230 MiB) y su motor (25.6 MiB) pasan del límite de 25 MiB por archivo, así que se guardan en R2, el almacén de Cloudflare, y los entrega `servidor/voz.ts`. La configuración está en `wrangler.jsonc` y las cabeceras, en `public/_headers`.
+
+1. `npm run entrar` abre el navegador para autorizar la cuenta. Solo hace falta la primera vez.
+2. También una sola vez: activa R2 en el panel de Cloudflare y crea el almacén con `node --use-system-ca node_modules/wrangler/bin/wrangler.js r2 bucket create mist-and-blood-voz`.
+3. `npm run web`, `node servidor/subir.mjs --local` y `npx wrangler dev` muestran en http://localhost:8787 lo mismo que se va a publicar, con un R2 de prueba en este equipo.
+4. `npm run publicar` lo sube y muestra la dirección. A R2 solo sube lo que falte o haya cambiado.
+
+- **Costos:** todo cabe en la capa gratuita. El plan gratuito de Workers se detiene al llegar a 100,000 pedidos al día, unos 3 millones al mes, sin cobrar. Por ahí pasan todas las lecturas de R2, que regala 10 millones y 10 GB; aquí se usan 0.27 GB.
+- **Candados:** R2 no tiene un tope propio, solo alertas por correo, en **Billing > Billable usage > Budget alerts**. Para que el tope de Workers siga protegiendo, no contrates su plan de pago sin poner antes un límite en **Billing > Spend limits**, y no abras el acceso público del almacén.
+- `npm run web` se detiene con un aviso si algún otro archivo pasa de 25 MiB.
+- `npm run entrar` y `npm run publicar` usan los certificados de Windows (`--use-system-ca`), porque Norton revisa las conexiones seguras con uno propio y Node lo rechaza con `UNABLE_TO_VERIFY_LEAF_SIGNATURE`.
 
 ## Versiones
 
@@ -96,4 +121,4 @@ El proyecto se guarda con Git. La etapa base es `v0.1.0`.
 | `git log --oneline` | Lista las versiones guardadas |
 | `git diff v0.1.0 --stat` | Compara lo actual con la etapa base |
 
-No se guardan `node_modules`, `dist`, el modelo de voz, los archivos `.blend` ni la carpeta `tmp`. En una copia nueva, corre `npm install` y `npm run modelo`; los `.blend` se crean con los comandos de Blender de arriba.
+No se guardan `node_modules`, `dist`, `dist-web`, `dist-r2`, el modelo de voz, los archivos `.blend` ni la carpeta `tmp`. En una copia nueva, corre `npm install` y `npm run modelo`; los `.blend` se crean con los comandos de Blender de arriba.

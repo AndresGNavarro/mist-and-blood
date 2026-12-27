@@ -15,10 +15,16 @@ header > button { margin-block-start: 0.9rem; border-color: var(--hierro-claro);
 @keyframes aparecer { from { color: transparent; } }
 .relato:empty { min-block-size: max(6rem, 13svh); }
 .mandos { position: absolute; inset: auto max(1.25rem, 2vw) 0.9rem; display: flex; justify-content: space-between; }
-.mandos button:not(.principal) { color: var(--niebla); }
+.mandos button:not(.principal, [aria-pressed='true']) { color: var(--niebla); }
+.mandos #sola { margin-inline: auto 0.4rem; }
+.mandos [aria-pressed='true'] { border-color: var(--hueso); background: none; color: var(--hueso); }
 .en-escena .frase { max-inline-size: min(26rem, calc(100vw - 1.5rem)); padding: 0.75rem 1.15rem 0.9rem; font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.4375rem); }
 .en-escena .frase strong { font-size: 1.05em; }
 @media (prefers-reduced-motion: reduce) { .escena, .relato.entra { animation: none; } }
+/* El narrador mientras se juega: la misma tinta, en una tira sobre la barra. */
+.subtitulo { grid-row: 2; align-self: end; justify-self: center; max-inline-size: min(46rem, 100vw - 1.5rem); margin: 0 0 1rem; padding: 0.95rem 2.25rem 1.1rem; background: #05070d; clip-path: polygon(0.6% 14%, 21% 3%, 47% 10%, 73% 0, 99% 9%, 100% 88%, 78% 97%, 52% 90%, 24% 100%, 0 91%); font: 400 clamp(1.125rem, 0.95rem + 0.6vw, 1.4375rem)/1.35 'IM Fell Double Pica', 'Palatino Linotype', serif; text-align: center; text-wrap: balance; }
+.subtitulo:empty { visibility: hidden; padding: 0; }
+.subtitulo.entra { animation: abrir 350ms ease-out; }
 
 /* La misión, en la esquina, cuando todos están en sus casillas. */
 .mision { margin-block-start: 0.6rem; max-inline-size: 22rem; pointer-events: auto; }
