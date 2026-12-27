@@ -8,7 +8,7 @@ Reemplaza todas las versiones anteriores. Los nombres nuevos son provisionales. 
 
 ## 1. La idea central
 
-> **La niebla separa a los pueblos. Solo quien tiene acero puede cruzarla. Y el acero lo tienen las ciudades.**
+> **La niebla separa a los pueblos. Quien tiene acero la cruza por donde quiere. Los demás solo llegan hasta donde alcanza su cuerda.**
 
 El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja, quién se defiende y quién se queda encerrado.
 
@@ -17,8 +17,9 @@ El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja,
 **La niebla**
 
 - Cubre todo lo que hay entre un pueblo y otro. La gente la ve como un fenómeno natural, igual que la lluvia.
-- Quien entra sin acero se pierde.
-- Dentro viven los **Ecos**, criaturas que imitan la voz de quien se ha perdido en ella.
+- Quien entra sin acero y sin cuerda se pierde.
+- Dentro hay criaturas peligrosas. Por eso viajar es tan difícil, y nadie sabe bien qué son.
+- Las primeras que conocen los jugadores son los **Ecos**, que imitan la voz de quien se ha perdido en ella.
 
 **El acero resonante**
 
@@ -26,7 +27,15 @@ El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja,
 - Cuanto más acero, más lejos se ve.
 - Potencia la magia. Se incrusta en armas y ropa, y quien lleva más lanza hechizos más fuertes.
 - Brilla con luz dorada dentro de la niebla.
-- Solo se consigue en las ciudades. A los pueblos llega muy poco, y tenerlo sin permiso es delito.
+- Solo se consigue en las ciudades. Lo llevan muy pocos: los guerreros magos y la nobleza. A los pueblos llega muy poco, y tenerlo sin permiso es delito.
+
+**Las cuerdas**
+
+- Es como viaja la gente normal: kilómetros y kilómetros de cuerda tendida entre un pueblo y otro. Se camina sin soltarla.
+- La cuerda no aparta la niebla, solo marca el camino. Quien la suelta se pierde.
+- Tampoco protege de las criaturas. Todo viaje es un riesgo, y se viaja poco.
+- Une a los pueblos y a las ciudades pequeñas. Ninguna llega a las tres grandes ciudades: ahí solo se entra con acero o con una escolta del ejército.
+- Se hace con lo que da la tierra. Por eso los pueblos y las ciudades pequeñas dependen tanto de sus cosechas: sin cosecha no hay cuerda, y sin cuerda se quedan solos.
 
 **La magia**
 
@@ -43,21 +52,25 @@ El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja,
 
 El acero solo sale de tres objetos gigantes. Nadie sabe quién los hizo. Las ciudades crecieron a su alrededor porque ahí no entra la niebla.
 
-| | Belforte | Sierna | Aquisgrán |
+| | Belforte | Salvedra | Nivaria |
 | --- | --- | --- | --- |
 | Objeto | La Campana | El Arpa | El Cuerno |
 | Domina | El lago | Las montañas | La costa |
 | Lo que mejor fabrica | Armas | Armaduras y ropa | Escudos |
 
-**Más acero es más poder.** Una ciudad con acero ve más lejos, abre más rutas y tiene a los guerreros magos más fuertes. Los pueblos no pueden comerciar, huir ni pedir ayuda sin su permiso.
+**Más acero es más poder.** Una ciudad con acero ve más lejos, abre más rutas y tiene a los guerreros magos más fuertes. Los pueblos solo comercian y piden ayuda hasta donde llega su cuerda.
 
-**La opresión.** Cada pueblo recibe el acero justo para su campana. A cambio, manda gente a trabajar a la mina y paga tributo. Si no cumple, o si la ciudad necesita más acero, llegan los soldados, rompen la campana y se lo llevan. El pueblo se queda encerrado en la niebla.
+**La opresión.** Un pueblo vive de dos cosas: la cosecha, con la que hace su cuerda, y el tributo. Cada pueblo recibe el acero justo para su campana. A cambio, manda gente a trabajar a la mina. Si no cumple, o si la ciudad necesita más acero, llegan los soldados, rompen la campana y se lo llevan. El pueblo se queda hundido en la niebla.
 
-**Por qué ahora.** La gran Campana de Belforte se está rajando y cada año da menos acero. La Corona rompe cada vez más campanas para armar a su ejército, porque Sierna y Aquisgrán quieren el lago. De ahí el nombre: el reino de las campanas rotas.
+**Las escoltas.** Los que van a la mina salen al amanecer con una escolta del ejército y vuelven al atardecer. Sin ella es casi imposible hacer el viaje y hacerle frente a lo que hay en la niebla.
+
+**Por qué ahora.** La gran Campana de Belforte se está rajando y cada año da menos acero. La Corona rompe cada vez más campanas para armar a su ejército, y no dice para qué. De ahí el nombre: el reino de las campanas rotas.
 
 **Los bandidos.** Alguien compra acero robado. Por eso hay bandas que asaltan pueblos para llevarse la campana. Al principio nadie sabe quién es: se descubre poco a poco. Cruzan la niebla con campanillas de acero, envueltas en trapo para que no suenen ni brillen.
 
-## 4. El secreto
+## 4. Los secretos
+
+### Las tapas
 
 Los tres objetos no se hicieron para dar acero. **Son tapas.** La niebla sale de debajo de la tierra y alguien los puso ahí para contenerla.
 
@@ -65,17 +78,29 @@ Cada pedazo de acero que se saca deja salir un poco más. Por eso hay más niebl
 
 Los jugadores lo descubren al final del Libro I. Desde ahí, la pregunta de la campaña es: ¿repartir el acero entre los pueblos o devolverlo a su lugar?
 
+### Las criaturas de la niebla
+
+*Reservado para más adelante. En el Libro I solo se insinúa que hay más, además de los Ecos y el Silenciador.*
+
+Qué son y de dónde vienen se descubrirá poco a poco. Falta desarrollarlo.
+
+### La gran guerra
+
+*Reservado para más adelante. No aparece en el Libro I ni en los textos del juego.*
+
+Salvedra y Nivaria no buscan el lago ni ningún otro territorio. Buscan más poder, y eso lleva a todos a una gran guerra: la ciudad que tenga más poder dominará a las demás.
+
 ---
 
 ## 5. La Junquera
 
-Es un pueblo de cordeleros a la orilla del lago. A lo lejos, la gran Campana asoma por encima de la niebla: se ve adónde ir, pero no por dónde. Sin acero, nadie del pueblo puede ir a ninguna parte.
+Es un pueblo de cordeleros a la orilla del lago. Cosecha junco y con él hace las cuerdas que lo unen a los pueblos vecinos. A lo lejos, la gran Campana asoma por encima de la niebla: se ve adónde ir, pero no por dónde. Las cuerdas no llegan hasta allá, y sin acero ni escolta nadie del pueblo puede ir.
 
 **La campana de la capilla** mantiene la niebla al otro lado del puente.
 
 **El Plato de Más** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa.
 
-**Mencía** es la tabernera. Su hermano Lope y otros ocho vecinos trabajan en la mina de la capital. Es lo que paga el pueblo por conservar su campana.
+**Mencía** es la tabernera. Su hermano Lope y otros ocho vecinos trabajan en la mina de la capital. Es lo que paga el pueblo por conservar su campana. Hace unos días salieron al amanecer con la escolta, como siempre. Al atardecer no volvió nadie, ni ellos ni los soldados.
 
 ## 6. La reunión en la taberna
 
@@ -83,7 +108,7 @@ Cuatro forasteros cenan en El Plato de Más, cada uno en su mesa. Los cuatro lle
 
 Esa noche, una banda de bandidos irrumpe en el pueblo, rompe la campana y se lleva el acero. El pueblo había pagado su tributo y aun así la pierde. La niebla entra, y con ella se descubre el secreto de los cuatro: **su acero empieza a brillar debajo de la capa.**
 
-En La Junquera nadie más puede salir. Mencía tiene un pedazo escondido, pero solo alcanza para proteger la taberna, donde se refugia todo el pueblo. Les pide que vayan a la capital por los nueve vecinos. Después de la primera pelea descubren que el carro con la campana tomó ese mismo camino. Aceptan ir juntos porque con el acero de los cuatro se ve más lejos, y porque cada uno ya tenía un motivo para ir.
+Nadie más en La Junquera puede llegar a la capital. Mencía tiene un pedazo escondido, pero solo alcanza para proteger la taberna, donde se refugia todo el pueblo. Les pide que vayan a la capital por los nueve vecinos. Después de la primera pelea descubren que el carro con la campana tomó ese mismo camino. Aceptan ir juntos porque con el acero de los cuatro se ve más lejos, y porque cada uno ya tenía un motivo para ir.
 
 | Héroe | Dónde esconde su acero | Por qué va a la capital |
 | --- | --- | --- |
@@ -144,7 +169,7 @@ Cuando cae el jefe, los demás huyen. En la bolsa del jefe hay un pago por adela
 
 ### Misión 2. Los Ecos · La Junquera
 
-El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder salir de ella.
+El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder volver a sus casas.
 
 ### Misión 3. El altar · El Camino de las tumbas
 
@@ -196,4 +221,4 @@ Mencía mira las hogueras un rato y manda sacar más cuencos.
 - ¿Quién compra el acero robado?
 - ¿Quién puso las tapas?
 - ¿Cómo sobreviven los once pueblos sin acero?
-- ¿Sierna y Aquisgrán saben lo que hay debajo de sus objetos?
+- ¿Salvedra y Nivaria saben lo que hay debajo de sus objetos?

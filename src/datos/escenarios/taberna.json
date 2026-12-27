@@ -48,7 +48,7 @@
     },
     {
       "quien": "cordelera", "nombre": "Cordelera", "hace": "platicar", "x": -4.62, "z": -1.7, "giro": -112, "asiento": "alto",
-      "frases": [["dice", "Una jarra y me voy. Eso dije hace dos jarras."], ["piensa", "¿Quién compra cuerda si no hay a dónde ir?"]],
+      "frases": [["dice", "Una jarra y me voy. Eso dije hace dos jarras."], ["piensa", "Si el junco sale malo, no habrá cuerda para nadie."]],
       "tras": [["dice", "Yo ya me iba. Ahora me quedo."], ["piensa", "Que alguien cuente cuántos estamos."]]
     },
     {

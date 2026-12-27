@@ -1,0 +1,29 @@
+{
+  "momentos": [
+    { "texto": "Entre un pueblo y otro solo hay niebla. La gente viaja agarrada a una cuerda, y quien la suelta se pierde.",
+      "tomas": [{ "de": {"mira": [40, 5, -150], "giro": 8, "alza": 2, "lejos": 104}, "a": {"mira": [92, 9, -190], "giro": 0, "alza": 2, "lejos": 116} }] },
+    { "texto": "Y la niebla no está vacía.", "pausa": 1.6,
+      "tomas": [{ "de": {"mira": [52, 4, -148], "giro": 13, "alza": 0, "lejos": 50}, "a": {"mira": [64, 4, -160], "giro": 21, "alza": -1, "lejos": 26} }] },
+    { "texto": "Sin cuerda solo viaja quien tiene acero, y el acero es de las ciudades.",
+      "tomas": [{ "de": {"mira": [170, 33, -331], "giro": -28, "alza": 1, "lejos": 385}, "a": {"mira": [170, 36, -331], "giro": -28, "alza": 1, "lejos": 345} }] },
+    { "texto": "A los pueblos llega muy poco: lo justo para una campana. Mientras siga colgada, la niebla no cruza el puente.", "corte": 0.52,
+      "tomas": [
+        { "de": {"mira": [15, 7.2, -5.4], "giro": -13, "alza": -4, "lejos": 13.5}, "a": {"mira": [15, 7.1, -5.4], "giro": -21, "alza": -6, "lejos": 10.5} },
+        { "de": {"mira": [-2, 1.4, 9.8], "giro": 24, "alza": 8, "lejos": 21}, "a": {"mira": [-2, 1.4, 8.8], "giro": 14, "alza": 8, "lejos": 17}, "tope": 1.05 }
+      ] },
+    { "texto": "La Junquera es uno de esos pueblos. Vive del lago y del junco.", "corte": 0.56, "musica": "pueblo",
+      "tomas": [
+        { "de": {"mira": [7, 1, -4], "giro": -26, "alza": 27, "lejos": 56}, "a": {"mira": [3, 1, -5], "giro": -12, "alza": 24, "lejos": 46} },
+        { "de": {"mira": [-5.6, 1, -8], "giro": 53, "alza": 18, "lejos": 18}, "a": {"mira": [-6, 1, -8.4], "giro": 58, "alza": 17, "lejos": 16.6}, "tope": 1 }
+      ] },
+    { "texto": "Lo corta en la orilla, y con él hace la cuerda que la une a otros pueblos.", "corte": 0.36,
+      "tomas": [
+        { "de": {"mira": [22.4, 0.8, 4], "giro": 8, "alza": 8, "lejos": 27}, "a": {"mira": [21.4, 0.8, 3.6], "giro": 20, "alza": 9, "lejos": 24} },
+        { "de": {"mira": [-30.4, 1.5, -27.4], "giro": 72, "alza": 11, "lejos": 14.5}, "a": {"mira": [-28.8, 1.5, -26.8], "giro": 64, "alza": 9, "lejos": 12.5}, "tope": 1 }
+      ] },
+    { "texto": "En una puerta cuelga una trenza. Ahí seguirá hasta que vuelva el que falta.", "despeja": 5.5,
+      "tomas": [{ "de": {"mira": [3.6, 1.5, 0.6], "giro": 160, "alza": 4, "lejos": 6.8}, "a": {"mira": [2.7, 1.55, 0.9], "giro": 167, "alza": 2, "lejos": 4.4} }] },
+    { "texto": "Y cuando cae la noche, casi todos acaban en la taberna.",
+      "tomas": [{ "de": {"mira": [27, 2, -1.7], "giro": -66, "alza": 10, "lejos": 22}, "a": {"mira": [30, 2.1, -2.1], "giro": -76, "alza": 6, "lejos": 10.5} }] }
+  ]
+}

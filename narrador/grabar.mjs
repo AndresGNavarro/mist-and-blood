@@ -8,5 +8,5 @@ const ruta = (r) => fileURLToPath(new URL(r, import.meta.url)), escena = (n) => 
 const python = ruta('../../lengua-arcana-voz/entorno/Scripts/python.exe'), { camino, narracion } = escena('encuentro');
 if (!existsSync(python)) { console.error(`Falta el programa de voz en ${python}. En LEEME.md dice cómo instalarlo.`); process.exit(1); }
 // Los diálogos llevan «quien» y se quedan en texto: solo habla el narrador.
-const textos = [...escena('apertura').momentos.filter((m) => !m.quien), ...camino, ...Object.values(narracion).map((texto) => ({ texto }))].map(({ texto }) => ({ clave: archivo(texto), texto }));
+const textos = [...escena('presentacion').momentos, ...escena('apertura').momentos.filter((m) => !m.quien), ...camino, ...Object.values(narracion).map((texto) => ({ texto }))].map(({ texto }) => ({ clave: archivo(texto), texto }));
 process.exit(spawnSync(python, [ruta('grabar.py'), ...process.argv.slice(2)], { input: JSON.stringify(textos), stdio: ['pipe', 'inherit', 'inherit'] }).status ?? 1);

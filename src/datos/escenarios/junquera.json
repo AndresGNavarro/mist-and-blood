@@ -247,7 +247,7 @@
   ],
   "gente": [
     { "quien": "anciana", "nombre": "Vendedora de cuerda", "hace": "atender", "x": -9.78, "z": -11.76, "giro": 49,
-      "frases": [["dice", "Cuerda de junco. Aguanta un buey, si el buey coopera."], ["piensa", "Vendo cuerda para ir lejos a gente que no puede salir."]] },
+      "frases": [["dice", "Cuerda de junco. Aguanta un buey, si el buey coopera."], ["piensa", "Con esta se llega al pueblo de al lado. Más lejos, hace falta acero."]] },
     { "quien": "vendedora", "nombre": "Hortelana", "hace": "atender", "x": -1.9, "z": -13.02, "giro": -24,
       "frases": [["dice", "Nabos, coles y más nabos. Hoy hay variedad."], ["piensa", "La última caravana no compró nada. Ni preguntó."]] },
     { "quien": "pescador", "nombre": "Pescadero", "hace": "acomodar", "x": -10.81, "z": -3.58, "giro": 120,
@@ -265,7 +265,7 @@
     { "quien": "mozo", "nombre": "Aprendiz", "hace": "trenzar", "x": -7.2, "z": -12.55, "giro": 16, "escala": 0.98, "tono": "#c9c2b8",
       "frases": [["piensa", "Por arriba, por abajo… ¿o era al revés?"], ["dice", "Me salió derecha. Que alguien la vea antes de que se tuerza."]] },
     { "quien": "anciana", "nombre": "Anciana", "hace": "apoyarse", "x": -2.42, "z": -11.1, "giro": 150, "escala": 0.95, "tono": "#ddc9b4",
-      "frases": [["dice", "¿Forasteros? Pasen, pasen. Limpiarse los pies sí es obligatorio."], ["piensa", "Llegaron caminando. Entonces, uno de ellos trae acero."]] },
+      "frases": [["dice", "¿Forasteros? Pasen, pasen. Limpiarse los pies sí es obligatorio."], ["piensa", "Llegaron sin seguir la cuerda. Entonces, uno de ellos trae acero."]] },
     { "quien": "tejedora", "nombre": "Vecina", "hace": "conversar", "x": 0.5, "z": -8.7, "giro": 98, "escala": 1.02, "tono": "#cfd0d2",
       "frases": [["dice", "Yo no digo nada. Pero si dijera…"], ["piensa", "Mejor hablo de la lluvia."]] },
     { "quien": "anciana", "nombre": "Anciana", "hace": "apoyarse", "x": -28.8, "z": -11.5, "giro": 22, "escala": 0.93,
@@ -342,7 +342,7 @@
     {
       "id": "colina",
       "nombre": "La colina",
-      "texto": "El camino de la colina, entre las últimas casas del pueblo. Más arriba empieza la niebla. Sin acero, nadie pasa de ahí.",
+      "texto": "El camino de la colina, entre las últimas casas del pueblo. Más arriba empieza la niebla. Sin acero ni cuerda, nadie pasa de ahí.",
       "desde": [-46, 8.4, -3],
       "mira": [-24, 0.5, -9.5]
     },
@@ -356,7 +356,7 @@
     {
       "id": "lope",
       "nombre": "La casa de Lope",
-      "texto": "Lope, el cordelero, está en la mina de la capital con otros ocho vecinos. La trenza seguirá en su puerta hasta que vuelva.",
+      "texto": "Lope, el cordelero, salió a la mina un amanecer, con otros ocho vecinos y la escolta. Tenían que volver al atardecer. La trenza sigue en su puerta.",
       "desde": [-1.4, 1.75, 0.2],
       "mira": [5.45, 1.9, -1.2]
     },

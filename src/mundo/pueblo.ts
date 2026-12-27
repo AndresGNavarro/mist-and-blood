@@ -14,6 +14,8 @@ import { Belforte } from './belforte.ts';
 import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
 import { Efectos, fogata } from './efectos.ts';
 import { Encuentro } from './encuentro.ts';
+import { Recorrido } from './recorrido.ts';
+import { campanaDePueblo } from './campanario.ts';
 import { cargarObra, levantar, materiales, type Obra } from './edificios.ts';
 import { Frases } from './frases.ts';
 import { Gente } from './gente.ts';
@@ -71,7 +73,6 @@ export class Pueblo {
   private ciudad = new Belforte(tiempo);
   private tormenta!: Tormenta;
   private estandarte = estandarte(tiempo);
-  private materialCampana = new THREE.MeshStandardMaterial({ color: '#8a6a3a', metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide });
   private suelo: THREE.Mesh;
   private matas: THREE.InstancedMesh[];
   private pisables = new THREE.Group();
@@ -83,6 +84,7 @@ export class Pueblo {
   private gente: Gente;
   readonly niebla: Niebla;
   readonly encuentro: Encuentro;
+  readonly recorrido: Recorrido;
   private aceros: string[] = []; // el hueso que lleva el acero de cada quien
   private quien = -1; // a quién acompaña la vista; -1 es a nadie
   private fijos: THREE.Object3D[] = []; // lo que puede tapar la vista de cerca
@@ -155,7 +157,7 @@ export class Pueblo {
     this.niebla = new Niebla({ escena: this.escena, sol, foco: this.luces.foco, lamparas, ventana: mats.ventana, ausentes: [this.campana, this.gente.grupo], reloj: tiempo, cuantos: figuras.length });
     this.escena.add(this.niebla.grupo, this.luces.grupo, this.efectos.grupo, ...salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo)));
 
-    this.hacerCampana(salidas.campana, salidas.giroCampana);
+    this.campana.add(...campanaDePueblo(mats)); this.campana.position.copy(salidas.campana); this.campana.rotation.y = salidas.giroCampana;
     for (const d of [{ w: datos.puente.ancho, l: datos.puente.largo, x: datos.puente.x, z: datos.puente.z, g: 0, y: 0.75 }, ...muelles.map((m) => ({ w: m.largo, l: m.ancho, x: m.x, z: m.z, g: (m.giro * Math.PI) / 180, y: 0.12 }))]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(d.w, 0.05, d.l)); m.position.set(d.x, d.y, d.z); m.rotation.y = d.g; m.updateMatrixWorld(); this.pisables.add(m);
     }
@@ -170,6 +172,7 @@ export class Pueblo {
     this.marcas = new THREE.InstancedMesh(anillo, new THREE.MeshBasicMaterial({ color: '#ece7da', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), MAX_RUTA);
     this.marcas.count = 0; this.marcas.frustumCulled = false; this.escena.add(this.marcas);
     this.formar(figuras);
+    this.recorrido = new Recorrido(this.camara, this.quieto);
     this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => this.hacerCuadricula(c), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
     this.aceros = figuras.map((f) => ACERO[(f as Miembro).marca]);
 
@@ -221,10 +224,12 @@ export class Pueblo {
   }
   /** Pone al grupo en la loma, de espaldas, mirando hacia la capital. */
   portada(): void {
-    this.quien = -1; this.vista.posar(datos.portada); this.alumbrar(true);
+    this.recorrido.parar(); this.quien = -1; this.vista.posar(datos.portada); this.alumbrar(true);
     this.figuras.forEach((f, i) => { const { x, z, rumbo } = datos.portada.heroes[i]; f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(rumbo, true); });
     this.render.shadowMap.needsUpdate = true;
   }
+  /** Empieza el recorrido por el pueblo. Los héroes no salen: todavía no llegan. */
+  presentar(): void { this.quien = -1; this.alumbrar(false); for (const f of this.figuras) f.position.y = -60; this.render.shadowMap.needsUpdate = true; this.recorrido.empezar(); }
   /** En la portada, el grupo se ve a contraluz de la ciudad y hay un estandarte clavado en la loma. */
   private alumbrar(portada: boolean): void {
     this.contraluz.color.set(portada ? '#ff5a30' : '#5a6cff'); this.contraluz.intensity = portada ? 1.1 : 0.25; this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.5;
@@ -265,12 +270,6 @@ export class Pueblo {
   /** Hace el ataque de alguien; si no se dice de quién, de quien se está viendo. */
   golpear(i = Math.max(0, this.quien)): void { this.heroes.get(i)?.golpear(); }
   verCuadricula(si: boolean): void { this.cuadricula.visible = si; }
-
-  private hacerCampana(p: THREE.Vector3, giro: number): void {
-    const cuerpo = new THREE.LatheGeometry([[0.36, -0.86], [0.33, -0.8], [0.25, -0.56], [0.2, -0.3], [0.15, -0.17], [0.01, -0.14]].map(([r, y]) => new THREE.Vector2(r, y)), 24), badajo = new THREE.SphereGeometry(0.07, 10, 8).translate(0, -0.88, 0), yugo = new THREE.BoxGeometry(0.86, 0.13, 0.16).translate(0, -0.06, 0);
-    this.campana.add(...[cuerpo, badajo, yugo].map((g) => new THREE.Mesh(g, this.materialCampana)));
-    this.campana.position.copy(p); this.campana.rotation.y = giro;
-  }
 
   /** Contorno de cada casilla libre, pegado al relieve. */
   private hacerCuadricula(celdas: Iterable<Celda> = this.libres.values()): THREE.LineSegments {
@@ -373,10 +372,10 @@ export class Pueblo {
     // Las sombras del pueblo son fijas: se rehacen seguido solo cuando alguien se mueve.
     let mueve = this.ruta.length > 0 || this.encuentro.mueve;
     for (const h of this.heroes.values()) { h.actualizar(dt, !this.quieto.matches); mueve ||= !h.enReposo; }
-    if (!this.quieto.matches && !this.niebla.puesta) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position)) || mueve;
+    if (!this.quieto.matches && !this.niebla.puesta) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position), this.recorrido.despeja) || mueve;
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
     this.vista.actualizar(dt, this.quien >= 0 ? 9 : 3, this.figuras.reduce((v, f) => v.addScaledVector(f.position, 1 / this.figuras.length), new THREE.Vector3()));
-    this.encuentro.actualizar(dt, this.vista.mira);
+    this.encuentro.actualizar(dt, this.vista.mira); this.recorrido.actualizar(dt, this.vista.mira);
     if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => this.heroes.get(i)?.lugar(hueso, this.niebla.aceros[i].en)); this.niebla.actualizar(dt, this.camara); }
     for (const [i, g] of this.golpes) if (g.actualizar(dt, this.heroes.get(i)!.va('golpe'), piso) && !this.quieto.matches) this.sacudida.dar((this.vista.fija ? 0.3 : 0.08) * (i ? 0.45 : 1)); // el mazazo es el que más pesa
     this.efectos.actualizar(dt);

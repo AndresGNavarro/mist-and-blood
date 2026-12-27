@@ -112,10 +112,10 @@ export class Vecino {
   /** Para poder leer lo que dice o piensa. */
   get hablante(): Hablante | null { const { nombre, frases, asiento, escala = 1 } = this.dato; return nombre && frases ? { nombre, frases, pies: this.modelo.position, alto: (asiento ? 1.36 : 1.78) * escala } : null; }
   /** Devuelve si se movió a la vista y de cerca, para saber si hay que rehacer las sombras. */
-  actualizar(dt: number, vista: THREE.Frustum, ojo: THREE.Vector3, grupo: THREE.Vector3[]): boolean {
+  actualizar(dt: number, vista: THREE.Frustum, ojo: THREE.Vector3, grupo: THREE.Vector3[], despeja = 1.8): boolean {
     if (this.dato.ruta && !this.actua) this.andar(dt, grupo);
     this.atras += dt;
-    const lejos = ojo.distanceTo(this.esfera.center); this.modelo.visible = lejos > 1.8; // que nadie tape la vista
+    const lejos = ojo.distanceTo(this.esfera.center); this.modelo.visible = lejos > despeja; // que nadie tape la vista
     if (!vista.intersectsSphere(this.esfera) || this.atras < (lejos > 45 ? 0.12 : lejos > 24 ? 0.045 : 0)) return false; // de lejos basta con menos cuadros
     this.mezclador.update(this.atras); this.atras = 0;
     return !!this.dato.ruta && !this.actua && this.pausa <= 0 && lejos < 22;
@@ -188,10 +188,10 @@ export class Gente {
     this.grupo.add(...this.vecinos.map((v) => v.modelo));
   }
   get hablantes(): Hablante[] { return this.vecinos.flatMap((v) => v.hablante ?? []); }
-  actualizar(dt: number, camara: THREE.Camera, grupo: THREE.Vector3[]): boolean {
+  actualizar(dt: number, camara: THREE.Camera, grupo: THREE.Vector3[], despeja?: number): boolean {
     this.vista.setFromProjectionMatrix(this.m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
     this.gallinas.mover(dt, grupo);
-    let mueve = false; for (const v of this.vecinos) mueve = v.actualizar(dt, this.vista, camara.position, grupo) || mueve;
+    let mueve = false; for (const v of this.vecinos) mueve = v.actualizar(dt, this.vista, camara.position, grupo, despeja) || mueve;
     return mueve;
   }
 }

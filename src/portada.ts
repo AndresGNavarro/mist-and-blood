@@ -1,5 +1,7 @@
 import type { Musica } from './musica.ts';
 import type { Pueblo } from './mundo/pueblo.ts';
+import { paradas } from './mundo/recorrido.ts';
+import { avanzaSola, Narrador } from './narrador.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -15,14 +17,22 @@ addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.r
 /** La pantalla inicial, sobre el pueblo ya construido. `llegar` se llama cuando se entra directo al pueblo. */
 export async function abrirPortada(pueblo: Pueblo, musica: Musica, llegar: () => void): Promise<void> {
   const cuerpo = document.body.classList, entrar = $<HTMLButtonElement>('entrar'), menu = $('menu'), jugar = $<HTMLButtonElement>('jugar'), completa = $<HTMLButtonElement>('completa'), juego = document.querySelector('main')!;
+  const { recorrido } = pueblo, escena = $('escena'), seguir = $('seguir'), narrador = new Narrador(musica, $('relato'));
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   /** Oscurece la pantalla, cambia lo que hay detrás y la vuelve a abrir. */
   const pasar = async (cambio: () => void) => { cuerpo.add('pasando'); await espera(calma.matches ? 0 : FUNDIDO); cambio(); cuerpo.remove('pasando'); };
 
-  const mostrarMenu = () => { entrar.hidden = true; menu.hidden = false; jugar.focus({ preventScroll: true }); };
-  const componer = () => { pueblo.portada(); juego.inert = true; cuerpo.add('en-portada'); document.title = 'Mist & Blood'; };
+  const mostrarMenu = () => { narrador.alistar(paradas.map((p) => p.texto)); entrar.hidden = true; menu.hidden = false; jugar.focus({ preventScroll: true }); };
+  const componer = () => { escena.hidden = seguir.hidden = true; cuerpo.remove('en-escena'); pueblo.portada(); juego.inert = true; cuerpo.add('en-portada'); document.title = 'Mist & Blood'; };
 
-  jugar.addEventListener('click', () => irA('./taberna.html')); // la aventura empieza ahí
+  // La aventura empieza con un recorrido por el pueblo, que termina en la puerta de la taberna.
+  recorrido.tarda = (p) => narrador.tarda(p.texto) + (p.pausa ?? 0);
+  recorrido.alCambiar = (p) => { if (!p) { narrador.callar(); irA('./taberna.html'); return; } if (p.musica) void musica.tocar(p.musica); narrador.decir(p.texto); };
+  jugar.addEventListener('click', () => { if (!cuerpo.contains('pasando')) void pasar(() => { cuerpo.remove('en-portada'); cuerpo.add('en-escena'); escena.setAttribute('aria-label', 'La presentación'); escena.hidden = seguir.hidden = false; recorrido.sola = avanzaSola(); pueblo.presentar(); seguir.focus({ preventScroll: true }); }); });
+  let ultimo = 0;
+  escena.addEventListener('click', (e) => { const ya = performance.now(); if (!recorrido.activo || (e.target as Element).closest('#saltar') || ya - ultimo < 350) return; ultimo = ya; recorrido.seguir(); }); // sin saltarse un texto por un doble clic
+  $('saltar').addEventListener('click', () => { if (recorrido.activo) recorrido.terminar(); });
+  addEventListener('pageshow', (e) => { if (e.persisted && recorrido.activo) { componer(); mostrarMenu(); void musica.tocar('portada'); } }); // si se vuelve con «atrás»
   $('inicio').addEventListener('click', () => { void musica.tocar('portada'); history.replaceState(null, '', location.pathname); void pasar(() => { componer(); mostrarMenu(); }); });
   // Las flechas recorren el menú, como en cualquier juego.
   menu.addEventListener('keydown', (e) => {

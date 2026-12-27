@@ -2,12 +2,13 @@ import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import apertura from '../src/datos/escenas/apertura.json';
 import guion from '../src/datos/escenas/encuentro.json';
+import presentacion from '../src/datos/escenas/presentacion.json';
 import voces from '../src/datos/voces.json';
 import { CERCA } from '../src/reglas/encuentro.ts';
 import { archivo, lectura } from '../src/reglas/narracion.ts';
 
 const pueblo = [...guion.camino.map((c) => c.texto), ...Object.values(guion.narracion)];
-const todo: { texto: string; quien?: string }[] = [...apertura.momentos, ...pueblo.map((texto) => ({ texto }))];
+const todo: { texto: string; quien?: string }[] = [...presentacion.momentos, ...apertura.momentos, ...pueblo.map((texto) => ({ texto }))];
 
 test('cada texto del narrador se lee de un vistazo y tiene su propia grabación', () => {
   for (const t of pueblo) expect(t.length, t).toBeLessThanOrEqual(100);

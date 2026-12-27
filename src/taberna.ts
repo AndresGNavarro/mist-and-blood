@@ -3,13 +3,12 @@ import { GRUPO } from './mundo/grupo.ts';
 import { Taberna } from './mundo/taberna.ts';
 import { momentos, type Momento } from './mundo/apertura.ts';
 import { Musica } from './musica.ts';
-import { Narrador, TIENE_VOZ } from './narrador.ts';
+import { avanzaSola, guardarAvance, Narrador } from './narrador.ts';
 import { simbolo } from './simbolo.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const SALIDA = 450; // lo mismo que en taberna.css
 const cargando = $('cargando'), hexagonos = $<HTMLButtonElement>('hexagonos'), heroes = $('heroes'), cuarto = $('cuarto'), historia = $<HTMLButtonElement>('historia'), escena = $('escena'), seguir = $('seguir'), sola = $<HTMLButtonElement>('sola'), musica = new Musica(), narrador = new Narrador(musica, $('relato'));
-const SOLA = 'lengua-arcana:avance'; // si la escena avanza sin tocar nada
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 $('nombre').textContent = datos.nombre; $('texto').textContent = datos.texto;
 
@@ -45,8 +44,8 @@ requestAnimationFrame(() => setTimeout(async () => {
     narrador.callar(); document.body.classList.remove('en-escena'); escena.hidden = true; historia.textContent = 'Ver otra vez la escena'; historia.classList.remove('principal'); $('salir').classList.add('principal'); $('texto').textContent = 'Sal al muelle para seguir la historia.'; contada = true; taberna.devolver(); $('taberna').focus({ preventScroll: true });
   };
   const avance = (si: boolean) => { taberna.apertura.sola = si; sola.setAttribute('aria-pressed', String(si)); };
-  taberna.apertura.tarda = (m) => narrador.tarda(m.texto, m.quien); avance((localStorage.getItem(SOLA) ?? (TIENE_VOZ ? 'si' : 'no')) === 'si'); // con voz, la escena corre sola salvo que se haya pedido lo contrario
-  sola.addEventListener('click', () => { avance(!taberna.apertura.sola); localStorage.setItem(SOLA, taberna.apertura.sola ? 'si' : 'no'); });
+  taberna.apertura.tarda = (m) => narrador.tarda(m.texto, m.quien); avance(avanzaSola());
+  sola.addEventListener('click', () => { avance(!taberna.apertura.sola); guardarAvance(taberna.apertura.sola); });
   let ultimo = 0;
   const avanzar = () => { const ya = performance.now(); if (!taberna.apertura.activa || ya - ultimo < 350) return; ultimo = ya; taberna.apertura.seguir(); }; // sin saltarse una frase por un doble clic
   const comenzar = () => fundir(async () => { narrador.alistar(momentos.filter((m) => !m.quien).map((m) => m.texto)); taberna.apertura.alCambiar = mostrar; await taberna.comenzar(); document.body.classList.add('en-escena'); escena.hidden = false; seguir.focus({ preventScroll: true }); });

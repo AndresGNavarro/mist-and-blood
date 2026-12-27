@@ -3,7 +3,10 @@ import type { Musica } from './musica.ts';
 import { archivo, lectura } from './reglas/narracion.ts';
 
 const GRABADAS = voces as Record<string, number>; // cuánto dura cada grabación, en segundos
-export const TIENE_VOZ = Object.keys(voces).length > 0;
+const AVANCE = 'lengua-arcana:avance';
+/** Si las escenas pasan solas de un texto a otro. Con voz, sí, salvo que se haya pedido lo contrario. */
+export const avanzaSola = (): boolean => (localStorage.getItem(AVANCE) ?? (Object.keys(voces).length ? 'si' : 'no')) === 'si';
+export const guardarAvance = (si: boolean): void => localStorage.setItem(AVANCE, si ? 'si' : 'no');
 
 /** Cuenta lo que pasa: escribe el subtítulo y, si está grabado, lo dice. */
 export class Narrador {
