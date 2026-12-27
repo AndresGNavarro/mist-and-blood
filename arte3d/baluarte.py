@@ -1,4 +1,4 @@
-"""El Baluarte: yelmo de campana, tabardo vino con su marca bordada, maza y un trozo de campana por escudo. Mira hacia -Y, mide en metros y su izquierda es +X.
+"""El Baluarte: yelmo de cubo con respiraderos, tabardo vino con su marca bordada, maza y un trozo de campana por escudo. Mira hacia -Y, mide en metros y su izquierda es +X.
 Uso: npm run heroe -- baluarte"""
 import math
 import os
@@ -62,7 +62,7 @@ def materiales():
     # Cota de malla: hileras de anillos traslapados.
     m = Mat('malla')
     u, v, _ = m.ejes(m.loc)
-    paso = 0.0135
+    paso = 0.026
     alturas = []
     for k in (0.0, 0.5):
         fu = m.mat('SUBTRACT', m.mat('FRACT', m.mat('ADD', m.mat('DIVIDE', u, paso), k)), 0.5)
@@ -183,61 +183,81 @@ def construir(c, M):
     c.calco('marca', pecho, simbolo('baluarte', .172), M['bordado'], **frente)
     greca = [(-.268, .040), (-.186, .046), (-.186, .006), (-.128, .006), (-.124, -.026), (-.086, -.038), (-.062, -.132)]
     for k in (0, 1):
-        g = linea(paralela(greca, k * .015), .0052)
+        g = linea(paralela(greca, k * .018), .0068)
         for lado in (g, volteado(g)):
             c.calco('greca', pecho, lado, M['bordado'], **frente)
     # Escote con dobladillo; dentro asoma la malla
     c.tubo('escote', [Vector((math.sin(g) * .167, -math.cos(g) * .124 + .014, 1.528 + .004 * azar(math.sin(g) * 4, math.cos(g) * 4))) for g in rango(0, TAU, 30)], .0075, tela, 'pecho', 6, angulo=80)
 
-    # Yelmo: una campana de hierro con su asa, rajada en la orilla. El cuello queda en sombra.
-    c.torno('gorguera', [(.104, 1.535), (.094, 1.565), (.088, 1.60), (.086, 1.66)], (0, .010, 0), (0, 0, 1), acero, 'pecho', 18)
-    perfil = [(0.1458, 1.5940), (0.1508, 1.5976), (0.1512, 1.6039), (0.1431, 1.6111), (0.1399, 1.6142), (0.1386, 1.6192), (0.1233, 1.6336), (0.1107, 1.6543), (0.1031, 1.6804), (0.0999, 1.7056), (0.0990, 1.7119), (0.0986, 1.7142), (0.0979, 1.7276), (0.0976, 1.7299), (0.0965, 1.7416), (0.0945, 1.7731), (0.0914, 1.7956), (0.0837, 1.8154), (0.0702, 1.8298), (0.0486, 1.8388), (0.0234, 1.8424), (0.0009, 1.8433)]
-    corte = .66
-    gs = sorted(set([0.0] + [round(s * corte * k / 5, 4) for k in range(1, 6) for s in (-1, 1)] + [round(s * (corte + (math.pi - corte) * k / 10), 4) for k in range(1, 11) for s in (-1, 1)]))
-    ranura = (11, gs.index(-corte), gs.index(corte))
+    # Yelmo de guerra: un cubo de hierro remachado, casi plano arriba, con rendija larga y respiraderos en cruz. El cuello va en malla.
+    c.torno('cuello', [(.112, 1.530), (.099, 1.560), (.091, 1.60), (.088, 1.66)], (0, .010, 0), (0, 0, 1), malla, 'pecho', 22)
+    perfil = [(.1235, 1.5975), (.1280, 1.6010), (.1272, 1.6075), (.1200, 1.6150), (.1135, 1.6290), (.1090, 1.6480), (.1060, 1.6720), (.1045, 1.6960), (.1036, 1.7130), (.1034, 1.7185), (.1030, 1.7205), (.1024, 1.7435), (.1022, 1.7455), (.1018, 1.7520),
+              (.1006, 1.7740), (.0992, 1.7960), (.0984, 1.8030), (.0950, 1.8060), (.0905, 1.8165), (.0800, 1.8275), (.0600, 1.8345), (.0320, 1.8380), (.0009, 1.8390)]
+    corte, costura = 1.02, 1.55
+    gs = sorted({0.0} | {s * g for s in (-1, 1) for g in (.045, .10, .25, .45, .65, .85, corte, 1.14, 1.35, costura, costura + .05, 1.85, 2.15, 2.45, 2.80, math.pi)})
+    ranura = (10, gs.index(-corte), gs.index(corte))
 
-    def yelmo(g, k, saca=0.0):
+    def casco(g, r, z):
+        """La cara es más honda que la nuca, baja un poco al frente y lleva una nervadura al centro, bajo la rendija."""
+        frente_ = max(0, math.cos(g)) ** 2
+        r *= 1.10 + .085 * suave(1.665, 1.600, z)  # ancho como un cubo, con la orilla abierta
+        r += .0030 * (abs(g) <= costura + .001) * suave(1.808, 1.802, z)  # la placa de la cara monta sobre la de atrás
+        r += .0065 * math.exp(-(g / .075) ** 2) * suave(1.719, 1.712, z)
+        r += .0016 * azar(math.sin(g) * 2.4, math.cos(g) * 2.4, z * 17)  # abolladuras
+        return Vector((math.sin(g) * r, -math.cos(g) * r * (1.10 if math.cos(g) > 0 else 1.05) + .006, z - .024 * frente_ * suave(1.70, 1.60, z)))
+
+    def yelmo(g, k):
         r, z = perfil[k]
-        r += saca + (.0035 if 10 <= k <= 13 and abs(g) < corte + .16 else 0)  # la ceja que enmarca la rendija
-        raja = math.exp(-((g + .52) / .035) ** 2) * suave(1.635, 1.592, z)
-        return Vector((math.sin(g) * r, -math.cos(g) * r * 1.05 + .006, z + .018 * raja)), (g * .118, z)
-    c.superficie('yelmo', yelmo, gs, list(range(len(perfil))), acero, 'cabeza', saltar=lambda i, j: j == ranura[0] and ranura[1] <= i < ranura[2], grosor=.006, angulo=34)
-    c.torno('sombra', [(0.001, 1.644), (0.104, 1.639), (0.095, 1.697), (0.090, 1.751), (0.065, 1.796), (0.001, 1.805)], (0, .006, 0), (0, 0, 1), M['hueco'], 'cabeza', 20, mira=None)
-    c.torno('asa.base', [(0.032, 1.837), (0.032, 1.845), (0.024, 1.851), (0.001, 1.852)], (0, .006, 0), (0, 0, 1), acero, 'cabeza', 14)
-    c.tubo('asa', [Vector((x, .006, z)) for x, z in ((-0.021, 1.844), (-0.024, 1.860), (-0.018, 1.875), (0, 1.881), (0.018, 1.875), (0.024, 1.860), (0.021, 1.844))], [.0095, .0085, .008, .0085, .008, .0085, .0095], acero, 'cabeza', 8)
+        r += .0032 if 9 <= k <= 12 and abs(g) < corte + .13 else 0  # el marco de la rendija
+        return casco(g, r, z), (g * .112, z)
+    cubo = c.superficie('yelmo', yelmo, gs, list(range(len(perfil))), acero, 'cabeza', saltar=lambda i, j: j == ranura[0] and ranura[1] <= i < ranura[2], grosor=.006, angulo=34)
+    c.torno('sombra', [(0.001, 1.644), (0.110, 1.639), (0.106, 1.697), (0.103, 1.751), (0.078, 1.796), (0.001, 1.805)], (0, .006, 0), (0, 0, 1), M['hueco'], 'cabeza', 20, mira=None)
+
+    def cruz(x, z, r):
+        """Un respiradero: cuatro puntas, en las medidas locales del yelmo."""
+        return [t for a, b in ((r, r * .34), (r * .34, r)) for q in [[Vector(v) for v in ((x - a, -z), (x, -z - b), (x + a, -z), (x, -z + b))]] for t in ([q[0], q[1], q[2]], [q[0], q[2], q[3]])]
+    aire = [cruz(s * g * .112, z, r) for s in (-1, 1) for g, z, r in ((.27, 1.694, .0080), (.50, 1.697, .0095), (.74, 1.692, .0080), (.38, 1.672, .0080), (.62, 1.671, .0080), (.27, 1.650, .0080), (.50, 1.648, .0095), (.74, 1.651, .0080))]
+    c.calco('aire', cubo, [t for x in aire for t in x], M['hueco'])
 
     def en_yelmo(g, z):
-        r = tramos(z, sorted((q[1], q[0]) for q in perfil))
-        return Vector((math.sin(g) * r, -math.cos(g) * r * 1.05 + .006, z)), Vector((math.sin(g), -math.cos(g), .25))
-    c.remaches('rem.yelmo', [en_yelmo(g, 1.6237) for g in rango(-math.pi, math.pi, 14)[:-1]], acero, 'cabeza', .0048)
+        return casco(g, tramos(z, sorted((q[1], q[0]) for q in perfil)) + .0005, z), Vector((math.sin(g), -math.cos(g), .05))
+    clavos = [(g, 1.7965) for g in rango(-math.pi, math.pi, 16)[:-1]] + [(g, 1.6245) for g in rango(-math.pi, math.pi, 16)[:-1]] + [(s * (costura - .09), z) for s in (-1, 1) for z in (1.655, 1.690, 1.725, 1.760)] + [(s * g, 1.7560) for s in (-1, 1) for g in (.30, .90)]
+    c.remaches('rem.yelmo', [en_yelmo(g, z) for g, z in clavos], acero, 'cabeza', .0046)
 
-    # Hombreras: cúpula y tres láminas
+    # Hombreras: dos placas encimadas y tres láminas, con cresta al centro
     eje = (O * .86 + Vector((0, 0, 1)) * .30).normalized()
     b1, C0 = F, HOMBRO + Vector((-.016, 0, -.024))
     b2 = eje.cross(b1).normalized()
     if b2.z < 0:
         b2 = -b2
 
+    def cresta(g, ancho=.42):
+        """1 en el filo que baja por fuera del hombro y 0 lejos de él."""
+        return math.exp(-(((g + math.pi) % TAU - math.pi) / ancho) ** 2)
+
     def cupula(g, a, saca=0.0):
-        r = .170 + saca + (.006 if a > 1.36 else 0) + .0035 * math.sin(min(a, 1.3) * 13)
-        e = 1 + .10 * abs(math.sin(g))
+        # Cada placa sale un poco más que la de arriba y termina en un labio.
+        placa = .016 * suave(1.02, 1.05, a) + sum(.007 * suave(q - .07, q - .045, a) * suave(q + .008, q, a) for q in (1.02, 1.47))
+        r = .172 + saca + placa + .022 * cresta(g - math.pi) * suave(.15, .9, a)
+        e = 1 + .13 * abs(math.sin(g))
         return C0 + eje * math.cos(a) * r * .98 + (b1 * math.sin(g) * e + b2 * math.cos(g)) * math.sin(a) * r, (g * .12 * max(.15, math.sin(a)), a * .170)
     hom = {'hombro.L': 1.0}
-    c.superficie('hombrera', lambda u, a: cupula(u * TAU, a), rango(0, 1, 26), [.03, .35, .68, .98, 1.22, 1.355, 1.37, 1.44, 1.47], acero, lambda p: hom, cu=True, grosor=.007, espejo=True, invertir=True, angulo=32)
-    c.remaches('rem.hombrera', [(cupula(g, 1.41)[0], cupula(g, 1.41)[0] - C0) for g in rango(0, TAU, 16)[:-1]], acero, 'hombro.L', .0058, espejo=True)
+    c.superficie('hombrera', lambda u, a: cupula(u * TAU, a), rango(0, 1, 32), [.03, .20, .40, .60, .80, .95, .975, 1.02, 1.055, 1.22, 1.40, 1.425, 1.47, 1.50], acero, lambda p: hom, cu=True, grosor=.009, espejo=True, invertir=True, angulo=30)
+    c.remaches('rem.hombrera', [(cupula(g, 1.33)[0], cupula(g, 1.33)[0] - C0) for g in rango(0, TAU, 14)[:-1]], acero, 'hombro.L', .0075, espejo=True)
 
-    def lamina(nombre, s0, s1, r0, r1, abre, hueso, lados=12, borde=.004, material=acero, giro=0.0):
+    def lamina(nombre, s0, s1, r0, r1, abre, hueso, lados=12, borde=.004, material=acero, giro=0.0, pico=0.0):
         vs = [0, .08, .16, .55, .86, .90, 1]
 
         def fn(g, v):
             r = mezcla(r0, r1, v) * GRUESO + (borde if v < .1 or v > .88 else 0)
-            return en_brazo(mezcla(s0, s1, v), g + giro, r, 1.06), (g * r, v * (s1 - s0))
+            baja = pico * math.exp(-(g / .55) ** 2)  # la orilla de abajo hace punta al centro
+            return en_brazo(mezcla(s0, s1, v) + baja * v, g + giro, r + baja * .30 * v, 1.06), (g * r, v * (s1 - s0))
         c.superficie(nombre, fn, rango(-abre, abre, lados), vs, material, hueso, grosor=.006, espejo=True, invertir=True, angulo=32)
         c.remaches('rem.' + nombre, [(en_brazo(mezcla(s0, s1, .93), g + giro, r1 * GRUESO + borde, 1.06), O * math.cos(g + giro) + F * math.sin(g + giro)) for g in (-abre * .9, -abre * .45, 0, abre * .45, abre * .9)], material, hueso, .005, espejo=True)
     medio = lambda p: {'hombro.L': .5, 'brazo.L': .5}
-    lamina('lam1', .085, .150, .122, .131, 1.95, medio)
-    lamina('lam2', .130, .196, .110, .119, 1.85, 'brazo.L')
-    lamina('lam3', .176, .236, .097, .105, 1.7, 'brazo.L')
+    lamina('lam1', .080, .150, .132, .148, 1.95, medio, 16, .006, pico=.022)
+    lamina('lam2', .132, .200, .118, .132, 1.85, 'brazo.L', 16, .006, pico=.024)
+    lamina('lam3', .182, .246, .101, .113, 1.7, 'brazo.L', 16, .006, pico=.024)
 
     def brazo(nombre, perfil, material, hueso, lados=14, aplanar=1.0, quilla=0.0, **k):
         def fn(u, i):
@@ -279,11 +299,11 @@ def construir(c, M):
 
     # Maza: una campana de hierro sobre el eje del puño derecho
     G = Vector((-PUNO.x, PUNO.y, PUNO.z))
-    c.torno('mango', [(.001, -.150), (.017, -.146), (.024, -.132), (.024, -.122), (.017, -.112), (.0155, -.10), (.0165, .20), (.0175, .262), (.025, .266), (.027, .274), (.027, .288), (.025, .296), (.019, .302), (.022, .335), (.029, .385), (.038, .420)], G, F, acero, 'mano.R', 14, angulo=34)
-    maza = c.torno('maza', [(.036, .418), (.047, .424), (.050, .434), (.047, .444), (.046, .450), (.058, .470), (.074, .505), (.087, .550), (.096, .600), (.101, .640), (.102, .652), (.098, .664), (.078, .688), (.056, .700), (.055, .706), (.057, .714), (.050, .724), (.001, .727)], G, F, acero, 'mano.R', 28, angulo=30)
+    c.torno('mango', [(.001, -.150), (.017, -.146), (.024, -.132), (.024, -.122), (.017, -.112), (.0155, -.10), (.0165, .20), (.0175, .262), (.029, .266), (.032, .274), (.032, .290), (.029, .298), (.020, .304), (.023, .335), (.030, .385), (.038, .420)], G, F, acero, 'mano.R', 14, angulo=34)
+    maza = c.torno('maza', [(.036, .418), (.047, .424), (.050, .434), (.047, .444), (.046, .450), (.058, .470), (.074, .505), (.087, .550), (.097, .600), (.103, .628), (.104, .632), (.109, .636), (.110, .650), (.108, .664), (.101, .668), (.082, .690), (.058, .701), (.050, .702), (.050, .712), (.040, .726), (.001, .731)], G, F, acero, 'mano.R', 28, angulo=30)
     for lado in (-1, 1):  # la marca va por los dos lados, con las torres hacia la mano
         n = Vector((-D.x, D.y, D.z)) * lado
-        c.calco('marca.maza', maza, simbolo('baluarte', .112), M['bordado'], **vista(G + F * .566 + n * .09, n, -F))
+        c.calco('marca.maza', maza, simbolo('baluarte', .125), M['bordado'], **vista(G + F * .566 + n * .09, n, -F))
     for d in (-.085, .085):
         c.torno(f'aro{d}', [(.0155, d - .008), (.0205, d - .006), (.0205, d + .006), (.0155, d + .008)], G, F, cuero, 'mano.R', 12)
 
@@ -293,7 +313,7 @@ def construir(c, M):
     anillo([(.60, .262, .232, .004), (.72, .252, .216, .004), (.84, .236, .194, .002), (.95, .216, .170, 0), (1.05, .194, .150, 0)], malla, 'faldar', peso_falda, 34, lambda z: .012, 2.0, orilla_malla)
 
     def tira(n, centro, ancho, largo, capa, vuelo, viento, recta=0.0):
-        nu, nv = 14 if recta else 10, 11 if recta else 8
+        nu, nv = 24 if recta else 14, 12 if recta else 9
         cg, an = math.radians(centro), math.radians(ancho)
         largo_ = largo * 1.10
 
@@ -301,7 +321,7 @@ def construir(c, M):
             g = cg + u * an * (1 - .22 * t * t)
             punta = 1 - .30 * abs(2 * ((u * 2.6 + n * .37) % 1) - 1) ** 1.3 - .16 * abs(azar(u * 5, n * 3.3)) - .35 * max(0, abs(u) - .38) * 2
             if recta:  # panel del frente: orilla pareja, más larga hacia afuera
-                punta = .90 + .16 * recta * u - .07 * abs(azar(u * 4, n * 3.3))
+                punta = .86 + .30 * recta * u - .10 * abs(azar(u * 5, n * 3.3)) - .15 * max(0, azar(u * 13, n * 1.9)) - .05 * abs(azar(u * 31, n))
             q = t * (punta if t > .75 else mezcla(1, punta, t / .75 * .6))
             s, co = math.sin(g), math.cos(g)
             onda = (.45 if recta else 1) * (.036 * math.sin(g * 9 + n * 1.7 + t) + .016 * math.sin(g * 17 + n)) * q
@@ -316,12 +336,12 @@ def construir(c, M):
     for n, (g, w, l, v) in enumerate(afuera):
         tira(n, g, w, l, .010 + .006 * (n % 2), .150, v)
     # Los dos paneles del frente dejan ver la malla; el filete baja derecho, da un quiebre y se abre
-    filete = [(.014, .045), (.014, .330), (.066, .356), (.070, .432), (.150, .560)]
-    for n, centro, ancho, largo, lado in ((20, -33, 58, .70, -1), (21, 40, 56, .74, 1)):
+    filete = [(.016, .045), (.016, .345), (.072, .378), (.076, .462), (.165, .610)]
+    for n, centro, ancho, largo, lado in ((20, -33, 60, .84, -1), (21, 40, 58, .88, 1)):
         panel = tira(n, centro, ancho, largo, .020, .150, (.012 * lado, 0), recta=lado)
         dentro = n * .5 - lado * math.radians(ancho) * .15  # medida local de la orilla de adentro
         for k in (0, 1):
-            c.calco('filete', panel, linea([(lado * p.x, p.y) for p in paralela([(x, -y) for x, y in filete], -k * .016)], .0050), M['bordado'], corre=(dentro, 0))
+            c.calco('filete', panel, linea([(lado * p.x, p.y) for p in paralela([(x, -y) for x, y in filete], -k * .019)], .0066), M['bordado'], corre=(dentro, 0))
     # Faldón corto y roto que asoma bajo el cinto
     for n, centro, ancho in ((31, -66, 84), (32, 36, 46), (33, 88, 78), (34, 170, 86), (35, -122, 60)):
         tira(n, centro, ancho, .15 + .035 * (n % 3), .026, .085, (0, 0), recta=.4)
@@ -582,4 +602,4 @@ ANIMACIONES = {'reposo': (reposo, 4.0), 'caminar': (caminar, 1.0), 'golpe': (gol
 
 
 if __name__ == '__main__':
-    exportar('baluarte', materiales, construir, huesos(), pose, ANIMACIONES, PASO * 2)
+    exportar('baluarte', materiales, construir, huesos(), pose, ANIMACIONES, PASO * 2, detalle={'escudo': 2.0, 'bronce': .6, 'hueco': .3})

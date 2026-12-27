@@ -100,9 +100,9 @@ def vestir(arm, piezas):
 LADO = 2048
 
 
-def hornear(ob, mats, nombre, al_repartir=None):
+def hornear(ob, mats, nombre, al_repartir=None, detalle=None):
     """Pasa los materiales de nodos a tres imágenes que el juego puede usar: color, normales y oclusión/rugosidad/metal.
-    al_repartir se llama cuando cada cara ya tiene su lugar en la imagen."""
+    al_repartir se llama cuando cada cara ya tiene su lugar en la imagen. detalle dice cuánto más grande sale cada material en ella."""
     import numpy as np
     esc = bpy.context.scene
     esc.render.engine, esc.cycles.device = 'CYCLES', 'GPU'
@@ -128,6 +128,16 @@ def hornear(ob, mats, nombre, al_repartir=None):
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0022, area_weight=.3, correct_aspect=True, scale_to_bounds=False)
+    if detalle:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        uv, nombres = ob.data.uv_layers['atlas'].data, [m.name.split('.')[0] for m in ob.data.materials]
+        for cara in ob.data.polygons:
+            k = detalle.get(nombres[cara.material_index], 1)
+            for i in cara.loop_indices:
+                uv[i].uv = uv[i].uv * k
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(rotate=True, margin=.0022)
     bpy.ops.object.mode_set(mode='OBJECT')
     if al_repartir:
         al_repartir()
@@ -196,10 +206,12 @@ def guardar_zonas(ob, nombre):
     uv = ob.data.uv_layers['atlas'].data
     puntos = np.array([[uv[i].uv[:] for i in t.loops] for t in ob.data.loop_triangles], np.float32)
     puntos[..., 1] = 1 - puntos[..., 1]  # la primera fila de la imagen es la de arriba
-    np.savez_compressed(os.path.join(AQUI, 'texturas', f'zonas_{nombre}.npz'), uv=puntos, zona=np.array([t.material_index for t in ob.data.loop_triangles], np.uint8), nombres=np.array([m.name.split('.')[0] for m in ob.data.materials]))
+    loc = ob.data.uv_layers['loc'].data
+    medidas = np.array([[loc[i].uv[:] for i in t.loops] for t in ob.data.loop_triangles], np.float32)
+    np.savez_compressed(os.path.join(AQUI, 'texturas', f'zonas_{nombre}.npz'), uv=puntos, loc=medidas, zona=np.array([t.material_index for t in ob.data.loop_triangles], np.uint8), nombres=np.array([m.name.split('.')[0] for m in ob.data.materials]))
 
 
-def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=()):
+def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=(), detalle=None):
     """Arma el personaje completo y lo guarda en public/heroes. Las piezas con material «luz» no se hornean: brillan solas."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0  # sin copias .blend1
@@ -222,7 +234,7 @@ def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, 
     ob = unir([o for o in c.piezas if o not in brillan], 'cuerpo')
     for o in brillan:
         o.hide_render = True
-    imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre)
+    imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre, detalle=detalle)
     guardar_zonas(ob, nombre)
     ob.data.materials.clear()
     ob.data.materials.append(material_final(nombre, *imagenes))
