@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { avivar, brillo, lucir, PALIDO, RUIDO, type Acero } from './animo.ts';
+import { alcance, cargarRaices, cenizas, DURACION, FRENTE, impregnar, type Superficies } from './invasion.ts';
 import type { Lampara } from './luces.ts';
 import { lumbre } from './suelo.ts';
 import { altura, NIVEL_AGUA } from './terreno.ts';
 
-const LEJOS = new THREE.Color().setRGB(0.036, 0.132, 0.152), ESPESA = 0.021; // el color en que se pierde lo lejano, y qué tan pronto
+const LEJOS = new THREE.Color().setRGB(0.069, 0.108, 0.184), ESPESA = 0.021; // el color en que se pierde lo lejano, y qué tan pronto
 const ZONA = { x: [-60, 36], z: [-52, 46], paso: 1.5 }, ALTOS = [0.12, 0.40, 0.72]; // dónde se arrastra, y a qué altura va cada capa
 const FUEGO = '#ff6a2a';
 
@@ -12,6 +13,7 @@ type Cosas = {
   escena: THREE.Scene; sol: THREE.DirectionalLight; foco: THREE.SpotLight; lamparas: Lampara[]; ventana: THREE.MeshStandardMaterial;
   /** Lo que ya no está cuando entra la niebla: la campana y la gente, que se refugió en la taberna. */
   ausentes: THREE.Object3D[]; reloj: THREE.IUniform<number>; cuantos: number;
+  superficies: Superficies; fogatas: THREE.Group[];
 };
 
 /** El pueblo después de que rompen la campana: sin velas y cubierto de niebla, que se abre alrededor del acero de cada héroe. */
@@ -21,6 +23,9 @@ export class Niebla {
   puesta = false;
   private lugares: { value: THREE.Vector4[] };
   private halos: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[];
+  private segundos = 0;
+  private frente = { value: alcance(0) };
+  private carga?: Promise<void>;
 
   constructor(private c: Cosas) {
     this.aceros = Array.from({ length: c.cuantos }, () => ({ en: new THREE.Vector3(), k: 0, meta: 1 }));
@@ -28,20 +33,33 @@ export class Niebla {
     this.halos = this.aceros.map(() => brillo(c.reloj)); this.grupo.add(this.manto(), ...this.halos); this.grupo.visible = false;
   }
 
+  /** Se precarga solo al salir bajo la niebla, antes de compilar la escena. */
+  preparar(): Promise<void> {
+    return this.carga ??= cargarRaices().then(textura => {
+      const uniformes = { uAlcance: this.frente, uPulso: this.c.reloj, uAceros: this.lugares };
+      impregnar(this.c.superficies, textura, uniformes);
+      this.grupo.add(cenizas(textura, uniformes));
+    }).catch(error => console.warn('La niebla se mostrará sin las raíces del paisaje.', error));
+  }
+
   /** Cubre el pueblo. No se quita: al volver a la pantalla inicial, la página se abre de nuevo. */
   poner(): void {
     if (this.puesta) return;
+    void this.preparar();
     this.puesta = this.grupo.visible = true;
     const { escena, sol, foco, lamparas, ventana, ausentes } = this.c;
     escena.fog = new THREE.FogExp2(LEJOS.getHex(), ESPESA); escena.background = LEJOS; escena.environmentIntensity = 0.2;
     sol.intensity = 1.25; sol.color.set('#8fd6de'); foco.intensity *= 0.6; ventana.emissiveIntensity = 0.03; lumbre.value = 0;
     for (const o of ausentes) o.visible = false;
+    for (const fuego of this.c.fogatas) fuego.scale.set(.78, .55, .78);
     for (const l of lamparas) l.fuerza *= l.color === FUEGO ? 0.6 : l.tiembla ? 0 : 0.7; // el aire frío apagó las velas; las fogatas solo se encogen
     for (const a of this.aceros) { a.k = 1; lamparas.push({ en: a.en, color: PALIDO, alcance: 5.6, fuerza: 15, cambia: true }); }
   }
 
-  actualizar(dt: number, camara: THREE.Camera): void {
+  actualizar(dt: number, camara: THREE.Camera, quieto = false): void {
     if (!this.puesta) return;
+    this.segundos = quieto ? DURACION : Math.min(DURACION, this.segundos + dt);
+    this.frente.value = alcance(this.segundos);
     this.aceros.forEach((a, i) => { avivar(a, dt); this.lugares.value[i].set(a.en.x, a.en.y, a.en.z, a.k); lucir(this.halos[i], a, camara, this.c.reloj.value, i); });
   }
 
@@ -51,16 +69,21 @@ export class Niebla {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, m).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) p.setY(i, Math.max(altura(p.getX(i), p.getZ(i)), NIVEL_AGUA));
     const tela = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { uT: this.c.reloj, uAceros: this.lugares },
+      transparent: true, depthWrite: false, uniforms: { uT: this.c.reloj, uAceros: this.lugares, uAlcance: this.frente },
       vertexShader: 'varying vec3 vP; varying float vCapa; void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vCapa = float(gl_InstanceID); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }',
-      fragmentShader: /* glsl */ `varying vec3 vP; varying float vCapa; uniform float uT; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO}
+      fragmentShader: /* glsl */ `varying vec3 vP; varying float vCapa; uniform float uT; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO} ${FRENTE}
         void main(){
           vec2 p = vP.xz, v = vec2(p.x * .94 - p.y * .34, (p.x * .34 + p.y * .94) * 2.1); // jirones a lo largo del viento
           float n = r(v * .20 + vec2(-uT * .10, uT * .03) + vCapa * 3.7) * .56 + r(v * .58 + vec2(-uT * .20, 0.) + vCapa * 7.) * .30 + r(v * 1.8 - vec2(uT * .34, 0.)) * .14, libre = 0., cerca = 99.;
-          for (int i = 0; i < ${this.c.cuantos}; i++) { float d = distance(p, uAceros[i].xz); cerca = min(cerca, d); libre = max(libre, uAceros[i].w * smoothstep(3.9, 1.7, d + (n - .5) * 2.)); }
-          float lejos = smoothstep(6., 19., cerca), d = n + .34 * lejos - .07 * vCapa - libre * .8 - .43; if (d < 0.) discard;
+          for (int i = 0; i < ${this.c.cuantos}; i++) { float d = distance(p, uAceros[i].xz); cerca = min(cerca, d); libre = max(libre, uAceros[i].w * (1. - smoothstep(1.7, 3.9, d + (n - .5) * 2.))); }
+          float paso = llegada(p,n), lejos = smoothstep(8., 26., cerca);
+          float d = n + .26 * lejos - .082 * vCapa - libre * .8 - .425;
+          if (d < 0.) discard;
           float tono = floor(min(d, .34) * 9.) / 3.;
-          gl_FragColor = vec4(mix(vec3(.040, .150, .175), vec3(.105, .290, .305), tono), smoothstep(0., .07, d) * mix(.22, .50, tono) * (1. + .45 * lejos));
+          vec3 color = mix(vec3(.037,.047,.123), vec3(.116,.246,.308), tono);
+          float hebra = (1. - smoothstep(.0,.034,abs(d - .06))) * smoothstep(.21,.64,n);
+          color += vec3(.086,.21,.26) * (hebra + 2. * paso * (1. - paso));
+          gl_FragColor = vec4(color, smoothstep(.0,.055,d) * mix(.16,.37,tono) * (1. + .38 * lejos) * mix(.42,1.,paso));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }`,

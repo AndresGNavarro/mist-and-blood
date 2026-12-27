@@ -139,8 +139,12 @@ const COLOR = /* glsl */ `
   #endif
   diffuseColor.rgb = mix(mix(lodo, pasto, verde), roca, losa) * mix(1., .52, mojado * (1. - .5 * verde) * (1. - .45 * losa)) * ctl.a;
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.012, .028, .042), vec3(.030, .075, .095), smoothstep(.020, .028, hondo)) * mix(.55, 1., ctl.a), charco * .7);
-  float luz = texture2D(uResplandor, q).r + (hl - .5) * .10 + (hm - .5) * .08;
-  calor = diffuseColor.rgb * vec3(1., .47, .20) * (.30 * smoothstep(.20, .23, luz) + .34 * smoothstep(.45, .49, luz) + .36 * smoothstep(.70, .75, luz)) * uLumbre * 1.15 * step(.001, texture2D(uResplandor, q).r);
+  #ifdef SIN_LUMBRE
+    calor = vec3(0.);
+  #else
+    float luz = texture2D(uResplandor, q).r + (hl - .5) * .10 + (hm - .5) * .08;
+    calor = diffuseColor.rgb * vec3(1., .47, .20) * (.30 * smoothstep(.20, .23, luz) + .34 * smoothstep(.45, .49, luz) + .36 * smoothstep(.70, .75, luz)) * uLumbre * 1.15 * step(.001, texture2D(uResplandor, q).r);
+  #endif
   if (charco > .01) { vec2 anillos = (gota(s * 2.3, uTiempo * .9) + gota(girar(s) * 3.1 + 7., uTiempo * 1.15)) * smoothstep(26., 8., lejos); pend = mix(pend, anillos * .16, charco); }
 `;
 

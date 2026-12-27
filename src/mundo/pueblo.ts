@@ -144,7 +144,8 @@ export class Pueblo {
     construir(t, piezas); guijarros(t); puente(t, datos.puente); for (const m of muelles) muelle(t, m);
     this.matas = vegetacion(obra.fotos.get('clima'));
     this.fijos = [...fijos, ...t.terminar(mats, envejecer)];
-    this.escena.add(this.suelo, ...this.fijos, agua(salidas.rueda, ambiente, obra.fotos), ...this.matas, cascada(salidas.caida), reflejos(salidas.reflejos), ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
+    const lago = agua(salidas.rueda, ambiente, obra.fotos), reflejo = reflejos(salidas.reflejos);
+    this.escena.add(this.suelo, ...this.fijos, lago, ...this.matas, cascada(salidas.caida), reflejo, ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
     this.gente = new Gente(obra, mats); this.escena.add(this.gente.grupo);
     this.rueda.add(...rueda); this.rueda.position.copy(salidas.rueda);
     this.humo = vapores(salidas.humo, salidas.caida, salidas.vapor); this.escena.add(this.humo, this.lluvia);
@@ -154,8 +155,13 @@ export class Pueblo {
     const lamparas: Lampara[] = [...salidas.velas.map(lampara('#ff8a3c', 10, 7.5)), ...salidas.fuego.map(lampara('#ff6a2a', 18, 9)), ...salidas.puertas.map(lampara('#ff8a3c', 10, 10)), ...salidas.faroles.map(lampara('#ff9a4a', 20, 10)),
       ...datos.luces.map(({ x, y, z, color, fuerza, alcance }) => ({ en: new THREE.Vector3(x, altura(x, z) + y, z), color, fuerza, alcance }))];
     this.luces = new Luces(lamparas);
-    this.niebla = new Niebla({ escena: this.escena, sol, foco: this.luces.foco, lamparas, ventana: mats.ventana, ausentes: [this.campana, this.gente.grupo], reloj: tiempo, cuantos: figuras.length });
-    this.escena.add(this.niebla.grupo, this.luces.grupo, this.efectos.grupo, ...salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo)));
+    const fogatas = salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo));
+    this.niebla = new Niebla({
+      escena: this.escena, sol, foco: this.luces.foco, lamparas, ventana: mats.ventana,
+      ausentes: [this.campana, this.gente.grupo, reflejo], reloj: tiempo, cuantos: figuras.length, fogatas,
+      superficies: { suelo: this.suelo, agua: lago, matas: this.matas, obra: mats },
+    });
+    this.escena.add(this.niebla.grupo, this.luces.grupo, this.efectos.grupo, ...fogatas);
 
     this.campana.add(...campanaDePueblo(mats)); this.campana.position.copy(salidas.campana); this.campana.rotation.y = salidas.giroCampana;
     for (const d of [{ w: datos.puente.ancho, l: datos.puente.largo, x: datos.puente.x, z: datos.puente.z, g: 0, y: 0.75 }, ...muelles.map((m) => ({ w: m.largo, l: m.ancho, x: m.x, z: m.z, g: (m.giro * Math.PI) / 180, y: 0.12 }))]) {
@@ -192,7 +198,8 @@ export class Pueblo {
     this.listo = this.preparar(figuras);
   }
   private async preparar(figuras: Figura[]): Promise<void> {
-    await Promise.all([...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
+    await Promise.all([location.hash === '#niebla' ? this.niebla.preparar() : null,
+      ...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
     this.efectos.calentar(); this.frases.hablantes = this.gente.hablantes;
     await this.compilar();
     this.render.shadowMap.needsUpdate = true;
@@ -232,7 +239,10 @@ export class Pueblo {
   presentar(): void { this.quien = -1; this.alumbrar(false); for (const f of this.figuras) f.position.y = -60; this.render.shadowMap.needsUpdate = true; this.recorrido.empezar(); }
   /** En la portada, el grupo se ve a contraluz de la ciudad y hay un estandarte clavado en la loma. */
   private alumbrar(portada: boolean): void {
-    this.contraluz.color.set(portada ? '#ff5a30' : '#5a6cff'); this.contraluz.intensity = portada ? 1.1 : 0.25; this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.5;
+    if (!this.niebla.puesta) {
+      this.contraluz.color.set(portada ? '#ff5a30' : '#5a6cff'); this.contraluz.intensity = portada ? 1.1 : 0.25;
+      this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.5;
+    }
     const { x, z, giro } = datos.portada.estandarte; this.estandarte.visible = portada; this.estandarte.position.set(x, altura(x, z) - 0.15, z); this.estandarte.rotation.y = giro;
   }
   /** El grupo acaba de salir de la taberna: aparece en el muelle, de cara al pueblo. */
@@ -376,7 +386,7 @@ export class Pueblo {
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
     this.vista.actualizar(dt, this.quien >= 0 ? 9 : 3, this.figuras.reduce((v, f) => v.addScaledVector(f.position, 1 / this.figuras.length), new THREE.Vector3()));
     this.encuentro.actualizar(dt, this.vista.mira); this.recorrido.actualizar(dt, this.vista.mira);
-    if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => this.heroes.get(i)?.lugar(hueso, this.niebla.aceros[i].en)); this.niebla.actualizar(dt, this.camara); }
+    if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => this.heroes.get(i)?.lugar(hueso, this.niebla.aceros[i].en)); this.niebla.actualizar(dt, this.camara, this.quieto.matches); }
     for (const [i, g] of this.golpes) if (g.actualizar(dt, this.heroes.get(i)!.va('golpe'), piso) && !this.quieto.matches) this.sacudida.dar((this.vista.fija ? 0.3 : 0.08) * (i ? 0.45 : 1)); // el mazazo es el que más pesa
     this.efectos.actualizar(dt);
     const temblor = this.sacudida.paso(dt); if (temblor.lengthSq()) this.camara.position.add(temblor.applyQuaternion(this.camara.quaternion));

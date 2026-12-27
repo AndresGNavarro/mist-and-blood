@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { dirname, join, resolve } from 'node:path';
 import FastNoiseLite from 'fastnoise-lite';
 import sharp from 'sharp';
+import { raices } from './raices.mjs';
 import taberna from '../src/datos/escenarios/taberna.json' with { type: 'json' };
 import { LADO, METROS } from '../src/mundo/paisaje.ts';
 import { limitar, suave } from '../src/mundo/ruido.ts';
@@ -115,4 +116,5 @@ mkdirSync(salida, { recursive: true });
 if (process.argv.includes('--materiales')) await exportar();
 writeFileSync(join(salida, 'clima.bin'), pintar());
 await desgaste();
-console.log(`FastNoise Lite · clima.bin (${LADO} × ${LADO}, ${METROS} m) y desgaste.webp`);
+await raices(join(salida, 'raices.webp'), campo);
+console.log(`FastNoise Lite · clima.bin (${LADO} × ${LADO}, ${METROS} m), desgaste.webp y raices.webp`);
