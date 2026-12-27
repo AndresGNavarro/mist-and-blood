@@ -26,6 +26,7 @@
     "paisaje": "node arte3d/paisaje.mjs",
     "musica": "node arte3d/exportar.mjs ../musica/componer",
     "cancion": "node arte3d/exportar.mjs ../musica/preparar",
+    "manual": "node impresion/manual.ts",
     "imprimir": "node impresion/generar.ts"
   },
   "private": "true",

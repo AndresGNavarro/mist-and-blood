@@ -48,3 +48,36 @@ function recta(a: Celda, b: Celda): number {
   const p = centro(a), q = centro(b);
   return Math.hypot(p[0] - q[0], p[1] - q[1]);
 }
+
+export const ESQUINAS = Array.from({ length: 6 }, (_, i) => [Math.sin((i * Math.PI) / 3) * RADIO, Math.cos((i * Math.PI) / 3) * RADIO]);
+
+/** Si el segmento toca el hexágono, aunque sea por la orilla o la punta. */
+export function toca([ax, az]: number[], [bx, bz]: number[], c: Celda): boolean {
+  const [cx, cz] = centro(c);
+  let de = 0, a = 1;
+  for (let i = 0; i < 3; i++) { // tres pares de lados paralelos
+    const g = (i * Math.PI) / 3, nx = Math.cos(g), nz = Math.sin(g), p = (ax - cx) * nx + (az - cz) * nz, d = (bx - ax) * nx + (bz - az) * nz, r = ANCHO / 2 + 1e-6;
+    if (Math.abs(d) < 1e-9) { if (Math.abs(p) > r) return false; continue; }
+    const t = [(-r - p) / d, (r - p) / d].sort((x, y) => x - y);
+    de = Math.max(de, t[0]); a = Math.min(a, t[1]);
+  }
+  return de <= a;
+}
+
+/** Las casillas que toca cada una de las 36 rectas entre una esquina de `a` y una de `b`, sin repetir. */
+export function rectas(a: Celda, b: Celda): Celda[][] {
+  const [ax, az] = centro(a), [bx, bz] = centro(b), d = distancia(a, b), cerca: Celda[] = [];
+  for (let y = Math.min(a.y, b.y) - 1; y <= Math.max(a.y, b.y) + 1; y++) for (let x = Math.min(a.x, b.x) - 2; x <= Math.max(a.x, b.x) + 2; x++) {
+    const c = { x, y }, da = distancia(a, c), db = distancia(b, c);
+    if (da && db && da + db <= d + 2) cerca.push(c);
+  }
+  const vistas = new Map<string, Celda[]>();
+  for (const [px, pz] of ESQUINAS) for (const [qx, qz] of ESQUINAS) {
+    const l = cerca.filter((c) => toca([ax + px, az + pz], [bx + qx, bz + qz], c));
+    vistas.set(l.map(clave).join(), l);
+  }
+  return [...vistas.values()];
+}
+
+/** Hay vista si alguna recta de esquina a esquina no toca nada que tape. Las casillas vecinas siempre se ven. */
+export const seVen = (a: Celda, b: Celda, tapa: (c: Celda) => boolean): boolean => distancia(a, b) <= 1 || rectas(a, b).some((l) => !l.some(tapa));

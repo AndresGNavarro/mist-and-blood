@@ -1,8 +1,10 @@
 {
-  "zarka": {"texto":"Zarka","lectura":"sarka","tipo":"raiz","significado":"fuego","silabas":[{"texto":"Zar","sonidos":["s","a","r"]},{"texto":"ka","sonidos":["k","a"]}]},
-  "nelua": {"texto":"Nelúa","lectura":"nelúa","tipo":"raiz","significado":"agua","silabas":[{"texto":"Ne","sonidos":["n","e"]},{"texto":"lú","sonidos":["l","u"]},{"texto":"a","sonidos":["a"]}]},
-  "palem": {"texto":"Pálem","lectura":"pálem","tipo":"raiz","significado":"sin elemento","silabas":[{"texto":"Pá","sonidos":["p","a"]},{"texto":"lem","sonidos":["l","e","m"]}]},
-  "tir": {"texto":"tir","lectura":"tir","tipo":"forma","significado":"proyectil","silabas":[{"texto":"tir","sonidos":["t","i","r"]}]},
-  "oma": {"texto":"oma","lectura":"oma","tipo":"forma","significado":"escudo","silabas":[{"texto":"o","sonidos":["o"]},{"texto":"ma","sonidos":["m","a"]}]},
-  "vanu": {"texto":"vanu","lectura":"banu","tipo":"forma","significado":"área alrededor de ti","silabas":[{"texto":"va","sonidos":["b","a"]},{"texto":"nu","sonidos":["n","u"]}]}
+  "zarka": {"texto":"Zarkatrázkara","lectura":"sarkatráskara","tipo":"raiz","significado":"fuego","silabas":[{"texto":"Zar","sonidos":["s","a","r"]},{"texto":"ka","sonidos":["k","a"]},{"texto":"tráz","sonidos":["t","r","a","s"]},{"texto":"ka","sonidos":["k","a"]},{"texto":"ra","sonidos":["r","a"]}]},
+  "nelua": {"texto":"Nelublublúa","lectura":"nelublublúa","tipo":"raiz","significado":"agua","silabas":[{"texto":"Ne","sonidos":["n","e"]},{"texto":"lu","sonidos":["l","u"]},{"texto":"blu","sonidos":["b","l","u"]},{"texto":"blú","sonidos":["b","l","u"]},{"texto":"a","sonidos":["a"]}]},
+  "palem": {"texto":"Palemplempám","lectura":"palemplempám","tipo":"raiz","significado":"sin elemento","silabas":[{"texto":"Pa","sonidos":["p","a"]},{"texto":"lem","sonidos":["l","e","m"]},{"texto":"plem","sonidos":["p","l","e","m"]},{"texto":"pám","sonidos":["p","a","m"]}]},
+  "dogrum": {"texto":"Dogrumdrogúm","lectura":"dogrumdrogúm","tipo":"raiz","significado":"tierra","silabas":[{"texto":"Do","sonidos":["d","o"]},{"texto":"grum","sonidos":["g","r","u","m"]},{"texto":"dro","sonidos":["d","r","o"]},{"texto":"gúm","sonidos":["g","u","m"]}]},
+  "fisei": {"texto":"Fisufisaféi","lectura":"fisufisaféi","tipo":"raiz","significado":"aire","silabas":[{"texto":"Fi","sonidos":["f","i"]},{"texto":"su","sonidos":["s","u"]},{"texto":"fi","sonidos":["f","i"]},{"texto":"sa","sonidos":["s","a"]},{"texto":"féi","sonidos":["f","e","i"]}]},
+  "tir": {"texto":"tiritratír","lectura":"tiritratír","tipo":"forma","significado":"proyectil","silabas":[{"texto":"ti","sonidos":["t","i"]},{"texto":"ri","sonidos":["r","i"]},{"texto":"tra","sonidos":["t","r","a"]},{"texto":"tír","sonidos":["t","i","r"]}]},
+  "oma": {"texto":"omaplomóma","lectura":"omaplomóma","tipo":"forma","significado":"escudo","silabas":[{"texto":"o","sonidos":["o"]},{"texto":"ma","sonidos":["m","a"]},{"texto":"plo","sonidos":["p","l","o"]},{"texto":"mó","sonidos":["m","o"]},{"texto":"ma","sonidos":["m","a"]}]},
+  "vanu": {"texto":"vanuvinavú","lectura":"banubinabú","tipo":"forma","significado":"área alrededor de ti","silabas":[{"texto":"va","sonidos":["b","a"]},{"texto":"nu","sonidos":["n","u"]},{"texto":"vi","sonidos":["b","i"]},{"texto":"na","sonidos":["n","a"]},{"texto":"vú","sonidos":["b","u"]}]}
 }

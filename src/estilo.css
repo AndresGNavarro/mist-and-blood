@@ -87,8 +87,8 @@ button:disabled { cursor: default; color: var(--niebla); }
 
 /* Recitar */
 .altar { display: grid; justify-items: center; align-content: start; /* el botón no se mueve cuando aparece texto debajo */ gap: 0.6rem; padding-block: min(56svh, 100svh - 21.5rem) 0; text-align: center; }
-.conjuro { font: clamp(2.8rem, 6vw, 4.75rem)/1 var(--titulo); text-shadow: 0 2px 18px rgb(0 0 0 / 0.8); }
-.conjuro .palabra { display: inline-block; }
+.conjuro { font: clamp(2.6rem, 4.6vw, 4.75rem)/1 var(--titulo); text-shadow: 0 2px 18px rgb(0 0 0 / 0.8); }
+.conjuro .palabra { display: inline-block; white-space: nowrap; }
 .conjuro .palabra + .palabra { margin-inline-start: 0.28em; }
 .conjuro .silaba { display: inline-block; transition: color 300ms ease-out; }
 .conjuro .clara { color: var(--oro); }

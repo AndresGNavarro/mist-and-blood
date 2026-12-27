@@ -13,32 +13,49 @@ export interface Resultado {
   descripcion: string;
 }
 
-export function calificar(puntaje: number, umbrales = reglas.umbrales): Calificacion {
-  if (puntaje >= umbrales.potente) return 'potente';
-  return puntaje >= umbrales.normal ? 'normal' : 'debil';
+/** Una sola sílaba floja no hace débil un hechizo, pero sí le quita lo potente. */
+export function calificar(puntaje: number, peorSilaba = 100): Calificacion {
+  const { normal, potente, silaba } = reglas.umbrales;
+  if (puntaje >= potente && peorSilaba >= silaba) return 'potente';
+  return puntaje >= normal ? 'normal' : 'debil';
 }
 
 export function tirarD20(azar: () => number = Math.random): number {
   return Math.floor(azar() * 20) + 1;
 }
 
-export function bonoDelDado(dado: number): number {
+/** Lo que da una tirada: el mismo dado sirve para golpes, disparos y hechizos, de héroes y enemigos. */
+export interface Tiro { bono: number; falla?: boolean; critico?: boolean }
+
+export function leerDado(dado: number): Tiro {
   const tramo = reglas.dado.find((t) => dado <= t.hasta);
   if (!tramo || dado < 1) throw new RangeError(`Tirada fuera de rango: ${dado}`);
-  return tramo.bono;
+  return tramo;
 }
 
-/** La voz fija la fuerza; el dado suma lo que mejora el elemento. */
-export function resolver(raiz: Raiz, forma: Forma, puntaje: number, dado: number): Resultado {
-  const calificacion = calificar(puntaje);
-  const base = reglas.formas[forma][calificacion];
-  const bono = bonoDelDado(dado);
-  const mejora = reglas.elementos[raiz].bono;
-  const { efecto } = reglas.formas[forma];
-  // El bono de fuego se suma al mismo daño; los demás son un efecto aparte.
-  const sumaAlDano = mejora === 'daño' && forma !== 'oma';
-  const total = sumaAlDano ? base + bono : base;
-  const destino = mejora === 'daño' ? ' a quien golpee el escudo' : '';
-  const extra = !sumaAlDano && bono > 0 ? ` y +${bono} de ${mejora}${destino}` : '';
-  return { calificacion, dado, bono, base, total, descripcion: `${total} ${efecto}${extra}` };
+/** Tira una vez, o dos con ventaja (1) o desventaja (-1). */
+export function tirar(modo: -1 | 0 | 1 = 0, azar?: () => number): number {
+  const dado = tirarD20(azar);
+  return modo ? (modo > 0 ? Math.max : Math.min)(dado, tirarD20(azar)) : dado;
+}
+
+/** Daño de un ataque antes del escudo. */
+export function danoDe(ataque: number, { falla, critico, bono }: Tiro): number {
+  return falla ? 0 : critico ? ataque * 2 : ataque + bono;
+}
+
+/** El fuego suma su bono al daño y la tierra, al escudo; las demás raíces dan un efecto aparte. */
+export const seSuma = (raiz: Raiz, forma: Forma): boolean => reglas.elementos[raiz].bono === (forma === 'oma' ? 'escudo' : 'daño');
+
+/** Daño o escudo de un hechizo antes del dado. */
+export const fuerza = (raiz: Raiz, forma: Forma, voz: Calificacion): number => reglas.formas[forma][voz] + (seSuma(raiz, forma) ? reglas.voz[voz] : 0);
+
+/** La voz pone la fuerza y el bono de la raíz. Después el dado mejora o arruina el ataque, igual que en un golpe. */
+export function resolver(raiz: Raiz, forma: Forma, puntaje: number, dado: number, peorSilaba = 100): Resultado {
+  const calificacion = calificar(puntaje, peorSilaba), tiro = leerDado(dado), bono = reglas.voz[calificacion];
+  const { bono: mejora, alEscudar } = reglas.elementos[raiz], ataca = forma !== 'oma', { efecto } = reglas.formas[forma];
+  const suma = seSuma(raiz, forma), base = fuerza(raiz, forma, calificacion);
+  const total = ataca ? danoDe(base, tiro) : base; // proteger no es atacar: no se tira dado
+  const aviso = !ataca ? '' : tiro.falla ? 'Falla: ' : tiro.critico ? 'Crítico: ' : '';
+  return { calificacion, dado, bono, base, total, descripcion: `${aviso}${total} ${efecto}${bono && !suma ? ` y +${bono} de ${ataca ? mejora : alEscudar}` : ''}` };
 }

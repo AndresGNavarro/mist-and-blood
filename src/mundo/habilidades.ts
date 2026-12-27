@@ -1,5 +1,5 @@
+import { fuerza, type Forma, type Raiz } from '../reglas/combate.ts';
 import * as THREE from 'three';
-import reglas from '../datos/reglas.json';
 import type { Accion } from '../reglas/acciones.ts';
 import { entra, hacia, lugar, parejo, sale, vaiven, type Guion, type Voz } from './campo.ts';
 import { AGUA, ASCUA, BRASA, BRONCE, HUESO, ORO } from './efectos.ts';
@@ -12,7 +12,7 @@ import { suave } from './ruido.ts';
 // Los segundos de contacto son los de arte3d/habilidades_baluarte.py: si cambias uno allá, cámbialo aquí.
 export const ADELANTE = new THREE.Vector3(1, 0, 0), ARRIBA = new THREE.Vector3(0, 1, 0);
 /** Cuántos puntos da un hechizo según la fuerza de la voz. */
-export const puntos = (a: Accion, voz: Voz) => { const f = reglas.formas[a.forma as keyof typeof reglas.formas]; return [f.debil, f.normal, f.potente][voz - 1]; };
+export const puntos = (a: Accion, voz: Voz) => fuerza(a.raiz as Raiz, a.forma as Forma, (['debil', 'normal', 'potente'] as const)[voz - 1]);
 
 /** Lo que pasa alrededor del Baluarte con cada animación. Cada guion coloca a todos y devuelve cuántos segundos dura. */
 export const BALUARTE: Record<string, Guion> = {

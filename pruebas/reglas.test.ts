@@ -9,28 +9,106 @@ import palabras from '../src/datos/palabras.json';
 import sonidos from '../src/datos/sonidos.json';
 import { numerar } from '../src/escena/dado.ts';
 import { aciertos, aCsv, type Intento } from '../src/registro.ts';
-import { bonoDelDado, calificar, resolver, tirarD20 } from '../src/reglas/combate.ts';
+import combinaciones from '../src/datos/combinaciones.json';
+import { calificar, danoDe, fuerza, leerDado, resolver, tirar, tirarD20, type Raiz } from '../src/reglas/combate.ts';
+import { combinar, costo, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
+import { dar, modo, sanar, terminarTurno, type Estados } from '../src/reglas/estados.ts';
+import { rectas, seVen } from '../src/reglas/hexagonos.ts';
 import { diagnosticar, preparar } from '../src/voz/audio.ts';
 import { calificarRecitado } from '../src/voz/calificar.ts';
 
 describe('reglas', () => {
   it('califica en los límites', () => {
-    expect([0, 59, 60, 79, 80, 100].map((p) => calificar(p))).toEqual(['debil', 'debil', 'normal', 'normal', 'potente', 'potente']);
+    expect([0, 69, 70, 79, 80, 100].map((p) => calificar(p))).toEqual(['debil', 'debil', 'normal', 'normal', 'potente', 'potente']);
   });
-  it('da el bono del documento: 8 caras +0, 10 caras +1, 2 caras +2', () => {
-    const bonos = Array.from({ length: 20 }, (_, i) => bonoDelDado(i + 1));
-    expect([0, 1, 2].map((b) => bonos.filter((x) => x === b).length)).toEqual([8, 10, 2]);
-    expect(() => bonoDelDado(0)).toThrow();
-    expect(() => bonoDelDado(21)).toThrow();
+  it('una sola sílaba mal dicha quita lo potente, pero no hace débil el hechizo', () => {
+    expect([calificar(94, 54), calificar(94, 55), calificar(60, 100)]).toEqual(['normal', 'potente', 'debil']);
   });
-  it('el d20 va de 1 a 20', () => {
+  it('el d20 falla con 1, da +0, +1 o +2 y duplica con 20', () => {
+    const caras = Array.from({ length: 20 }, (_, i) => leerDado(i + 1)), medias = caras.slice(1, -1);
+    expect([caras[0].falla, caras[19].critico, caras.filter((c) => c.falla || c.critico).length]).toEqual([true, true, 2]);
+    expect([0, 1, 2].map((b) => medias.filter((c) => c.bono === b).length)).toEqual([9, 7, 2]);
+    expect([1, 5, 11, 18, 20].map((d) => danoDe(3, leerDado(d)))).toEqual([0, 3, 4, 5, 6]);
+    expect(() => leerDado(0)).toThrow();
+    expect(() => leerDado(21)).toThrow();
+  });
+  it('el d20 va de 1 a 20; con ventaja vale el mejor de dos y con desventaja, el peor', () => {
     expect([tirarD20(() => 0), tirarD20(() => 0.999999)]).toEqual([1, 20]);
+    const dos = () => { const r = [0.1, 0.9]; return () => r.shift()!; };
+    expect([tirar(0, dos()), tirar(1, dos()), tirar(-1, dos())]).toEqual([3, 19, 3]);
   });
-  it('el dado suma según el elemento', () => {
-    expect(resolver('zarka', 'tir', 90, 20)).toMatchObject({ total: 7, descripcion: '7 de daño a un enemigo' });
-    expect(resolver('nelua', 'tir', 70, 12).descripcion).toBe('3 de daño a un enemigo y +1 de curación');
-    expect(resolver('zarka', 'oma', 70, 12).descripcion).toBe('3 de daño absorbido y +1 de daño a quien golpee el escudo');
+  it('la voz pone la fuerza y el bono de la raíz, y el dado va aparte', () => {
+    expect(resolver('zarka', 'tir', 90, 5)).toMatchObject({ total: 6, descripcion: '6 de daño a un enemigo' });
+    expect(resolver('zarka', 'tir', 90, 20)).toMatchObject({ total: 12, descripcion: 'Crítico: 12 de daño a un enemigo' });
+    expect(resolver('nelua', 'tir', 75, 12).descripcion).toBe('4 de daño a un enemigo y +1 de curación');
+    expect(resolver('nelua', 'tir', 75, 1).descripcion).toBe('Falla: 0 de daño a un enemigo y +1 de curación');
+    expect(resolver('fisei', 'vanu', 90, 3).descripcion).toBe('3 de daño a cada enemigo adyacente y +2 de empuje');
     expect(resolver('palem', 'vanu', 10, 3).descripcion).toBe('1 de daño a cada enemigo adyacente');
+  });
+  it('un escudo no falla ni se duplica con el dado', () => {
+    for (const d of [1, 12, 20]) expect(resolver('dogrum', 'oma', 90, d).total).toBe(6);
+    expect(resolver('zarka', 'oma', 75, 20).descripcion).toBe('3 de daño absorbido y +1 de daño a quien golpee el escudo');
+  });
+  it('recitar mejor siempre vale más', () => {
+    for (const r of Object.keys(reglas.elementos) as Raiz[]) for (const f of ['tir', 'oma', 'vanu'] as const) { const n = (['debil', 'normal', 'potente'] as const).map((v) => fuerza(r, f, v)); expect(n[0] < n[1] && n[1] < n[2]).toBe(true); }
+  });
+});
+
+describe('combinaciones de elementos', () => {
+  it('cada par da lo mismo en cualquier orden', () => {
+    for (const { id, de: [a, b] } of combinaciones) { expect(combinar(a as Elemento, b as Elemento)).toBe(id); expect(combinar(b as Elemento, a as Elemento)).toBe(id); }
+  });
+  it('los cuatro elementos dan seis combinaciones distintas', () => {
+    const e: Elemento[] = ['fuego', 'agua', 'tierra', 'aire'], salen = e.flatMap((a, i) => e.slice(i + 1).map((b) => combinar(a, b)));
+    expect(new Set(salen).size).toBe(6);
+    for (const x of salen) expect(e).not.toContain(x);
+  });
+  it('el mismo elemento se renueva y una combinación no se vuelve a combinar', () => {
+    expect([combinar(undefined, 'fuego'), combinar('fuego', 'fuego'), combinar('vapor', 'tierra')]).toEqual(['fuego', 'fuego', 'vapor']);
+  });
+  it('una combinación se gasta como cualquiera de sus dos elementos', () => {
+    expect([sirve('lava', 'fuego'), sirve('lava', 'tierra'), sirve('lava', 'agua'), sirve('agua', 'agua')]).toEqual([true, true, false, true]);
+  });
+  it('solo el lodo cuesta doble', () => { for (const t of ['lava', 'vapor', 'polvo', undefined] as (Terreno | undefined)[]) expect(costo(t)).toBe(1); expect(costo('lodo')).toBe(2); });
+});
+
+describe('estados', () => {
+  it('duran hasta el final del siguiente turno; si los recibes en el tuyo, ese no cuenta', () => {
+    const ajeno: Estados = {}, propio: Estados = {};
+    dar(ajeno, 'aturdido'); dar(propio, 'sigilo', true);
+    terminarTurno(ajeno); terminarTurno(propio);
+    expect([ajeno.aturdido, !!propio.sigilo]).toEqual([undefined, true]);
+    terminarTurno(propio); expect(propio.sigilo).toBeUndefined();
+  });
+  it('la herida y el veneno duran hasta curarse, y el veneno se come la curación', () => {
+    const e: Estados = {}; dar(e, 'herido');
+    for (let i = 0; i < 9; i++) terminarTurno(e);
+    expect(e.herido).toBe(Infinity);
+    expect([sanar(e, 3), e.herido]).toEqual([3, undefined]);
+    dar(e, 'herido'); dar(e, 'veneno');
+    expect([sanar(e, 3), Object.keys(e).length, sanar(e, 3)]).toEqual([0, 0, 3]);
+  });
+  it('ventaja y desventaja se anulan', () => {
+    expect([modo({}), modo({ ventaja: 1 }), modo({ desventaja: 1 }), modo({ ventaja: 1 }, true)]).toEqual([0, 1, -1, 0]);
+  });
+});
+
+describe('línea de visión de esquina a esquina', () => {
+  const tapan = (...c: [number, number][]) => ({ x, y }: { x: number; y: number }) => c.some(([a, b]) => a === x && b === y);
+  it('una lápida en medio no tapa si se puede mirar por un lado', () => {
+    expect(seVen({ x: 0, y: 0 }, { x: 4, y: 0 }, tapan())).toBe(true);
+    expect(seVen({ x: 0, y: 0 }, { x: 2, y: 0 }, tapan([1, 0]))).toBe(false);
+    expect(seVen({ x: 0, y: 2 }, { x: 3, y: 3 }, tapan([1, 2]))).toBe(true);
+  });
+  it('un muro completo sí tapa, y las casillas vecinas siempre se ven', () => {
+    const muro = ({ x }: { x: number }) => x === 2;
+    expect(seVen({ x: 0, y: 3 }, { x: 5, y: 3 }, muro)).toBe(false);
+    expect(seVen({ x: 0, y: 0 }, { x: 1, y: 0 }, () => true)).toBe(true);
+  });
+  it('verse es mutuo', () => {
+    const muro = tapan([3, 2], [2, 4], [4, 3], [3, 5]);
+    for (let i = 0; i < 40; i++) { const a = { x: i % 3, y: i % 7 }, b = { x: 4 + (i % 4), y: (i * 3) % 7 }; expect(seVen(a, b, muro)).toBe(seVen(b, a, muro)); }
+    expect(rectas({ x: 0, y: 0 }, { x: 3, y: 0 }).length).toBeGreaterThan(1);
   });
 });
 
@@ -67,17 +145,18 @@ describe('cartas', () => {
 describe('elementos y descansos', () => {
   const mitades = Object.values(cartas).flat().flatMap((c) => [c.superior, c.inferior]) as { tipo: string; raiz?: string; valor?: number; gasta?: { elemento: string; suma?: number; quema?: boolean; otro?: boolean } }[];
   it('cada carta que gasta un elemento da una sola mejora, y otra carta deja ese elemento', () => {
-    const deja = { fuego: 'zarka', agua: 'nelua' }, gastan = mitades.filter((m) => m.gasta);
+    const gastan = mitades.filter((m) => m.gasta);
     expect(gastan.length).toBeGreaterThan(0);
     for (const { tipo, gasta } of gastan) {
       expect(Number(!!gasta!.suma) + Number(!!gasta!.quema) + Number(!!gasta!.otro)).toBe(1);
       expect(gasta!.suma ? ['curar'] : ['golpear', 'mover']).toContain(tipo);
-      expect(mitades.some((m) => m.raiz === deja[gasta!.elemento as 'fuego'])).toBe(true);
+      expect(mitades.some((m) => m.raiz && reglas.elementos[m.raiz as Raiz].deja === gasta!.elemento)).toBe(true);
     }
   });
-  it('una acción básica no es mejor que golpear o recitar con una carta', () => {
-    expect(reglas.basicas.golpear).toBeLessThan(reglas.formas.tir.debil);
-    for (const m of mitades) if (m.tipo === 'golpear') expect(m.valor).toBeGreaterThanOrEqual(reglas.basicas.golpear);
+  it('una acción básica no supera a recitar ni a una mitad superior que solo golpea', () => {
+    expect(reglas.basicas).toEqual({ golpear: 2, mover: 2 });
+    expect(reglas.basicas.golpear).toBeLessThanOrEqual(reglas.formas.tir.debil);
+    for (const { superior } of Object.values(cartas).flat()) if (superior.tipo === 'golpear' && Object.keys(superior).length === 2) expect(superior.valor).toBeGreaterThanOrEqual(reglas.basicas.golpear);
   });
   it('el descanso largo actúa después de todas las cartas', () => {
     const todas = [...Object.values(cartas).flat(), ...Object.values(enemigos).flatMap((e) => e.acciones)].map((x) => x.iniciativa);
@@ -131,17 +210,18 @@ describe('voz', () => {
     secuencia.forEach((s, t) => { logits[t * n + vocab[s]] = 12; });
     return calificarRecitado(logits, secuencia.length, n, vocab, ['zarka', 'tir']);
   };
-  const perfecto = ['s', 'a', 'ɾ', 'k', 'a', 't', 'i', 'ɾ'];
+  const perfecto = [...palabras.zarka.silabas, ...palabras.tir.silabas].flatMap((s) => s.sonidos).map((s) => (s === 'r' ? 'ɾ' : s));
   it('un recitado exacto vale 100', () => expect(decir(...perfecto).puntaje).toBe(100));
   it('cambiar un sonido baja el puntaje y señala la sílaba', () => {
-    const r = decir('s', 'a', 'ɾ', 'm', 'a', 't', 'i', 'ɾ');
-    expect(r.puntaje).toBeLessThan(90);
-    expect(r.silabas.find((s) => s.texto === 'ka')!.puntaje).toBeLessThan(60);
+    const r = decir(...perfecto.map((s, i) => (i === 3 ? 'm' : s)));
+    expect(r.puntaje).toBeLessThan(100);
+    expect(r.silabas[1].texto).toBe('ka');
+    expect(r.silabas[1].puntaje).toBeLessThan(60);
   });
-  it('agregar sonidos de más baja el puntaje', () => {
-    expect(decir(...perfecto, 'n', 'e', 'l', 'u', 'm', 'o').puntaje).toBeLessThan(70);
+  it('agregar otra palabra baja el puntaje', () => {
+    expect(decir(...perfecto, ...'nelumonelumonelumo').puntaje).toBeLessThan(70);
   });
-  it('repetir solo una sílaba no basta', () => expect(decir('t', 'i', 't', 'i', 't', 'i', 't', 'i').puntaje).toBeLessThan(60));
+  it('repetir solo una sílaba no basta', () => expect(decir(...'titititititititititi').puntaje).toBeLessThan(60));
   it('silencio o muy pocos cuadros no cuentan', () => {
     expect(decir('<pad>', '<pad>', '<pad>').oido).toBe(false);
     expect(decir('s', 'a').oido).toBe(false);

@@ -23,6 +23,7 @@
 | `npm run entrar` | Conecta este equipo con tu cuenta de Cloudflare (solo la primera vez) |
 | `npm run publicar` | Compila esa versión y la sube a Cloudflare: **queda a la vista de cualquiera que tenga la dirección** |
 | `npm run imprimir` | Vuelve a crear el PDF con los datos actuales (usa Chrome o Edge) |
+| `npm run manual` | Vuelve a crear el [manual de reglas](impresion/manual-de-reglas.pdf) con los datos actuales |
 | `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular bandidos 1000` cambia misión y cantidad (`bandidos`, `practica` o `altar`), y `npm run simular altar 300 baluarte,velada`, la pareja |
 | `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos. Nombres: `baluarte`, `ballestera`, `cronista` y `velada`. Para los enemigos, `npm run heroe -- bandidos bandido` y `npm run heroe -- bandidos jefe`; después corre `npm run pintar -- bandido jefe` |
 | `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna, el mercado y los barrios nuevos con Blender, en unos 30 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
@@ -40,12 +41,13 @@
 | `npm run pintar` | Vuelve a pintar las texturas de tinta del pueblo y las de los personajes, en alrededor de un minuto. `npm run pintar -- piedra baluarte` hace solo esas. Córrelo después de cambiar las texturas de los edificios o de volver a crear a un héroe |
 | `npm run cancion -- portada musica/suno/portada.mp3` | Prepara una canción de Suno para el juego: la recorta para que se repita sin corte e iguala su volumen. También con `pueblo` y `patio` |
 | `npm run musica` | Vuelve a componer por código las piezas que todavía no tienen canción de Suno |
-| `npm run medir` | Califica las grabaciones de `pruebas/audio` |
+| `npm run medir` | Califica las grabaciones de `pruebas/recitados`. Las de `pruebas/audio` son del léxico anterior |
 
 ## Dónde cambiar cada cosa
 
-- `src/datos/reglas.json`: límites de débil, normal y potente, bonos del d20, daño, acciones básicas, descanso largo, cartas que cuesta resistir un golpe y alcance para gastar elementos.
-- `src/datos/palabras.json`: palabras, sílabas y sonidos.
+- `src/datos/reglas.json`: límites de débil, normal y potente, resultados del d20, bono de voz, daño, acciones básicas, descansos, herida, veneno, cartas que cuesta resistir un golpe y alcance para gastar elementos.
+- `src/datos/palabras.json`: palabras, sílabas y sonidos. Al cambiar una, graba ejemplos en `pruebas/recitados` y corre `npm run medir` para ver si el juego la distingue.
+- `src/datos/combinaciones.json` y `src/datos/estados.json`: qué forman los elementos al juntarse y qué hace cada estado. Las reglas están en `src/reglas/elementos.ts` y `src/reglas/estados.ts`.
 - `src/datos/hechizos.json`: hechizos disponibles.
 - `src/datos/cartas.json`: las 8 cartas de cada héroe. Cambiar nombres o números basta ahí; una acción nueva también necesita su texto en `src/reglas/acciones.ts` y su regla en `pruebas/simular.ts`.
 - `src/datos/enemigos.json` y `src/datos/misiones.json`: vida y acciones de los enemigos, mapa y refuerzos. `vidaElite` es la vida del enemigo cuando la misión lo marca como `elite`, y `vidaPorHeroe`, la de un jefe según cuántos héroes jueguen. `src/reglas/enemigos.ts` escribe el texto de cada acción y dice qué animación le toca.

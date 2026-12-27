@@ -1,9 +1,9 @@
-// Pasa cada grabación de pruebas/audio por el modelo y guarda su salida en pruebas/salidas.
+// Pasa cada grabación de pruebas/recitados por el modelo y guarda su salida en pruebas/salidas.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { preparar } from '../src/voz/audio.ts';
 import { cargarModelo, usarModeloLocal } from '../src/voz/modelo.ts';
 
-const AUDIO = 'pruebas/audio', SALIDAS = 'pruebas/salidas';
+const AUDIO = 'pruebas/recitados', SALIDAS = 'pruebas/salidas/recitados';
 
 function leerWav(ruta: string): Float32Array {
   const b = readFileSync(ruta);

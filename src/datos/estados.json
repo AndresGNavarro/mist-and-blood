@@ -1,0 +1,11 @@
+{
+  "aturdido": { "nombre": "Aturdir", "queda": "aturdido", "clase": "dura", "texto": "No puede mover, atacar, recitar ni usar reacciones. Un héroe sí puede hacer un descanso largo." },
+  "inmovil": { "nombre": "Inmovilizar", "queda": "inmovilizado", "clase": "dura", "texto": "No puede moverse por su cuenta. Sí puede atacar y recitar, y otros pueden empujarlo, atraerlo o llevarlo." },
+  "silencio": { "nombre": "Silenciar", "queda": "silenciado", "clase": "dura", "texto": "Un héroe no puede recitar; sí golpear o usar la acción básica. Un enemigo no hace acciones de Voz y sus golpes pierden todo efecto adicional." },
+  "herido": { "nombre": "Herir", "queda": "herido", "clase": "cura", "texto": "Pierde 1 de vida al empezar cada turno, aunque tenga escudo. Termina al curarse." },
+  "veneno": { "nombre": "Envenenar", "queda": "envenenado", "clase": "cura", "texto": "Cada ataque contra él hace 1 más de daño. La siguiente curación quita el veneno, pero no le devuelve vida." },
+  "curar": { "nombre": "Curar", "queda": "", "clase": "instante", "texto": "Recupera vida sin pasar de su máximo y quita la herida. Si está envenenado, solo quita la herida y el veneno." },
+  "sigilo": { "nombre": "Sigilo", "queda": "en sigilo", "clase": "dura", "texto": "Los enemigos no pueden elegirlo ni golpearlo, y rodean su casilla. Puede atacar sin perderlo." },
+  "ventaja": { "nombre": "Ventaja", "queda": "con ventaja", "clase": "dura", "texto": "En cada tirada lanza dos d20 y usa el mejor." },
+  "desventaja": { "nombre": "Desventaja", "queda": "con desventaja", "clase": "dura", "texto": "En cada tirada lanza dos d20 y usa el peor." }
+}

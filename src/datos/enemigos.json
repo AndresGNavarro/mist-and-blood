@@ -4,12 +4,12 @@
     "acciones": [
       { "nombre": "Acecho", "iniciativa": 32, "mover": 3, "golpe": 1, "alcance": 1 },
       { "nombre": "Enjambre", "iniciativa": 52, "mover": 3, "golpe": 1, "alcance": 1, "grupo": 1 },
-      { "nombre": "Grito", "iniciativa": 22, "mover": 2, "golpe": 1, "alcance": 2 },
+      { "nombre": "Grito", "voz": true, "iniciativa": 22, "mover": 2, "golpe": 1, "alcance": 2 },
       { "nombre": "Oleada", "iniciativa": 42, "mover": 4, "golpe": 1, "alcance": 1, "grupo": 1 }
     ]
   },
   "guardian": {
-    "nombre": "Guardián", "vida": 9, "vidaElite": 15,
+    "nombre": "Guardián", "vida": 9, "vidaElite": 18,
     "acciones": [
       { "nombre": "Vigilia", "iniciativa": 70, "mover": 0, "golpe": 3, "alcance": 3 },
       { "nombre": "Avance", "iniciativa": 58, "mover": 1, "golpe": 3, "alcance": 3 },
@@ -18,7 +18,7 @@
     ]
   },
   "bandido": {
-    "nombre": "Bandido", "vida": 5,
+    "nombre": "Bandido", "vida": 6,
     "acciones": [
       { "nombre": "Tajo", "iniciativa": 36, "mover": 3, "golpe": 2, "alcance": 1 },
       { "nombre": "Tajo", "iniciativa": 56, "mover": 3, "golpe": 2, "alcance": 1 },
@@ -28,14 +28,14 @@
     ]
   },
   "jefe": {
-    "nombre": "Jefe", "vidaPorHeroe": 9,
+    "nombre": "Jefe", "vidaPorHeroe": 11,
     "acciones": [
       { "nombre": "Tajo ancho", "iniciativa": 62, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },
       { "nombre": "Tajo ancho", "iniciativa": 78, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },
       { "nombre": "Empellón", "iniciativa": 27, "mover": 3, "golpe": 2, "alcance": 1, "empuja": 2 },
       { "nombre": "Empellón", "iniciativa": 49, "mover": 3, "golpe": 2, "alcance": 1, "empuja": 2 },
       { "nombre": "Con la soga", "iniciativa": 74, "mover": 2, "golpe": 1, "alcance": 3, "ata": true, "especial": true },
-      { "nombre": "Llamar a la banda", "iniciativa": 85, "mover": 0, "golpe": 0, "alcance": 0, "llama": { "mover": 2, "golpe": 1 }, "especial": true }
+      { "nombre": "Llamar a la banda", "voz": true, "iniciativa": 85, "mover": 0, "golpe": 0, "alcance": 0, "llama": { "mover": 2, "golpe": 1 }, "especial": true }
     ]
   }
 }

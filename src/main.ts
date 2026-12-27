@@ -5,7 +5,7 @@ import reglas from './datos/reglas.json';
 import { Escena } from './escena/escena.ts';
 import { aciertos, aCsv, guardarIntentos, leerIntentos } from './registro.ts';
 import { simbolo, type Marca } from './simbolo.ts';
-import { resolver, tirarD20, type Calificacion, type Forma, type Raiz } from './reglas/combate.ts';
+import { resolver, tirarD20, type Calificacion, type Forma, type Raiz, leerDado } from './reglas/combate.ts';
 import { diagnosticar, leerArchivo, preparar } from './voz/audio.ts';
 import type { IdPalabra, SilabaCalificada } from './voz/calificar.ts';
 import { Juez } from './voz/juez.ts';
@@ -36,6 +36,7 @@ const microfono = new Microfono();
 const juez = new Juez((valor) => { $<HTMLProgressElement>('carga').value = valor; });
 
 const partes = () => [hechizo.raiz, hechizo.forma] as [Raiz, Forma];
+const tirada = (dado: number) => { const t = leerDado(dado); return t.falla ? 'falla' : t.critico ? 'crítico, daño doble' : `suma +${t.bono}`; };
 const lectura = () => partes().map((p) => palabras[p as IdPalabra].lectura).join(' ');
 
 function avisar(texto: string, error = false): void {
@@ -61,7 +62,7 @@ function pintarConjuro(calificadas?: SilabaCalificada[]): void {
       const puntaje = calificadas?.[i++].puntaje;
       const silaba = Object.assign(document.createElement('span'), { className: 'silaba', textContent: s.texto });
       if (puntaje !== undefined && puntaje >= reglas.umbrales.potente) silaba.classList.add('clara');
-      if (puntaje !== undefined && puntaje < reglas.umbrales.normal) silaba.classList.add('fallida');
+      if (puntaje !== undefined && puntaje < reglas.umbrales.silaba) silaba.classList.add('fallida');
       return silaba;
     }));
     return n ? [' ', palabra] : [palabra];
@@ -112,12 +113,12 @@ async function juzgar(original: Float32Array, desdeArchivo = false): Promise<voi
     }
     if (actual !== hechizo) return alistar(); // cambió de hechizo mientras se calificaba
     ultimoAudio = audio;
-    const dado = tirarD20();
-    const r = resolver(actual.raiz as Raiz, actual.forma as Forma, resultado.puntaje, dado);
+    const dado = tirarD20(), ataca = actual.forma !== 'oma';
+    const r = resolver(actual.raiz as Raiz, actual.forma as Forma, resultado.puntaje, dado, Math.min(...resultado.silabas.map((s) => s.puntaje)));
     pintarConjuro(resultado.silabas);
     avisar('');
     escena.encender(ARCOS[r.calificacion]);
-    await escena.tirar(dado);
+    if (ataca) await escena.tirar(dado);
     alistar();
     if (actual !== hechizo) return;
 
@@ -125,11 +126,11 @@ async function juzgar(original: Float32Array, desdeArchivo = false): Promise<voi
     $('calificacion').textContent = NOMBRES[r.calificacion];
     $('puntaje').textContent = `${resultado.puntaje} de 100`;
     $('efecto').textContent = r.descripcion;
-    $('tirada').textContent = `El d20 sacó ${dado}: suma +${r.bono}`;
+    $('tirada').textContent = ataca ? `El d20 sacó ${dado}: ${tirada(dado)}${actual.forma === 'vanu' ? '. En combate se tira uno por enemigo' : ''}` : 'Un escudo no necesita dado';
     $('oido').textContent = `El juego oyó: ${resultado.escuchado.join(' ')}`;
     for (const r of document.querySelectorAll<HTMLInputElement>('[name=intencion]')) r.checked = false;
     $('resultado').hidden = false;
-    $('anuncio').textContent = `${NOMBRES[r.calificacion]}, ${resultado.puntaje} de 100. El d20 sacó ${dado}. ${r.descripcion}.`;
+    $('anuncio').textContent = `${NOMBRES[r.calificacion]}, ${resultado.puntaje} de 100. ${ataca ? `El d20 sacó ${dado}: ${tirada(dado)}. ` : ''}${r.descripcion}.`;
     intentos.push({
       fecha: new Date().toISOString(), quien: quien.value.trim(), hechizo: actual.id, puntaje: resultado.puntaje,
       calificacion: r.calificacion, escuchado: resultado.escuchado.join(' '), dado, ms, intencion: '',

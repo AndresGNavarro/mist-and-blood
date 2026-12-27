@@ -1,18 +1,25 @@
 {
-  "umbrales": { "normal": 60, "potente": 80 },
-  "dado": [{ "hasta": 8, "bono": 0 }, { "hasta": 18, "bono": 1 }, { "hasta": 20, "bono": 2 }],
+  "umbrales": { "normal": 70, "potente": 80, "silaba": 55 },
+  "dado": [{ "hasta": 1, "bono": 0, "falla": true }, { "hasta": 10, "bono": 0 }, { "hasta": 17, "bono": 1 }, { "hasta": 19, "bono": 2 }, { "hasta": 20, "bono": 2, "critico": true }],
+  "voz": { "debil": 0, "normal": 1, "potente": 2 },
   "formas": {
-    "tir": { "debil": 2, "normal": 3, "potente": 5, "efecto": "de daño a un enemigo" },
-    "oma": { "debil": 2, "normal": 3, "potente": 5, "efecto": "de daño absorbido" },
+    "tir": { "debil": 2, "normal": 3, "potente": 4, "efecto": "de daño a un enemigo" },
+    "oma": { "debil": 2, "normal": 3, "potente": 4, "efecto": "de daño absorbido" },
     "vanu": { "debil": 1, "normal": 2, "potente": 3, "efecto": "de daño a cada enemigo adyacente" }
   },
   "elementos": {
-    "zarka": { "bono": "daño" },
-    "nelua": { "bono": "curación" },
-    "palem": { "bono": "alcance" }
+    "zarka": { "bono": "daño", "alEscudar": "daño a quien golpee el escudo", "deja": "fuego" },
+    "nelua": { "bono": "curación", "alEscudar": "curación", "deja": "agua" },
+    "dogrum": { "bono": "escudo", "alEscudar": "escudo", "deja": "tierra" },
+    "fisei": { "bono": "empuje", "alEscudar": "empuje a quien golpee el escudo", "deja": "aire" },
+    "palem": { "bono": "alcance", "alEscudar": "alcance", "deja": null }
   },
-  "basicas": { "golpear": 1, "mover": 2 },
+  "basicas": { "golpear": 2, "mover": 2 },
   "anular": { "mano": 1, "usadas": 2 },
+  "descansoCorto": { "cambiar": 1 },
   "descansoLargo": { "iniciativa": 99, "cura": 2 },
-  "gastar": { "alcance": 2, "quemadura": 1 }
+  "levantar": 4,
+  "gastar": { "alcance": 2 },
+  "herida": 1,
+  "veneno": 1
 }

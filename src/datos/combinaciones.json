@@ -1,0 +1,9 @@
+[
+  { "id": "vapor", "nombre": "Vapor", "de": ["fuego", "agua"], "efecto": "Tapa la vista. Desde, hacia o a través de él solo se ve la casilla de al lado." },
+  { "id": "lodo", "nombre": "Lodo", "de": ["agua", "tierra"], "efecto": "Entrar cuesta 2 de movimiento en lugar de 1." },
+  { "id": "incendio", "nombre": "Incendio", "de": ["fuego", "aire"], "efecto": "Al formarse, deja fuego en una casilla vecina que elijas y que no tenga elemento. Quien termine su turno en el Incendio queda herido." },
+  { "id": "lava", "nombre": "Lava", "de": ["fuego", "tierra"], "efecto": "Quien entre recibe 1 de daño, aunque tenga escudo o lo hayan empujado." },
+  { "id": "escarcha", "nombre": "Escarcha", "de": ["agua", "aire"], "efecto": "Quien esté en la casilla al formarse actúa al final de la ronda. Si ya actuó, será en la siguiente." },
+  { "id": "polvo", "nombre": "Polvo", "de": ["tierra", "aire"], "efecto": "Los ataques a distancia hechos desde esa casilla o contra ella pierden 1 de alcance, hasta un mínimo de 1." },
+  { "id": "eclipse", "nombre": "Eclipse", "de": ["luz", "oscuridad"], "efecto": "Borra todos los elementos del mapa.", "despues": true }
+]
