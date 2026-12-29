@@ -1,0 +1,192 @@
+{
+  "heroe": "baluarte",
+  "version": 1,
+  "cartas": [
+    {
+      "nombre": "Desafío",
+      "iniciativa": 5,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Provocar",
+        "texto": "Esta ronda, los enemigos que empiecen su turno a 3 casillas o menos de ti te atacan a ti.",
+        "nota": ""
+      },
+      "inferior": {
+        "icono": "ventaja",
+        "titulo": "Dar ventaja",
+        "texto": "Los aliados a 2 casillas o menos ganan Ventaja."
+      }
+    },
+    {
+      "nombre": "Pie firme",
+      "iniciativa": 12,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Persistente",
+        "texto": "Los enemigos que entren en una casilla junto a ti se detienen ahí. Al final de cada turno tuyo, ganas Escudo 1.",
+        "nota": "Termina si te mueves."
+      },
+      "inferior": {
+        "icono": "reaccion",
+        "titulo": "Reacción",
+        "texto": "Hasta tu próximo turno, si golpean a un aliado a 2 casillas o menos, ponte a su lado y recibe el golpe. Una vez."
+      }
+    },
+    {
+      "nombre": "Fila de bronce",
+      "iniciativa": 18,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Escudo",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 2,
+            "texto": "Alcance 2",
+            "verso": "Múrox, sta mecum, sta firme!",
+            "lectura": "múroks, sta mékum, sta fírme"
+          },
+          {
+            "valor": 4,
+            "texto": "Alcance 3",
+            "verso": "Néxum, liga scuta, liga manus, liga fratres!",
+            "lectura": "néksum, líga skúta, líga mánus, líga frátres"
+          },
+          {
+            "valor": 6,
+            "texto": "Para ti y cada aliado adyacente.",
+            "verso": "Murus stat, murus manet, nemo murum movet; Klángor, tona!",
+            "lectura": "múrus stat, múrus mánet, némo múrum móbet; klángor, tóna"
+          }
+        ],
+        "comun": "Reparte entre tú y tus aliados.",
+        "soloDos": true
+      },
+      "inferior": {
+        "icono": "cambio",
+        "titulo": "Cambiar de lugar",
+        "texto": "Con un aliado a 3 casillas o menos."
+      }
+    },
+    {
+      "nombre": "Embestida",
+      "iniciativa": 28,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 1",
+        "texto": "Empuja a un enemigo adyacente hasta 2 casillas. Si choca con una lápida u otro enemigo, recibe 2 de daño más. El otro enemigo también recibe 2.",
+        "nota": ""
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 4",
+        "texto": "En línea recta. Si después golpeas en este turno, +1 de daño."
+      }
+    },
+    {
+      "nombre": "Muro de brasas",
+      "iniciativa": 35,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Escudo",
+        "objetivo": "Para ti",
+        "niveles": [
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          },
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          },
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          }
+        ],
+        "comun": "",
+        "soloDos": false,
+        "referencia": "En el mazo 1.0, el escudo es solo para ti. Quien lo golpea recibe 1 de daño. Usa esta referencia para definir los tres efectos y sus versos."
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 2",
+        "texto": "Si terminas sobre un elemento, gástalo para curarte 2."
+      }
+    },
+    {
+      "nombre": "Remolino",
+      "iniciativa": 45,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Área",
+        "niveles": [
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          },
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          },
+          {
+            "valor": null,
+            "texto": "",
+            "verso": "",
+            "lectura": ""
+          }
+        ],
+        "comun": "",
+        "soloDos": false,
+        "referencia": "En el mazo 1.0, atraes 1 casilla a los enemigos que están a 2 casillas y luego dañas a cada enemigo adyacente. Usa esta referencia para definir los tres efectos y sus versos."
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "Puedes pasar por casillas de enemigos."
+      }
+    },
+    {
+      "nombre": "Última campanada",
+      "iniciativa": 65,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 4",
+        "texto": "Golpea a un enemigo adyacente. Queda aturdido.",
+        "nota": "",
+        "olvida": true
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "Si terminas junto a un aliado caído, levántalo con 4 de vida."
+      }
+    },
+    {
+      "nombre": "Golpe devuelto",
+      "iniciativa": 72,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 2",
+        "texto": "Ataca a un enemigo adyacente. Suma 1 por cada punto que absorbió tu escudo desde tu turno anterior, hasta +3.",
+        "nota": "Gasta fuego para dejar una quemadura."
+      },
+      "inferior": {
+        "icono": "escudo",
+        "titulo": "Escudo 2",
+        "texto": "Para ti."
+      }
+    }
+  ]
+}

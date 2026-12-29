@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>Mist &amp; Blood · Cartas del Baluarte</title>
+    <title>Mist &amp; Blood · {{TITULO}}</title>
     <style id="fuentes">
       {{FUENTES}}
     </style>
@@ -17,7 +17,7 @@
       <header>
         <div class="marca">
           {{JUEGO}}
-          <h1>Cartas del Baluarte</h1>
+          <h1>{{TITULO}}</h1>
         </div>
         <div class="botonera">
           <span id="estado" role="status">Abriendo el mazo…</span>
@@ -213,8 +213,14 @@
             <div class="modos" role="group" aria-label="Parte que quieres editar">
               <button id="frente" aria-pressed="true">Carta</button>
               <button id="versos" aria-pressed="false">Versos</button>
+              <button id="versosAbajo" aria-pressed="false" hidden>Versos de abajo</button>
+              <button id="comparar" aria-pressed="false" hidden>Referencia</button>
             </div>
           </div>
+          <figure id="original" hidden>
+            <img alt="" width="429" height="600" />
+            <figcaption class="texto"></figcaption>
+          </figure>
           <form id="edicion" autocomplete="off">
             <div id="anverso">
               <div class="par nombre">
@@ -234,13 +240,15 @@
                   <option value="accion">Acción física</option>
                 </select>
               </div>
-              <section id="magia">
+              <section data-conjuro="superior">
                 <div class="par efecto">
                   <label>
                     Efecto
                     <select data-campo="superior.efecto">
                       <option>Escudo</option>
                       <option>Daño</option>
+                      <option>Curar</option>
+                      <option>Mover</option>
                     </select>
                   </label>
                   <label>
@@ -311,6 +319,21 @@
                     placeholder="Efecto opcional"
                   ></textarea>
                 </div>
+                <div class="etiquetas">Elemento que deja cada arco</div>
+                <div class="elementos">
+                  <label>
+                    <span class="puntos"><i></i></span>
+                    <select data-campo="superior.niveles.0.elemento" aria-label="Elemento que deja el arco 1"></select>
+                  </label>
+                  <label>
+                    <span class="puntos"><i></i><i></i></span>
+                    <select data-campo="superior.niveles.1.elemento" aria-label="Elemento que deja el arco 2"></select>
+                  </label>
+                  <label>
+                    <span class="puntos"><i></i><i></i><i></i></span>
+                    <select data-campo="superior.niveles.2.elemento" aria-label="Elemento que deja el arco 3"></select>
+                  </label>
+                </div>
                 <label>
                   Condición común
                   <input data-campo="superior.comun" placeholder="Opcional" />
@@ -320,7 +343,7 @@
                   Solo para los dos primeros arcos
                 </label>
               </section>
-              <section id="fisica" hidden>
+              <section data-fisica="superior" hidden>
                 <label>
                   Acción y valor
                   <input data-campo="superior.titulo" placeholder="Ej. Golpear 2" />
@@ -334,17 +357,87 @@
                   <input data-campo="superior.nota" placeholder="Opcional" />
                 </label>
               </section>
-              <div class="linea tituloSeccion"><h3>Acción inferior</h3></div>
+              <details class="casillas" data-area="superior">
+                <summary>Casillas afectadas</summary>
+                <div></div>
+              </details>
+              <label class="check">
+                <input type="checkbox" data-campo="superior.olvida" />
+                La carta se olvida al usar esta acción
+              </label>
+              <label class="check">
+                <input type="checkbox" data-campo="superior.persistente" />
+                La carta se queda en la mesa hasta completar su efecto
+              </label>
+              <div class="par efecto experiencia" data-mitad="superior">
+                <label>
+                  Experiencia
+                  <select data-campo="superior.experiencia.tipo" aria-label="Experiencia de la acción superior">
+                    <option value="">No da</option>
+                    <option value="fija">Al usarla</option>
+                    <option value="enemigo">Por enemigo</option>
+                    <option value="usos">En cada uso</option>
+                  </select>
+                </label>
+                <div class="valores">
+                  <span>Puntos</span>
+                  <div>
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="superior.experiencia.valores.0"
+                      aria-label="Puntos de experiencia de la acción superior, uso 1"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="superior.experiencia.valores.1"
+                      aria-label="Puntos de experiencia de la acción superior, uso 2"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="superior.experiencia.valores.2"
+                      aria-label="Puntos de experiencia de la acción superior, uso 3"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="porUso" hidden>
+                <span>Elemento que deja cada uso</span>
+                <select data-campo="superior.experiencia.elementos.0" aria-label="Elemento que deja el uso 1 de la acción superior"></select>
+                <select data-campo="superior.experiencia.elementos.1" aria-label="Elemento que deja el uso 2 de la acción superior"></select>
+                <select data-campo="superior.experiencia.elementos.2" aria-label="Elemento que deja el uso 3 de la acción superior"></select>
+              </div>
+              <div class="linea tituloSeccion">
+                <h3>Acción inferior</h3>
+                <select data-campo="inferior.tipo" aria-label="Formato de la acción inferior">
+                  <option value="conjuro">Conjuro</option>
+                  <option value="accion">Acción física</option>
+                </select>
+              </div>
+              <!-- Los campos del conjuro inferior se copian de los de arriba al abrir el editor. -->
+              <section data-conjuro="inferior" hidden></section>
+              <section data-fisica="inferior">
               <div class="par efecto">
                 <label>
                   Icono
                   <select data-campo="inferior.icono">
                     <option value="andar">Movimiento</option>
+                    <option value="recoger">Recoger</option>
                     <option value="cambio">Intercambio</option>
+                    <option value="atraer">Atraer</option>
                     <option value="reaccion">Reacción</option>
                     <option value="escudo">Escudo</option>
                     <option value="ventaja">Ventaja</option>
-                    <option value="golpe">Golpe</option>
+                    <option value="golpe">Golpe cuerpo a cuerpo</option>
+                    <option value="distancia">Golpe a distancia</option>
                     <option value="cura">Curación</option>
                     <option value="ninguno">Sin icono</option>
                   </select>
@@ -358,7 +451,105 @@
                 Descripción
                 <textarea rows="2" data-campo="inferior.texto" placeholder="Opcional"></textarea>
               </label>
+              </section>
+              <details class="casillas" data-area="inferior">
+                <summary>Casillas afectadas</summary>
+                <div></div>
+              </details>
+              <label class="check">
+                <input type="checkbox" data-campo="inferior.olvida" />
+                La carta se olvida al usar esta acción
+              </label>
+              <label class="check">
+                <input type="checkbox" data-campo="inferior.persistente" />
+                La carta se queda en la mesa hasta completar su efecto
+              </label>
+              <div class="par efecto experiencia" data-mitad="inferior">
+                <label>
+                  Experiencia
+                  <select data-campo="inferior.experiencia.tipo" aria-label="Experiencia de la acción inferior">
+                    <option value="">No da</option>
+                    <option value="fija">Al usarla</option>
+                    <option value="enemigo">Por enemigo</option>
+                    <option value="usos">En cada uso</option>
+                  </select>
+                </label>
+                <div class="valores">
+                  <span>Puntos</span>
+                  <div>
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="inferior.experiencia.valores.0"
+                      aria-label="Puntos de experiencia de la acción inferior, uso 1"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="inferior.experiencia.valores.1"
+                      aria-label="Puntos de experiencia de la acción inferior, uso 2"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="99"
+                      placeholder="–"
+                      data-campo="inferior.experiencia.valores.2"
+                      aria-label="Puntos de experiencia de la acción inferior, uso 3"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="porUso" hidden>
+                <span>Elemento que deja cada uso</span>
+                <select data-campo="inferior.experiencia.elementos.0" aria-label="Elemento que deja el uso 1 de la acción inferior"></select>
+                <select data-campo="inferior.experiencia.elementos.1" aria-label="Elemento que deja el uso 2 de la acción inferior"></select>
+                <select data-campo="inferior.experiencia.elementos.2" aria-label="Elemento que deja el uso 3 de la acción inferior"></select>
+              </div>
             </div>
+            <section id="poder" hidden>
+              <div class="par nombre">
+                <label>
+                  Nombre
+                  <input data-campo="nombre" />
+                </label>
+                <label>
+                  Máximo
+                  <input data-campo="maximo" type="number" min="1" max="5" placeholder="–" />
+                </label>
+              </div>
+              <label>
+                Cómo se acumula
+                <textarea rows="2" data-campo="regla"></textarea>
+              </label>
+              <div class="linea tituloSeccion"><h3>Habilidad especial</h3></div>
+              <label>
+                Nombre de la habilidad
+                <input data-campo="habilidad" />
+              </label>
+              <div class="elementos">
+                <label>
+                  Furia que gasta
+                  <input data-campo="gasto" type="number" min="1" max="5" placeholder="–" />
+                </label>
+                <label>
+                  Daño
+                  <input data-campo="valor" type="number" min="0" max="99" placeholder="–" />
+                </label>
+                <label>
+                  Elemento que deja
+                  <select data-campo="elemento"></select>
+                </label>
+              </div>
+              <label>
+                Descripción
+                <textarea rows="4" data-campo="texto"></textarea>
+              </label>
+            </section>
             <section id="recitar" hidden>
               <p class="texto">
                 Cada verso y su pronunciación van en una guía independiente del mismo tamaño que la carta.
@@ -433,8 +624,7 @@
             carta y escala del 100 %.
           </p>
           <p>
-            Los ocho nombres y las iniciativas proceden del mazo 1.0. Fila de bronce usa el conjuro del manual 1.6.
-            Los demás datos siguen en revisión. El editor trabaja con una copia independiente del juego.
+            {{ORIGEN}}
           </p>
           <button id="originales" class="borde">
             <svg

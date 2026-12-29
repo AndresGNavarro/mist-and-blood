@@ -1,7 +1,20 @@
 const buscar = (s) => document.querySelector(s);
 const todos = (s) => Array.from(document.querySelectorAll(s));
 const editar = buscar('#edicion');
+// El conjuro de abajo usa los mismos campos que el de arriba.
+buscar('[data-conjuro="inferior"]').innerHTML = buscar('[data-conjuro="superior"]').innerHTML.replaceAll('superior.', 'inferior.');
 const campos = todos('[data-campo]');
+for (const lista of todos('[data-campo$="elemento"], [data-campo*=".elementos."]')) {
+  const grupos = [document.createElement('optgroup'), document.createElement('optgroup')];
+  grupos[0].label = 'Elementos';
+  grupos[1].label = 'Combinaciones';
+  for (const [clave, e] of Object.entries(elementos)) {
+    const opcion = new Option(e.nombre, clave);
+    if (e.de) opcion.title = 'Combina ' + e.de;
+    grupos[e.de ? 1 : 0].append(opcion);
+  }
+  lista.append(new Option('Ninguno', ''), ...grupos);
+}
 const clonar = (x) => structuredClone(x);
 const inicial = () => comprobarMazo(recursos.origen);
 const primera = (mazo) =>
@@ -9,8 +22,11 @@ const primera = (mazo) =>
     0,
     mazo.cartas.findIndex((c) => c.nombre === 'Fila de bronce'),
   );
-const estado = { mazo: inicial(), pos: primera(recursos.origen), guia: false };
-const actual = () => estado.mazo.cartas[estado.pos];
+const estado = { mazo: inicial(), pos: primera(recursos.origen), guia: '', comparar: false };
+// La Furia ocupa la posición -1: aparece al final de la lista, fuera de la cuenta de cartas.
+const enFuria = () => estado.pos === -1;
+const actual = () => (enFuria() ? estado.mazo.furia : estado.mazo.cartas[estado.pos]);
+const fila = () => buscar('#lista').children[enFuria() ? estado.mazo.cartas.length : estado.pos];
 let anterior = null,
   aviso,
   almacenamiento,
@@ -30,7 +46,10 @@ function estadoGuardado(m, alerta = false) {
 }
 // Los datos de trabajo se guardan separados del HTML y de los archivos del juego.
 // El JSON descargable permite moverlos a otra máquina o navegador.
-const clave = location.pathname;
+// Una copia del HTML con otro nombre guarda sus cambios aparte.
+const clave = location.pathname.endsWith('/' + recursos.pagina)
+  ? location.pathname.slice(0, -recursos.pagina.length) + recursos.guardado
+  : location.pathname;
 function abrirBase() {
   return new Promise((ok, no) => {
     const op = indexedDB.open('MistBlood-cartas-baluarte', 1);
@@ -79,14 +98,12 @@ function validar(ficha) {
   const faltan = pendientes(ficha);
   return { faltan, errores: dibujo.fallos, lista: !faltan.length && !dibujo.fallos.length };
 }
-const guiaCompleta = (f) =>
-  f.nombre.trim() &&
-  f.superior.tipo === 'conjuro' &&
-  f.superior.niveles.every((n) => n.verso.trim()) &&
-  guiaDeLectura(f);
+const guiaCompleta = (f, mitad) =>
+  f.nombre.trim() && f[mitad]?.niveles?.every((n) => n.verso.trim()) && guiaDeLectura(f, mitad);
+const guiasDe = (f) => mitadesConjuro(f).map((m) => guiaCompleta(f, m)).filter(Boolean);
 function item(b, ficha, i) {
   const { lista } = validar(ficha);
-  b.querySelector('b').textContent = ficha.iniciativa ?? '–';
+  if (ficha.superior) b.querySelector('b').textContent = ficha.iniciativa ?? '–';
   b.querySelector('span').textContent = ficha.nombre || 'Sin nombre';
   b.setAttribute('aria-current', String(i === estado.pos));
   b.classList.toggle('incompleta', !lista);
@@ -98,9 +115,12 @@ function lista() {
   const x = nav.scrollLeft,
     y = nav.scrollTop;
   nav.replaceChildren();
-  datos.forEach((f, i) => {
+  const filas = datos.map((f, i) => [f, i]);
+  if (estado.mazo.furia) filas.push([estado.mazo.furia, -1]);
+  filas.forEach(([f, i]) => {
     const b = document.createElement('button');
-    b.innerHTML = '<b></b><span></span>';
+    b.innerHTML =
+      '<b>' + (i < 0 ? '<svg viewBox="-30 -30 60 60" width="24" height="24">' + sello(0, 0, 27) + '</svg>' : '') + '</b><span></span>';
     item(b, f, i);
     b.onclick = () => {
       elegir(i);
@@ -111,9 +131,10 @@ function lista() {
   nav.scrollTop = y;
   nav.scrollLeft = x;
   buscar('#cuenta').textContent = datos.length;
-  buscar('#quitar').disabled = datos.length < 2;
+  buscar('#quitar').disabled = datos.length < 2 || enFuria();
+  buscar('#duplicar').disabled = enFuria();
   buscar('#deshacer').hidden = !anterior;
-  const sel = nav.children[estado.pos];
+  const sel = fila();
   const r = sel.getBoundingClientRect(),
     s = nav.getBoundingClientRect();
   if (r.bottom > s.bottom) nav.scrollTop += r.bottom - s.bottom;
@@ -122,26 +143,116 @@ function lista() {
   if (r.right > s.right) nav.scrollLeft += r.right - s.right;
 }
 function cargarCampos() {
+  // Los versos usan los mismos campos para las dos mitades: apuntan a la que se está viendo.
+  if (estado.guia)
+    for (const e of todos('#recitar [data-campo]'))
+      e.dataset.campo = e.dataset.campo.replace(/^(superior|inferior)/, estado.guia);
   for (const e of campos) {
     const valor = e.dataset.campo.split('.').reduce((o, k) => o?.[k], actual());
     if (e.type === 'checkbox') e.checked = !!valor;
     else e.value = valor ?? '';
   }
+  if (enFuria()) return;
+  camposExperiencia();
+  for (const caja of todos('[data-area]')) {
+    const area = actual()[caja.dataset.area].area;
+    caja.open = area.length > 0;
+    pintarCasillas(caja);
+  }
+}
+// Un mapa de 19 casillas: la del centro es la propia y las demás se marcan con un clic o con la barra espaciadora.
+function pintarCasillas(caja) {
+  const { area } = actual()[caja.dataset.area],
+    r = 20;
+  caja.querySelector('div').innerHTML =
+    '<svg viewBox="-90 -82 180 164" role="group" aria-label="Casillas afectadas">' +
+    P(hexagono(0, 0, r * 0.92), brass) +
+    mark(0, 0, r, night, emblema) +
+    casillasPosibles
+      .map((k, i) => {
+        const marcada = area.includes(k);
+        return `<path d="${hexagono(...centro(k, r), r * 0.92)}" fill="${marcada ? '#a3281c' : '#142c37'}" stroke="${marcada ? '#f0b99a' : '#41545e'}" stroke-width="1.5" role="checkbox" tabindex="0" aria-checked="${marcada}" aria-label="Casilla ${i + 1}" data-casilla="${k}"/>`;
+      })
+      .join('') +
+    '</svg>';
+}
+function marcarCasilla(e) {
+  const k = e.target.dataset?.casilla;
+  if (!k || (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter')) return;
+  e.preventDefault();
+  descartarRespaldo();
+  const caja = e.target.closest('[data-area]'),
+    s = actual()[caja.dataset.area];
+  // Se guardan siempre en el mismo orden, sin importar cuál se marcó primero.
+  s.area = casillasPosibles.filter((c) => s.area.includes(c) !== (c === k));
+  pintarCasillas(caja);
+  caja.querySelector(`[data-casilla="${k}"]`).focus();
+  dibujar();
+  cambios();
+}
+for (const caja of todos('[data-area]')) {
+  caja.addEventListener('click', marcarCasilla);
+  caja.addEventListener('keydown', marcarCasilla);
+}
+// Los puntos solo se piden si la acción da experiencia, y los tres huecos, si da en cada uso.
+function camposExperiencia() {
+  for (const caja of todos('.experiencia[data-mitad]')) {
+    const tipo = actual()[caja.dataset.mitad]?.experiencia.tipo;
+    caja.querySelector('.valores').hidden = !tipo;
+    caja.nextElementSibling.hidden = tipo !== 'usos';
+    caja.querySelectorAll('input').forEach((e, i) => (e.hidden = i > 0 && tipo !== 'usos'));
+  }
+}
+// La carta de referencia solo se consulta: no entra al mazo ni a lo que se exporta.
+function mostrarOriginal(original) {
+  const img = buscar('#original img'),
+    titulo = original.replaceAll('-', ' ').replace(/^./, (l) => l.toUpperCase()),
+    imagen = Object.hasOwn(recursos.referencias, original) ? recursos.referencias[original] : '';
+  img.hidden = !imagen;
+  if (imagen) img.src = imagen;
+  img.alt = 'Carta de referencia: ' + titulo;
+  buscar('#original figcaption').textContent = imagen
+    ? 'Carta de referencia: ' + titulo
+    : 'Este archivo se generó sin la imagen de ' + titulo + '.';
 }
 // Pasar de un formato a otro conserva lo escrito en los apartados ocultos.
 function secciones() {
-  const s = actual().superior,
-    magia = s.tipo === 'conjuro';
-  if (!magia) estado.guia = false;
-  buscar('#magia').hidden = !magia;
-  buscar('#fisica').hidden = magia;
+  buscar('#poder').hidden = !enFuria();
+  if (enFuria()) {
+    estado.guia = '';
+    editar.hidden = false;
+    for (const s of ['#original', '#anverso', '#recitar', '.modos', '#ilustracion', '#sinArte', '#referencia']) buscar(s).hidden = true;
+    buscar('#tamano').hidden = false;
+    return;
+  }
+  const mitades = mitadesConjuro(actual()),
+    magia = mitades.length > 0,
+    s = actual()[estado.guia || mitades[0] || 'superior'];
+  for (const mitad of ['superior', 'inferior']) {
+    const lleva = actual()[mitad].tipo === 'conjuro';
+    buscar(`[data-conjuro="${mitad}"]`).hidden = !lleva;
+    buscar(`[data-fisica="${mitad}"]`).hidden = lleva;
+  }
   buscar('#recitar').hidden = !estado.guia;
-  buscar('#anverso').hidden = estado.guia;
-  buscar('.modos').hidden = !magia;
-  buscar('#frente').setAttribute('aria-pressed', String(!estado.guia));
-  buscar('#versos').setAttribute('aria-pressed', String(estado.guia));
-  buscar('#ilustracion').hidden = estado.guia;
-  buscar('#sinArte').hidden = estado.guia || !actual().ilustracion;
+  buscar('#anverso').hidden = !!estado.guia;
+  // La referencia ocupa el lugar del formulario y sigue abierta al pasar de una carta a otra.
+  const { original } = actual(),
+    comparar = !!original && estado.comparar && !estado.guia;
+  editar.hidden = comparar;
+  buscar('#original').hidden = !comparar;
+  if (comparar) mostrarOriginal(original);
+  buscar('.modos').hidden = !magia && !original;
+  buscar('#comparar').hidden = !original;
+  buscar('#comparar').setAttribute('aria-pressed', String(comparar));
+  buscar('#versos').hidden = !magia;
+  buscar('#frente').setAttribute('aria-pressed', String(!estado.guia && !comparar));
+  const dos = mitades.length > 1;
+  buscar('#versos').textContent = dos ? 'Versos de arriba' : 'Versos';
+  buscar('#versos').setAttribute('aria-pressed', String(!!estado.guia && estado.guia === mitades[0]));
+  buscar('#versosAbajo').hidden = !dos;
+  buscar('#versosAbajo').setAttribute('aria-pressed', String(dos && estado.guia === 'inferior'));
+  buscar('#ilustracion').hidden = !!estado.guia;
+  buscar('#sinArte').hidden = !!estado.guia || !actual().ilustracion;
   buscar('#tamano').hidden = !estado.guia && !!actual().ilustracion;
   buscar('#referencia').textContent = s.referencia || '';
   buscar('#referencia').hidden = !magia || !s.referencia;
@@ -150,20 +261,21 @@ let ultimaVista = '';
 function dibujar() {
   const f = actual(),
     guia = estado.guia,
-    figura = buscar('#figura');
-  const plantilla = guia ? guiaDeLectura(f) : carta(f, 'ed');
+    figura = buscar('#figura'),
+    conjuro = f[guia || mitadesConjuro(f)[0]];
+  const plantilla = guia ? guiaDeLectura(f, guia) : carta(f, 'ed');
   const svg = guia ? plantilla : plantilla.svg;
   const errores = guia ? (svg ? [] : ['versos o pronunciación']) : plantilla.fallos;
   const faltas = guia
     ? [
         ...(!f.nombre.trim() ? ['nombre'] : []),
-        ...(!f.superior.niveles.every((n) => n.verso.trim()) ? ['versos'] : []),
+        ...(!conjuro?.niveles.every((n) => n.verso.trim()) ? ['versos'] : []),
       ]
     : pendientes(f);
   const listo = !errores.length && !faltas.length;
-  if (f.superior.tipo === 'conjuro')
+  if (conjuro)
     buscar('#referencia').hidden =
-      !f.superior.referencia || f.superior.niveles.every((n) => n.valor !== null && n.verso.trim());
+      !conjuro.referencia || conjuro.niveles.every((n) => n.valor !== null && n.verso.trim());
   const aviso = buscar('#validacion');
   if (!errores.length) ultimaVista = svg;
   if (!errores.length || !ultimaVista) {
@@ -181,12 +293,14 @@ function dibujar() {
         ? 'La guía está lista para exportar.'
         : 'La carta está lista para exportar.';
   buscar('#svg').disabled = buscar('#png').disabled = !listo;
-  item(buscar('#lista').children[estado.pos], f, estado.pos);
+  item(fila(), f, estado.pos);
   buscar('#leyenda').hidden = !buscar('#lista .incompleta');
 }
-function elegir(i, guia = false) {
+// `guia` es la mitad cuyos versos se ven. `true` viene de copias guardadas cuando solo había un conjuro por carta.
+function elegir(i, guia = '') {
   estado.pos = i;
-  estado.guia = guia;
+  const mitades = mitadesConjuro(actual());
+  estado.guia = guia ? (mitades.includes(guia) ? guia : (mitades[0] ?? '')) : '';
   ultimaVista = '';
   cargarCampos();
   lista();
@@ -201,26 +315,41 @@ editar.oninput = ({ target: e }) => {
     fin = keys.pop(),
     f = actual();
   const obj = keys.reduce((o, k) => o[k], f);
-  const tipo = e.dataset.campo === 'superior.tipo';
+  const tipo = fin === 'tipo' && keys.length === 1;
   if (tipo && e.value === 'conjuro' && !obj.niveles) Object.assign(obj, superiorVacia());
   if (tipo) ultimaVista = '';
   if (e.type === 'number' && e.value !== '' && (!Number.isInteger(e.valueAsNumber) || !e.validity.valid)) {
     e.value = '';
   }
+  // Los arcos siguientes que compartían elemento cambian con este. Quitarlo solo afecta al arco elegido.
+  const elemento = fin === 'elemento';
+  if (elemento && e.value && keys.length > 1)
+    f[keys[0]].niveles.slice(Number(keys.at(-1)) + 1).forEach((n) => {
+      if (n.elemento === obj.elemento) n.elemento = e.value;
+    });
   obj[fin] =
     e.type === 'checkbox' ? e.checked : e.type === 'number' ? (e.value === '' ? null : e.valueAsNumber) : e.value;
-  if (tipo) {
-    cargarCampos();
-    secciones();
-  }
+  if (tipo || elemento) cargarCampos();
+  if (e.dataset.campo.endsWith('experiencia.tipo')) camposExperiencia();
+  if (tipo) secciones();
   dibujar();
   cambios();
 };
+buscar('#comparar').onclick = () => {
+  estado.comparar = true;
+  elegir(estado.pos);
+  cambios();
+};
 buscar('#versos').onclick = () => {
-  elegir(estado.pos, true);
+  elegir(estado.pos, mitadesConjuro(actual())[0]);
+  cambios();
+};
+buscar('#versosAbajo').onclick = () => {
+  elegir(estado.pos, 'inferior');
   cambios();
 };
 buscar('#frente').onclick = () => {
+  estado.comparar = false;
   elegir(estado.pos);
   cambios();
 };
@@ -235,6 +364,7 @@ function insertar(esCopia) {
   const f = esCopia ? clonar(actual()) : cartaVacia();
   if (esCopia) f.nombre = f.nombre + ' II';
   respaldo();
+  estado.comparar = false;
   estado.mazo.cartas.splice(estado.pos + 1, 0, f);
   elegir(estado.pos + 1);
   cambios();
@@ -245,7 +375,7 @@ function insertar(esCopia) {
 buscar('#nueva').onclick = () => insertar(false);
 buscar('#duplicar').onclick = () => insertar(true);
 buscar('#quitar').onclick = () => {
-  if (estado.mazo.cartas.length < 2) return;
+  if (estado.mazo.cartas.length < 2 || enFuria()) return;
   respaldo();
   estado.mazo.cartas.splice(estado.pos, 1);
   elegir(Math.min(estado.pos, estado.mazo.cartas.length - 1));
@@ -297,7 +427,7 @@ function descargar(b, nombre) {
 buscar('#guardar').onclick = () => {
   descargar(
     new Blob([JSON.stringify(estado.mazo, null, 2)], { type: 'application/json;charset=utf-8' }),
-    'Mazo-Baluarte.json',
+    recursos.archivo,
   );
 };
 buscar('#abrir').onclick = () => buscar('#archivo').click();
@@ -367,7 +497,7 @@ function svgActual(pixeles) {
   svg.prepend(style);
   return new XMLSerializer().serializeToString(svg);
 }
-const nombreArchivo = () => actual().nombre.replace(/[^a-z0-9áéíóúüñ]+/gi, '-') + (estado.guia ? '-guia' : '');
+const nombreArchivo = () => actual().nombre.replace(/[^a-z0-9áéíóúüñ]+/gi, '-') + (estado.guia ? '-guia' + (mitadesConjuro(actual()).length > 1 ? '-' + estado.guia : '') : '');
 buscar('#svg').onclick = () => {
   descargar(new Blob([svgActual(false)], { type: 'image/svg+xml;charset=utf-8' }), nombreArchivo() + '.svg');
 };
@@ -403,7 +533,7 @@ function imprimir(contenido) {
 }
 // Cada copia lleva sus propios identificadores de gradiente, incluso en una página con nueve cartas.
 const vistaParaPapel = () =>
-  estado.guia ? guiaCompleta(actual()) : validar(actual()).lista ? carta(actual(), 'p').svg : null;
+  estado.guia ? guiaCompleta(actual(), estado.guia) : validar(actual()).lista ? carta(actual(), 'p').svg : null;
 window.addEventListener('beforeprint', () => {
   if (buscar('#papel').childElementCount) return;
   const svg = vistaParaPapel();
@@ -413,9 +543,10 @@ window.addEventListener('afterprint', () => buscar('#papel').replaceChildren());
 buscar('#imprimir').onclick = () => {
   const modal = buscar('#opciones'),
     contenedor = buscar('#seleccion');
-  const listas = estado.mazo.cartas.filter((f) => validar(f).lista);
-  const guias = estado.mazo.cartas.filter(guiaCompleta);
-  const faltan = estado.mazo.cartas.length - listas.length;
+  const todas = [...estado.mazo.cartas, ...(estado.mazo.furia ? [estado.mazo.furia] : [])];
+  const listas = todas.filter((f) => validar(f).lista);
+  const guias = estado.mazo.cartas.flatMap(guiasDe);
+  const faltan = todas.length - listas.length;
   contenedor.replaceChildren();
   function opcion(etiqueta, habilitada, contenido) {
     const boton = document.createElement('button');
@@ -431,7 +562,7 @@ buscar('#imprimir').onclick = () => {
   }
   opcion(estado.guia ? 'Esta guía' : 'Esta carta', !buscar('#svg').disabled, () => [vistaParaPapel()]);
   opcion('Cartas listas (' + listas.length + ')', listas.length, () => listas.map((f, i) => carta(f, 'p' + i).svg));
-  opcion('Guías de recitación (' + guias.length + ')', guias.length, () => guias.map(guiaDeLectura));
+  opcion('Guías de recitación (' + guias.length + ')', guias.length, () => guias);
   buscar('#resumen').textContent =
     'Papel carta, escala 100 %. ' +
     (faltan
@@ -439,6 +570,84 @@ buscar('#imprimir').onclick = () => {
       : 'Las cartas miden 63 × 87,5 mm.');
   modal.showModal();
 };
+// Las copias guardadas antes de que existiera la experiencia toman la del mazo inicial, carta por carta.
+// Lo demás que haya escrito la persona se conserva.
+// Las cartas que cambiaron de nombre en el mazo inicial se reconocen por el anterior.
+function renombrar(mazo) {
+  const nombres = recursos.anteriores?.nombres ?? {},
+    { cartas, furia } = recursos.origen;
+  for (const c of mazo?.cartas ?? []) {
+    const nuevo = nombres[c?.nombre];
+    if (cartas.some((o) => o.nombre === nuevo) && !mazo.cartas.some((o) => o?.nombre === nuevo)) c.nombre = nuevo;
+  }
+  if (furia && mazo?.furia && nombres[mazo.furia.habilidad] === furia.habilidad) mazo.furia.habilidad = furia.habilidad;
+  return mazo;
+}
+function completarExperiencia(mazo) {
+  for (const c of mazo?.cartas ?? []) {
+    const origen = recursos.origen.cartas.find((o) => o.nombre === c?.nombre);
+    if (origen) acomodarMitades(c, origen);
+    if (origen?.original && c.original === undefined) c.original = origen.original;
+    for (const mitad of ['superior', 'inferior'])
+      if (c?.[mitad] && !c[mitad].experiencia && origen?.[mitad].experiencia)
+        c[mitad].experiencia = clonar(origen[mitad].experiencia);
+      else {
+        // Los elementos de cada uso llegaron después que los puntos.
+        const e = c?.[mitad]?.experiencia,
+          o = origen?.[mitad].experiencia;
+        if (e && !e.elementos && o?.elementos && e.tipo === o.tipo && String(e.valores) === String(o.valores))
+          e.elementos = clonar(o.elementos);
+      }
+  }
+  return mazo;
+}
+// Una copia guardada recibe los textos nuevos solo si conserva los de una versión anterior del mazo inicial.
+const firma = (s) =>
+  JSON.stringify([s.titulo || '', s.texto || '', s.nota || '', s.comun || '', (s.niveles ?? []).map((n) => [n.valor, n.texto || ''])]);
+// En algunas cartas el conjuro pasó de la mitad superior a la inferior, como en la carta de referencia.
+function acomodarMitades(c, base) {
+  if (base.superior.tipo === 'conjuro' || base.inferior.tipo !== 'conjuro' || c.superior?.tipo !== 'conjuro' || !c.inferior || c.inferior.tipo !== undefined) return;
+  const { icono, ...fisica } = c.inferior;
+  c.inferior = { ...c.superior, icono: icono ?? 'ninguno', titulo: '', texto: '' };
+  c.superior = { ...fisica, tipo: 'accion', nota: '' };
+}
+function actualizarTextos(mazo) {
+  if (mazo?.furia && recursos.origen.furia && recursos.anteriores?.Furia?.texto.includes(mazo.furia.texto)) {
+    mazo.furia.texto = recursos.origen.furia.texto;
+    if (mazo.furia.elemento === recursos.anteriores.Furia.elemento) mazo.furia.elemento = recursos.origen.furia.elemento;
+  }
+  for (const c of mazo?.cartas ?? []) {
+    const base = recursos.origen.cartas.find((o) => o.nombre === c?.nombre);
+    if (!base) continue;
+    acomodarMitades(c, base);
+    for (const mitad of ['superior', 'inferior']) {
+      const nueva = base[mitad],
+        s = c[mitad];
+      if (!s) continue;
+      const vigente = firma(s) === firma(nueva),
+        viejas = (recursos.anteriores?.[c.nombre]?.[mitad] ?? []).map((v) => JSON.stringify(v));
+      if (!vigente && !viejas.includes(firma(s))) continue;
+      if (s.persistente === undefined && nueva.persistente) s.persistente = true;
+      if (s.icono && s.icono === recursos.anteriores?.iconos?.[c.nombre]) s.icono = nueva.icono;
+      // Si los textos ya son los vigentes, solo falta agregar las casillas a las copias que no las tenían.
+      if (vigente && s.area !== undefined) continue;
+      // La acción física que ahora es un conjuro se sustituye completa.
+      if (nueva.tipo === 'conjuro' && s.tipo !== 'conjuro') {
+        c[mitad] = clonar(nueva);
+        continue;
+      }
+      for (const k of ['titulo', 'texto', 'nota', 'comun', 'objetivo', 'olvida', 'area'])
+        if (nueva[k] !== undefined) s[k] = clonar(nueva[k]);
+      nueva.niveles?.forEach((n, i) => {
+        const mia = s.niveles[i],
+          // Un verso del mazo inicial que cambió se actualiza; uno propio se conserva.
+          verso = recursos.anteriores?.versos?.includes(mia.verso) ? { verso: n.verso, lectura: n.lectura } : {};
+        Object.assign(mia, { valor: n.valor, texto: n.texto, ...verso });
+      });
+    }
+  }
+  return mazo;
+}
 async function iniciar() {
   await Promise.all([
     document.fonts.load('400 50px Fell'),
@@ -448,9 +657,13 @@ async function iniciar() {
     almacenamiento = await abrirBase();
     const datos = await local();
     if (datos) {
-      estado.mazo = comprobarMazo(datos.mazo);
-      estado.pos = Math.max(0, Math.min(datos.pos || 0, estado.mazo.cartas.length - 1));
-      estado.guia = !!datos.guia;
+      estado.mazo = comprobarMazo(actualizarTextos(completarExperiencia(renombrar(datos.mazo))));
+      estado.pos =
+        datos.pos === -1 && estado.mazo.furia
+          ? -1
+          : Math.max(0, Math.min(datos.pos || 0, estado.mazo.cartas.length - 1));
+      estado.guia = datos.guia;
+      estado.comparar = !!datos.comparar;
     }
     estadoGuardado('Guardado local');
   } catch {

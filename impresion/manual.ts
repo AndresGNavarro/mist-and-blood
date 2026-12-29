@@ -1,4 +1,4 @@
-// Arma el manual oficial de reglas con los mismos datos que usa el juego: npm run manual
+// Genera el manual legado 1.0 con los mismos datos que usa el juego: npm run manual
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

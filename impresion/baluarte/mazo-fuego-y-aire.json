@@ -1,0 +1,285 @@
+{
+  "heroe": "baluarte",
+  "version": 1,
+  "cartas": [
+    {
+      "nombre": "Cosecha de ceniza",
+      "iniciativa": 41,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Escudo",
+        "objetivo": "Para ti",
+        "niveles": [
+          {
+            "valor": 2,
+            "texto": "",
+            "elemento": "",
+            "verso": "Múrem, sume cinerem, fac scutum!",
+            "lectura": "múrem, súme kínerem, fak skútum"
+          },
+          {
+            "valor": 3,
+            "texto": "Antes, Mover 3.",
+            "elemento": "aire",
+            "verso": "Áurex, porta me per pulverem, per prata, per petras!",
+            "lectura": "áureks, pórta me per púlberem, per práta, per pétras"
+          },
+          {
+            "valor": 4,
+            "texto": "Antes, Mover 3. Daño 1 en área.",
+            "elemento": "incendio",
+            "verso": "Ignar, tolle cinerem; cinis cadat, cinis ardeat; Klángor, tona!",
+            "lectura": "ígnar, tóle kínerem; kínis kádat, kínis árdeat; klángor, tóna"
+          }
+        ],
+        "comun": "+1 por elemento adyacente que retires.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "Cada vez que un enemigo muera junto a ti en esta ronda, cúrate 1."
+      }
+    },
+    {
+      "nombre": "Corazón de fragua",
+      "iniciativa": 46,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 3",
+        "texto": "A un enemigo a 2 casillas o menos.",
+        "nota": ""
+      },
+      "inferior": {
+        "icono": "cura",
+        "titulo": "Persistente",
+        "texto": "Al empezar tu turno, cúrate 2. Cuando hayas recibido daño tres veces, olvida esta carta."
+      }
+    },
+    {
+      "nombre": "Mal de muchos",
+      "iniciativa": 52,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Área",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "Antes, Mover 2.",
+            "elemento": "",
+            "verso": "Klángor, dolor meus, dolor omnium!",
+            "lectura": "klángor, dólor méus, dólor ómnium"
+          },
+          {
+            "valor": 2,
+            "texto": "Antes, Mover 2. Ganas Ventaja.",
+            "elemento": "aire",
+            "verso": "Áurex, acue visum, acue ferrum!",
+            "lectura": "áureks, ákue bísum, ákue férrum"
+          },
+          {
+            "valor": 4,
+            "texto": "Antes, Mover 2. Ganas Ventaja.",
+            "elemento": "aire",
+            "verso": "Ventus fremit, ventus ferit, ventus furit; nemo stat, nemo!",
+            "lectura": "béntus frémit, béntus férit, béntus fúrit; némo stat, némo"
+          }
+        ],
+        "comun": "Tú también recibes 1 de daño.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "golpe",
+        "titulo": "Sacrificio",
+        "texto": "Pierde hasta 3 de vida. Un enemigo adyacente pierde el doble, sin dado ni escudo. Olvida esta carta."
+      }
+    },
+    {
+      "nombre": "Aliento robado",
+      "iniciativa": 53,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Curar",
+        "objetivo": "Para ti",
+        "niveles": [
+          {
+            "valor": 4,
+            "texto": "",
+            "elemento": "",
+            "verso": "Vita, redi; vulnus, vale!",
+            "lectura": "bíta, rédi; búlnus, bále"
+          },
+          {
+            "valor": 5,
+            "texto": "1 de daño a un enemigo adyacente.",
+            "elemento": "fuego",
+            "verso": "Ignar, hostem ure; vitam rape, vitam redde!",
+            "lectura": "ígnar, óstem úre; bítam rápe, bítam réde"
+          },
+          {
+            "valor": 6,
+            "texto": "1 de daño a 2 enemigos adyacentes.",
+            "elemento": "incendio",
+            "verso": "Áurex, animam aufer; Lúpar, lupus mordet, lupus bibit!",
+            "lectura": "áureks, ánimam áufer; lúpar, lúpus mórdet, lúpus bíbit"
+          }
+        ],
+        "comun": "El elemento cae bajo un enemigo dañado.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "cura",
+        "titulo": "Atraer 2",
+        "texto": "A un enemigo a 3 casillas o menos. Después, cúrate 2."
+      }
+    },
+    {
+      "nombre": "Sin cuartel",
+      "iniciativa": 56,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 2",
+        "texto": "Golpea en 2 casillas seguidas junto a ti. +2 contra quien tenga 3 de vida o menos.",
+        "nota": ""
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "Persistente",
+        "texto": "+1 a todos tus ataques. Cuando hayas vencido a tres enemigos atacando, olvida esta carta."
+      }
+    },
+    {
+      "nombre": "Paso de brasas",
+      "iniciativa": 60,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Mover",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Vade, pes, vade per nebulam!",
+            "lectura": "báde, pes, báde per nébulam"
+          },
+          {
+            "valor": 3,
+            "texto": "Quien te golpee recibe 1.",
+            "elemento": "fuego",
+            "verso": "Ignar, arde in armis; ardeat hostis!",
+            "lectura": "ígnar, árde in ármis; árdeat óstis"
+          },
+          {
+            "valor": 3,
+            "texto": "Quien te golpee recibe 1. Golpear 2.",
+            "elemento": "incendio",
+            "verso": "Áurex, vola; ventus vocat, ventus vibrat, ventus vulnerat!",
+            "lectura": "áureks, bóla; béntus bókat, béntus bíbrat, béntus búlnerat"
+          }
+        ],
+        "comun": "El elemento queda donde empezaste.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "Persistente",
+        "texto": "Al terminar tu turno, Mover 2 y Golpear 1. Al tercer uso, olvida esta carta."
+      }
+    },
+    {
+      "nombre": "Pesadilla de acero",
+      "iniciativa": 65,
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 5",
+        "texto": "A un enemigo adyacente. Queda herido y no puede curarse.",
+        "nota": "Olvida esta carta."
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "Después, 2 enemigos adyacentes reciben 1 de daño."
+      }
+    },
+    {
+      "nombre": "Carbón y viento",
+      "iniciativa": 73,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Olvida esta carta",
+        "niveles": [
+          {
+            "valor": 4,
+            "texto": "",
+            "elemento": "",
+            "verso": "Carbo, crepa; cade, carbo, cade!",
+            "lectura": "kárbo, krépa; káde, kárbo, káde"
+          },
+          {
+            "valor": 4,
+            "texto": "Ignora 2 de escudo. Hiere.",
+            "elemento": "fuego",
+            "verso": "Ignar, funde ferrum, finde scuta, fer flammas!",
+            "lectura": "ígnar, fúnde férrum, fínde skúta, fer flámas"
+          },
+          {
+            "valor": 4,
+            "texto": "Ignora escudo, hiere e inmoviliza.",
+            "elemento": "incendio",
+            "verso": "Áurex, flecte flammas; stet hostis, stet hasta, nemo moveat!",
+            "lectura": "áureks, flékte flámas; stet óstis, stet ásta, némo móbeat"
+          }
+        ],
+        "comun": "A 3 casillas seguidas junto a ti.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "Un enemigo a 2 casillas o menos queda con Desventaja."
+      }
+    },
+    {
+      "nombre": "Golpe de forja",
+      "iniciativa": 79,
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Enemigo adyacente",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "Antes, Mover 1.",
+            "elemento": "",
+            "verso": "Ferrum, feri; fortiter feri!",
+            "lectura": "férrum, féri; fórtiter féri"
+          },
+          {
+            "valor": 4,
+            "texto": "Antes, Mover 1. Hiere.",
+            "elemento": "fuego",
+            "verso": "Ignar, ure vulnus, ure venas, ure vires!",
+            "lectura": "ígnar, úre búlnus, úre bénas, úre bíres"
+          },
+          {
+            "valor": 5,
+            "texto": "Antes, Mover 2 con Saltar. Hiere.",
+            "elemento": "incendio",
+            "verso": "Áurex, leva me super saxa; sali, scutum, sicut fulmen!",
+            "lectura": "áureks, léba me súper sáksa; sáli, skútum, síkut fúlmen"
+          }
+        ],
+        "comun": "El elemento queda bajo el enemigo.",
+        "soloDos": false
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "Recuperar 2",
+        "texto": "Toma 2 de tus cartas usadas y deja fuego en una casilla adyacente. Olvida esta carta."
+      }
+    }
+  ]
+}

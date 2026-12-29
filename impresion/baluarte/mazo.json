@@ -3,189 +3,544 @@
   "version": 1,
   "cartas": [
     {
-      "nombre": "Desafío",
-      "iniciativa": 5,
-      "superior": {
-        "tipo": "accion",
-        "titulo": "Provocar",
-        "texto": "Esta ronda, los enemigos que empiecen su turno a 3 casillas o menos de ti te atacan a ti.",
-        "nota": ""
-      },
-      "inferior": {
-        "icono": "ventaja",
-        "titulo": "Dar ventaja",
-        "texto": "Los aliados a 2 casillas o menos ganan Ventaja."
-      }
-    },
-    {
-      "nombre": "Pie firme",
-      "iniciativa": 12,
-      "superior": {
-        "tipo": "accion",
-        "titulo": "Persistente",
-        "texto": "Los enemigos que entren en una casilla junto a ti se detienen ahí. Al final de cada turno tuyo, ganas Escudo 1.",
-        "nota": "Termina si te mueves."
-      },
-      "inferior": {
-        "icono": "reaccion",
-        "titulo": "Reacción",
-        "texto": "Hasta tu próximo turno, si golpean a un aliado a 2 casillas o menos, ponte a su lado y recibe el golpe. Una vez."
-      }
-    },
-    {
-      "nombre": "Fila de bronce",
-      "iniciativa": 18,
-      "superior": {
-        "tipo": "conjuro",
-        "efecto": "Escudo",
-        "objetivo": "",
-        "niveles": [
-          {
-            "valor": 2,
-            "texto": "Alcance 2",
-            "verso": "Múrem, sta mecum, sta firme!",
-            "lectura": "múrem, sta mékum, sta fírme"
-          },
-          {
-            "valor": 4,
-            "texto": "Alcance 3",
-            "verso": "Néxum, liga scuta, liga manus, liga fratres!",
-            "lectura": "néksum, líga skúta, líga mánus, líga frátres"
-          },
-          {
-            "valor": 6,
-            "texto": "Para ti y cada aliado adyacente.",
-            "verso": "Murus stat, murus manet, nemo murum movet; Klángor, tona!",
-            "lectura": "múrus stat, múrus mánet, némo múrum móbet; klángor, tóna"
-          }
-        ],
-        "comun": "Reparte entre tú y tus aliados.",
-        "soloDos": true
-      },
-      "inferior": {
-        "icono": "cambio",
-        "titulo": "Cambiar de lugar",
-        "texto": "Con un aliado a 3 casillas o menos."
-      }
-    },
-    {
-      "nombre": "Embestida",
-      "iniciativa": 28,
-      "superior": {
-        "tipo": "accion",
-        "titulo": "Golpear 1",
-        "texto": "Empuja a un enemigo adyacente hasta 2 casillas. Si choca con una lápida u otro enemigo, recibe 2 de daño más. El otro enemigo también recibe 2.",
-        "nota": ""
-      },
-      "inferior": {
-        "icono": "andar",
-        "titulo": "Mover 4",
-        "texto": "En línea recta. Si después golpeas en este turno, +1 de daño."
-      }
-    },
-    {
-      "nombre": "Muro de brasas",
-      "iniciativa": 35,
+      "nombre": "Cosecha de ceniza",
+      "iniciativa": 41,
+      "original": "gravedigger",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Escudo",
         "objetivo": "Para ti",
         "niveles": [
           {
-            "valor": null,
+            "valor": 1,
             "texto": "",
-            "verso": "",
-            "lectura": ""
+            "elemento": "",
+            "verso": "Múrox, sume cinerem, fac scutum!",
+            "lectura": "múroks, súme kínerem, fak skútum"
           },
           {
-            "valor": null,
-            "texto": "",
-            "verso": "",
-            "lectura": ""
+            "valor": 2,
+            "texto": "+ Mover 3",
+            "elemento": "tierra",
+            "verso": "Térrum, porta me per pulverem, per prata, per petras!",
+            "lectura": "térrum, pórta me per púlberem, per práta, per pétras"
           },
           {
-            "valor": null,
-            "texto": "",
-            "verso": "",
-            "lectura": ""
+            "valor": 3,
+            "texto": "+ Mover 3\n+ Daño 1 en área",
+            "elemento": "lava",
+            "verso": "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
+            "lectura": "ígnar, tóle kínerem; kínis kádat, kámpus árdeat; klángor, tóna"
           }
         ],
-        "comun": "",
+        "comun": "Recoger 1. Con 2 monedas o más, acumula furia.",
         "soloDos": false,
-        "referencia": "En el mazo 1.0, el escudo es solo para ti. Quien lo golpea recibe 1 de daño. Usa esta referencia para definir los tres efectos y sus versos."
-      },
-      "inferior": {
-        "icono": "andar",
-        "titulo": "Mover 2",
-        "texto": "Si terminas sobre un elemento, gástalo para curarte 2."
-      }
-    },
-    {
-      "nombre": "Remolino",
-      "iniciativa": 45,
-      "superior": {
-        "tipo": "conjuro",
-        "efecto": "Daño",
-        "objetivo": "Área",
-        "niveles": [
-          {
-            "valor": null,
-            "texto": "",
-            "verso": "",
-            "lectura": ""
-          },
-          {
-            "valor": null,
-            "texto": "",
-            "verso": "",
-            "lectura": ""
-          },
-          {
-            "valor": null,
-            "texto": "",
-            "verso": "",
-            "lectura": ""
-          }
-        ],
-        "comun": "",
-        "soloDos": false,
-        "referencia": "En el mazo 1.0, atraes 1 casilla a los enemigos que están a 2 casillas y luego dañas a cada enemigo adyacente. Usa esta referencia para definir los tres efectos y sus versos."
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
       },
       "inferior": {
         "icono": "andar",
         "titulo": "Mover 3",
-        "texto": "Puedes pasar por casillas de enemigos."
+        "texto": "| Esta ronda, cada vez que un enemigo muera junto a ti, cúrate 1.",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
       }
     },
     {
-      "nombre": "Última campanada",
-      "iniciativa": 65,
+      "nombre": "Corazón de magma",
+      "iniciativa": 46,
+      "original": "fiendish-power",
       "superior": {
         "tipo": "accion",
-        "titulo": "Golpear 4",
-        "texto": "Golpea a un enemigo adyacente. Queda aturdido.",
-        "nota": "Olvida esta carta hasta el fin de la partida."
+        "titulo": "Golpear 2 Alcance 2",
+        "texto": "+1 por cada punto de furia que tengas.",
+        "nota": "",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
       },
       "inferior": {
-        "icono": "andar",
-        "titulo": "Mover 3",
-        "texto": "Si terminas junto a un aliado caído, levántalo con 4 de vida."
+        "icono": "cura",
+        "titulo": "Persistente",
+        "texto": "Al empezar tu turno, cúrate 2. | Las próximas 3 veces que recibas daño, acumula furia.",
+        "experiencia": {
+          "tipo": "usos",
+          "valores": [
+            1,
+            1,
+            1
+          ]
+        },
+        "olvida": true,
+        "tipo": "accion",
+        "area": []
       }
     },
     {
-      "nombre": "Golpe devuelto",
-      "iniciativa": 72,
+      "nombre": "Temblor",
+      "iniciativa": 52,
+      "original": "unending-misery",
+      "superior": {
+        "tipo": "accion",
+        "titulo": "",
+        "texto": "Tú y un enemigo adyacente pierden hasta 4 de vida. | Acumula furia por punto que pierdas.",
+        "nota": "",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            2,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": []
+      },
+      "inferior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Klángor, dolor meus, dolor omnium!",
+            "lectura": "klángor, dólor méus, dólor ómnium"
+          },
+          {
+            "valor": 2,
+            "texto": "+ Ventaja",
+            "elemento": "tierra",
+            "verso": "Térrum, firma pedes, firma manus, firma ferrum!",
+            "lectura": "térrum, fírma pédes, fírma mánus, fírma férrum"
+          },
+          {
+            "valor": 4,
+            "texto": "+ Ventaja",
+            "elemento": "tierra",
+            "verso": "Terra fremit, terra ferit, terra furit; nemo stat, nemo!",
+            "lectura": "térra frémit, térra férit, térra fúrit; némo stat, némo"
+          }
+        ],
+        "comun": "Mover 2. Tú también recibes 1 de daño.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": "",
+        "area": [
+          "0,-1",
+          "1,-1",
+          "-1,0",
+          "1,0",
+          "-1,1",
+          "0,1"
+        ]
+      }
+    },
+    {
+      "nombre": "Boca del cráter",
+      "iniciativa": 53,
+      "original": "siphoning-life",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Curar",
+        "objetivo": "Para ti",
+        "niveles": [
+          {
+            "valor": 4,
+            "texto": "",
+            "elemento": "",
+            "verso": "Vita, redi; vulnus, vale!",
+            "lectura": "bíta, rédi; búlnus, bále"
+          },
+          {
+            "valor": 5,
+            "texto": "+ Daño 1 a un enemigo adyacente",
+            "elemento": "fuego",
+            "verso": "Ignar, hostem ure; vitam rape, vitam redde!",
+            "lectura": "ígnar, óstem úre; bítam rápe, bítam réde"
+          },
+          {
+            "valor": 6,
+            "texto": "+ Daño 1 a 2 enemigos adyacentes",
+            "elemento": "lava",
+            "verso": "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
+            "lectura": "térrum, kórpus téne; lúpar, lúpus mórdet, lúpus bíbit"
+          }
+        ],
+        "comun": "El elemento cae bajo un enemigo dañado.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "icono": "atraer",
+        "titulo": "Atraer 2",
+        "texto": "A un enemigo a 3 casillas o menos. | Cúrate 2.",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Alud de piedra",
+      "iniciativa": 56,
+      "original": "slaughter-the-weak",
       "superior": {
         "tipo": "accion",
         "titulo": "Golpear 2",
-        "texto": "Ataca a un enemigo adyacente. Suma 1 por cada punto que absorbió tu escudo desde tu turno anterior, hasta +3.",
-        "nota": "Gasta fuego para dejar una quemadura."
+        "texto": "+2 contra quien tenga 3 de vida o menos.",
+        "nota": "",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": [
+          "1,-1",
+          "1,0"
+        ]
       },
       "inferior": {
-        "icono": "escudo",
-        "titulo": "Escudo 2",
-        "texto": "Para ti."
+        "icono": "ninguno",
+        "titulo": "Persistente",
+        "texto": "+1 a todos tus ataques. | Las próximas 3 veces que venzas a un enemigo atacando, acumula furia.",
+        "experiencia": {
+          "tipo": "usos",
+          "valores": [
+            1,
+            1,
+            1
+          ]
+        },
+        "olvida": true,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Paso de brasas",
+      "iniciativa": 60,
+      "original": "blazing-torment",
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Persistente",
+        "texto": "Al final de tu turno, Mover 2 y Golpear 1. | Las próximas 3 veces que te muevas en tu turno, acumula furia.",
+        "nota": "",
+        "experiencia": {
+          "tipo": "usos",
+          "valores": [
+            1,
+            1,
+            1
+          ]
+        },
+        "olvida": true,
+        "area": []
+      },
+      "inferior": {
+        "tipo": "conjuro",
+        "efecto": "Mover",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 2,
+            "texto": "",
+            "elemento": "",
+            "verso": "Vade, pes, vade per nebulam!",
+            "lectura": "báde, pes, báde per nébulam"
+          },
+          {
+            "valor": 2,
+            "texto": "+ Esta ronda, represalia 1",
+            "elemento": "fuego",
+            "verso": "Ignar, arde in armis; ardeat hostis!",
+            "lectura": "ígnar, árde in ármis; árdeat óstis"
+          },
+          {
+            "valor": 3,
+            "texto": "+ Golpear 2",
+            "elemento": "lava",
+            "verso": "Térrum, treme; terra tremat, terra tonet, terra tundat!",
+            "lectura": "térrum, tréme; térra trémat, térra tónet, térra túndat"
+          }
+        ],
+        "comun": "El elemento queda en tu recorrido.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": "",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Púas de obsidiana",
+      "iniciativa": 65,
+      "original": "living-nightmare",
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 5",
+        "texto": "El enemigo queda herido y no puede curarse. | Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "nota": "",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            2,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": [],
+        "persistente": true
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 3",
+        "texto": "| 1 enemigo adyacente recibe 1 de daño, y otro más por cada punto de furia que tengas.",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Carbón y piedra",
+      "iniciativa": 73,
+      "original": "searing-coals",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 4,
+            "texto": "",
+            "elemento": "",
+            "verso": "Carbo, crepa; cade, carbo, cade!",
+            "lectura": "kárbo, krépa; káde, kárbo, káde"
+          },
+          {
+            "valor": 4,
+            "texto": "+ Ignora 2 de escudo",
+            "elemento": "fuego",
+            "verso": "Ignar, funde ferrum, finde scuta, fer flammas!",
+            "lectura": "ígnar, fúnde férrum, fínde skúta, fer flámas"
+          },
+          {
+            "valor": 4,
+            "texto": "+ Ignora 4 de escudo",
+            "elemento": "lava",
+            "verso": "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
+            "lectura": "térrum, túnde; sáksa kádant, skúta krépent, némo máneat"
+          }
+        ],
+        "comun": "| Por enemigo: furia y experiencia 1",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "enemigo",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": [
+          "1,-1",
+          "1,0",
+          "0,1"
+        ]
+      },
+      "inferior": {
+        "tipo": "conjuro",
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": "",
+        "efecto": "Mover",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Fumus, vola; vela viam!",
+            "lectura": "fúmus, bóla; béla bíam"
+          },
+          {
+            "valor": 3,
+            "texto": "+ Inmovilizar",
+            "elemento": "tierra",
+            "verso": "Térrum, tene pedes; stet hostis, stet hasta!",
+            "lectura": "térrum, téne pédes; stet óstis, stet ásta"
+          },
+          {
+            "valor": 3,
+            "texto": "+ Inmovilizar\n+ Herir",
+            "elemento": "lava",
+            "verso": "Ignar, morde carnem; hostis ardeat, humus ardeat!",
+            "lectura": "ígnar, mórde kárnem; óstis árdeat, úmus árdeat"
+          }
+        ],
+        "comun": "El elemento queda en tu recorrido. | Desventaja a un enemigo. Alcance 2.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      }
+    },
+    {
+      "nombre": "Roca fundida",
+      "iniciativa": 79,
+      "original": "forged-from-fire",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Enemigo adyacente",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ferrum, feri; fortiter feri!",
+            "lectura": "férrum, féri; fórtiter féri"
+          },
+          {
+            "valor": 4,
+            "texto": "+ Herir",
+            "elemento": "fuego",
+            "verso": "Ignar, ure vulnus, ure venas, ure vires!",
+            "lectura": "ígnar, úre búlnus, úre bénas, úre bíres"
+          },
+          {
+            "valor": 5,
+            "texto": "+ Herir\n+1 a Mover\n+ Saltar",
+            "elemento": "lava",
+            "verso": "Térrum, leva me super hostes; cade, scutum, sicut saxum!",
+            "lectura": "térrum, léba me súper óstes; káde, skútum, síkut sáksum"
+          }
+        ],
+        "comun": "Mover 1. El elemento queda bajo el enemigo.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "Persistente",
+        "texto": "Toma 2 de tus cartas usadas. | Las próximas 3 veces que lances un conjuro, acumula furia.",
+        "experiencia": {
+          "tipo": "usos",
+          "valores": [
+            1,
+            0,
+            1
+          ],
+          "elementos": [
+            "",
+            "fuego",
+            ""
+          ]
+        },
+        "olvida": true,
+        "tipo": "accion",
+        "area": []
       }
     }
-  ]
+  ],
+  "furia": {
+    "nombre": "Furia",
+    "maximo": 3,
+    "regla": "«Acumula furia» te da 1 punto. Se conserva entre rondas y lo que pase del máximo se pierde.",
+    "habilidad": "Erupción",
+    "gasto": 3,
+    "valor": 2,
+    "elemento": "fuego",
+    "texto": "En tu turno, sin usar carta: ataca a cada enemigo adyacente. El fuego queda bajo ti."
+  }
 }

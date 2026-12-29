@@ -336,6 +336,21 @@ nav button:hover[aria-current='true'] {
   border-radius: 5px;
   border: 1px solid #435460;
 }
+.cabecera {
+  flex-wrap: wrap;
+}
+#original {
+  margin: 0;
+}
+#original img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+#original figcaption {
+  margin-top: 12px;
+}
 .modos button {
   border: 0;
   font-size: 16px;
@@ -395,6 +410,27 @@ input[type='checkbox'] {
   margin: 0;
   accent-color: #c19754;
 }
+.casillas {
+  margin-top: 11px;
+  font-size: 15px;
+}
+.casillas summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #bfcdd3;
+  text-align: left;
+}
+.casillas svg {
+  display: block;
+  width: 210px;
+  margin: 8px 0 2px;
+}
+.casillas [role='checkbox'] {
+  cursor: pointer;
+}
+.casillas [role='checkbox']:focus-visible {
+  outline: 2px solid #ffda97;
+}
 .check {
   margin-top: 8px;
   gap: 8px;
@@ -429,6 +465,34 @@ textarea[rows='4'] {
   grid-template-columns: minmax(134px, 33%) 1fr;
   margin-bottom: 11px;
 }
+.experiencia {
+  margin: 11px 0 0;
+  align-items: end;
+}
+.experiencia .valores > span {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #bfcdd3;
+}
+.porUso:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+  margin-top: 11px;
+}
+.porUso > span {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  font-size: 15px;
+  color: #bfcdd3;
+}
+.experiencia .valores > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
 .tituloSeccion {
   border-top: 1px solid #42515a;
   margin: 17px 0 11px;
@@ -459,10 +523,25 @@ textarea[rows='4'] {
   background: #f5ce86;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
-#magia > label:not(.check) {
+#poder .tituloSeccion {
+  margin-bottom: 0;
+}
+.elementos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+.elementos .puntos {
+  justify-content: flex-start;
+}
+[data-conjuro] > .etiquetas {
   margin-top: 12px;
 }
-#fisica,
+[data-conjuro] > label:not(.check) {
+  margin-top: 12px;
+}
+[data-fisica]:not([hidden]),
+#poder,
 .letra {
   display: grid;
   gap: 10px;

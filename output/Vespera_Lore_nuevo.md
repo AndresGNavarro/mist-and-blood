@@ -206,7 +206,7 @@ Mencía mira las hogueras un rato y manda sacar más cuencos.
 
 - **La niebla** marca hasta dónde se puede ir en el mapa del mundo. Con más acero se llega más lejos.
 - **Olvidar una carta** al descansar sigue igual. Para que no suene a recuerdos, se podría llamar «agotar».
-- **De 2 a 6 jugadores:** cada héroe es otra luz debajo de una capa.
+- **Hasta 4 jugadores, en línea:** cada héroe es otra luz debajo de una capa.
 
 ### Qué cambia en lo ya construido
 

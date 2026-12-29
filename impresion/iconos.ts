@@ -1,5 +1,5 @@
 /** Dibujos de trazo para los elementos y los estados, en un cuadro de 24. */
-const TRAZOS: Record<string, string> = {
+export const TRAZOS: Record<string, string> = {
   fuego: 'M12 2.5c1 4.500 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.500 1.200-4 2.500-5 .2 1.700.9 2.600 1.800 3C10.500 8.500 10.500 5.500 12 2.500z',
   agua: 'M12 3c3.500 4.600 6 7.600 6 11a6 6 0 0 1-12 0c0-3.400 2.500-6.400 6-11zM9 14.500a3 3 0 0 0 2.500 2.800',
   tierra: 'M2.500 19.500 9 7l4 7 2.500-3.500 6 9zM7 11l2 1.500 1.800-1.700',

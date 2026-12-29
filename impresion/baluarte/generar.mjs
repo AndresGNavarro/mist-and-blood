@@ -1,7 +1,8 @@
 // Empaqueta el editor, la ficha del héroe y los datos para abrirlos sin servidor.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TRAZOS } from '../iconos.ts';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, '../..');
@@ -28,14 +29,15 @@ const campana = leer('../../public/logo.svg')
   .replace(/<\/svg>\s*$/, '')
   .replace('#efe6d4', '#f6d491')
   .replace('#d8342c', '#dd5942');
-const recursos = {
-  origen: JSON.parse(leer('mazo.json')),
+// Remolino es el nombre vigente de la ficha que los iconos del manual guardan como polvo.
+const elementos = ['fuego', 'agua', 'tierra', 'aire', 'luz', 'oscuridad', 'vapor', 'lodo', 'incendio', 'lava', 'escarcha'];
+const comunes = {
+  trazos: { ...Object.fromEntries(elementos.map((e) => [e, TRAZOS[e]])), remolino: TRAZOS.polvo },
   emblema,
   campana,
-  arte: archivo('impresion/baluarte/fila-de-bronce.png', 'image/png'),
+  arte: archivo('impresion/baluarte/baluarte.jpg', 'image/jpeg'),
 };
 const partes = {
-  RECURSOS: JSON.stringify(recursos).replaceAll('<', '\\u003c'),
   JUEGO: leer('../../public/titulo.svg').replace('<svg ', '<svg class="juego" '),
   SIMBOLO:
     '<svg class="simbolo" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' +
@@ -47,9 +49,59 @@ const partes = {
 };
 const salida = join(raiz, 'output/Baluarte');
 mkdirSync(salida, { recursive: true });
-const html = leer('base.html').replace(/\{\{([A-Z]+)\}\}/g, (_, id) => {
-  if (!(id in partes)) throw new Error('Falta la parte ' + id);
-  return partes[id];
-});
-writeFileSync(join(salida, 'Plantilla.html'), html);
-console.log('Plantilla del Baluarte generada en', salida);
+// `guardado` nombra la copia local del navegador. Cada mazo conserva la suya aunque cambie de página:
+// el de Furia se abría antes en Prueba-furia.html y el 1.0, en Plantilla.html.
+// Las cartas de referencia se leen de dataGloomGames, junto al proyecto, y van dentro del HTML:
+// el panel de la app abre la página sin acceso a otras carpetas. Con --sin-referencias no se incluyen.
+const carpeta = resolve(raiz, '../dataGloomGames/worldhaven/images/character-ability-cards/trail-of-ashes/vq');
+const referenciasDe = (mazo) => {
+  const imagenes = {};
+  if (process.argv.includes('--sin-referencias')) return imagenes;
+  for (const { original } of mazo.cartas) {
+    if (!original) continue;
+    const ruta = join(carpeta, 'toa-' + original + '.png');
+    if (existsSync(ruta)) imagenes[original] = 'data:image/png;base64,' + readFileSync(ruta).toString('base64');
+    else console.warn('Falta la carta de referencia', ruta);
+  }
+  return imagenes;
+};
+const ediciones = [
+  {
+    mazo: 'mazo.json',
+    anteriores: 'textos-anteriores.json',
+    pagina: 'Plantilla.html',
+    guardado: 'Prueba-furia.html',
+    archivo: 'Mazo-Baluarte.json',
+    titulo: 'Cartas del Baluarte',
+    nota:
+      'Nueve cartas de nivel 1 de fuego y tierra, y la Furia, adaptadas al manual 1.11. ' +
+      'El editor trabaja con una copia independiente del juego.',
+  },
+  {
+    mazo: 'mazo-1.0.json',
+    anteriores: 'textos-anteriores.json',
+    pagina: 'Mazo-1.0.html',
+    guardado: 'Plantilla.html',
+    archivo: 'Mazo-Baluarte-1.0.json',
+    titulo: 'Baluarte · Mazo 1.0',
+    nota:
+      'Mazo anterior, guardado para consulta. Los ocho nombres y las iniciativas proceden del mazo 1.0. ' +
+      'Fila de bronce usa el conjuro del manual 1.6. Los cambios se guardan aparte de los del mazo actual.',
+  },
+];
+for (const e of ediciones) {
+  const origen = JSON.parse(leer(e.mazo));
+  const recursos = { origen, ...(e.anteriores && { anteriores: JSON.parse(leer(e.anteriores)) }), archivo: e.archivo, pagina: e.pagina, guardado: e.guardado, referencias: referenciasDe(origen), ...comunes };
+  const todo = {
+    ...partes,
+    RECURSOS: JSON.stringify(recursos).replaceAll('<', '\\u003c'),
+    TITULO: e.titulo,
+    ORIGEN: e.nota,
+  };
+  const html = leer('base.html').replace(/\{\{([A-Z]+)\}\}/g, (_, id) => {
+    if (!(id in todo)) throw new Error('Falta la parte ' + id);
+    return todo[id];
+  });
+  writeFileSync(join(salida, e.pagina), html);
+  console.log(e.pagina + ' generada en', salida);
+}

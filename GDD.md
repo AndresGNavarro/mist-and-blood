@@ -1,0 +1,429 @@
+# Mist & Blood · Documento de diseño (GDD)
+
+**Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
+
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.22](impresion/manual-de-reglas-1.22.pdf) no coinciden en una regla, manda el manual.
+
+| Marca | Significa |
+| --- | --- |
+| **Decidido** | Aprobado, o parte del manual vigente |
+| **En prueba** | Existe como borrador o prototipo, y puede cambiar |
+| **Por decidir** | Nadie lo ha definido. Las sugerencias se señalan como tales |
+
+[1. Visión](#1-visión) · [2. Ciclo de juego](#2-ciclo-de-juego) · [3. Reglas](#3-reglas-de-combate) · [4. Recitar](#4-recitar) · [5. Héroes](#5-héroes) · [6. Enemigos](#6-enemigos) · [7. Mundo](#7-mundo-e-historia) · [8. Misiones](#8-campaña-y-misiones) · [9. Progresión](#9-progresión) · [10. Arte](#10-arte) · [11. Sonido](#11-sonido) · [12. Pantallas](#12-pantallas) · [13. Técnica](#13-técnica) · [14. Estado y etapas](#14-estado-y-etapas) · [15. Contradicciones](#15-contradicciones-por-resolver) · [16. Decisiones](#16-decisiones-pendientes)
+
+---
+
+## 1. Visión
+
+> Un RPG táctico cooperativo de fantasía oscura en el que los hechizos se recitan en voz alta. Cuanto más te atreves a recitar, más fuerte sale el hechizo. Si te equivocas, no sale nada.
+
+| | | Estado |
+| --- | --- | --- |
+| Nombre | Mist & Blood, con la interfaz en español | Decidido |
+| Género | Táctico por turnos, con cartas, en hexágonos | Decidido |
+| Jugadores | Cooperativo en línea, hasta 4 | Decidido |
+| Plataforma | Escritorio, Windows y Mac, con demo web | Decidido |
+| Presupuesto | Cero: herramientas gratuitas | Decidido |
+| Público | — | Por decidir |
+| Duración de una misión | — | Por decidir; se mide con la prueba en papel |
+| Precio y modelo de venta | — | Por decidir |
+
+**Pilares**
+
+1. **La voz es una apuesta.** Decides hasta dónde recitar y lo arriesgas todo en cada verso.
+2. **Tus cartas son tu aguante.** Las usas para actuar, las pierdes al descansar y las sacrificas para no recibir daño.
+3. **El suelo recuerda.** Cada hechizo deja un elemento, y dos juntos cambian el terreno para todos.
+4. **Nadie cruza solo la niebla.** Los héroes se complementan, y las misiones castigan al que juega por su cuenta.
+
+**Qué no es** (sugerencia, por confirmar): no es competitivo, no premia la rapidez de reflejos y no explica todo su misterio al principio.
+
+## 2. Ciclo de juego
+
+| Escala | Qué se hace | Estado |
+| --- | --- | --- |
+| **Turno** | Usar la mitad superior de una carta y la inferior de otra | Decidido |
+| **Ronda** | Elegir dos cartas, revelar, actuar por iniciativa y cerrar | Decidido |
+| **Misión** | Cumplir el objetivo antes de quedarse sin vida o sin cartas | Decidido |
+| **Entre misiones** | Volver al pueblo, sumar experiencia y oro, subir de nivel y elegir a dónde ir | Decidido en parte |
+| **Campaña** | Avanzar por capítulos y descubrir qué hay detrás de la niebla | En prueba |
+
+Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decidir qué se compra con el oro y qué ventaja da cada nivel.
+
+## 3. Reglas de combate
+
+**Decidido.** Están completas en el [manual 1.22](impresion/manual-de-reglas-1.22.pdf). En resumen:
+
+- **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
+- **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
+- **Escudo.** Absorbe daño, se suma y se acaba al cerrar la ronda.
+- **Represalia.** Quien ataque desde una casilla adyacente recibe ese daño después de su ataque, si el atacado sigue en pie. No tira dado. Es la regla de Gloomhaven.
+- **Aguantar.** Se puede anular un golpe olvidando 1 carta de la mano o 2 usadas.
+- **Descansar.** Recupera las cartas usadas, menos una. En el descanso corto sale al azar; el largo deja elegir y cura 2, pero ocupa un turno.
+- **Quedar fuera.** Al llegar a 0 de vida o al no poder juntar dos cartas. Cada héroe puede ser levantado una sola vez, y solo por una carta que lo diga.
+- **Estados.** Aturdir, Inmovilizar, Silenciar, Herir, Envenenar, Curar, Sigilo, Ventaja, Desventaja y Maldición.
+
+**Elementos.** Duran hasta el final de la ronda siguiente y afectan por igual a héroes y enemigos. Caen donde ocurre el hechizo: en la casilla del enemigo, en la de quien recibe el escudo, en la tuya si es de área y en cada casilla recorrida si es de movimiento.
+
+| Mezcla | Da | Efecto |
+| --- | --- | --- |
+| Fuego + agua | Vapor | Desventaja al atacar desde ahí o a quien esté ahí |
+| Agua + tierra | Lodo | Entrar cuesta 2 |
+| Fuego + aire | Incendio | Se extiende y hiere a quien termine ahí |
+| Fuego + tierra | Lava | 1 de daño al formarse o al entrar |
+| Agua + aire | Escarcha | Actúa al final de la ronda |
+| Tierra + aire | Remolino | Lanza hasta 3 casillas al azar |
+
+La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer capítulo.
+
+**Eclipse** (luz + oscuridad): da **Maldición** a quien esté ahí al formarse o entre después, sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar más de 16; del 17 al 20 cuentan como 16. Ya no borra los elementos ni hace daño.
+
+**En prueba:** la fuerza de la Maldición. Como el 16 y el 17 ya dan lo mismo (+1), solo cambia el resultado con 18, 19 o 20, es decir, en 3 de cada 20 tiradas.
+
+### Iconos de las cartas
+
+**Decidido.** En los niveles y en los textos, el icono sustituye a la palabra. Los títulos de mover, recoger y atraer llevan el icono y la palabra, como «Mover 3»; empujar los llevará cuando se use.
+
+- **Un símbolo por idea.** El mismo dibujo sirve para acciones físicas y conjuros.
+- **La cifra es su valor,** junto al icono o dentro de él.
+- **Encima de los tres niveles** solo va a quién afecta, como «Para ti». Lo común a los tres se escribe una vez, debajo.
+- **Los estados se escriben con palabras:** Herir, Inmovilizar, Ventaja y los demás.
+
+**Acciones**
+
+| Icono | Nombre | Significado |
+| --- | --- | --- |
+| <img src="impresion/iconos-cartas/espada.png" width="60" alt="Golpear"> | Golpear | Ataque a un enemigo adyacente |
+| <img src="impresion/iconos-cartas/arco.png" width="60" alt="Golpear a distancia"> | Golpear a distancia | La cifra es el daño y el alcance. Si son distintos, la carta escribe el alcance |
+| <img src="impresion/iconos-cartas/mover.png" width="60" alt="Mover"> | Mover | Hasta esas casillas |
+| <img src="impresion/iconos-cartas/recoger.png" width="60" alt="Recoger"> | Recoger | Las monedas a esas casillas o menos |
+| <img src="impresion/iconos-cartas/escudo.png" width="60" alt="Escudo"> | Escudo | Resta daño hasta cerrar la ronda |
+| <img src="impresion/iconos-cartas/cura.png" width="60" alt="Curar"> | Curar | Da vida |
+| <img src="impresion/iconos-cartas/ventaja.png" width="60" alt="Dar ventaja"> | Dar ventaja | Dos d20 y cuenta el mejor |
+| <img src="impresion/iconos-cartas/reaccion.png" width="60" alt="Reacción"> | Reacción | Ocurre en el turno de otro |
+| <img src="impresion/iconos-cartas/cambio.png" width="60" alt="Cambiar de lugar"> | Cambiar de lugar | Con otra figura |
+| <img src="impresion/iconos-cartas/atraer.png" width="60" alt="Atraer"> | Atraer | Acerca a un enemigo hasta esas casillas |
+
+**Conjuros**
+
+| Icono | Nombre | Significado |
+| --- | --- | --- |
+| <img src="impresion/iconos-cartas/niveles.png" width="60" alt="Nivel"> | Nivel | Uno, dos o tres rombos: base, resonante y arcano |
+| <img src="impresion/iconos-cartas/danio.png" width="60" alt="Ataque del conjuro"> | Ataque del conjuro | El mismo símbolo que Golpear, porque también tira el d20 |
+| <img src="impresion/iconos-cartas/vescudo.png" width="60" alt="Escudo del conjuro"> | Escudo del conjuro | La cifra va dentro |
+| <img src="impresion/iconos-cartas/vcurar.png" width="60" alt="Vida que cura"> | Vida que cura | La cifra va dentro |
+| <img src="impresion/iconos-cartas/vmover.png" width="60" alt="Casillas que mueve"> | Casillas que mueve | La misma bota que Mover |
+| <img src="impresion/iconos-cartas/elemento.png" width="60" alt="Elemento"> | Elemento | El que deja en el mapa ese nivel. Hay una ficha por elemento y por combinación |
+| <img src="impresion/iconos-cartas/mas.png" width="60" alt="Bono"> | Bono | Lo que ese nivel suma al hechizo base |
+| <img src="impresion/iconos-cartas/ignora.png" width="60" alt="Ignora escudo"> | Ignora escudo | Esos puntos de escudo no frenan el ataque |
+| <img src="impresion/iconos-cartas/represalia.png" width="60" alt="Represalia"> | Represalia | Quien ataque desde una casilla adyacente recibe ese daño |
+
+**Duración, experiencia y olvido**
+
+| Icono | Nombre | Significado |
+| --- | --- | --- |
+| <img src="impresion/iconos-cartas/ronda.png" width="60" alt="Esta ronda"> | Esta ronda | El efecto dura hasta cerrarla |
+| <img src="impresion/iconos-cartas/persistente.png" width="60" alt="Persistente"> | Persistente | La carta se queda en la mesa |
+| <img src="impresion/iconos-cartas/usos.png" width="60" alt="Usos de una persistente"> | Usos de una persistente | En orden. Al completar el último, la carta se olvida |
+| <img src="impresion/iconos-cartas/usoel.png" width="60" alt="Uso con elemento"> | Uso con elemento | Deja ese elemento en lugar de dar experiencia |
+| <img src="impresion/iconos-cartas/exp.png" width="60" alt="Experiencia"> | Experiencia | La que se gana al usar esa mitad |
+| <img src="impresion/iconos-cartas/olvida.png" width="60" alt="La carta se olvida"> | La carta se olvida | Al usar esa mitad |
+
+**En toda la carta**
+
+| Icono | Nombre | Significado |
+| --- | --- | --- |
+| <img src="impresion/iconos-cartas/ini.png" width="60" alt="Iniciativa"> | Iniciativa | El número más bajo actúa primero |
+| <img src="impresion/iconos-cartas/basicas.png" width="60" alt="Acciones básicas"> | Acciones básicas | Golpear 2 arriba y Mover 2 abajo |
+| <img src="impresion/iconos-cartas/area.png" width="60" alt="Casillas afectadas"> | Casillas afectadas | En rojo. Tú eres el centro y el dibujo se puede girar |
+| <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
+| <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
+
+La página 20 del [manual 1.22](impresion/manual-de-reglas-1.22.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+
+## 4. Recitar
+
+**Decidido.** Cada conjuro tiene tres versos en latín con runas intercaladas. Se empieza por el primero y se decide en cuál parar.
+
+| Nivel | Se recita | Proyectil | Escudo | Área |
+| --- | --- | --- | --- | --- |
+| Base | Un verso | 2 | 2 | 1 |
+| Resonante | Dos versos | 4 | 4 | 2 |
+| Arcano | Los tres | 8 | 6 | 4 |
+
+- **Todo o nada.** Una sílaba mal dicha, una pausa a medio verso o quedarse sin tiempo quiebra el conjuro.
+- **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y pierde esa mitad de la carta.
+- **Las runas dan significado.** No agregan un efecto al recitarlas. El verso debe tener sentido con sus runas, y la carta marca el elemento.
+- **Cada nivel se distingue a simple vista.** El gesto y el efecto cambian, no solo el tamaño.
+- **La voz se califica en el equipo de quien recita.** Hoy el audio no se envía ni se guarda. A los demás les bastaría recibir el resultado.
+- **Sin micrófono,** en la mesa, otra persona escucha y lleva el cronómetro.
+
+**Por decidir**
+
+- Si el daño del rebote se puede absorber con escudo o anular con cartas. Sugerencia: sí, como cualquier otro daño.
+- Si los demás te oyen recitar. Es parte de la gracia de hacerlo en grupo, pero exige transmitir la voz.
+- Cómo juega quien no puede o no quiere hablar.
+- Qué premia quedarse en el nivel base, además de ser más seguro.
+- Si un arcano con un 20 debe hacer 16 de daño o llevar un tope.
+- Si el reconocimiento distingue bien los versos en latín. La prueba de voz actual usa las palabras anteriores, no estos conjuros.
+
+## 5. Héroes
+
+| Héroe | Vida | Papel | Por qué va a la capital | Mazo con las reglas actuales |
+| --- | --- | --- | --- | --- |
+| **Baluarte** | 16 | Aguanta y controla el espacio, con tierra y fuego | Fue soldado de la Corona, rompió campanas y desertó | En prueba |
+| **Cronista** | 12 | Hace daño con la voz y deja elementos | Dibuja mapas de los pueblos perdidos | Pendiente |
+| **Ballestera** | 11 | Marca, frena y remata de lejos | Rompieron la campana de su pueblo y no sabe volver | Pendiente |
+| **Velada** | 13 | Mueve, esconde y levanta a los demás | Busca a quienes se pierden en la niebla | Pendiente |
+
+- Los cuatro tienen modelo, animaciones y un mazo de 8 cartas hecho con las reglas 1.0. Ese mazo debe rehacerse. **Regla de diseño:** ninguna carta se parece a otra.
+- El manual ya trae un conjuro de ejemplo por héroe: Dardo de fuego, Fila de bronce, Lluvia de virotes y Traer de vuelta.
+- **Baluarte con Furia (en prueba).** Nueve cartas que acumulan hasta 3 de Furia, que se conserva entre rondas. La Erupción gasta los 3, hace 2 de daño a cada enemigo adyacente y deja fuego en su casilla, no Lava. Ver la [propuesta](output/Baluarte/Propuesta-furia.md). **Decidido:** una carta puede llevar conjuro en las dos mitades; todo bono se gana recitando. Su identidad es la de un volcán y gastar la Furia es su erupción; los nombres de las cartas ya siguen esa idea y la [personalidad](output/Baluarte/Propuesta-personaje.md) está propuesta, sin aprobar.
+- **Quinto y sexto héroe (por decidir).** Nara e Ilyas solo tienen un símbolo guardado. Con un máximo de 4 jugadores no hacen falta; servirían para dar más de dónde elegir.
+
+> **Origen del mazo de prueba.** Se adaptó de un personaje de Gloomhaven. Los nombres, textos y versos son nuevos, pero la estructura de las cartas sigue de cerca al original. Conviene alejarla antes de publicar o vender.
+
+Más detalle: [mazos de la Ballestera y la Velada](output/Mazos_Ballestera_y_Velada.md), escritos con las reglas anteriores.
+
+## 6. Enemigos
+
+**Decidido.** Cada tipo tiene un mazo de acciones. Van por el héroe más cercano y se mueven lo justo para atacarlo.
+
+| Enemigo | Vida | Qué obliga a hacer | Estado |
+| --- | --- | --- | --- |
+| **Bandido** | 6 | No quedarse solo | Reglas, modelo y animaciones |
+| **Jefe de los bandidos** | 11 por héroe | No amontonarse; callar su llamado con un hechizo | Reglas, modelo y animaciones |
+| **Eco** | 4 | Evitar que te rodeen | Reglas |
+| **Guardián** | 9; élite, 18 | Esperar el momento y romper su escudo | Reglas |
+| **Silenciador** | — | Jugar cuando la magia falla | Solo la idea |
+
+**Decidido:** todos sueltan oro al morir. La regla está en [Progresión](#9-progresión).
+
+**Ideas sin aprobar:** la Bestia rastreadora, el Farolero de la niebla, el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
+
+## 7. Mundo e historia
+
+**Decidido.** La versión vigente es [El reino de las campanas rotas](output/Vespera_Lore_nuevo.md).
+
+> La niebla separa a los pueblos. Quien tiene acero la cruza por donde quiere. Los demás solo llegan hasta donde alcanza su cuerda.
+
+- **La niebla** cubre todo entre un pueblo y otro, y no está vacía.
+- **El acero** la aparta y potencia la magia. Sale de tres objetos gigantes y solo lo llevan los guerreros magos y la nobleza.
+- **Las cuerdas** unen a los pueblos, pero no apartan la niebla ni protegen. Ninguna llega a las grandes ciudades.
+- **Las ciudades** son Belforte (La Campana), Salvedra (El Arpa) y Nivaria (El Cuerno).
+- **La Junquera** es el pueblo de cordeleros donde empieza todo.
+
+**Cómo se cuenta**
+
+- La trama se suelta poco a poco: cada misión da una pista, no la explicación.
+- La magia no cuesta recuerdos. Recitar es una mecánica y no necesita justificación.
+- La historia la decide su autor. Los nombres del mundo que no se han confirmado son provisionales.
+
+**Secretos reservados** (no van en textos del juego hasta que toque)
+
+- Los tres objetos son tapas que contienen la niebla. Se descubre al final del Libro I.
+- Salvedra y Nivaria buscan más poder, y eso lleva a una gran guerra.
+- Qué son las criaturas de la niebla está por desarrollar.
+
+## 8. Campaña y misiones
+
+**Libro I: Nueve cuencos.** Los héroes van a la capital por nueve vecinos que no volvieron de la mina y por la campana robada de La Junquera.
+
+| Misión | Lugar | Objetivo | Historia | Reglas | Mapa 3D |
+| --- | --- | --- | --- | --- | --- |
+| **1. Los bandidos** | La Junquera | Vencer al jefe | Sí | Sí | Sí, sin combate |
+| **2. Los Ecos** | La Junquera | Vencer a todos | Sí | Sí | El pueblo ya existe |
+| **3. El altar** | Camino de las tumbas | Vencer al Guardián y llegar al altar | Sí | Sí | No |
+| **4. El Silenciador** | Bajo la Campana | Vencerlo y liberar a los ocho | Sí | No | No |
+
+- **Final:** la campana vuelve a su sitio y, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos.
+- **Camino del bosque** es un mapa 3D que ya se recorre, pero no pertenece a ninguna misión. Ver su [ficha](arte3d/escenarios/bosque.md).
+- **En prueba:** que el jefe vuelva por el acero de los héroes y lleve un pago sin nombre.
+- **Por decidir:** cuántos libros habrá, si un capítulo equivale a una misión, si hay rutas opcionales y qué pasa al perder.
+
+Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus valores de vida son anteriores al manual.
+
+## 9. Progresión
+
+**Decidido:** las reglas de Gloomhaven son la base, porque ya están probadas. La experiencia y los niveles conservan sus cantidades, y los enemigos sueltan oro al morir. Las reglas están en el manual y la experiencia, en las cartas del Baluarte; falta todo en el programa.
+
+### Experiencia
+
+- **La dan las acciones, no las muertes.** Cada carta marca cuánta da y cuándo. Vencer a un enemigo no da nada por sí solo.
+- **Hay que usar la acción.** No se puede jugar una carta solo por su experiencia.
+- **Es de cada héroe.** No se reparte.
+- **Se conserva siempre,** aunque el héroe quede fuera o el grupo pierda. Al ganar, cada quien recibe además el bono de la misión.
+
+**Al recitar.** Un conjuro da la experiencia que marque su carta, sin importar en qué verso te plantes. Si se quiebra, la acción no ocurre, no da nada y rebota 1 de daño.
+
+### Niveles
+
+| Nivel | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Experiencia total | 0 | 45 | 95 | 150 | 210 | 275 | 345 | 420 | 500 |
+
+Solo se sube de nivel en el pueblo.
+
+**Por decidir: qué da cada nivel.** En Gloomhaven da una carta nueva a elegir, una mejora del mazo de modificadores y más vida. La cantidad de cartas en la mano no cambia. Aquí no hay mazo de modificadores, porque se usa el d20, así que esa mejora necesita un reemplazo.
+
+> **Ojo con el ritmo.** Con 10 a 20 de experiencia por misión, el nivel 2 llega entre la tercera y la quinta, y el 9 pide de 25 a 50 misiones. El Libro I tiene cuatro. O la campaña crece, o hay misiones opcionales, o se acelera la tabla.
+
+### Oro
+
+- **Cae una moneda** en la casilla donde muere el enemigo.
+- **No la sueltan los refuerzos:** ni los bandidos que llama el jefe ni los Ecos que salen de las tumbas. Así nadie alarga una misión para juntar oro.
+- **Se recoge al terminar el turno** sobre la casilla, sin gastar nada.
+- **Recoger X** es la acción que adapta *loot*: toma todas las monedas a X casillas o menos que se puedan ver, aunque haya enemigos u obstáculos en medio.
+- **Es de quien la recoge.** No se reparte ni se regala, y lo que quede en el suelo al terminar se pierde.
+
+**Por decidir:** qué se compra con el oro, cómo se relaciona con las mejoras de acero y qué dejan los Ecos y los Guardianes, que no son personas.
+
+### Nivel de la misión
+
+**Decidido como parte de esa base:** de esta tabla salen el valor de cada moneda y el bono al ganar.
+
+| Nivel de la misión | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Oro por moneda | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 6 |
+| Experiencia al ganar | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 |
+
+El nivel normal es el promedio del grupo entre 2, redondeado hacia arriba. Fácil resta 1, difícil suma 1 y muy difícil suma 2. Un grupo que empieza juega en nivel 1. Falta definir cuánta vida y daño suman los enemigos en cada nivel.
+
+### En las cartas
+
+Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). Los demás héroes seguirán el mismo criterio.
+
+*Cosecha de ceniza* es la primera carta con Recoger: toma monedas a 1 casilla y da escudo 1, 2 o 3, según el verso.
+
+### Qué se ha tomado del reglamento de Gloomhaven
+
+Las reglas adaptadas están escritas con palabras propias. El reglamento original se guarda fuera del proyecto.
+
+| Tema | Estado |
+| --- | --- |
+| Rondas, dos cartas, iniciativa y acciones básicas | En el manual |
+| Descansos, cartas olvidadas y anular golpes | En el manual |
+| Movimiento, vista, empujar, atraer y trampas | En el manual |
+| Estados, ventaja y desventaja | En el manual, con cambios |
+| Elementos | En el manual, rehechos: caen en el mapa y se combinan |
+| Enemigos con mazo de acciones | En el manual; élite, solo el Guardián |
+| Mazo de modificadores | Reemplazado por el d20 |
+| Experiencia, niveles y oro | En el manual; falta qué da cada nivel |
+| Nivel de la misión y dificultad | En el manual; faltan los enemigos por nivel |
+| Objetos, tienda y cofres | Sin integrar |
+| Objetivos secretos y misión personal | Sin integrar |
+| Eventos, reputación y crecimiento de la ciudad | Sin integrar |
+| Mejoras de cartas | Sin integrar |
+| Invocaciones y salas con puertas | Sin integrar |
+
+### Mejoras de acero
+
+**Decidido, solo como idea:** el acero en armas y ropa mejorará a los héroes y llegará después de la voz. Con más acero se ve más lejos y se alcanza más del mapa.
+
+## 10. Arte
+
+**Decidido:** ilustración de tinta y color, no realismo.
+
+- Niebla verdeazulada, acero frío y dorado vivo solo para la voz y los hechizos.
+- Personajes modelados en 3D, con su propio símbolo y fieles a su lámina.
+- Imagen nítida: ningún filtro que borre el detalle.
+- Cámara que se aleja hasta 28 m, para distinguir siempre a los personajes.
+- Belforte se ve a lo lejos, entre niebla.
+
+El modelo esbelto del Baluarte está **en prueba**. Guías: [escenarios](arte3d/escenarios/LEEME.md), [La Junquera](arte3d/escenarios/la-junquera.md) y [producción](arte3d/escenarios/produccion.md).
+
+## 11. Sonido
+
+| Pieza | Estado |
+| --- | --- |
+| Narrador anciano, con voz y subtítulos | Decidido |
+| Diálogos de los personajes, solo en texto | Decidido por ahora |
+| Música de la portada y de La Junquera | Decidido, sin derechos comerciales |
+| Música del patio de habilidades | Provisional |
+| Música de combate | Por decidir |
+| Efectos de las escenas, hechos por código | En prueba |
+
+La música se generó con el plan gratuito de Suno. **No se puede vender el juego con ella sin resolver antes los derechos.** También hay que bajarla o callarla al recitar, para que no entre por el micrófono.
+
+## 12. Pantallas
+
+Recorrido actual: **portada → presentación narrada → taberna → escena de apertura → pueblo con niebla → encuentro con los bandidos**. Ahí termina, con todos en sus casillas.
+
+| Pantalla | Estado |
+| --- | --- |
+| Portada, presentación, taberna y pueblo | Funcionan |
+| Patio de habilidades y prueba de voz | Funcionan, con las reglas 1.0 |
+| Combate: mano, iniciativa, turnos y recitar | Falta |
+| Sala en línea: crear, invitar, elegir héroe y reconectar | Falta |
+| Tutorial | Falta |
+| Entre misiones: grupo, mejoras y mapa del mundo | Falta |
+| Guardar la partida y opciones de accesibilidad | Falta |
+
+## 13. Técnica
+
+- **Motor:** Three.js y TypeScript, en el navegador.
+- **Voz:** modelo de reconocimiento de sonidos (wav2vec2) de unos 240 MB, que corre en el equipo del jugador.
+- **Arte:** Blender manejado por código. **Partículas:** Effekseer.
+- **Versión web:** Cloudflare, solo capa gratuita. En pausa desde el 27 de diciembre de 2026.
+- **Datos:** cartas, enemigos, misiones y textos en `src/datos`, separados del programa.
+
+**Juego en línea.** Decidido que habrá; falta todo lo demás. Hoy el programa corre completo en el navegador de una sola persona.
+
+- **Lo que pide el manual:** las cartas se eligen en secreto y se revelan a la vez, y todos deben ver los mismos dados, iniciativas y mapa.
+- **Sugerencia:** que un servidor lleve la partida, tire los dados y reparta el resultado. Cada equipo solo muestra lo que pasa y califica su propia voz. Al ser cooperativo, se puede confiar en esa calificación.
+- **Por decidir:** si se entra por invitación o también con desconocidos, qué pasa cuando alguien se desconecta, quién guarda la campaña y si hay chat de voz o de texto.
+- **Costo:** el presupuesto es cero, así que hay que comprobar cuántas partidas caben en una capa gratuita antes de elegir el servicio.
+
+**Por decidir:** cómo se empaqueta para Windows y Mac, y qué equipo mínimo se necesita. Falta medir el rendimiento en una laptop común. Los comandos y archivos están en el [LEEME](LEEME.md).
+
+## 14. Estado y etapas
+
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.22.
+
+Orden sugerido, por confirmar:
+
+| Etapa | Qué incluye | Termina cuando |
+| --- | --- | --- |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.22 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
+| **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
+| **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |
+| **5. Entre misiones** | Experiencia, niveles, oro y misión 2 | Una decisión tomada en la primera cambia la segunda |
+| **6. Libro I** | Misiones 3 y 4, tutorial y guardado | Se termina el libro completo |
+
+**Primera versión mostrable** (sugerencia): hasta la etapa 4. Demuestra lo que hace distinto al juego sin necesitar la progresión.
+
+**Riesgos principales**
+
+| Riesgo | Cómo se reduce |
+| --- | --- |
+| La voz falla con acentos, ruido o micrófonos malos y frustra | Probarla con personas antes de rehacer todos los conjuros |
+| Recitar cansa o da pena | Observarlo en las partidas en papel; definir la alternativa sin voz |
+| Todo o nada castiga demasiado | Medir cuántos conjuros se quiebran por partida y cuánta vida cuesta el rebote |
+| El arte avanza más que el juego | Dar prioridad al combate jugable |
+| El juego en línea alarga el desarrollo y puede costar dinero | Terminar antes un combate para una persona; probar pronto una sala mínima |
+| Derechos de la música y parecido con Gloomhaven | Resolver ambos antes de vender |
+
+## 15. Contradicciones por resolver
+
+| Tema | Una fuente dice | Otra dice | Sugerencia |
+| --- | --- | --- | --- |
+| Cartas por héroe | Manual: 8 | Baluarte con Furia: 9 | Llevar 8 a la misión y elegirlas entre todas las que tenga |
+| Mapa de El altar | Lore: Camino de las tumbas | Manual: el mismo mapa que las dos primeras | Un mapa propio en el juego; el compartido, en papel |
+| Vida de los bandidos | Ficha: 5, y 9 por héroe el jefe | Manual y datos: 6, y 11 por héroe | Lo del manual |
+| «Olvidar» una carta | Manual: olvidar | Lore: propone «agotar», para que no suene a recuerdos | «Agotar» |
+| Silenciador | Lore: anula una raíz | Manual: ya no hay raíces, hay runas | Rediseñarlo con runas o con la casilla de Silencio |
+
+## 16. Decisiones pendientes
+
+En orden de cuánto detienen lo demás:
+
+1. **Voz en línea:** ¿los demás te oyen recitar, o solo ven el resultado?
+2. **Sin voz:** ¿cómo juega quien no puede o no quiere hablar?
+3. **Mazo del Baluarte:** ¿se queda la Furia? ¿Con 8 o 9 cartas?
+4. **Progresión:** ¿qué ventaja da cada nivel y qué se compra con el oro?
+5. **Primera versión:** ¿basta con la misión 1 jugable en línea?
+6. **Público y venta:** ¿para quién es, y será gratis o de pago?
+7. **Campaña:** ¿cuántos libros y misiones?
+8. **Salas:** ¿solo entre conocidos o también con desconocidos?
+9. **Nombres:** la banda de bandidos y los nombres nuevos de los héroes que trae la lámina.

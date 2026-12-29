@@ -1,0 +1,574 @@
+{
+  "Cosecha de ceniza": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "Recoger 1. Si recoges 2 monedas o más, acumula furia.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "Antes, Mover 3."
+          ],
+          [
+            3,
+            "Antes, Mover 3. Daño 1 en área."
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "+1 por cada elemento adyacente que retires. Si retiras 2 o más, acumula furia.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            3,
+            "Antes, Mover 3."
+          ],
+          [
+            4,
+            "Antes, Mover 3. Daño 1 en área."
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Recoger 1. Si recoges 2 monedas o más, acumula furia.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Mover 3"
+          ],
+          [
+            3,
+            "+ Mover 3\n+ Daño 1 en área"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 3",
+        "Cada vez que un enemigo muera junto a ti en esta ronda, cúrate 1.",
+        "",
+        "",
+        []
+      ],
+      [
+        "Mover 3",
+        "| Cada vez que un enemigo muera junto a ti en esta ronda, cúrate 1.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Corazón de magma": {
+    "superior": [
+      [
+        "Golpear 2",
+        "A un enemigo a 2 casillas o menos. +1 por cada punto de furia que tengas.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "Persistente",
+        "Al empezar tu turno, cúrate 2. Las próximas 3 veces que recibas daño, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Temblor": {
+    "superior": [
+      [
+        "Sacrificio",
+        "Tú y un enemigo adyacente pierden hasta 4 de vida. Acumula furia por cada punto que pierdas. Olvida esta carta.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "Tú también recibes 1 de daño.",
+        [
+          [
+            1,
+            "Antes, Mover 2."
+          ],
+          [
+            2,
+            "Antes, Mover 2. Ganas Ventaja."
+          ],
+          [
+            4,
+            "Antes, Mover 2. Ganas Ventaja."
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Mover 2. Tú también recibes 1 de daño.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Ventaja"
+          ],
+          [
+            4,
+            "+ Ventaja"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Mover 2. | Tú también recibes 1 de daño.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Ventaja"
+          ],
+          [
+            4,
+            "+ Ventaja"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Boca del cráter": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo un enemigo dañado.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            5,
+            "1 de daño a un enemigo adyacente."
+          ],
+          [
+            6,
+            "1 de daño a 2 enemigos adyacentes."
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Atraer 2",
+        "A un enemigo a 3 casillas o menos. Después, cúrate 2.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Alud de piedra": {
+    "inferior": [
+      [
+        "Persistente",
+        "+1 a todos tus ataques. Las próximas 3 veces que venzas a un enemigo atacando, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "superior": [
+      [
+        "Golpear 2",
+        "Golpea en 2 casillas seguidas junto a ti. +2 contra quien tenga 3 de vida o menos.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Paso de brasas": {
+    "superior": [
+      [
+        "Persistente",
+        "Al final de tu turno, Mover 2 y Golpear 1. Las próximas 3 veces que te muevas en tu turno, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento queda donde empezaste.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "Quien te golpee recibe 1."
+          ],
+          [
+            3,
+            "Quien te golpee recibe 1. Golpear 2."
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda donde empezaste.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Quien te golpee recibe 1"
+          ],
+          [
+            3,
+            "+ Quien te golpee recibe 1\n+ Golpear 2"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda donde empezaste.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Esta ronda, quien te golpee recibe 1"
+          ],
+          [
+            3,
+            "+ Esta ronda, quien te golpee recibe 1\n+ Golpear 2"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda donde empezaste.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Esta ronda, reflejo 1"
+          ],
+          [
+            3,
+            "+ Golpear 2"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda en cada casilla que recorras.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Esta ronda, represalia 1"
+          ],
+          [
+            3,
+            "+ Golpear 2"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Púas de obsidiana": {
+    "superior": [
+      [
+        "Golpear 5",
+        "A un enemigo adyacente. Queda herido y no puede curarse. Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "Olvida esta carta.",
+        "",
+        []
+      ],
+      [
+        "Golpear 5",
+        "El enemigo queda herido y no puede curarse. Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "Olvida esta carta.",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 3",
+        "Después, 1 enemigo adyacente recibe 1 de daño, y otro más por cada punto de furia que tengas.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Carbón y piedra": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "Por enemigo, furia y exp. Olvida la carta.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            "Ignora 2 de escudo. Hiere."
+          ],
+          [
+            4,
+            "Ignora escudo, hiere e inmoviliza."
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Por enemigo, furia y exp. Olvida la carta.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            "+ Ignora 2 de escudo\n+ Herir"
+          ],
+          [
+            4,
+            "+ Ignora escudo\n+ Herir\n+ Inmovilizar"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "| Por enemigo, furia y experiencia.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            "+ Ignora 2 de escudo\n+ Herir"
+          ],
+          [
+            4,
+            "+ Ignora escudo\n+ Herir\n+ Inmovilizar"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "| Por enemigo: furia y experiencia 1",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            "+ Ignora 2 de escudo\n+ Herir"
+          ],
+          [
+            4,
+            "+ Ignora escudo\n+ Herir\n+ Inmovilizar"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 3",
+        "Un enemigo a 2 casillas o menos queda con Desventaja.",
+        "",
+        "",
+        []
+      ],
+      [
+        "Mover 3",
+        "| Un enemigo a 2 casillas o menos queda con Desventaja.",
+        "",
+        "",
+        []
+      ],
+      [
+        "",
+        "",
+        "",
+        "Desventaja a un enemigo Alcance 2",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Inmovilizar"
+          ],
+          [
+            3,
+            "+ Inmovilizar\n+ Herir"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Desventaja a un enemigo. Alcance 2.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Inmovilizar"
+          ],
+          [
+            3,
+            "+ Inmovilizar\n+ Herir"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Roca fundida": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento queda bajo el enemigo.",
+        [
+          [
+            3,
+            "Antes, Mover 1."
+          ],
+          [
+            4,
+            "Antes, Mover 1. Hiere."
+          ],
+          [
+            5,
+            "Antes, Mover 2 con Saltar. Hiere."
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Persistente",
+        "Toma 2 de tus cartas usadas. Las próximas 3 veces que lances un conjuro, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Última campanada": {
+    "superior": [
+      [
+        "Golpear 4",
+        "Golpea a un enemigo adyacente. Queda aturdido.",
+        "Olvida esta carta hasta el fin de la partida.",
+        "",
+        []
+      ]
+    ]
+  },
+  "Furia": {
+    "texto": [
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti. La que tú formas no te daña al aparecer.",
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti y no te daña al aparecer."
+    ],
+    "elemento": "lava"
+  },
+  "versos": [
+    "Térrum, tene pedes; stet hostis, stet hasta, nemo se moveat!"
+  ],
+  "nombres": {
+    "Corazón de fragua": "Corazón de magma",
+    "Mal de muchos": "Temblor",
+    "Aliento robado": "Boca del cráter",
+    "Sin cuartel": "Alud de piedra",
+    "Pesadilla de acero": "Púas de obsidiana",
+    "Golpe de forja": "Roca fundida",
+    "Furia desatada": "Erupción"
+  },
+  "iconos": {
+    "Boca del cráter": "cura"
+  }
+}
