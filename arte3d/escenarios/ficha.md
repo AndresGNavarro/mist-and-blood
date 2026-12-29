@@ -39,7 +39,7 @@ Completar si el escenario tiene combate, según el [sistema de niveles](../../GD
 | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Refuerzos: cuándo, cuántos y tope | [ ] | [ ] | [ ] | [ ] |
 
-**Se gana cuando** [ ]. **Trampas** [casillas y estado que dan, si lo hay]. **Objetos con vida o metas con cantidad** [cuenta con N y H].
+**Se gana cuando** [ ]. **Trampas** [casillas y estado que dan, si lo hay]. **Cofres** [casillas y qué guarda cada uno]. **Objetos con vida o metas con cantidad** [cuenta con N y H].
 
 ## Arte y construcción
 

@@ -1,0 +1,4 @@
+{
+  "monedas": { "porEnemigo": 1, "porRefuerzo": 0, "alEntrar": false, "alTerminarTurno": true, "conRecoger": true },
+  "cofres": { "alEntrar": true, "conRecoger": true, "losAbrenEnemigos": false, "contenido": null }
+}

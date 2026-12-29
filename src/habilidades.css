@@ -189,3 +189,10 @@ label input { position: absolute; opacity: 0; pointer-events: none; }
   .ficha-furia header { min-height: 5rem; }
   .mitad { gap: .38rem; padding: .52rem .6rem; }
 }
+/* Las cartas del mazo de Furia que ya tienen efectos, de dos en dos. */
+#cartas-furia { display: grid; grid-template-columns: 1fr 1fr; }
+#mitades .grupo legend { font-size: .94em; color: #dcc7ac; }
+#mitades .bono { color: #ffcc80; }
+#mitades .bono:empty { display: none; }
+#mitades .premio { color: #e6c698; font-size: .91em; }
+#pools label:has(:disabled) { opacity: .4; pointer-events: none; }

@@ -44,6 +44,10 @@ export function danoDe(ataque: number, { falla, critico, bono }: Tiro): number {
   return falla ? 0 : critico ? ataque * 2 : ataque + bono;
 }
 
+/** Lo que llega de un ataque. El escudo le resta lo mismo a cada ataque de la ronda y no se gasta.
+ * Trampas, heridas, Lava, represalia y rebotes no son ataques y no pasan por aquí. */
+export const trasEscudo = (dano: number, escudo: number, ignora = 0): number => Math.max(0, dano - Math.max(0, escudo - ignora));
+
 /** El fuego suma su bono al daño y la tierra, al escudo; las demás raíces dan un efecto aparte. */
 export const seSuma = (raiz: Raiz, forma: Forma): boolean => reglas.elementos[raiz].bono === (forma === 'oma' ? 'escudo' : 'daño');
 

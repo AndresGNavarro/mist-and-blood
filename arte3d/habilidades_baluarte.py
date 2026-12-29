@@ -1,6 +1,6 @@
 """Las animaciones de las cartas del Baluarte. Cada una es una lista de posturas: el segundo en que llega, los cambios sobre el reposo y cómo llega.
 Mira hacia -Y y su izquierda, la del escudo, es +X. El puño derecho sostiene la maza doble por el centro. Cada postura indica el eje hacia el lucero que golpea.
-Los momentos en que golpea o recita también los usan src/mundo/habilidades.ts, src/mundo/cosecha.ts y src/mundo/magma.ts: si cambias uno aquí, cámbialo allá."""
+Los momentos en que golpea o recita también los usan src/mundo/habilidades.ts, src/mundo/cosecha.ts, src/mundo/magma.ts, y temblor.ts y crater.ts de src/mundo/pool: si cambias uno aquí, cámbialo allá."""
 import math
 from comun import TAU, suave
 from posturas import ENTRA, PAREJO, SALE, VAIVEN, entre, pasos, secuencia, voces
@@ -18,6 +18,7 @@ def habilidades(reposo):
     hincado = dict(cadera=(0, -.04, -.43), pie_i=((.19, -.30, .105), 0, 14), pie_d=((-.17, .36, .165), 58, 6))
     zancada_d = dict(holgura=12, pie_d=((-.17, -.62, .105), 0, 8), pie_i=((.21, .10, .150), 26, 24))  # la derecha, la de la maza, adelante
     zancada_i = dict(pie_i=((.17, -.62, .105), 0, 8), pie_d=((-.21, .12, .150), 26, 22))
+    ancho = dict(holgura=11, pie_i=((.27, -.18, .105), 0, 22), pie_d=((-.27, .16, .105), 0, 26))
     A = {}
 
     # Cosecha de ceniza. Apoya el lucero en el suelo, recoge la ceniza y adelanta la campana.
@@ -70,6 +71,43 @@ def habilidades(reposo):
     A['latido'] = secuencia([(0, inicio, PAREJO), (.21, retrocede, SALE), (.53, aguanta, VAIVEN),
                              (.96, inicio, VAIVEN)])
 
+    # ---------- Temblor (mazo de Furia) ----------
+    # Arriba. Clava la maza como una estaca y se queda hincado mientras el suelo repite el golpe.
+    estaca = R(cadera=(-.01, .05, .01), torso=-10, inclina=-10, cabeza=12, mira=-4, puno=(-.30, -.24, 1.90), maza=(.05, -.25, -.96), mano=(.1, -.9, -.3), codo_d=(-.9, -.2, .2), escudo=(.50, -.24, 1.16), esc_yaw=30)
+    clava = R(**hincado, inclina=24, torso=6, cabeza=0, mira=4, puno=(-.16, -.62, .80), maza=(.02, -.12, -.99), mano=(.1, -.92, -.2), escudo=(.46, -.20, .915), esc_yaw=32, viento=2)
+    ruge = R(cadera=(0, -.02, -.02), inclina=-10, mira=-14, torso=4, respira=3, puno=(-.62, -.12, 1.16), maza=(-.42, -.46, -.78), escudo=(.60, -.20, 1.12), esc_yaw=36, viento=2.4)
+    A['quebranto'] = secuencia([(0, inicio, PAREJO), (.46, estaca, VAIVEN), (.62, {**estaca, 'inclina': -13}, PAREJO), (.80, clava, ENTRA), (.98, {**clava, 'inclina': 19, 'mira': 8}, SALE), (1.20, clava, VAIVEN),
+                                (1.75, ruge, VAIVEN), (2.10, {**ruge, 'mira': -17}, PAREJO), (2.70, inicio, VAIVEN)])
+    # Abajo, tres gestos: un pisotón, los dos hierros contra el suelo y un salto que cae con todo el peso.
+    pisa = R(cadera=(-.02, -.06, -.17), inclina=16, torso=6, mira=2, pie_d=((-.21, -.34, .105), 0, 14), puno=(-.56, -.24, .92), maza=(-.24, -.5, -.83), escudo=(.44, -.34, 1.0), esc_yaw=14, viento=1.8)
+    A['temblor_debil'] = secuencia([(0, inicio, PAREJO), (.40, R(cadera=(.06, .05, .0), torso=-8, inclina=-9, cabeza=8, pie_d=((-.19, -.40, .64), -14, 10), puno=(-.58, -.10, 1.20), maza=(-.30, -.55, -.78), escudo=(.42, -.34, 1.14), esc_yaw=12), VAIVEN),
+                                    (.60, pisa, ENTRA), (.95, {**pisa, 'cadera': (-.02, -.05, -.14), 'inclina': 13}, SALE), (1.50, inicio, VAIVEN)])
+    hierros = R(**ancho, cadera=(0, -.07, -.30), inclina=26, torso=0, cabeza=0, mira=0, puno=(-.42, -.52, .72), maza=(-.02, -.16, -.98), mano=(0, -.9, -.3), escudo=(.30, -.54, .915), esc_yaw=4, viento=2)
+    A['temblor'] = secuencia([(0, inicio, PAREJO), (.56, R(**ancho, cadera=(0, .05, .01), inclina=-10, torso=0, cabeza=2, mira=-9, puno=(-.46, -.20, 1.68), maza=(-.05, -.30, -.95), mano=(.1, -.9, -.3), codo_d=(-.9, -.1, .1), escudo=(.36, -.36, 1.52), esc_yaw=4, esc_cae=-12), VAIVEN),
+                              (.74, R(**ancho, cadera=(0, .06, .02), inclina=-13, torso=0, cabeza=2, mira=-11, puno=(-.46, -.20, 1.72), maza=(-.05, -.30, -.95), mano=(.1, -.9, -.3), codo_d=(-.9, -.1, .1), escudo=(.36, -.36, 1.56), esc_yaw=4, esc_cae=-14), PAREJO),
+                              (.92, hierros, ENTRA), (1.40, {**hierros, 'cadera': (0, -.06, -.27), 'inclina': 22}, SALE), (2.05, inicio, VAIVEN)])
+    vuelo = R(cadera=(0, -.04, .40), torso=-6, inclina=-13, cabeza=8, mira=2, pie_i=((.22, .04, .46), 22, 22), pie_d=((-.22, .16, .54), 34, 20), puno=(-.28, .02, 2.34), maza=(.06, .74, .60), mano=(.0, -.45, .88), codo_d=(-.8, -.5, .2), escudo=(.54, -.24, 1.66), esc_yaw=36, viento=3, holgura=12)
+    cae_todo = R(**hincado, inclina=36, torso=10, cabeza=-6, mira=-8, puno=(-.10, -.80, .70), maza=(.0, -.74, -.67), mano=(.1, -.55, -.83), codo_d=(-.9, .3, 0), escudo=(.52, -.20, .95), esc_yaw=40, viento=3)
+    A['temblor_potente'] = secuencia([(0, inicio, PAREJO), (.52, R(**ancho, cadera=(0, .05, -.29), inclina=22, torso=-16, cabeza=16, mira=-8, puno=(-.62, .14, .96), maza=(-.40, .50, -.75), escudo=(.40, -.34, 1.02), esc_yaw=16, viento=2), VAIVEN),
+                                      (.84, vuelo, SALE), (.96, {**vuelo, 'cadera': (0, -.05, .43), 'inclina': -9}, PAREJO), (1.12, cae_todo, ENTRA), (1.62, {**cae_todo, 'inclina': 32}, SALE), (2.50, inicio, VAIVEN)])
+
+    # ---------- Boca del cráter (mazo de Furia) ----------
+    # Arriba, tres gestos: junta el aliento, arranca un bocado y cierra los dos brazos como fauces.
+    A['crater_debil'] = secuencia([(0, inicio, PAREJO), (.48, R(cadera=(0, .0, -.11), inclina=17, mira=15, torso=4, cabeza=0, puno=(-.20, -.40, 1.20), maza=(-.05, -.35, -.93), escudo=(.30, -.42, 1.06), esc_yaw=4), VAIVEN),
+                                   (.86, R(cadera=(0, .02, .0), inclina=-9, mira=-13, torso=0, cabeza=2, respira=4, puno=(-.56, -.20, 1.16), maza=(-.30, -.40, -.86), escudo=(.58, -.22, 1.14), esc_yaw=30, viento=2), SALE),
+                                   (1.25, R(cadera=(0, .02, .0), inclina=-9, mira=-15, torso=0, cabeza=2, respira=4, puno=(-.56, -.20, 1.17), maza=(-.30, -.40, -.86), escudo=(.58, -.22, 1.15), esc_yaw=30, viento=2), PAREJO), (1.80, inicio, VAIVEN)])
+    alarga = R(**zancada_d, cadera=(0, -.26, -.17), torso=28, inclina=17, cabeza=-22, mira=-10, puno=(-.16, -.98, 1.22), maza=(.05, -.98, .15), mano=(.1, -.2, -.95), codo_d=(-.9, .3, -.2), escudo=(.52, -.22, 1.10), esc_yaw=42, viento=2.4)
+    encoge = dict(torso=-28, cabeza=28, mira=-5, cadera=(-.03, .06, -.12), puno=(-.62, .10, 1.18), maza=(-.42, -.30, .86), mano=(-.3, -.8, -.4), escudo=(.34, -.42, 1.12), esc_yaw=0)
+    arranca = R(cadera=(-.02, .09, -.12), torso=-26, inclina=-7, cabeza=24, mira=-6, puno=(-.46, -.18, 1.30), maza=(.30, -.88, .36), mano=(.2, -.3, -.9), escudo=(.42, -.32, 1.12), esc_yaw=16, viento=2.6)
+    A['crater'] = secuencia([(0, inicio, PAREJO), (.44, R(**encoge), VAIVEN), (.66, alarga, ENTRA), (.86, alarga, PAREJO), (1.12, arranca, SALE), (1.50, {**arranca, 'mira': -9, 'respira': 3}, PAREJO), (2.10, inicio, VAIVEN)])
+    abre = R(**ancho, cadera=(0, .05, -.18), inclina=6, torso=0, cabeza=0, mira=-10, respira=3, puno=(-.76, -.18, 1.36), maza=(-.42, -.60, .68), mano=(-.4, -.6, -.6), escudo=(.76, -.18, 1.32), esc_yaw=54, viento=2)
+    cierra = R(**ancho, cadera=(0, -.11, -.17), inclina=20, torso=0, cabeza=0, mira=-10, puno=(-.16, -.78, 1.26), maza=(.42, -.86, .28), mano=(.1, -.3, -.95), codo_d=(-.95, .2, -.1), escudo=(.24, -.68, 1.20), esc_yaw=-10, viento=2.6)
+    bebe = R(cadera=(0, .05, -.04), inclina=-13, torso=0, cabeza=0, mira=-19, respira=4, puno=(-.54, -.18, 1.28), maza=(-.30, -.72, .60), mano=(-.3, -.5, -.8), escudo=(.62, -.18, 1.18), esc_yaw=38, viento=3)
+    A['crater_potente'] = secuencia([(0, inicio, PAREJO), (.52, abre, VAIVEN), (.78, {**abre, 'inclina': 2, 'mira': -13}, PAREJO), (.92, cierra, ENTRA), (1.18, {**cierra, 'cadera': (0, -.09, -.16)}, SALE), (1.62, bebe, VAIVEN), (2.10, {**bebe, 'mira': -22}, PAREJO), (2.80, inicio, VAIVEN)])
+    # Abajo. Engancha al enemigo con la maza y lo arrastra hacia atrás con todo el cuerpo.
+    tira = R(cadera=(-.02, .15, -.22), torso=-30, inclina=-3, cabeza=28, mira=-4, puno=(-.52, .10, 1.02), maza=(-.02, -.96, -.06), mano=(0, -.2, -.95), pie_i=((.22, -.30, .105), 0, 12), pie_d=((-.22, .32, .15), 24, 22), escudo=(.36, -.40, 1.10), esc_yaw=10, viento=2.8)
+    A['tragar'] = secuencia([(0, inicio, PAREJO), (.40, R(**encoge), VAIVEN), (.60, alarga, ENTRA), (.80, alarga, PAREJO), (1.45, tira, VAIVEN), (1.75, {**tira, 'inclina': -6}, PAREJO), (2.35, inicio, VAIVEN)])
+
     # ---------- Desafío ----------
     arma = dict(cubierto, escudo=(.20, -.46, 1.14), cadera=(-.01, -.02, -.07), inclina=8, cabeza=2)
     alza = R(**arma, torso=-8, puno=(-.52, -.12, 1.26), maza=(-.12, -.78, .62), mano=(.25, -.45, -.65))
@@ -83,7 +121,6 @@ def habilidades(reposo):
                               (1.70, R(cadera=(0, -.10, -.06), torso=22, inclina=7, mira=-4, cabeza=-12, puno=(-.24, -.56, 1.50), maza=(-.08, -.96, -.50), mano=(.05, -.25, -.95), codo_d=(-.9, .3, -.2), escudo=(.48, -.22, 1.05), esc_yaw=30), PAREJO), (2.2, inicio, VAIVEN)])
 
     # ---------- Pie firme ----------
-    ancho = dict(holgura=11, pie_i=((.27, -.18, .105), 0, 22), pie_d=((-.27, .16, .105), 0, 26))
     plantado = R(**ancho, cadera=(.0, .0, -.155), inclina=12, torso=-9, cabeza=8, mira=-7, escudo=(.15, -.50, .915), esc_yaw=2, esc_cae=2, puno=(-.52, .06, .98), maza=(-.30, -.52, -.80), mano=(-.1, .1, -1), viento=.8)
     A['plantarse'] = secuencia([(0, inicio, PAREJO), (.42, R(**ancho, cadera=(0, .05, -.02), inclina=-4, torso=-5, mira=-4, escudo=(.20, -.44, 1.36), esc_yaw=4, esc_cae=-9, puno=(-.50, .04, 1.0), maza=(-.30, -.55, -.78)), VAIVEN),
                                 (.58, {**plantado, 'cadera': (0, -.02, -.20), 'inclina': 16}, ENTRA), (.95, plantado, SALE), (1.0, plantado, PAREJO)])

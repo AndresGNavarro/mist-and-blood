@@ -6,6 +6,9 @@ export type Elemento = 'fuego' | 'tierra' | 'lava';
 /** El corazón que late mientras la carta sigue en juego. */
 export type Corazon = { cura(): void; hiere(uso: number): void; fin(): void };
 
+/** La grieta de *Temblor*: `sacude` en cada réplica, `sube` por cada punto de Furia y `fin` al levantarse. */
+export type Grieta = { sacude(i: number, furia: number): void; sube(): void; fin(): void };
+
 /** Un pool de efectos: cómo se ve cada elemento al lanzarlo, al golpear y al quedarse en la casilla.
  * Las cartas ponen los tiempos y las reglas; el pool, solo el dibujo. */
 export interface Pool {
@@ -32,4 +35,18 @@ export interface Pool {
   /** Un enemigo cae y su ceniza va al pecho del Baluarte en `dura` segundos. */
   baja(c: Campo, m: Muneco, dura: number): void;
   corazon(c: Campo, dura: number): Corazon;
+  /** Una grieta une su casilla con la de un enemigo. Cada réplica la abre para los dos. */
+  grieta(c: Campo, a: THREE.Vector3, dura: number): Grieta;
+  /** El suelo salta en las casillas vecinas. `sube` dice a qué altura va cada una, para mover a quien esté encima. */
+  tiembla(c: Campo, celdas: THREE.Vector3[], nivel: number, sube: (i: number, alto: number) => void): void;
+  /** Gana Ventaja. */
+  ventaja(c: Campo): void;
+  /** La boca del cráter se abre alrededor de él. */
+  boca(c: Campo, nivel: number, dura: number): void;
+  /** Un bocado: los colmillos se cierran sobre un enemigo. */
+  muerde(c: Campo, pie: THREE.Vector3, elemento: Elemento, nivel: number): void;
+  /** La vida llega a su pecho en `dura` segundos: desde los enemigos mordidos o, si no hay, desde el suelo. */
+  cura(c: Campo, de: THREE.Vector3[], nivel: number, dura: number): void;
+  /** Engancha a un enemigo en `llega` segundos y lo sujeta mientras lo arrastra por `camino`. */
+  traga(c: Campo, m: Muneco, camino: THREE.Vector3[], llega: number, dura: number): void;
 }

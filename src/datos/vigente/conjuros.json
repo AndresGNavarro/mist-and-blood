@@ -1,0 +1,8 @@
+{
+  "niveles": [
+    { "id": "base", "nombre": "Base", "versos": 1, "proyectil": 2, "escudo": 1, "area": 1 },
+    { "id": "resonante", "nombre": "Resonante", "versos": 2, "proyectil": 4, "escudo": 2, "area": 2 },
+    { "id": "arcano", "nombre": "Arcano", "versos": 3, "proyectil": 8, "escudo": 3, "area": 4 }
+  ],
+  "quebrado": { "dano": 1, "loFrenaElEscudo": false, "seAnulaConCartas": true }
+}

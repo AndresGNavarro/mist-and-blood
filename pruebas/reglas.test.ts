@@ -10,7 +10,7 @@ import sonidos from '../src/datos/sonidos.json';
 import { numerar } from '../src/escena/dado.ts';
 import { aciertos, aCsv, type Intento } from '../src/registro.ts';
 import combinaciones from '../src/datos/combinaciones.json';
-import { calificar, danoDe, fuerza, leerDado, resolver, tirar, tirarD20, type Raiz } from '../src/reglas/combate.ts';
+import { calificar, danoDe, fuerza, leerDado, resolver, tirar, tirarD20, trasEscudo, type Raiz } from '../src/reglas/combate.ts';
 import { combinar, costo, danoDeTerreno, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
 import { dar, modo, sanar, terminarTurno, type Estados } from '../src/reglas/estados.ts';
 import { rectas, seVen } from '../src/reglas/hexagonos.ts';
@@ -46,6 +46,11 @@ describe('reglas', () => {
     expect(resolver('fisei', 'vanu', 90, 3).descripcion).toBe('3 de daño a cada enemigo adyacente y +2 de empuje');
     expect(resolver('palem', 'vanu', 10, 3).descripcion).toBe('1 de daño a cada enemigo adyacente');
   });
+  it('el escudo resta en cada ataque y no se gasta', () => {
+    expect([5, 3, 2, 1].map((n) => trasEscudo(n, 2))).toEqual([3, 1, 0, 0]);
+    expect([trasEscudo(5, 2, 1), trasEscudo(5, 2, 4)]).toEqual([4, 5]);
+  });
+
   it('un escudo no falla ni se duplica con el dado', () => {
     for (const d of [1, 12, 20]) expect(resolver('dogrum', 'oma', 90, d).total).toBe(6);
     expect(resolver('zarka', 'oma', 75, 20).descripcion).toBe('3 de daño absorbido y +1 de daño a quien golpee el escudo');

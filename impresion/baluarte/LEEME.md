@@ -40,7 +40,7 @@ La casilla **La carta se olvida al usar esta acción** dibuja una carta tachada,
 
 La línea que separa las dos mitades se corre sola cuando una necesita más espacio.
 
-La página 20 del [manual 1.24](../manual-de-reglas-1.24.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
+La página 20 del [manual 1.26](../manual-de-reglas-1.26.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
 
 ## Datos iniciales
 

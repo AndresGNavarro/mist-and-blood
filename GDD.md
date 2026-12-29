@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.24](impresion/manual-de-reglas-1.24.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.26](impresion/manual-de-reglas-1.26.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,16 +52,16 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.24](impresion/manual-de-reglas-1.24.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.26](impresion/manual-de-reglas-1.26.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
-- **Escudo.** Absorbe daño, se suma y se acaba al cerrar la ronda.
+- **Escudo.** Resta su número a cada ataque que recibas, sin gastarse, hasta cerrar la ronda. Varios se suman. Solo frena ataques: no detiene heridas, trampas, Lava, represalia ni el rebote de un conjuro. Es la regla de Gloomhaven.
 - **Represalia.** Quien ataque desde una casilla adyacente recibe ese daño después de su ataque, si el atacado sigue en pie. No tira dado. Es la regla de Gloomhaven.
 - **Aguantar.** Se puede anular un golpe olvidando 1 carta de la mano o 2 usadas.
 - **Descansar.** Recupera las cartas usadas, menos una. En el descanso corto sale al azar; el largo deja elegir y cura 2, pero ocupa un turno.
 - **Quedar fuera.** Al llegar a 0 de vida o al no poder juntar dos cartas. Cada héroe puede ser levantado una sola vez, y solo por una carta que lo diga.
-- **Estados.** Aturdir, Inmovilizar, Silenciar, Herir, Envenenar, Curar, Sigilo, Ventaja, Desventaja y Maldición.
+- **Estados.** Aturdir, Inmovilizar, Silenciar, Herir, Envenenar, Curar, Sigilo, Ventaja, Desventaja, Maldición y Bendición.
 
 **Elementos.** Duran hasta el final de la ronda siguiente y afectan por igual a héroes y enemigos. Caen donde ocurre el hechizo: en la casilla del enemigo, en la de quien recibe el escudo, en la tuya si es de área y en cada casilla recorrida si es de movimiento.
 
@@ -76,7 +76,25 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer capítulo.
 
+| Mezcla | Da | Efecto |
+| --- | --- | --- |
+| Luz + fuego | Fulgor | Da Bendición al formarse o al entrar |
+| Luz + agua | Manantial | Cura 1 a quien termine ahí |
+| Luz + tierra | Cristal | Escudo 1 mientras siga ahí |
+| Luz + aire | Claridad | 1 segundo más de brecha por verso |
+| Oscuridad + fuego | Brasa oculta | Al entrar alguien, 3 chispas de 1 de daño |
+| Oscuridad + agua | Ponzoña | Envenena al formarse o al entrar |
+| Oscuridad + tierra | Fosa | Inmoviliza al formarse |
+| Oscuridad + aire | Silencio | Ahí no se recita |
+| Luz + oscuridad | Eclipse | Da Maldición al formarse o al entrar |
+
 **Eclipse** (luz + oscuridad): da **Maldición** a quien esté ahí al formarse o entre después, sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar más de 16; del 17 al 20 cuentan como 16. Ya no borra los elementos ni hace daño.
+
+**Fulgor** (luz + fuego): es lo contrario. Da **Bendición** a quien esté ahí al formarse o entre después, también sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar menos de 5; del 1 al 4 cuentan como 5. Ya no quita el sigilo ni da ventaja contra quien esté ahí.
+
+**En prueba:** la fuerza de la Bendición. Del 2 al 10 el dado da +0, así que solo evita el fallo del 1, es decir, 1 de cada 20 tiradas.
+
+**Cristal** (luz + tierra): quien esté ahí tiene **Escudo 1** mientras no salga de la casilla, sea héroe o enemigo. Se suma a cualquier otro escudo. Ya no rebota proyectiles.
 
 **En prueba:** la fuerza de la Maldición. Como el 16 y el 17 ya dan lo mismo (+1), solo cambia el resultado con 18, 19 o 20, es decir, en 3 de cada 20 tiradas.
 
@@ -97,7 +115,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/arco.png" width="60" alt="Golpear a distancia"> | Golpear a distancia | La cifra es el daño y el alcance. Si son distintos, la carta escribe el alcance |
 | <img src="impresion/iconos-cartas/mover.png" width="60" alt="Mover"> | Mover | Hasta esas casillas |
 | <img src="impresion/iconos-cartas/recoger.png" width="60" alt="Recoger"> | Recoger | Las monedas a esas casillas o menos |
-| <img src="impresion/iconos-cartas/escudo.png" width="60" alt="Escudo"> | Escudo | Resta daño hasta cerrar la ronda |
+| <img src="impresion/iconos-cartas/escudo.png" width="60" alt="Escudo"> | Escudo | Resta ese número a cada ataque de la ronda |
 | <img src="impresion/iconos-cartas/cura.png" width="60" alt="Curar"> | Curar | Da vida |
 | <img src="impresion/iconos-cartas/ventaja.png" width="60" alt="Dar ventaja"> | Dar ventaja | Dos d20 y cuenta el mejor |
 | <img src="impresion/iconos-cartas/reaccion.png" width="60" alt="Reacción"> | Reacción | Ocurre en el turno de otro |
@@ -139,7 +157,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.24](impresion/manual-de-reglas-1.24.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.26](impresion/manual-de-reglas-1.26.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
@@ -147,12 +165,14 @@ La página 20 del [manual 1.24](impresion/manual-de-reglas-1.24.pdf) los explica
 
 | Nivel | Se recita | Proyectil | Escudo | Área |
 | --- | --- | --- | --- | --- |
-| Base | Un verso | 2 | 2 | 1 |
-| Resonante | Dos versos | 4 | 4 | 2 |
-| Arcano | Los tres | 8 | 6 | 4 |
+| Base | Un verso | 2 | 1 | 1 |
+| Resonante | Dos versos | 4 | 2 | 2 |
+| Arcano | Los tres | 8 | 3 | 4 |
+
+La tabla es la guía general. En una carta con referencia mandan [los números de esa referencia](#wiki-de-cartas-y-números-de-referencia).
 
 - **Todo o nada.** Una sílaba mal dicha, una pausa a medio verso o quedarse sin tiempo quiebra el conjuro.
-- **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y pierde esa mitad de la carta.
+- **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y pierde esa mitad de la carta. El escudo no lo frena, porque no es un ataque; se puede anular con cartas.
 - **Las runas dan significado.** No agregan un efecto al recitarlas. El verso debe tener sentido con sus runas, y la carta marca el elemento.
 - **Cada nivel se distingue a simple vista.** El gesto y el efecto cambian, no solo el tamaño.
 - **La voz se califica en el equipo de quien recita.** Hoy el audio no se envía ni se guarda. A los demás les bastaría recibir el resultado.
@@ -160,7 +180,8 @@ La página 20 del [manual 1.24](impresion/manual-de-reglas-1.24.pdf) los explica
 
 **Por decidir**
 
-- Si el daño del rebote se puede absorber con escudo o anular con cartas. Sugerencia: sí, como cualquier otro daño.
+- Si el daño de proyectil (2, 4 y 8) y de área (1, 2 y 4) se queda. Los inventamos nosotros; no salen de Gloomhaven.
+- Con cuánta vida levanta *Traer de vuelta*. Usa los puntos de su escudo, así que ahora son 1, 2 o 3. Se verá al rediseñar a la Velada.
 - Si los demás te oyen recitar. Es parte de la gracia de hacerlo en grupo, pero exige transmitir la voz.
 - Cómo juega quien no puede o no quiere hablar.
 - Qué premia quedarse en el nivel base, además de ser más seguro.
@@ -217,7 +238,7 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 - **De dónde salen.** Son las tablas de cuatro monstruos de Gloomhaven parecidos a los nuestros: el bandido, de *Bandit Guard*, que en nivel 1 ya era idéntico; el jefe, de *Bandit Commander*; el Guardián, de *Stone Golem*, y el Eco, de *Vermling Scout*.
 - **Qué cambió en nivel 1.** El Eco pasó de 4 a 3 de vida; el jefe, de 11 a 10 por héroe; el Guardián, de 9 a 10 con Escudo 1, y su élite, de 18 a 11 con Escudo 2.
 - **Acciones.** Están escritas para el enemigo normal en nivel 1. En los demás casos se suma o se resta a Mover y a Golpear lo que cambie en la tabla. Quien no se mueve sigue sin moverse, y los bonos, como el +2 de *A traición*, no cambian.
-- **Escudo propio.** Vuelve al empezar cada ronda y se suma al de las acciones. En Gloomhaven frena cada ataque; aquí se gasta al recibir daño, como el de los héroes, así que protege menos.
+- **Escudo propio.** Funciona como el de los héroes, pero no se acaba al cerrar la ronda. Se suma al de las acciones.
 - **Bandido élite.** Desde el nivel 4, sus golpes dejan con desventaja.
 - **Enemigos nuevos.** Cada uno se crea con su tabla de los ocho niveles, tomada de un monstruo de referencia.
 
@@ -323,8 +344,17 @@ El Baluarte usa la vida de su personaje de referencia. Los otros tres conservan 
 - **Cae una moneda** en la casilla donde muere el enemigo.
 - **No la sueltan los refuerzos:** ni los bandidos que llama el jefe ni los Ecos que salen de las tumbas. Así nadie alarga una misión para juntar oro.
 - **Se recoge al terminar el turno** sobre la casilla, sin gastar nada.
-- **Recoger X** es la acción que adapta *loot*: toma todas las monedas a X casillas o menos que se puedan ver, aunque haya enemigos u obstáculos en medio.
+- **Recoger X** es la acción que adapta *loot*: toma todas las monedas y los cofres a X casillas o menos que se puedan ver, aunque haya enemigos u obstáculos en medio.
 - **Es de quien la recoge.** No se reparte ni se regala, y lo que quede en el suelo al terminar se pierde.
+
+**Cofres**
+
+- **Se abren al entrar.** Basta con que un héroe entre en la casilla, aunque siga moviéndose. No gasta nada. En Gloomhaven hay que terminar ahí el turno o usar *loot*.
+- **También con Recoger X,** como en Gloomhaven.
+- **Lo que guarda es de quien lo abre.** Los enemigos no los abren.
+- **La ficha del escenario** dice dónde están y qué contienen.
+
+**Por decidir:** qué puede haber en un cofre y si, como en Gloomhaven, cada uno se abre una sola vez en toda la campaña.
 
 **Por decidir:** qué se compra con el oro, cómo se relaciona con las mejoras de acero y qué dejan los Ecos y los Guardianes, que no son personas.
 
@@ -369,6 +399,7 @@ Cada escenario nuevo debe servir para cualquier nivel, del 0 al 7. Su ficha anot
 | --- | --- |
 | Enemigos | Casilla por casilla, qué sale con 2, 3 y 4 héroes: nada, uno normal o uno élite. Sus números no van en la ficha: salen de su tabla |
 | Monedas y experiencia al ganar | No se anotan: salen del nivel de la misión |
+| Cofres | Dónde están y qué guardan |
 | Trampas del mapa | Dónde están y si además dan un estado. El daño sale del nivel: 2 + N |
 | Objetos con vida o metas con cantidad | Una cuenta con **N** (nivel de la misión) y **H** (número de héroes), como «vida: 4 + N × H» |
 | Refuerzos | Cuándo salen, cuántos según H y el tope. No dejan monedas |
@@ -386,6 +417,9 @@ La cuenta de la tabla es solo un ejemplo de cómo se escribe.
 | Números de cada enemigo por nivel | `src/datos/enemigos.json`, en `niveles` |
 | Enemigos de cada misión con 2, 3 o 4 héroes | `src/datos/misiones.json`, en `con` |
 | Cálculos | `src/reglas/niveles.ts` y `src/reglas/misiones.ts` |
+| Combinaciones, daño y escudo por verso, Maldición, Bendición, monedas y cofres | `src/datos/vigente` |
+
+La carpeta `vigente` guarda reglas de este documento que el juego todavía no usa: sigue con las 1.0. `pruebas/vigente.test.ts` avisa si las combinaciones, los números por verso o los límites del d20 no coinciden con este documento.
 
 `prepararMision` reúne todo: recibe la misión, los niveles del grupo y la dificultad, y devuelve el nivel, el pago y cada enemigo con sus números. `pagoDeMision` calcula lo que se lleva cada héroe al terminar.
 
@@ -394,6 +428,37 @@ La cuenta de la tabla es solo un ejemplo de cómo se escribe.
 Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). Los demás héroes seguirán el mismo criterio.
 
 *Cosecha de ceniza* es la primera carta con Recoger: toma monedas a 1 casilla y da escudo 1, 2 o 3, según el verso. **Decidido:** el elemento, tierra en resonante y Lava en arcano, queda en cada casilla que pisa al moverse.
+
+### Wiki de cartas y números de referencia
+
+**Decidido:** nuestros hechizos se basan en los de los personajes de Gloomhaven, adaptados a este mundo, y conservan sus números. Así parten de un sistema ya probado.
+
+La fuente es nuestra [wiki de cartas](../dataGloomGames/viewer/index.html), que está en `dataGloomGames`, junto a la carpeta de este proyecto. `npm run cartas` la abre con su servidor. Tiene personajes, enemigos, escenarios, objetos y eventos. Se enlaza y no se copia, porque las cartas son de Gloomhaven y pesan 1,7 GB.
+
+| Lo nuestro | Referencia en la wiki |
+| --- | --- |
+| Baluarte | [Vanquisher](../dataGloomGames/viewer/index.html#/personaje/toa-vq) |
+| Cronista, Ballestera y Velada | Por elegir, al rediseñar a cada uno |
+| Bandido | [Bandit Guard](../dataGloomGames/viewer/index.html#/enemigo/gh-e-bandit-guard) |
+| Jefe de los bandidos | [Bandit Commander](../dataGloomGames/viewer/index.html#/enemigo/gh-e-bandit-commander) |
+| Guardián | [Stone Golem](../dataGloomGames/viewer/index.html#/enemigo/gh-e-stone-golem) |
+| Eco | [Vermling Scout](../dataGloomGames/viewer/index.html#/enemigo/gh-e-vermling-scout) |
+
+**Para una carta nueva:** elegir la original, copiar sus números, repartir sus bonos entre resonante y arcano y anotar aquí lo que se aparte de ella.
+
+**Lo que hoy se aparta de las cartas originales del Baluarte**
+
+| Carta | Original | Nuestra |
+| --- | --- | --- |
+| Cosecha de ceniza | Sin escudo | Escudo 1, 2 y 3 |
+| Temblor, abajo | Daña también a los aliados adyacentes | Solo a ti y a los enemigos |
+| Alud de piedra | +2 si al objetivo le quedan 4 de vida o menos | +2 con 3 o menos |
+| Paso de brasas, abajo | El ataque sustituye al segundo movimiento | Se suman |
+| Erupción de Furia | No existe | 2 de daño alrededor |
+
+*Temblor* y *Roca fundida* ya tienen el daño de su original en los tres niveles: 1 y 3.
+
+**Decidido:** el resonante de *Temblor* solo deja tierra, y la Ventaja, su único bono en la original, pasa al arcano.
 
 ### Qué se ha tomado del reglamento de Gloomhaven
 
@@ -410,7 +475,10 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 | Mazo de modificadores | Reemplazado por el d20 |
 | Experiencia, niveles y oro | En el manual; tablas y cálculos, en el programa. Falta la mejora que reemplaza al mazo de modificadores |
 | Nivel de la misión y dificultad | En el manual; tablas y cálculos, en el programa |
-| Objetos, tienda y cofres | Sin integrar |
+| Escudo | En el manual, igual que en Gloomhaven |
+| Recoger monedas al final del turno y con una acción | En el manual |
+| Cofres | En el manual, con un cambio: se abren al entrar. Falta su contenido |
+| Objetos y tienda | Sin integrar |
 | Objetivos secretos y misión personal | Sin integrar |
 | Eventos, reputación y crecimiento de la ciudad | Sin integrar |
 | Mejoras de cartas | Sin integrar |
@@ -428,7 +496,7 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 - Personajes modelados en 3D, con su propio símbolo y fieles a su lámina.
 - Imagen nítida: ningún filtro que borre el detalle.
 - Cámara que se aleja hasta 28 m, para distinguir siempre a los personajes.
-- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte; las demás siguen su [guía](arte3d/efectos/LEEME.md).
+- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte. *Temblor* y *Boca del cráter* ya lo tienen y están por aprobar; las demás siguen su [guía](arte3d/efectos/LEEME.md).
 - Belforte se ve a lo lejos, entre niebla.
 
 El modelo esbelto del Baluarte está **en prueba**. Guías: [escenarios](arte3d/escenarios/LEEME.md), [La Junquera](arte3d/escenarios/la-junquera.md) y [producción](arte3d/escenarios/produccion.md).
@@ -479,13 +547,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.24.
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.26.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.24 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.26 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |

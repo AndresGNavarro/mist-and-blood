@@ -1,34 +1,23 @@
 import * as THREE from 'three';
-import heroes from '../../datos/heroes.json' with { type: 'json' };
 import { danoDe, leerDado } from '../../reglas/combate.ts';
 import { conjuroCosecha, curarPorBaja, pasosCosecha, resolverCosecha, type Arco } from '../../reglas/cosecha.ts';
 import { esInmune } from '../../reglas/elementos.ts';
 import { topeFuria, type MitadFuria } from '../../reglas/furia.ts';
-import { ANCHO, type Celda } from '../../reglas/hexagonos.ts';
+import type { Celda } from '../../reglas/hexagonos.ts';
 import { activarCorazon, empezarTurno, golpeMagma, recibirDano, vidaMaxima, type Corazon as Estado } from '../../reglas/magma.ts';
-import { lugar, parejo, type Campo } from '../campo.ts';
+import { lugar, type Campo } from '../campo.ts';
 import { ASCUA, HUESO, ORO } from '../efectos.ts';
 import { virote } from '../estelas.ts';
 import { limitar, suave } from '../ruido.ts';
 import { TAU, v3 } from './base.ts';
+import { craterAbajo, craterArriba } from './crater.ts';
+import { andar, camino, CENTRO, punto } from './guion.ts';
 import type { Elemento, Pool } from './pool.ts';
+import { temblorAbajo, temblorArriba } from './temblor.ts';
 
 type Narrar = (texto: string, estado?: Estado) => void;
-const punto = ({ x, y }: Celda) => lugar(x, y), CENTRO = { x: 0, y: 0 };
 const ENEMIGOS = [{ x: 1, y: 0 }, { x: 0, y: -1 }], BOTIN = [{ x: -1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
 
-/** Las casillas que pisa al caminar hasta el centro, sin la de salida. */
-const camino = (pasos: number): Celda[] => (pasos ? Array.from({ length: pasos }, (_, i) => ({ x: 1 + i - pasos, y: 0 })) : [CENTRO]);
-/** Camina hasta el centro. `pisa` avisa al llegar al medio de cada casilla. Devuelve el segundo en que llega. */
-function andar(c: Campo, pasos: number, pisa?: (i: number, t: number) => void): number {
-  c.situar({ yo: [-pasos, 0], munecos: ENEMIGOS.map(({ x, y }) => [x, y]), lejos: 1.12, mira: .35 });
-  if (!pasos) return .18;
-  const dura = pasos * .62;
-  c.efectos.zona(camino(pasos).map(punto), dura + .3, HUESO);
-  if (pisa) for (let i = 0; i < pasos; i++) { const t = .12 + dura * (i + 1) / pasos; c.en(t, () => pisa(i, t)); }
-  c.en(.12, () => c.yo.heroe.caminar(pasos * ANCHO / dura)); c.mueve(c.yo.raiz, punto(CENTRO), .12, dura, parejo); c.en(.12 + dura, () => c.yo.heroe.caminar(0));
-  return .3 + dura;
-}
 /** La moneda espera en su casilla y entra girando al pecho. */
 function moneda(c: Campo, casilla: Celda, desde: number): void {
   const en = punto(casilla).setY(.3), vuelo = .55, g = new THREE.Group();
@@ -46,7 +35,7 @@ function moneda(c: Campo, casilla: Celda, desde: number): void {
 function cosechaArriba(c: Campo, pool: Pool, nivel: Arco, cantidad: number, narrar: Narrar): number {
   const r = resolverCosecha(nivel, CENTRO, BOTIN.slice(0, cantidad).map((p) => ({ ...p, visible: true })), ENEMIGOS, 0, camino(conjuroCosecha(nivel).pasos)), { yo, efectos: e } = c, pie = punto(CENTRO), elemento = r.elemento as Elemento;
   // Cuanto más fuerte el conjuro, más sostiene la maza en alto antes de golpear.
-  const g = andar(c, r.pasos, (i, t) => { if (r.rastro[i]) { pool.rastro(c, punto(r.rastro[i]), elemento, total - t); c.temblar(.02); if (!i && esInmune('baluarte', elemento)) c.decir('Inmune', yo.raiz, 2.25, 'voz-2'); } }), espera = [0, .22, .55][nivel - 1], golpe = g + .88 + espera, area = golpe + pool.tardaArea, escudo = golpe + 1.3, recoger = escudo + .5, fin = recoger + .62 + .16 * Math.max(0, r.recogidas.length - 1), total = fin + 2.3;
+  const g = andar(c, r.pasos, ENEMIGOS, (i, t) => { if (r.rastro[i]) { pool.rastro(c, punto(r.rastro[i]), elemento, total - t); c.temblar(.02); if (!i && esInmune('baluarte', elemento)) c.decir('Inmune', yo.raiz, 2.25, 'voz-2'); } }), espera = [0, .22, .55][nivel - 1], golpe = g + .88 + espera, area = golpe + pool.tardaArea, escudo = golpe + 1.3, recoger = escudo + .5, fin = recoger + .62 + .16 * Math.max(0, r.recogidas.length - 1), total = fin + 2.3;
   r.recogidas.forEach((m, i) => moneda(c, m, recoger + i * .16));
   if (r.pasos) narrar(`Mover ${r.pasos} · Deja ${elemento} en cada casilla que pisa${esInmune('baluarte', elemento) ? '. Es inmune: no le hace daño' : ''}.`);
   c.penumbra(g, golpe + 2.2 - g, .55 + .13 * nivel); c.plano(g, golpe + (nivel === 3 ? .75 : 1.4) - g, (1.10 + .09 * nivel) * (pool.encuadre ?? 1), .10 + .05 * nivel);
@@ -68,7 +57,7 @@ function cosechaArriba(c: Campo, pool: Pool, nivel: Arco, cantidad: number, narr
 }
 
 function cosechaAbajo(c: Campo, pool: Pool, narrar: Narrar): number {
-  const { yo, efectos: e } = c, g = andar(c, pasosCosecha), maxima = heroes.baluarte.vida; let vida = maxima - ENEMIGOS.length;
+  const { yo, efectos: e } = c, g = andar(c, pasosCosecha, ENEMIGOS), maxima = vidaMaxima; let vida = maxima - ENEMIGOS.length;
   narrar(`Mover ${pasosCosecha} · Vida ${vida}/${maxima}`);
   c.en(g, () => narrar('Un aliado derriba a dos enemigos junto al Baluarte en la misma ronda.'));
   c.penumbra(g + .2, 5.2, .62); c.plano(g + .2, 5, 1.16 * (pool.encuadre ?? 1), .12);
@@ -132,8 +121,12 @@ function elementos(c: Campo, pool: Pool, narrar: (t: string) => void): number {
 export const ensayarElementos = (c: Campo, pool: Pool, narrar: (t: string) => void) => c.ensayar((p) => elementos(p, pool, narrar), false);
 export const ensayarCosechaCon = (c: Campo, pool: Pool, mitad: MitadFuria, nivel: Arco, monedas: number, narrar: Narrar) => c.ensayar((p) => (mitad === 'superior' ? cosechaArriba(p, pool, nivel, monedas, narrar) : cosechaAbajo(p, pool, narrar)), false);
 export const ensayarMagmaCon = (c: Campo, pool: Pool, mitad: MitadFuria, furia: number, narrar: Narrar) => c.ensayar((p) => (mitad === 'superior' ? magmaArriba(p, pool, furia, narrar) : magmaAbajo(p, pool, narrar)), false);
+/** `cuanto` es la vida que decide perder en la mitad superior y el nivel del conjuro en la inferior. */
+export const ensayarTemblor = (c: Campo, pool: Pool, mitad: MitadFuria, cuanto: number, narrar: Narrar) => c.ensayar((p) => (mitad === 'superior' ? temblorArriba(p, pool, cuanto, narrar) : temblorAbajo(p, pool, cuanto as Arco, narrar)), false);
+export const ensayarCrater = (c: Campo, pool: Pool, mitad: MitadFuria, nivel: Arco, narrar: Narrar) => c.ensayar((p) => (mitad === 'superior' ? craterArriba(p, pool, nivel, narrar) : craterAbajo(p, pool, narrar)), false);
 /** Todo lo que pinta un pool, para tenerlo listo antes de que alguien lo pida. */
 export const repertorio = (pool: Pool): ((c: Campo) => number)[] => {
   const calla = () => {};
-  return [(c) => cosechaArriba(c, pool, 3, 0, calla), (c) => cosechaAbajo(c, pool, calla), (c) => magmaArriba(c, pool, 3, calla), (c) => magmaAbajo(c, pool, calla), (c) => elementos(c, pool, calla)];
+  return [(c) => cosechaArriba(c, pool, 3, 0, calla), (c) => cosechaAbajo(c, pool, calla), (c) => magmaArriba(c, pool, 3, calla), (c) => magmaAbajo(c, pool, calla),
+    (c) => temblorArriba(c, pool, 4, calla), (c) => temblorAbajo(c, pool, 1, calla), (c) => temblorAbajo(c, pool, 3, calla), (c) => craterArriba(c, pool, 2, calla), (c) => craterArriba(c, pool, 3, calla), (c) => craterAbajo(c, pool, calla), (c) => elementos(c, pool, calla)];
 };

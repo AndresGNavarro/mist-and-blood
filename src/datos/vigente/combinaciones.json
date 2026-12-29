@@ -1,0 +1,24 @@
+{
+  "duracion": "Hasta el final de la ronda siguiente.",
+  "solos": [
+    { "id": "luz", "efecto": "Quien entre en una casilla con luz pierde el sigilo.", "alEntrar": { "quita": "sigilo" }, "despues": true },
+    { "id": "oscuridad", "efecto": "Quien termine su turno en una casilla con oscuridad gana sigilo.", "alTerminar": { "estado": "sigilo" }, "despues": true }
+  ],
+  "combinaciones": [
+    { "id": "vapor", "nombre": "Vapor", "de": ["fuego", "agua"], "efecto": "Se ve poco: todo ataque hecho desde dentro, o contra quien está dentro, tiene desventaja. No estorba el paso.", "dentro": { "ataca": "desventaja", "loAtacan": "desventaja" } },
+    { "id": "lodo", "nombre": "Lodo", "de": ["agua", "tierra"], "efecto": "Entrar cuesta 2 de movimiento en lugar de 1.", "costo": 2 },
+    { "id": "incendio", "nombre": "Incendio", "de": ["fuego", "aire"], "efecto": "Al formarse, deja fuego en una casilla vecina que elijas y que no tenga elemento. Quien termine su turno en el Incendio queda herido.", "alFormarse": { "extiende": "fuego" }, "alTerminar": { "estado": "herido" }, "loRodean": true },
+    { "id": "lava", "nombre": "Lava", "de": ["fuego", "tierra"], "efecto": "Quien esté ahí al formarse, o entre después, recibe 1 de daño, aunque tenga escudo o lo hayan empujado.", "alFormarse": { "dano": 1 }, "alEntrar": { "dano": 1 }, "loRodean": true },
+    { "id": "escarcha", "nombre": "Escarcha", "de": ["agua", "aire"], "efecto": "Quien esté en la casilla al formarse actúa al final de la ronda. Si ya actuó, será en la siguiente.", "alFormarse": { "actua": "al final" } },
+    { "id": "remolino", "nombre": "Remolino", "de": ["tierra", "aire"], "efecto": "Quien esté en la casilla al formarse, o entre después, sale despedido hasta 3 casillas al azar.", "alFormarse": { "lanza": 3 }, "alEntrar": { "lanza": 3 } },
+    { "id": "fulgor", "nombre": "Fulgor", "de": ["luz", "fuego"], "efecto": "Al formarse o al entrar después, da Bendición: el siguiente d20 no baja de 5.", "alFormarse": { "estado": "bendicion" }, "alEntrar": { "estado": "bendicion" }, "despues": true },
+    { "id": "manantial", "nombre": "Manantial", "de": ["luz", "agua"], "efecto": "Quien termine ahí su turno se cura 1.", "alTerminar": { "cura": 1 }, "despues": true },
+    { "id": "cristal", "nombre": "Cristal", "de": ["luz", "tierra"], "efecto": "Quien esté ahí tiene Escudo 1 mientras no salga de la casilla. Se suma a cualquier otro escudo que tenga.", "dentro": { "escudo": 1 }, "despues": true },
+    { "id": "claridad", "nombre": "Claridad", "de": ["luz", "aire"], "efecto": "Quien recite desde ahí tiene 1 segundo más de brecha en cada verso.", "dentro": { "brecha": 1 }, "despues": true },
+    { "id": "brasa", "nombre": "Brasa oculta", "de": ["oscuridad", "fuego"], "efecto": "Cuando alguien entra, saltan 3 chispas y la brasa se apaga. Van a las 3 figuras más cercanas a la brasa, una a cada una, y hacen 1 de daño. Quien la pisó cuenta como la más cercana. En un empate, van primero a quien tenga menor iniciativa, y después a quien tenga menos vida. No le hace nada a quien ya estaba ahí al formarse. Los enemigos no la esquivan.", "alEntrar": { "chispas": 3, "dano": 1, "seApaga": true }, "despues": true },
+    { "id": "ponzona", "nombre": "Ponzoña", "de": ["oscuridad", "agua"], "efecto": "Quien esté ahí al formarse, o entre después, queda envenenado.", "alFormarse": { "estado": "veneno" }, "alEntrar": { "estado": "veneno" }, "loRodean": true, "despues": true },
+    { "id": "fosa", "nombre": "Fosa", "de": ["oscuridad", "tierra"], "efecto": "Quien esté ahí al formarse queda inmovilizado.", "alFormarse": { "estado": "inmovil" }, "despues": true },
+    { "id": "silencio", "nombre": "Silencio", "de": ["oscuridad", "aire"], "efecto": "Desde ahí no se puede recitar, y los enemigos no usan sus acciones de Voz.", "dentro": { "recita": false }, "despues": true },
+    { "id": "eclipse", "nombre": "Eclipse", "de": ["luz", "oscuridad"], "efecto": "Quien esté ahí al formarse, o entre después, recibe Maldición: en su siguiente tirada del d20 no puede sacar más de 16.", "alFormarse": { "estado": "maldicion" }, "alEntrar": { "estado": "maldicion" }, "despues": true }
+  ]
+}

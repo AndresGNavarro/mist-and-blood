@@ -5,12 +5,14 @@ import { Campo, type Voz } from './mundo/campo.ts';
 import { botonCaptura } from './mundo/captura.ts';
 import { ensayarCosecha } from './mundo/cosecha.ts';
 import { ensayarMagma } from './mundo/magma.ts';
-import { ensayarCosechaCon, ensayarElementos, ensayarMagmaCon, repertorio } from './mundo/pool/cartas.ts';
+import { ensayarCosechaCon, ensayarCrater, ensayarElementos, ensayarMagmaCon, ensayarTemblor, repertorio } from './mundo/pool/cartas.ts';
 import { estampa } from './mundo/pool/estampa.ts';
 import type { Pool } from './mundo/pool/pool.ts';
-import { arcos, conjuroCosecha, cosecha, type Arco } from './reglas/cosecha.ts';
+import { arcos, cosecha, type Arco } from './reglas/cosecha.ts';
+import { crater } from './reglas/crater.ts';
 import { mazoFuria, topeFuria, type MitadFuria } from './reglas/furia.ts';
 import { experienciaPorUso, golpeMagma, magma, vidaMaxima, type Corazon } from './reglas/magma.ts';
+import { temblor, topeDolor } from './reglas/temblor.ts';
 import { Musica } from './musica.ts';
 import { animacion, basica, conjura, mejora, type Accion, type Practicante } from './reglas/acciones.ts';
 import { describe, type AccionEnemiga, type Rival } from './reglas/enemigos.ts';
@@ -43,17 +45,24 @@ let repite = false, turno = 0, primero = 0;
 let recorrido = hechizos;
 let furia = !inicio, arco: Arco = 3, monedas = 2;
 const ambas = $<HTMLButtonElement>('ambas');
+const media = () => boton('', '') as HTMLButtonElement;
 const fichas = {
   cosecha: { carta: cosecha, superior: $<HTMLButtonElement>('superior'), inferior: $<HTMLButtonElement>('inferior') },
   magma: { carta: magma, superior: $<HTMLButtonElement>('lanzar'), inferior: $<HTMLButtonElement>('persistir') },
+  temblor: { carta: temblor, superior: media(), inferior: media() },
+  crater: { carta: crater, superior: media(), inferior: media() },
 };
 type CartaFuria = keyof typeof fichas;
-let carta: CartaFuria = new URLSearchParams(location.search).get('carta') === 'magma' ? 'magma' : 'cosecha';
-let puntos = 2, enPareja = false;
+/** Las que nacieron con Estampa: no tienen efectos de antes. */
+const NUEVAS: CartaFuria[] = ['temblor', 'crater'];
+const cartaPedida = new URLSearchParams(location.search).get('carta') ?? '';
+let carta: CartaFuria = cartaPedida in fichas ? (cartaPedida as CartaFuria) : 'cosecha';
+let puntos = 2, dolor = 3, enPareja = false;
 /** Los efectos nuevos y, sin pool, los de antes, para comparar. */
 const POOLS: Record<string, Pool | undefined> = { estampa, antes: undefined };
 const pedida = new URLSearchParams(location.search).get('efectos') ?? '';
 let propuesta = pedida in POOLS ? pedida : 'estampa';
+const elegido = (): Pool | undefined => (NUEVAS.includes(carta) ? estampa : POOLS[propuesta]);
 
 function verAmbas(activa: boolean) {
   enPareja = activa;
@@ -83,7 +92,7 @@ const probar = () => {
     return ensayarElementos(campo, ultima.elementos, (mensaje) => { estado.textContent = mensaje; });
   }
   if ('mitad' in ultima) {
-    const pool = POOLS[propuesta], titulo = document.createElement('h2'), estado = document.createElement('p');
+    const pool = elegido(), titulo = document.createElement('h2'), estado = document.createElement('p');
     const mitad = ultima.mitad;
     detalle.replaceChildren(titulo, estado);
     if (carta === 'magma') {
@@ -100,8 +109,16 @@ const probar = () => {
       };
       return pool ? ensayarMagmaCon(campo, pool, mitad, puntos, narrar) : ensayarMagma(campo, mitad, puntos, narrar);
     }
-    titulo.textContent = `${cosecha.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : cosecha.inferior.titulo}`;
     const narrar = (mensaje: string) => { estado.textContent = mensaje; };
+    if (carta === 'temblor') {
+      titulo.textContent = `${temblor.nombre} · ${mitad === 'superior' ? 'Superior' : arcos[arco - 1]}`;
+      return ensayarTemblor(campo, estampa, mitad, mitad === 'superior' ? dolor : arco, narrar);
+    }
+    if (carta === 'crater') {
+      titulo.textContent = `${crater.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : crater.inferior.titulo}`;
+      return ensayarCrater(campo, estampa, mitad, arco, narrar);
+    }
+    titulo.textContent = `${cosecha.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : cosecha.inferior.titulo}`;
     return pool ? ensayarCosechaCon(campo, pool, mitad, arco, monedas, narrar) : ensayarCosecha(campo, mitad, arco, monedas, narrar);
   }
   if ('cartas' in ultima) { detalle.innerHTML = `<h2>${ultima.cartas[0].nombre}</h2><p>${explica(ultima.cartas)}</p>`; return campo.atacar(ultima.cartas[0]); }
@@ -153,8 +170,10 @@ const mostrar = () => {
     const ficha = fichas[carta];
     $('nombre-carta').textContent = ficha.carta.nombre;
     $('iniciativa').textContent = String(ficha.carta.iniciativa);
-    $('cosecha').hidden = $('recitacion').hidden = carta !== 'cosecha';
+    $('cosecha').hidden = carta !== 'cosecha'; $('recitacion').hidden = carta === 'magma';
     $('magma').hidden = carta !== 'magma';
+    $('mitades').hidden = !NUEVAS.includes(carta); if (NUEVAS.includes(carta)) armarMitades();
+    if (carta !== 'magma') actualizarConjuro();
     ficha.superior.disabled = ficha.inferior.disabled = ambas.disabled = !campo; actualizarPropuesta();
     marcarUsos();
     $('furia').querySelector('[aria-current]')?.removeAttribute('aria-current');
@@ -174,6 +193,7 @@ const mostrar = () => {
     return li;
   }));
 };
+const NIVELES: [string, Arco][] = [['Base', 1], ['Resonante', 2], ['Arcano', 3]];
 /** Botones de los que solo se elige uno. */
 const opciones = <T, E>(donde: HTMLElement, grupo: string, lista: [string, T][], elegida: E | T, hace: (v: T) => void) => {
   for (const [n, v] of lista) {
@@ -181,13 +201,14 @@ const opciones = <T, E>(donde: HTMLElement, grupo: string, lista: [string, T][],
     radio.addEventListener('change', () => hace(v)); rotulo.append(radio, n); donde.append(rotulo);
   }
 };
+type Mitad = (typeof mazoFuria)[number][MitadFuria];
+/** Lo que agrega ese nivel, en una línea. */
+const bonos = ({ texto, elemento }: { texto: string; elemento: string }) => [...texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean), ...(elemento ? [`Deja ${elemento}`] : [])].join(' · ');
 /** La carta y la guía se leen del mismo mazo que se edita para imprimir. */
-function actualizarCosecha() {
-  const { escudo, elemento, texto, versos } = conjuroCosecha(arco);
-  $('escudo').textContent = `${cosecha.superior.efecto} ${escudo}`;
-  const bonos = texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean);
-  if (elemento) bonos.push(`Deja ${elemento}`);
-  $('bono').textContent = bonos.join(' · ');
+function actualizarConjuro() {
+  const { carta: c } = fichas[carta], conjuro: Mitad = c.superior.tipo === 'conjuro' ? c.superior : c.inferior, versos = conjuro.niveles!.slice(0, arco), nivel = versos[arco - 1];
+  const nombre = document.querySelector(carta === 'cosecha' ? '#escudo' : '#mitades .conjuro strong')!, bono = document.querySelector(carta === 'cosecha' ? '#bono' : '#mitades .bono')!;
+  nombre.textContent = `${conjuro.efecto} ${nivel.valor}`; bono.textContent = bonos(nivel);
   $('guia').textContent = `Guía de recitación · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
   $('versos').replaceChildren(...versos.map(({ verso, lectura }) => {
     const li = document.createElement('li'), pronunciacion = document.createElement('small');
@@ -196,6 +217,28 @@ function actualizarCosecha() {
     return li;
   }));
 }
+/** Las dos mitades de una carta, escritas desde el mazo. Cada una lleva la opción que cambia su ensayo. */
+function armarMitades() {
+  const ficha = fichas[carta], parrafos = (t = '') => t.split(' | ').filter(Boolean).map((x) => Object.assign(document.createElement('p'), { textContent: x }));
+  $('mitades').replaceChildren(...(['superior', 'inferior'] as const).map((lado) => {
+    const m: Mitad = ficha.carta[lado], caja = document.createElement('div'), b = ficha[lado], opcion = Object.assign(document.createElement('fieldset'), { className: 'grupo' });
+    caja.className = 'mitad';
+    if (m.tipo === 'conjuro') {
+      b.innerHTML = '<strong></strong><small></small>'; b.classList.add('conjuro'); b.lastElementChild!.textContent = ['Conjuro', m.objetivo].filter(Boolean).join(' · ');
+      opcion.ariaLabel = 'Nivel del conjuro'; opciones<Arco, Arco>(opcion, 'nivel', NIVELES, arco, (v) => { arco = v; actualizarConjuro(); sincronizarNivel(); probarFuria(lado); });
+      caja.append(opcion, b, Object.assign(document.createElement('p'), { className: 'bono' }), ...parrafos(m.comun));
+    } else {
+      b.innerHTML = '<strong></strong><small>Acción</small>'; b.firstElementChild!.textContent = m.titulo || 'Perder vida';
+      caja.append(b, ...parrafos(m.texto));
+      if (carta === 'temblor') { opcion.innerHTML = '<legend>Vida que pierdes</legend>'; opciones<number, number>(opcion, 'dolor', Array.from({ length: topeDolor }, (_, i) => [String(i + 1), i + 1]), dolor, (v) => { dolor = v; probarFuria(lado); }); caja.append(opcion); }
+      const premio = [m.experiencia.valores[0] ? `+${m.experiencia.valores[0]} de experiencia` : '', m.olvida ? 'Se olvida al usarla' : ''].filter(Boolean).join(' · ');
+      if (premio) caja.append(Object.assign(document.createElement('p'), { className: 'premio', textContent: premio }));
+    }
+    return caja;
+  }));
+}
+/** El nivel elegido vale para todas las cartas. */
+const sincronizarNivel = () => { $('arco').querySelectorAll('input').forEach((r, i) => { r.checked = i + 1 === arco; }); };
 function probarFuria(mitad: MitadFuria, juntas = false) {
   pararMuestra();
   verAmbas(juntas);
@@ -227,7 +270,7 @@ opciones<number, number>($('puntos-furia'), 'puntos', Array.from({ length: topeF
   puntos = v; actualizarGolpe(); probarFuria('superior');
 });
 
-opciones<CartaFuria, CartaFuria>($('cartas-furia'), 'carta', [[cosecha.nombre, 'cosecha'], [magma.nombre, 'magma']], carta, (v) => {
+opciones<CartaFuria, CartaFuria>($('cartas-furia'), 'carta', Object.entries(fichas).map(([id, f]) => [f.carta.nombre, id as CartaFuria]), carta, (v) => {
   carta = v;
   const url = new URL(location.href);
   url.searchParams.set('carta', carta);
@@ -236,12 +279,13 @@ opciones<CartaFuria, CartaFuria>($('cartas-furia'), 'carta', [[cosecha.nombre, '
 });
 /** Dice cómo son los efectos elegidos. Los efectos de antes no pintan elementos sueltos. */
 function actualizarPropuesta() {
-  const pool = POOLS[propuesta];
-  $('idea').textContent = pool?.idea ?? 'Los efectos que ya tenía el juego, para comparar.';
+  const pool = elegido(), nueva = NUEVAS.includes(carta);
+  $('pools').querySelectorAll('input').forEach((r, i) => { const id = Object.keys(POOLS)[i]; r.disabled = nueva && !POOLS[id]; r.checked = POOLS[id] === pool; });
+  $('idea').textContent = nueva ? 'Esta carta nació con Estampa: no tiene efectos de antes.' : pool?.idea ?? 'Los efectos que ya tenía el juego, para comparar.';
   $<HTMLButtonElement>('elementos').disabled = !campo || !pool;
 }
 function verElementos() {
-  const pool = POOLS[propuesta]; if (!pool) return;
+  const pool = elegido(); if (!pool) return;
   pararMuestra(); verAmbas(false); ultima = { elementos: pool, boton: $<HTMLButtonElement>('elementos') }; probar();
 }
 $('elementos').addEventListener('click', verElementos);
@@ -275,13 +319,12 @@ $('indice').replaceChildren(...mazoFuria.map((c) => {
 opciones($('ediciones'), 'edicion', [['Mazo de Furia', true], ['Mazo anterior', false]], furia, (v) => {
   pararMuestra(); furia = v; mostrar();
 });
-opciones<Arco, Arco>($('arco'), 'arco', [['Base', 1], ['Resonante', 2], ['Arcano', 3]], arco, (v) => {
-  arco = v; actualizarCosecha(); probarFuria('superior');
+opciones<Arco, Arco>($('arco'), 'arco', NIVELES, arco, (v) => {
+  arco = v; actualizarConjuro(); probarFuria('superior');
 });
 opciones<number, number>($('monedas'), 'monedas', [0, 1, 2, 3].map((n) => [String(n), n]), monedas, (v) => {
   monedas = v; probarFuria('superior');
 });
-actualizarCosecha();
 const elegir = (q: Practicante | Rival) => { pararMuestra(); heroe = q; history.replaceState(null, '', `#${q}`); mostrar(); };
 opciones($('heroes'), 'heroe', heroes.map((h) => [NOMBRES[h], h]), heroe, elegir);
 opciones($('rivales'), 'heroe', Object.entries(RIVALES).map(([q, n]) => [n, q as Rival]), heroe, elegir);

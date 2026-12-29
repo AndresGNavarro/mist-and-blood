@@ -133,14 +133,14 @@
             "lectura": "klángor, dólor méus, dólor ómnium"
           },
           {
-            "valor": 2,
-            "texto": "+ Ventaja",
+            "valor": 1,
+            "texto": "",
             "elemento": "tierra",
             "verso": "Térrum, firma pedes, firma manus, firma ferrum!",
             "lectura": "térrum, fírma pédes, fírma mánus, fírma férrum"
           },
           {
-            "valor": 4,
+            "valor": 1,
             "texto": "+ Ventaja",
             "elemento": "tierra",
             "verso": "Terra fremit, terra ferit, terra furit; nemo stat, nemo!",
@@ -483,14 +483,14 @@
             "lectura": "férrum, féri; fórtiter féri"
           },
           {
-            "valor": 4,
+            "valor": 3,
             "texto": "+ Herir",
             "elemento": "fuego",
             "verso": "Ignar, ure vulnus, ure venas, ure vires!",
             "lectura": "ígnar, úre búlnus, úre bénas, úre bíres"
           },
           {
-            "valor": 5,
+            "valor": 3,
             "texto": "+ Herir\n+1 a Mover\n+ Saltar",
             "elemento": "lava",
             "verso": "Térrum, leva me super hostes; cade, scutum, sicut saxum!",

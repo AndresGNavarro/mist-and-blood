@@ -1,6 +1,6 @@
 # Baluarte con Furia: propuesta
 
-Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.24](../../impresion/manual-de-reglas-1.24.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
+Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.26](../../impresion/manual-de-reglas-1.26.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
 
 [Abrir el mazo en el editor](Plantilla.html) · [Ver las cartas](Cartas-furia.png) · [Ver las guías de recitación](Guias-furia.png) · [Personaje y nombres](Propuesta-personaje.md)
 
@@ -29,7 +29,7 @@ Toda mitad cuya original gastaba elementos es un conjuro, también si son las do
 
 - **Base** es la acción sin consumir elementos, y no deja nada.
 - **Resonante** suma el primer bono y deja fuego o tierra.
-- **Arcano** suma el segundo y deja Lava. «Temblor» solo tenía un bono, así que deja tierra.
+- **Arcano** suma el segundo y deja Lava. «Temblor» solo tenía un bono: lo da el arcano, y tanto resonante como arcano dejan tierra.
 
 En la carta, cada nivel muestra solo lo que suma al hechizo base. Lo que ocurre en los tres va debajo, una sola vez. Cada efecto está en la misma mitad y en el mismo orden que en la carta de referencia; por eso el conjuro puede ir arriba, abajo o en las dos. Si el hechizo permite mover, el movimiento va antes que lo demás.
 
@@ -65,13 +65,13 @@ Cada acción da la misma cantidad que en la carta original. Se marca con una est
 | --- | --- | --- | --- | --- |
 | 41 | Gravedigger | Cosecha de ceniza | Acumula si recoges 2 monedas o más | Recoger 1 en los tres niveles, como la original, con escudo 1, 2 y 3. Resonante agrega Mover 3; arcano, además, daño 1 en área. El elemento queda en cada casilla que recorres. |
 | 46 | Fiendish Power | Corazón de magma | +1 de daño por punto. Acumula al recibir daño, 3 veces | Igual que el original. |
-| 52 | Unending Misery | Temblor | Acumula por cada punto de vida que pierdas | Mismas mitades que el original. El área usa 1, 2 y 4, y no daña a los aliados. |
+| 52 | Unending Misery | Temblor | Acumula por cada punto de vida que pierdas | Mismas mitades que el original. El daño es 1 en los tres niveles, como en la original, pero no alcanza a los aliados. El resonante solo deja tierra; el arcano, además, da Ventaja. |
 | 53 | Siphoning Life | Boca del cráter | — | Cura 4, 5 o 6 y daña a 0, 1 o 2 enemigos. |
 | 56 | Slaughter the Weak | Alud de piedra | Acumula al vencer a un enemigo, 3 veces | El +2 se activa con 3 de vida, no con 4. Con 4, vencería de un golpe a casi cualquier Eco sano. |
 | 60 | Blazing Torment | Paso de brasas | Acumula al moverte, 3 veces | Mismas mitades y valores que el original: base, Mover 2; resonante, Mover 2 con represalia 1 esta ronda; arcano, Mover 3 y Golpear 2. Los bonos se suman al movimiento en lugar de sustituirlo. El elemento queda en cada casilla que recorres. |
 | 65 | Living Nightmare | Púas de obsidiana | Acumula 2, y otra al morir el objetivo. Abajo, un enemigo más por punto | Igual que el original. |
 | 73 | Searing Coals | Carbón y piedra | Acumula por cada enemigo | Dos conjuros, como los bonos del original. El de arriba nace del fuego e ignora 2 o 4 de escudo. El de abajo nace de la tierra: Mover 3, Desventaja, y luego Inmovilizar y Herir. Su elemento queda en cada casilla que recorres. |
-| 79 | Forged from Fire | Roca fundida | Acumula al lanzar un conjuro, 3 veces | No hay objetos: recupera 2 cartas usadas. El daño sube 1 por nivel. |
+| 79 | Forged from Fire | Roca fundida | Acumula al lanzar un conjuro, 3 veces | No hay objetos: recupera 2 cartas usadas. El daño es 3 en los tres niveles, como en la original. |
 
 ## Versos
 

@@ -7,7 +7,7 @@ import misiones from '../src/datos/misiones.json' with { type: 'json' };
 import reglas from '../src/datos/reglas.json' with { type: 'json' };
 import type { Accion } from '../src/reglas/acciones.ts';
 import type { AccionEnemiga } from '../src/reglas/enemigos.ts';
-import { danoDe, leerDado, tirar as tirarDado, type Raiz } from '../src/reglas/combate.ts';
+import { danoDe, leerDado, tirar as tirarDado, trasEscudo, type Raiz } from '../src/reglas/combate.ts';
 import { combinar, costo, danoDeTerreno, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
 import { dar, modo, sanar, terminarTurno, type Estados } from '../src/reglas/estados.ts';
 import { rectas } from '../src/reglas/hexagonos.ts';
@@ -74,7 +74,7 @@ const anotar = (que: string) => efectos.set(que, (efectos.get(que) ?? 0) + 1);
 
 /** Todo se juega en nivel 1. */
 const NIVEL = 1;
-/** El escudo propio vuelve al empezar cada ronda. */
+/** El escudo propio no se acaba al cerrar la ronda. */
 const escudoDe = (e: { tipo: Enemigo['tipo']; rango: Rango }) => enemigoEnNivel(e.tipo, NIVEL, e.rango, 1).escudo;
 /** La vida del jefe de los bandidos depende de cuántos héroes juegan. */
 const vidaDe = (t: Enemigo['tipo'], heroes: number, elite: boolean): number => (t === 'jefe' ? tipos[t].vidaPorHeroe * heroes : t === 'guardian' && elite ? tipos[t].vidaElite : tipos[t].vida);
@@ -104,7 +104,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
   const curarA = (h: Heroe, n: number) => { h.vida = Math.min(h.max, h.vida + sanar(h.est, n)); };
   const sortear = <T>(op: ReadonlyArray<T>, p: (x: T, i: number) => number): T => { let r = azar(); for (let i = 0; i < op.length; i++) if ((r -= p(op[i], i)) < 0) return op[i]; return op[op.length - 1]; };
   /** Quien salga de su casilla, por gusto o a la fuerza, cae en la trampa que haya en la nueva. */
-  const poner = (e: Enemigo, pos: number) => { if (pos === e.pos) return; e.pos = pos; const n = trampas.get(pos); if (n) { trampas.delete(pos); anotar('trampas pisadas'); herir(e, n); } if (hay(pos, 'lava')) { anotar('enemigos en la lava'); quitar(e, 1); } };
+  const poner = (e: Enemigo, pos: number) => { if (pos === e.pos) return; e.pos = pos; const n = trampas.get(pos); if (n) { trampas.delete(pos); anotar('trampas pisadas'); quitar(e, n); } if (hay(pos, 'lava')) { anotar('enemigos en la lava'); quitar(e, 1); } };
   const quitar = (e: Enemigo, n: number) => { e.vida -= n; if (e.vida <= 0) vencer(e); };
   /** Lo que suma la marca de la Ballestera cuando ataca otra persona. */
   const marca = (h: Heroe, e: Enemigo) => (e.marca && e.marca.de !== h ? e.marca.suma : 0);
@@ -113,7 +113,8 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
   const atacar = (h: Heroe, e: Enemigo, n: number, lejos = false) => { const m = marca(h, e); if (m) { e.marca = undefined; anotar('marcas aprovechadas'); } herir(e, danoDe(n + m + (e.est.veneno ? reglas.veneno : 0), lanzarDado(h.est, lejos && dist[h.pos][e.pos] === 1))); };
   /** Quien cae sale del mapa. Si es el jefe, los bandidos huyen. */
   const vencer = (e: Enemigo) => { enemigos = enemigos.filter((x) => x !== e && !(e.tipo === 'jefe' && x.tipo === 'bandido')); };
-  const herir = (e: Enemigo, n: number) => { const a = Math.min(e.escudo, n); e.escudo -= a; e.vida -= n - a; if (e.vida <= 0) vencer(e); };
+  /** Un ataque: el escudo resta en cada uno y no se gasta. */
+  const herir = (e: Enemigo, n: number) => quitar(e, trasEscudo(n, e.escudo));
   const poner1 = (h: number, que: Terreno) => { if (que === 'vapor' && !vapor(h)) vapores++; elementos.set(h, { que, hasta: ronda + 1, turno }); };
   const nublar = (h: number) => poner1(h, 'vapor');
   /** Lo que ocurre en la casilla donde cae el hechizo, según lo que ya había. */
@@ -519,9 +520,9 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
   /** Le quita vida a un héroe. Devuelve falso si anuló el golpe. */
   function danar(recibe: Heroe, golpe: number, e: Enemigo, lejos = false): boolean {
     const n = danoDe(golpe + (recibe.est.veneno ? reglas.veneno : 0), lanzarDado(e.est, lejos && dist[e.pos][recibe.pos] === 1)), a = Math.min(recibe.escudo, n);
-    if (recibe.escudo > 0 && recibe.espinas) { herir(e, recibe.espinas); anotar('represalias'); }
+    if (recibe.escudo > 0 && recibe.espinas) { quitar(e, recibe.espinas); anotar('represalias'); }
     if (recibe.escudo > 0 && recibe.empuje && enemigos.includes(e)) { const { fin } = empujar(e, recibe.pos, recibe.empuje); poner(e, fin); }
-    recibe.escudo -= a; recibe.absorbido += a;
+    recibe.absorbido += a;
     if (n - a >= recibe.vida && resiste(recibe)) return false;
     recibe.vida -= n - a; danoHeroes += n - a;
     if (recibe.vida <= 0) caer(recibe);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RADIO } from '../../reglas/hexagonos.ts';
 import type { Campo } from '../campo.ts';
 import { BRASA, HUESO, type Efectos } from '../efectos.ts';
 import { arco } from '../estelas.ts';
@@ -178,6 +179,78 @@ function broquel(c: Campo, giro: number, dura: number, i: number): void {
   e.agregar(m, dura, (_, s) => { const p = paso(s); mat.uniforms.t.value = p; mat.uniforms.k.value = suave(0, .3, p) * 1.05 * suave(0, .3, dura - p); m.position.copy(yo.raiz.position); m.position.y = .03 * Math.sin(p * 3 + i); m.rotation.y = yo.heroe.modelo.rotation.y + giro; });
 }
 
+/** Las losas del patio saltan con el golpe y vuelven a su sitio: el suelo es el arma. `sube` avisa la altura de cada una. */
+function losas({ efectos: e, camara }: Campo, pie: THREE.Vector3, celdas: THREE.Vector3[], nivel: number, sube: (i: number, y: number) => void): void {
+  const tope = [.20, .42, .92][nivel - 1], inclina = [.05, .20, .36][nivel - 1], g = new THREE.CylinderGeometry(RADIO * .955, RADIO * .84, 1.5, 6).translate(0, -.75, 0).toNonIndexed(); g.computeVertexNormals();
+  const mat = macizo('varying vec3 v, vN; flat varying float vS; void main(){ v=position; vN=normal; vS=float(gl_InstanceID); gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', `${BURIL}${/* glsl */ `
+    varying vec3 v, vN; flat varying float vS;
+    void main(){
+      vec3 c; float h=hexa(v.xz);
+      if(vN.y>.5){ vec2 j=placas(vec3(v.xz*.98+vS*3.7,vS)); c=graba(.36+.44*j.y,dot(v.xz,vec2(cos(j.y*6.),sin(j.y*6.)))*8.); c=mix(tinta,c,filo(.045,j.x)); c=mix(papel,c,filo(.075,.955-h)); c=mix(tinta,c,filo(.018,abs(.955-h-.085))); }
+      else { float y=-v.y, capa=fract(y*2.6+.10*sin(v.x*5.+v.z*4.+vS)), luz=.30+.30*dot(vN,vec3(.55,0.,.8)); c=graba(luz+.18*step(.5,capa),v.y*15.); c=mix(tinta,c,filo(.07,abs(capa-.5))*filo(.07,capa)); c=mix(papel,c,filo(.07,y)); }
+      gl_FragColor=vec4(c,1.);
+    }`}`, tintes(nivel === 1 ? 'ceniza' : 'tierra'));
+  const m = new THREE.InstancedMesh(g, mat, celdas.length), o = new THREE.Object3D(), eje = v3(), azar = sembrar(nivel), nace = celdas.map(() => azar() * .09), SALTOS = [[[.42, 1]], [[.46, 1], [.32, .42], [.2, .14]], [[.66, 1], [.34, .28], [.2, .08]]][nivel - 1]; m.frustumCulled = false;
+  e.agregar(m, 1.5, (_, s) => {
+    celdas.forEach((p, i) => {
+      const mira = eje.copy(camara.position).sub(pie).setY(0).normalize(), alto = tope * (1 - .62 * suave(.1, .8, mira.dot(o.position.copy(p).sub(pie).normalize()))); // las de enfrente, más bajas: no tapan al héroe
+      let q = paso(s) - nace[i], y = 0; const antes = q < 0;
+      for (const [dura, k] of SALTOS) { if (q >= 0 && q < dura) y = alto * k * Math.sin(Math.PI * q / dura) ** (nivel === 3 ? .55 : 1); q -= dura; }
+      eje.set(p.z - pie.z, 0, pie.x - p.x).normalize(); o.position.copy(p).setY(antes ? -.2 : .045 + y - .2 * suave(.02, .18, q)); o.quaternion.setFromAxisAngle(eje, inclina * y / tope); o.updateMatrix(); m.setMatrixAt(i, o.matrix); sube(i, y * (nivel === 3 ? 1.35 : 1)); // en arcano salen despedidos de su losa
+    });
+    m.instanceMatrix.needsUpdate = true;
+  });
+}
+
+/** Una grieta que une dos casillas. `abre` va de 0 a 4 y `brasa`, de 0 a 1. */
+function grietaGrabada(e: Efectos, de: THREE.Vector3, a: THREE.Vector3, dura: number): { abre: number; brasa: number } {
+  const va = { abre: 0, brasa: 0 }, largo = de.distanceTo(a), mat = velo('varying vec2 v; void main(){ v=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', `${BURIL}${/* glsl */ `
+    uniform float t, abre, brasa, largo; uniform vec3 orilla; varying vec2 v;
+    void main(){
+      float lejos=length(vec2(max(abs(v.x)-largo*.5,0.),v.y)), alcance=.42+.17*abre, k=1.-lejos/alcance; if(k<0.) discard;
+      vec2 j=placas(vec3(v*1.05+vec2(4.3,1.9),2.6)); float zig=(abs(fract(v.x*.85+.2)-.5)*4.-1.)*.17+.05*sin(v.x*9.);
+      float d=max((.050+.013*abre)*smoothstep(0.,.35,k)-abs(v.y-zig),((.17+.03*abre)*smoothstep(0.,.8,k)-j.x)*.62); if(d<-.030*smoothstep(0.,.40,k)) discard;
+      vec3 c=d<0.?orilla:tinta; float hondura=.020; if(d>hondura) c=mix(tinta,hondo,step(.01,brasa)); if(d>hondura+.018) c=mix(c,vivo,step(.30,brasa)); if(d>hondura+.075+.010*sin(v.x*11.-t*6.)) c=mix(c,papel,step(.95,brasa));
+      gl_FragColor=vec4(c,1.);
+    }`}`, { ...tintes('fuego'), orilla: { value: new THREE.Color(TINTES.ceniza[2]) }, abre: { value: 0 }, brasa: { value: 0 }, largo: { value: largo } });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(largo + 3.6, 3.6).rotateX(-Math.PI / 2), mat); m.position.lerpVectors(de, a, .5).setY(.045); m.rotation.y = Math.atan2(de.z - a.z, a.x - de.x); m.renderOrder = 1;
+  let antes = 0, k = 0;
+  e.agregar(m, dura, (_, s) => { k += (va.abre - k) * (1 - Math.exp(-(s - antes) * 16)); antes = s; mat.uniforms.t.value = paso(s); mat.uniforms.abre.value = Math.round(k * 12) / 12 * suave(0, .35, dura - s); mat.uniforms.brasa.value = va.brasa; });
+  return va;
+}
+
+type Fauces = { radio?: number; alto?: number; n?: number; sombra?: number; de?: number; a?: number; cierra?: number; tarda?: number; dura: number };
+/** Colmillos de roca en círculo. Se inclinan de `de` a `a` radianes en el segundo `cierra`: hacia fuera es una corona; hacia dentro, un bocado. */
+function fauces(c: Campo, sitio: () => THREE.Vector3, tinte: Tinte, { radio = .82, alto = 1.15, n = 9, sombra = 0, de = .45, a = -.62, cierra = .22, tarda = .10, dura }: Fauces): void {
+  const g = new THREE.ConeGeometry(.5, 1, 5, 5).translate(0, .5, 0), pos = g.getAttribute('position'); for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) - .62 * pos.getY(i) ** 2 * Math.sign(-a || 1) * .9); // el colmillo se curva hacia donde muerde
+  const plano = g.toNonIndexed(); plano.computeVertexNormals();
+  plano.setAttribute('ronda', new THREE.Float32BufferAttribute(Array.from({ length: plano.getAttribute('position').count }, (_, i) => { const p = v3().fromBufferAttribute(plano.getAttribute('position') as THREE.BufferAttribute, i), z = p.z + .62 * p.y ** 2 * Math.sign(-a || 1) * .9; return Math.hypot(p.x, z) < .001 ? [0, 0] : [p.x, z]; }).flat(), 2));
+  const mat = macizo('attribute vec2 ronda; varying vec3 v, vN; varying float vF; void main(){ v=position; vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal); vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vec3 r=mat3(modelViewMatrix)*mat3(instanceMatrix)*vec3(ronda.x,0.,ronda.y); vF=dot(r,r)<.000001?1.:abs(dot(normalize(r),normalize(p.xyz))); gl_Position=projectionMatrix*p; }', `${BURIL}${/* glsl */ `
+    varying vec3 v, vN; varying float vF; uniform float sombra;
+    void main(){ float luz=.38-sombra+.34*dot(normalize(vN),normalize(vec3(.5,.55,.65)))+.42*smoothstep(.45,1.,v.y)-.12*step(v.y,.16); vec3 c=graba(clamp(luz,0.,1.),v.y*8.+v.x*2.); c=mix(c,tinta,(1.-filo(.022,abs(v.y-.17)))); c=mix(tinta,c,filo(.24,vF)); gl_FragColor=vec4(c,1.); }`}`, { ...tintes(tinte), sombra: { value: sombra } });
+  const m = new THREE.InstancedMesh(plano, mat, n), o = new THREE.Object3D(); o.rotation.order = 'YXZ'; m.frustumCulled = false;
+  c.efectos.agregar(m, dura, (_, s) => {
+    const p = paso(s), en = sitio(), mira = c.camara.position.clone().sub(en).setY(0).normalize(), sube = suave(0, .18, p + .04) * suave(0, .22, dura - p), t = limitar((p - cierra) / tarda), giro = de + (a - de) * t * t;
+    for (let i = 0; i < n; i++) {
+      const b = (i + .5) / n * TAU, x = Math.cos(b), z = Math.sin(b), h = alto * (i % 2 ? .72 : 1) * (1 - .42 * suave(0, .9, x * mira.x + z * mira.z));
+      o.position.set(en.x + x * radio, en.y - h * (1 - sube) - .03, en.z + z * radio); o.rotation.set(giro, Math.atan2(x, z), 0); o.scale.set(radio * .50 * (9 / n), h, radio * .44); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true; m.visible = sube > .02;
+  });
+}
+
+/** Una cuerda de ceniza entre dos puntos que se mueven. Sale de `de`, llega a `a` y al final se recoge. */
+function cuerda(e: Efectos, de: () => THREE.Vector3, a: () => THREE.Vector3, llega: number, dura: number, ancho: number): void {
+  const mat = macizo(/* glsl */ `uniform vec3 pa, pb; uniform float t, tensa, ancho; varying vec2 v; varying float vL;
+    vec3 sitio(float u){ vec3 p=mix(pa,pb,u); float f=sin(3.1416*u)*tensa; p.y+=f*(.42*sin(u*7.-t*13.)-.12); p.z+=f*.34*cos(u*6.-t*11.); return p; }
+    void main(){ v=uv; vL=length(pb-pa); vec3 q=sitio(uv.x), r=sitio(uv.x+.02)-q; vec4 p=viewMatrix*vec4(q,1.); vec3 l=cross(mat3(viewMatrix)*r,normalize(p.xyz)); p.xyz+=l/max(length(l),.0001)*(uv.y-.5)*ancho; gl_Position=projectionMatrix*p; }`, `${BURIL}${/* glsl */ `
+    varying vec2 v; varying float vL;
+    void main(){ float y=abs(v.y*2.-1.), s=fract(v.x*vL*2.6+v.y*.9); vec3 c=mix(papel,vivo,filo(.42,s)); c=mix(c,hondo,filo(.78,s)); c=mix(c,tinta,1.-filo(.09,min(s,1.-s))); c=mix(c,tinta,filo(.74,y)); if(y>.96) discard; gl_FragColor=vec4(c,1.); }`}`,
+    { ...tintes('ceniza'), pa: { value: v3() }, pb: { value: v3() }, tensa: { value: 1 }, ancho: { value: ancho } });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 48, 1), mat); m.frustumCulled = false;
+  e.agregar(m, dura, (_, s) => { const p = paso(s), k = limitar(s / llega) * suave(0, .16, dura - s), u = mat.uniforms; u.t.value = p; u.pa.value.copy(de()); u.pb.value.copy(de()).lerp(a(), k); u.tensa.value = 1 - .92 * suave(llega, llega + .16, p); m.visible = k > .02; });
+}
+
 /** El elemento llena la casilla: loseta grabada y pocas figuras, grandes. */
 function siembra({ efectos: e }: Campo, pie: THREE.Vector3, elemento: Elemento, dura: number): void {
   loseta(e, pie, elemento, dura);
@@ -242,5 +315,45 @@ export const estampa: Pool = {
       },
       fin() { vive = 0; estrella(c, sitio.clone(), 1.45, 'lava', .5, 15); rafaga(e, sitio.clone(), BRASA, 2.6, .32, .5); sol(c, 'fuego', 2.1, 1.3, { sube: .2, rayos: 24 }); recortes(e, yo.raiz.position.clone(), 'nube', ronda(5, 1.05, .8, .54, 41, { va: .4 }), 'ceniza', 1.2); e.alumbrar(sitio, BRASA, 22, .8); },
     };
+  },
+  grieta(c, a, dura) {
+    const { yo, efectos: e } = c, de = yo.raiz.position.clone(), va = grietaGrabada(e, de, a, dura), medio = de.clone().lerp(a, .5);
+    return {
+      sacude(i, furia) {
+        va.abre = i + 1; va.brasa = furia / 3; estrella(c, medio.clone().setY(.35), .8 + .12 * i, i ? 'fuego' : 'ceniza', .34, 11);
+        for (const p of [de, a]) circulo(e, p, .95 + .10 * i, .34, .22, 'ceniza');
+        if (i === 0) recortes(e, medio, 'nube', ronda(4, .8, .5, .42, 17, { va: .35 }), 'ceniza', .8);
+      },
+      // Cada punto de vida perdido vuelve como Furia: sale de la grieta y entra al pecho.
+      sube() { trazo(e, (k) => { const q = medio.clone().setY(.1).lerp(yo.pecho, k * k * (3 - 2 * k)), r = .5 * Math.sin(Math.PI * k); return q.add(v3(Math.cos(k * 7) * r, .5 * r, Math.sin(k * 7) * r)); }, .42, .26, .4, 'fuego'); yo.ardor?.latir(1.2); },
+      fin() { sol(c, 'fuego', 1.9, 1.5, { sube: .24, rayos: 20 }); rafaga(e, yo.pecho, BRASA, 2.5, .32, .52); circulo(e, de, 1.25, .5, .3, 'fuego'); },
+    };
+  },
+  tiembla(c, celdas, nivel, sube) {
+    const { yo, efectos: e } = c, pie = yo.raiz.position.clone(), tinte = nivel === 1 ? 'ceniza' : 'tierra';
+    estrella(c, pie.clone().setY(.75), .8 + .42 * nivel, tinte, .42, 11 + 2 * nivel); if (nivel > 1) rafaga(e, pie.clone().setY(.6), HUESO, 3.2 + .4 * nivel, .32, .5);
+    losas(c, pie, celdas, nivel, sube); circulo(e, pie, 1.05 + .12 * nivel, .45, .2 + .07 * nivel, tinte);
+    // Las nubes salen por fuera, cuando las losas ya cayeron.
+    c.despues(nivel === 3 ? .55 : .34, () => recortes(e, pie, 'nube', ronda(4 + 2 * nivel, 2.5, .34 + .16 * nivel, .40 + .10 * nivel, 13, { va: .12 + .05 * nivel }), 'ceniza', .95));
+  },
+  ventaja(c) { sol(c, 'tierra', 1.75, 1.5, { sube: .25, rayos: 16 }); circulo(c.efectos, c.yo.raiz.position.clone(), 1.2, .5, .26, 'tierra', .3); },
+  boca(c, nivel, dura) { const pie = c.yo.raiz.position.clone(); fauces(c, () => pie, 'ceniza', { radio: .94 + .05 * nivel, alto: .74 + .15 * nivel, n: 7 + nivel, sombra: .30, de: -.35, a: .42, cierra: .16, tarda: .3, dura }); },
+  muerde(c, pie, elemento, nivel) {
+    const { efectos: e } = c; loseta(e, pie, elemento, 1.15, 1, true, .14); fauces(c, () => pie, elemento, { alto: 1.35 + .15 * nivel, n: 8, dura: .95, cierra: .16 });
+    c.despues(.24, () => { estrella(c, pie.clone().setY(1.05), 1.05, elemento, .36, 11); rafaga(e, pie.clone().setY(1.05), BRASA, 1.6, .3, .6); });
+  },
+  cura(c, de, nivel, dura) {
+    const { yo, efectos: e } = c, pie = yo.raiz.position.clone(), n = 2 + nivel;
+    for (let i = 0; i < n; i++) c.despues(i * dura * .11, () => {
+      const b = i * 2.4 + .8, sale = de.length ? de[i % de.length].clone().setY(.6 + .35 * (i % 3)) : pie.clone().add(v3(Math.cos(b) * 1.25, .05, Math.sin(b) * 1.25));
+      trazo(e, (k) => { const q = sale.clone().lerp(yo.pecho, k * k * (3 - 2 * k)), g = b + k * 5, r = .5 * Math.sin(Math.PI * k); return q.add(v3(Math.cos(g) * r, .45 * r, Math.sin(g) * r)); }, dura * .58, .22 + .02 * nivel, .45, i % 2 ? 'fuego' : 'ceniza');
+    });
+    c.despues(dura, () => { sol(c, 'ceniza', 1.2 + .22 * nivel, 1.35, { sube: .2, rayos: 8 + 4 * nivel }); circulo(e, pie, 1.0, .5, .24, 'ceniza', .3); yo.ardor?.aliviar(); });
+  },
+  traga(c, m, camino, llega, dura) {
+    const { yo, efectos: e } = c, sitio = () => m.raiz.position.clone(), agarre = () => sitio().setY(.85);
+    cuerda(e, () => yo.maza, agarre, llega, dura, .20); c.despues(llega, () => { estrella(c, agarre(), .85, 'ceniza', .34, 11); fauces(c, sitio, 'ceniza', { radio: .72, alto: .85, n: 8, cierra: .12, a: -.5, dura: dura - llega }); });
+    // El suelo gira en cada casilla por la que lo arrastra.
+    [sitio(), ...camino].forEach((p, i) => c.despues(llega + i * .16, () => loseta(e, p, 'ceniza', dura - llega - .1 * (camino.length - i), .98, true, .25)));
   },
 };
