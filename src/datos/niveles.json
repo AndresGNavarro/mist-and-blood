@@ -1,0 +1,14 @@
+{
+  "experiencia": [0, 45, 95, 150, 210, 275, 345, 420, 500],
+  "dificultad": { "facil": -1, "normal": 0, "dificil": 1, "muyDificil": 2 },
+  "mision": [
+    { "oro": 2, "trampa": 2, "experiencia": 4 },
+    { "oro": 2, "trampa": 3, "experiencia": 6 },
+    { "oro": 3, "trampa": 4, "experiencia": 8 },
+    { "oro": 3, "trampa": 5, "experiencia": 10 },
+    { "oro": 4, "trampa": 6, "experiencia": 12 },
+    { "oro": 4, "trampa": 7, "experiencia": 14 },
+    { "oro": 5, "trampa": 8, "experiencia": 16 },
+    { "oro": 6, "trampa": 9, "experiencia": 18 }
+  ]
+}

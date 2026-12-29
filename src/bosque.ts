@@ -1,3 +1,4 @@
+import { botonCaptura } from './mundo/captura.ts';
 import { crearBosque } from './mundo/bosque.ts';
 import { datos } from './mundo/terrenoBosque.ts';
 
@@ -50,7 +51,7 @@ async function abrir() {
     bosque.alternar();
     refrescar();
   };
-  elemento('#guardar').onclick = bosque.guardar;
+  niebla.before(botonCaptura(bosque.guardar));
   niebla.onclick = async () => {
     if (bosque.niebla) {
       history.replaceState(null, '', location.pathname + location.search);

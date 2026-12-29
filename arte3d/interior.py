@@ -480,6 +480,13 @@ def mesa_larga(o, m):
     y += .036
     # Un paño angosto corre por el centro
     o.rejilla(lambda u, v: ((u * (L - .25), y + .004 + .004 * azar(u * 9, v * 3), v * .155), (u * L, v * .155)), rango(-1, 1, 12), [-1, 0, 1], 'lona', (0, 1, 0), VINO)
+    # Bordado ocre del paño, separado de la vajilla y de las tres velas.
+    hilo = (.76, .40, .12)
+    for z in (-.13, .13):
+        o.tubo([(-L + .25, y + .01, z), (L - .25, y + .01, z)], .007, 4, 'barro', hilo)
+    for x in rango(-L + .42, L - .42, 12):
+        o.tubo([(x + dx, y + .01, z) for dx, z in ((0, .09), (.115, 0), (0, -.09), (-.115, 0), (0, .09))],
+               .006, 4, 'barro', hilo, tapas=False)
     sitios = [(x, -.33) for x in rango(-1.75, 1.75, 3)] + [(x, .33) for x in rango(-2.05, 2.05, 4)]
     for i, (x, z) in enumerate(sitios):
         x, z = x + o.az(-.03, .03), z + o.az(-.02, .02)

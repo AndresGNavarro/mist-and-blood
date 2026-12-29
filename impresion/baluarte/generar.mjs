@@ -74,7 +74,7 @@ const ediciones = [
     archivo: 'Mazo-Baluarte.json',
     titulo: 'Cartas del Baluarte',
     nota:
-      'Nueve cartas de nivel 1 de fuego y tierra, y la Furia, adaptadas al manual 1.11. ' +
+      'Nueve cartas de nivel 1 de fuego y tierra, y la Furia, adaptadas al manual 1.24. ' +
       'El editor trabaja con una copia independiente del juego.',
   },
   {

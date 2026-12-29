@@ -3,7 +3,7 @@ import type { Efectos } from './efectos.ts';
 import { suave } from './ruido.ts';
 
 // Zarka quema, Nelúa moja, Pálem hace vibrar. El vapor de la Velada no deja fuego.
-const MEDIOS = { brasa: 0, agua: 1, voz: 2, vapor: 3 };
+const MEDIOS = { brasa: 0, agua: 1, voz: 2, vapor: 3, tierra: 4 };
 type Medio = keyof typeof MEDIOS;
 
 const ruido = /* glsl */ `
@@ -53,6 +53,14 @@ const suelo = /* glsl */ `
       luz=vec3(.055,.008,.013)*(1.-hierro)+vec3(.44,.025,.004)*hierro*calor;
       luz+=vec3(2.45,.33,.018)*ascuas*calor+vec3(.39,.048,.006)*exp(-r*4.)*calor;
       tapa=.54+.28*hierro;
+    } else if(medio>3.5) {
+      // Lajas concéntricas de tierra partida. El oro se ve solo en los cantos.
+      float veta=3.4*r+.29*roca+.16*cos(6.*a);
+      float junta=min(abs(fract(veta)-.5),abs(fract(a*2.86+.26*roca+floor(veta+.5)*.38)-.5));
+      float arista=linea(junta-.083,.052)*smoothstep(.22,.72,roca);
+      luz=mix(vec3(.024,.012,.018), vec3(.32,.15,.056)*roca, smoothstep(.02,.11,junta));
+      luz+=vec3(.92,.44,.14)*arista;
+      tapa=.90;
     } else if(medio<1.5) {
       vec2 q=p*4.6+vec2(sin(p.y*9.-t*3.),cos(p.x*7.+t*2.))*.34;
       float trama=grano(q+vec2(-.4,.5)*t)-grano(q*1.41+vec2(.52,-.4)*t);
@@ -146,7 +154,7 @@ const crestas = /* glsl */ `
   }`;
 
 /** Una sola superficie en 3D para el frente que sube del impacto y se fragmenta. */
-export function brote(e: Efectos, pie: THREE.Vector3, medio: Exclude<Medio, 'vapor'>, radio: number, alto: number, dura = .76): void {
+export function brote(e: Efectos, pie: THREE.Vector3, medio: Exclude<Medio, 'vapor' | 'tierra'>, radio: number, alto: number, dura = .76): void {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 136, 11), superficie(medio, crestas, levantar));
   m.position.copy(pie).setY(.042); m.renderOrder = 2;
   m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5, 0), 1.65);

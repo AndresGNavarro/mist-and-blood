@@ -98,6 +98,7 @@ test('cambiar de carta o terminar la animación libera incluso las mallas compar
     for (const medio of ['brasa', 'voz', 'agua'] as const) {
       huella(e, origen, medio, 1.33); brote(e, origen, medio, 1.15, 1.5);
     }
+    huella(e, origen, 'tierra', 1.28);
     huella(e, origen, 'vapor', .85); alas(e, blanco, camara, 3, .71); polillas(e, origen, AGUA, .78, 12, 1.6);
     e.alumbrar(origen, ORO, 3, .4);
     const recursos = new Set<THREE.BufferGeometry | THREE.Material | THREE.InstancedMesh>();

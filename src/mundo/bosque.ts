@@ -4,6 +4,7 @@ import { agua } from './agua.ts';
 import { alba } from './alba.ts';
 import { ACERO } from './animo.ts';
 import { arboleda, doselDelMapa, sotobosque } from './arboleda.ts';
+import { Captura } from './captura.ts';
 import { pintarCielo } from './cielo.ts';
 import { ajustarExterior, componerExterior, modeloDelGrupo, modeloRival, renderExterior } from './exterior.ts';
 import { detallar } from './flora.ts';
@@ -26,7 +27,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
   const render = renderExterior(lienzo),
     escena = new THREE.Scene(),
     camara = new THREE.PerspectiveCamera(43, 1, 0.18, 440);
-  const acabado = acabadoTinta(camara),
+  const acabado = acabadoTinta(camara, 'bosque'),
     compositor = componerExterior(render, escena, camara, acabado);
   const vista = new Vista(camara, lienzo, datos.limites, quieto, undefined, piso);
   const [fotos, grupo, bandido, jefe] = await Promise.all([
@@ -36,14 +37,19 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     modeloRival(BANDA.jefe),
   ]);
   const { ambiente } = pintarCielo(render);
-  escena.background = new THREE.Color('#81b3a8');
+  escena.background = new THREE.Color('#59949d');
   escena.fog = new THREE.FogExp2(escena.background, 0.038);
   escena.environment = ambiente;
   escena.environmentIntensity = 0.24;
-  const sol = new THREE.DirectionalLight('#ffe6a6', 2.85),
-    cielo = new THREE.HemisphereLight('#a5daff', '#46646a', 0.67);
-  sol.position.set(-29, 48, -16);
+  const sol = new THREE.DirectionalLight('#ffcd82', 3.45),
+    cielo = new THREE.HemisphereLight('#8fb9ff', '#415773', 0.53);
+  // El rumbo lo marca el eje visual del puente al arco. Se alza la luz para que
+  // las sombras crucen las tablas, aunque el disco se vea bajo en el horizonte.
+  const [x, , z] = datos.vistas.find((v) => v.id === 'puente')!.desde;
+  const rumbo = new THREE.Vector3(datos.santuario.x - x, 0, datos.santuario.z - z).normalize();
   sol.target.position.set(0, 0, -4);
+  sol.position.copy(sol.target.position).addScaledVector(rumbo, 44).setY(35);
+  acabado.uniforms.uClaro.value.copy(rumbo).setY(0.004).normalize();
   sol.castShadow = true;
   sol.shadow.mapSize.set(3072, 3072);
   sol.shadow.bias = -0.00046;
@@ -53,11 +59,13 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
 
   const paleta = materiales({ fotos }, reloj);
   for (const m of Object.values(paleta)) m.aoMap = null;
-  paleta.brasa.emissive.set('#ff881e');
-  paleta.brasa.emissiveIntensity = 2.5;
+  paleta.hoja.color.set('#7cacaf');
+  paleta.brasa.emissive.set('#ffa042');
+  paleta.brasa.defines = { ...paleta.brasa.defines, VIDRIO: 1, USE_UV: 1 };
+  paleta.brasa.emissiveIntensity = 2.2;
   const { obra, luces: faroles } = hitos(paleta),
     { altos, bajos } = arboleda(paleta);
-  const lamparas: Lampara[] = faroles.map((en) => ({ en, color: '#ff993d', fuerza: 26, alcance: 8.4, tiembla: true }));
+  const lamparas: Lampara[] = faroles.map((en) => ({ en, color: '#ff812f', fuerza: 14, alcance: 8.4, tiembla: true }));
   const luces = new Luces(lamparas, 6);
   luces.foco.intensity = 125;
   const suelo = crearSuelo(geografia, fotos, faroles, reloj, lumbre),
@@ -118,8 +126,8 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
 
   let rejilla = false,
     parada = false,
-    toma = '',
-    captura = false;
+    toma = '';
+  const captura = new Captura();
   const focoGrupo = figuras[0].position.clone();
   const esMeta = () => clave(marcha.actual) === clave(datos.destino);
   const tableroGlobal = () => vista.plano(65, 67, 0, 0.5);
@@ -137,7 +145,8 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     await niebla.preparar();
     niebla.poner();
     paleta.brasa.emissive.set('#61d6de');
-    paleta.brasa.emissiveIntensity = 0.42;
+    paleta.brasa.emissiveIntensity = 1.19;
+    paleta.forja.color.set('#99b0dc');
     dosel.material.color.set('#7e72b5');
     render.shadowMap.needsUpdate = true;
   };
@@ -220,7 +229,8 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
   };
   new ResizeObserver(ajustar).observe(lienzo);
   ajustar();
-  mirar(new URLSearchParams(location.search).get('vista') === 'mapa' ? 'mapa' : 'puente');
+  const inicial = new URLSearchParams(location.search).get('vista');
+  mirar(inicial && (inicial === 'mapa' || inicial === 'grupo' || datos.vistas.some((v) => v.id === inicial)) ? inicial : 'puente');
   if (toma !== 'mapa') vista.actualizar(0, 7);
   if (location.hash === '#niebla') await invadir();
   render.setRenderTarget(compositor.readBuffer);
@@ -249,14 +259,17 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     altos.visible = !alta;
     bajos.visible = alta;
     dosel.visible = toma === 'mapa';
+    const cenital = toma === 'mapa' || vista.fija ? 1 : THREE.MathUtils.smoothstep(vista.aire, 0, 0.25);
+    acabado.uniforms.uAlta.value = cenital;
     acabado.uniforms.uMapa.value = dosel.visible ? 1 : 0;
     const distancia = camara.position.distanceTo(vista.mira);
     if (escena.fog instanceof THREE.FogExp2) {
-      escena.fog.density = alta ? (niebla.puesta ? 0.42 : 0.17) / distancia : niebla.puesta ? 0.025 : 0.031;
+      const cerca = niebla.puesta ? 0.021 : 0.0215;
+      const lejos = (niebla.puesta ? 0.42 : 0.17) / distancia;
+      escena.fog.density = THREE.MathUtils.lerp(cerca, lejos, cenital);
     }
     if (toma === 'mapa') acabado.uniforms.uTrazo.value.set(0.58, distancia + 4, distancia + 22);
-    else if (alta) acabado.uniforms.uTrazo.value.set(0.65, distancia + 4, distancia + 22);
-    else acabado.uniforms.uTrazo.value.set(0.76, 5, 26);
+    else acabado.uniforms.uTrazo.value.set(0.72 - 0.07 * cenital, 4 + distancia * cenital, 23 + (distancia - 1) * cenital);
     for (const { h } of rivales) h.actualizar(dt, !quieto.matches);
     grupo.forEach((h, i) => {
       h.actualizar(dt, !quieto.matches);
@@ -270,34 +283,13 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
       compositor.readBuffer.height
     );
     niebla.actualizar(dt, camara, quieto.matches);
+    acabado.uniforms.uPeligro.value = niebla.avance;
     luces.actualizar(dt, vista.mira, figuras[0].position, reloj.value);
     detallar(matas, camara.position);
     render.info.reset();
     acabado.uniforms.tFondo.value = compositor.readBuffer.depthTexture;
     compositor.render();
-    if (captura) {
-      captura = false;
-      const nombre = `Bosque-${toma}-${niebla.puesta ? 'niebla' : 'alba'}.jpg`;
-      let foto = lienzo;
-      if (toma === 'mapa') {
-        const k = Math.min(lienzo.width, lienzo.height);
-        foto = document.createElement('canvas');
-        foto.width = foto.height = k;
-        foto.getContext('2d')!.drawImage(lienzo, (lienzo.width - k) / 2, (lienzo.height - k) / 2, k, k, 0, 0, k, k);
-      }
-      foto.toBlob(
-        (blob) => {
-          if (!blob) return;
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = nombre;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        },
-        'image/jpeg',
-        0.96
-      );
-    }
+    captura.tomar(lienzo, toma === 'mapa');
     if (!real || document.hidden) return;
     // En desarrollo, una lectura puntual espera a que termine la GPU. No se usa para controlar la calidad.
     if (medir && fotograma % 12 === 6) {
@@ -345,7 +337,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
       return niebla.puesta;
     },
     guardar() {
-      captura = true;
+      captura.pedir(`Bosque-${toma}-${niebla.puesta ? 'niebla' : 'alba'}`);
     },
     get cuadricula() {
       return lineas.visible;

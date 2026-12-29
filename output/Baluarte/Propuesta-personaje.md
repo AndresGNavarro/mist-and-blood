@@ -21,6 +21,7 @@ Los nombres están aprobados y ya aparecen en las cartas. La personalidad sigue 
 | Hace erupción | Gasta 3: daña a todos los adyacentes y deja fuego |
 | La roca aguanta | Escudo, vida y tierra |
 | La lava marca el terreno | Deja fuego, tierra y Lava donde pelea |
+| La lava no quema al volcán | Es inmune a la Lava |
 
 ## Nombres
 

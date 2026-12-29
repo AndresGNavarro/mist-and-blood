@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import guion from '../src/datos/escenas/encuentro.json';
-import misiones from '../src/datos/misiones.json';
 import datos from '../src/datos/escenarios/junquera.json';
 import { CERCA, FORMACION, JEFE, puestos, VUELVEN } from '../src/reglas/encuentro.ts';
 import { libre } from '../src/reglas/escenario.ts';
@@ -11,10 +10,7 @@ const seis = puestos(4), ruta = (a: { x: number; y: number }, b: { x: number; y:
 
 describe('El encuentro con los bandidos', () => {
   it('trae a los rivales de la misión según cuántos héroes hay, con el jefe primero', () => {
-    const { enemigos, conTres, conCuatro } = misiones.bandidos;
-    expect(puestos(2)).toHaveLength(enemigos.length);
-    expect(puestos(3)).toHaveLength(enemigos.length + conTres.length);
-    expect(seis).toHaveLength(enemigos.length + conTres.length + conCuatro.length);
+    expect([2, 3, 4].map((n) => puestos(n).length)).toEqual([4, 5, 7]);
     for (const n of [2, 3, 4]) expect(puestos(n).map((p) => p.quien)).toEqual(['jefe', ...Array(puestos(n).length - 1).fill('bandido')]);
   });
   it('pone a cada quien en una casilla libre y distinta', () => {

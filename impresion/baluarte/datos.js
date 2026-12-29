@@ -57,6 +57,7 @@ function comprobarFuria(f) {
     nombre: letra(f.nombre),
     maximo: num(f.maximo, 1, 5),
     regla: letra(f.regla),
+    rasgo: letra(f.rasgo),
     habilidad: letra(f.habilidad),
     gasto: num(f.gasto, 1, 5),
     valor: num(f.valor, 0, 99),

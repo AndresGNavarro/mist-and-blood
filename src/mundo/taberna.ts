@@ -21,6 +21,7 @@ import { GRUPO, type Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
 import { cargarPaisaje } from './paisaje.ts';
+import { Captura } from './captura.ts';
 import { acabadoTinta } from './pintura.ts';
 import type { Material } from './taller.ts';
 import { dibujarConTinta, entintar } from './tinta.ts';
@@ -77,15 +78,16 @@ export class Comensal {
 
 /** El interior de La Barcaza, donde empieza la aventura. */
 export class Taberna {
+  readonly captura = new Captura();
   private render: THREE.WebGLRenderer;
   private escena = new THREE.Scene();
   private camara = new THREE.PerspectiveCamera(24, 1, 1, 300);
   readonly vista: Vista;
   readonly frases: Frases;
   private compositor: EffectComposer;
-  private acabado = acabadoTinta(this.camara);
-  private sol = new THREE.DirectionalLight('#9fc4e6', 0.9);
-  private lumbre = new THREE.SpotLight('#ffa05a', FUEGO, 13, 1.15, 0.8, 1.5);
+  private acabado = acabadoTinta(this.camara, 'barcaza');
+  private sol = new THREE.DirectionalLight('#93cfe4', 1.02);
+  private lumbre = new THREE.SpotLight('#ff9d4f', FUEGO, 13, 1.15, 0.8, 1.5);
   private luces!: Luces;
   private vecinos: Vecino[] = [];
   private gato!: THREE.Object3D;
@@ -145,7 +147,7 @@ export class Taberna {
     this.vista.jugar(new THREE.Vector3(0.2, -1.4, 0.1), true, TODO);
     this.frases = new Frases(capa);
     this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
-    for (const p of [new RenderPass(escena, this.camara), new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.5, 1), new OutputPass(), this.acabado]) this.compositor.addPass(p);
+    for (const p of [new RenderPass(escena, this.camara), new UnrealBloomPass(new THREE.Vector2(1, 1), 0.21, 0.44, 1.08), new OutputPass(), this.acabado]) this.compositor.addPass(p);
     new ResizeObserver(() => this.ajustar()).observe(lienzo); this.ajustar(); this.escuchar();
   }
 
@@ -198,7 +200,7 @@ export class Taberna {
   private async traerHeroe({ modelo, pintura, proporcion, marca }: Miembro): Promise<Heroe> {
     const [h, textura] = await Promise.all([Heroe.cargar(modelo, proporcion), new THREE.TextureLoader().loadAsync(pintura)]);
     textura.flipY = false; textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8;
-    entintar(h.modelo, textura); await h.aprender('sentado', `${import.meta.env.BASE_URL}heroes/sentado_${marca}.glb`);
+    entintar(h.modelo, textura, true); await h.aprender('sentado', `${import.meta.env.BASE_URL}heroes/sentado_${marca}.glb`);
     return h;
   }
 
@@ -359,9 +361,12 @@ export class Taberna {
     const t = animado ? reloj.value : 0; this.luces.actualizar(dt, this.vista.mira, yo.pies, t); this.lumbre.intensity = FUEGO * (1 + 0.06 * Math.sin(t * 9) + 0.05 * Math.sin(t * 21 + 2));
     this.comensales.forEach((c, i) => c.heroe.lugar(ACERO[c.quien.marca], this.animo.aceros[i].en)); this.animo.actualizar(dt, camara); this.cera.emissiveIntensity = 0.45 * (1 - this.animo.frio);
     this.frases.actualizar(dt, camara);
+    this.acabado.uniforms.uPeligro.value = this.animo.frio;
     this.render.info.reset(); this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture;
     (this.vaho.material as THREE.ShaderMaterial).uniforms.uAlto.value = (this.lienzo.clientHeight * this.densidad) / (2 * Math.tan((camara.fov * Math.PI) / 360));
-    this.compositor.render(); this.cuidarRitmo(dt);
+    this.compositor.render();
+    this.captura.tomar(this.lienzo);
+    this.cuidarRitmo(dt);
   }
 
   /** Si el equipo no alcanza 40 cuadros por segundo, baja la resolución por pasos, y con ella la finura de las sombras. */

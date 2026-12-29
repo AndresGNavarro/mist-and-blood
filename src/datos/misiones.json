@@ -11,9 +11,31 @@
     "...#....T.."
   ],
   "bandidos": {
-    "nombre": "Los bandidos", "objetivo": "jefe", "enemigos": [["jefe", 8, 4], ["bandido", 6, 2], ["bandido", 6, 6], ["bandido", 5, 4]],
-    "conTres": [["bandido", 7, 1]], "conCuatro": [["bandido", 7, 7], ["bandido", 7, 3]], "refuerzos": null
+    "nombre": "Los bandidos", "objetivo": "jefe", "refuerzos": null,
+    "enemigos": [
+      { "tipo": "jefe", "casilla": [8, 4], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "bandido", "casilla": [6, 2], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "bandido", "casilla": [6, 6], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "bandido", "casilla": [5, 4], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "bandido", "casilla": [7, 1], "con": { "3": "normal", "4": "normal" } },
+      { "tipo": "bandido", "casilla": [7, 7], "con": { "4": "normal" } },
+      { "tipo": "bandido", "casilla": [7, 3], "con": { "4": "normal" } }
+    ]
   },
-  "practica": { "nombre": "Los Ecos", "objetivo": "vencer", "enemigos": [["eco", 6, 2], ["eco", 6, 6], ["eco", 8, 3]], "refuerzos": null },
-  "altar": { "nombre": "El altar", "objetivo": "altar", "enemigos": [["guardian", 8, 4, "elite"], ["eco", 6, 2], ["eco", 6, 6]], "refuerzos": { "cada": 1, "tope": 4 } }
+  "practica": {
+    "nombre": "Los Ecos", "objetivo": "vencer", "refuerzos": null,
+    "enemigos": [
+      { "tipo": "eco", "casilla": [6, 2], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "eco", "casilla": [6, 6], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "eco", "casilla": [8, 3], "con": { "2": "normal", "3": "normal", "4": "normal" } }
+    ]
+  },
+  "altar": {
+    "nombre": "El altar", "objetivo": "altar", "refuerzos": { "cada": 1, "tope": 4 },
+    "enemigos": [
+      { "tipo": "guardian", "casilla": [8, 4], "con": { "2": "elite", "3": "elite", "4": "elite" } },
+      { "tipo": "eco", "casilla": [6, 2], "con": { "2": "normal", "3": "normal", "4": "normal" } },
+      { "tipo": "eco", "casilla": [6, 6], "con": { "2": "normal", "3": "normal", "4": "normal" } }
+    ]
+  }
 }

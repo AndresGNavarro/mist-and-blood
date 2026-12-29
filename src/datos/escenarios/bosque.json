@@ -44,6 +44,7 @@
     { "id":"puente", "nombre":"El puente", "desde":[4.25,3.65,13.4], "mira":[-0.15,1.19,-0.8] },
     { "id":"carreta", "nombre":"La carreta", "desde":[-0.8,2.5,15.5], "mira":[-6.8,1.28,8.1] },
     { "id":"roble", "nombre":"Roble partido", "desde":[-0.6,2.33,-2.98], "mira":[8,3.42,-12.8] },
-    { "id":"santuario", "nombre":"Santuario", "desde":[2.65,2.62,-9.5], "mira":[0,2.94,-22.5] }
+    { "id":"santuario", "nombre":"Santuario", "desde":[2.65,2.62,-9.5], "mira":[0,2.94,-22.5] },
+    { "id":"farol", "nombre":"Farol", "desde":[-0.26,2.28,8.29], "mira":[-1.92,2.44,5.9] }
   ]
 }

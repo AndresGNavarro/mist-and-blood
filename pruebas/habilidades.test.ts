@@ -14,7 +14,7 @@ const mitades = (heroe: Practicante) => cartas[heroe].flatMap((c) => [c.superior
 test('cada mitad de las cartas del Baluarte tiene su propia animación', () => {
   const nombres = mitades('baluarte').map((a) => animacion('baluarte', a));
   expect(new Set(nombres).size).toBe(nombres.length);
-  expect(animaciones('baluarte')).toEqual(expect.arrayContaining([...nombres, 'firme']));
+  expect(animaciones('baluarte')).toEqual(expect.arrayContaining([...nombres, 'firme', 'cosecha', 'magma', 'corazon', 'latido']));
 });
 test('las cartas del Cronista solo repiten animación cuando dicen lo mismo', () => {
   const dicen = new Map<string, string>();

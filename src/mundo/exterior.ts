@@ -35,21 +35,25 @@ export function componerExterior(
     new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) })
   );
   compositor.addPass(new RenderPass(escena, camara));
-  compositor.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 1));
+  compositor.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.19, 0.44, 1.1));
   compositor.addPass(new OutputPass());
   compositor.addPass(acabado);
 
   return compositor;
 }
 
-export async function modeloDelGrupo({ modelo: archivo = '', pintura, proporcion }: Pick<Figura, 'modelo' | 'pintura' | 'proporcion'>): Promise<Heroe> {
+export function modeloDelGrupo(figura: Figura): Promise<Heroe> {
+  return cargarFigura(figura, true);
+}
+
+async function cargarFigura({ modelo: archivo = '', pintura, proporcion }: Pick<Figura, 'modelo' | 'pintura' | 'proporcion'>, heroe: boolean): Promise<Heroe> {
   const [h, textura] = await Promise.all([Heroe.cargar(archivo, proporcion), pintura ? new THREE.TextureLoader().loadAsync(pintura) : undefined]);
   if (textura) {
     textura.flipY = false;
     textura.colorSpace = THREE.SRGBColorSpace;
     textura.anisotropy = 8;
   }
-  entintar(h.modelo, textura);
+  entintar(h.modelo, textura, heroe);
   return h;
 }
 
@@ -74,7 +78,7 @@ export function ajustarExterior(
 
 /** Los puestos del bosque y el encuentro del pueblo comparten los modelos y su escala. */
 export async function modeloRival(ficha: Modelado): Promise<Heroe> {
-  const h = await modeloDelGrupo(ficha);
+  const h = await cargarFigura(ficha, false);
   h.modelo.scale.setScalar(ficha.tam ?? 1);
   return h;
 }

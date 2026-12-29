@@ -61,13 +61,16 @@ describe('La invasión de La Junquera', () => {
     const particulas = (polvo.material as THREE.ShaderMaterial).uniforms;
     expect(particulas.uAceros).toBe(manto.uAceros);
     expect(particulas.uAlcance).toBe(manto.uAlcance);
+    expect(niebla.avance).toBe(0);
     expect(manto.uAlcance.value).toBeLessThan(0);
     niebla.aceros[0].en.set(3, 1, 6);
     niebla.actualizar(DURACION / 2, camara);
+    expect(niebla.avance).toBeCloseTo(0.5);
     expect(manto.uAceros.value[0].toArray()).toEqual([3, 1, 6, 1]);
     expect(manto.uAlcance.value).toBeGreaterThan(0);
     expect(manto.uAlcance.value).toBeLessThan(alcance(DURACION));
     niebla.actualizar(DURACION * 2, camara);
+    expect(niebla.avance).toBe(1);
     expect(manto.uAlcance.value).toBe(alcance(DURACION));
   });
 
@@ -75,6 +78,7 @@ describe('La invasión de La Junquera', () => {
     const { niebla, manto } = aldea();
     await niebla.preparar(); niebla.poner();
     niebla.actualizar(.01, new THREE.PerspectiveCamera(), true);
+    expect(niebla.avance).toBe(1);
     expect(manto.uAlcance.value).toBe(alcance(DURACION));
   });
 

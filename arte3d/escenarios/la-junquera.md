@@ -4,6 +4,12 @@
 
 Esta es la referencia de implementación del exterior, el interior de La Barcaza y el regreso bajo la niebla. Para localizar un ajuste, buscar el símbolo indicado en su archivo. Los valores corresponden a este mapa.
 
+## Inspección del arte en el juego
+
+Con `npm run dev`, abre [la loma](http://localhost:5173/index.html?vista=loma#junquera), [la plazoleta](http://localhost:5173/index.html?vista=plazoleta#junquera), [el muelle de La Barcaza](http://localhost:5173/index.html?vista=taberna#junquera) o [el Baluarte](http://localhost:5173/index.html?vista=baluarte#junquera). El parámetro `vista` admite el identificador de un lugar o la marca de un héroe. La cámara conserva el encuadre hasta que la muevas. El acceso habitual sigue pasando al juego automáticamente.
+
+Compara [el salón iluminado](http://localhost:5173/taberna.html) con [el salón tras el soplo](http://localhost:5173/taberna.html#niebla). El icono de la cámara guarda el cuadro en JPG sin los controles. El color de las escenas se ajusta en [contraluz.ts](../../src/mundo/contraluz.ts). Los brillos de las siluetas de los cuatro héroes se ajustan en [tinta.ts](../../src/mundo/tinta.ts). Los faroles, los letreros y el bordado se generan con `npm run edificios` y `npm run interior`.
+
 ## Del dato al fotograma
 
 | Etapa | Entrada y operación | Resultado |
@@ -85,7 +91,7 @@ El viento desplaza más las puntas que la base. Las matas se reducen al acercars
 
 1. `dibujarConTinta` modifica una vez los programas estándar y físicos de Three.js. Usa tres transiciones de luz, sombras azules y reflejos duros. `entintar` da a los personajes un mínimo de luz, contraluz y un contorno de caras posteriores. Los objetos puramente luminosos quedan sin ese borde.
 2. El exterior combina ambiente nocturno, luz direccional, contraluz y un foco que acompaña al grupo. [Luces](../../src/mundo/luces.ts) asigna nueve luces puntuales a las fuentes relevantes según distancia menos alcance y suaviza los cambios. El mapa `resplandor` conserva la huella cálida en el suelo a distancia. La sombra direccional parte de 4096 × 4096 con filtro PCF. Verificar que su cámara cubra la nueva zona jugable si cambia el tamaño del mapa.
-3. La cadena usa `RenderPass`, `UnrealBloomPass` con fuerza 0,32, radio 0,5 y umbral 1, `OutputPass` y `acabadoTinta`. El destino intermedio usa media precisión, cuatro muestras y profundidad. La línea final toma la profundidad del búfer de lectura de ese cuadro. El grosor se ajusta al tamaño real de dibujo.
+3. La cadena usa `RenderPass`, `UnrealBloomPass` con fuerza 0,19, radio 0,44 y umbral 1,1 en el exterior (0,21, 0,44 y 1,08 en La Barcaza), `OutputPass` y `acabadoTinta`. El destino intermedio usa media precisión, cuatro muestras y profundidad. La línea final toma la profundidad del búfer de lectura de ese cuadro. El grosor se ajusta al tamaño real de dibujo.
 4. El tablero usa perspectiva de 24°, distancia inicial de 25 m y límites de 14 a 38 m. Su ángulo se mantiene al arrastrar. La vista libre permite girar y subir hasta la perspectiva aérea. La exposición tiende a 1,35 con un personaje seleccionado y a 1,95 en vistas del pueblo sin selección.
 5. `conHueco` prepara materiales que pueden tapar al grupo. `abrirHuecos` proyecta cada cuadro las posiciones de hasta cuatro héroes y recorta partes altas interpuestas cuando se activa la vista fija. Revisar el contorno de las ramas, el techo y las marcas del piso al mover la cámara. La cámara también considera la altura de los edificios.
 
@@ -102,7 +108,7 @@ El viento desplaza más las puntas que la base. Las matas se reducen al acercars
 | Preparación | Al abrir `#niebla` se prepara la máscara en paralelo con los personajes. La promesa se reutiliza. La visita ordinaria evita esa descarga. |
 | Entrada | `poner` se aplica una sola vez. Desaparecen la gente, la campana y los reflejos de ventanas. Se apaga el resplandor del suelo, se reducen las fogatas y se enfría la luz. La densidad de niebla exponencial pasa de 0,006 a 0,021. |
 | Avance | El frente parte de `datos.puente`. `alcance` progresa de −7 a 89 m en 5,4 s de animación con exponente 1,55. El ruido adelanta y retrasa el borde. Tres capas de jirones a 0,12, 0,40 y 0,72 m siguen el relieve o el agua. |
-| Superficies | [raices.mjs](../raices.mjs) crea una textura continua de 1024 × 1024 con semilla 805. Se repite cada 23 m en tierra. El brillo alterna violeta y cian. Se prolonga por paredes, deriva en el agua, desatura las copas y dobla hierba y juncos desde la base. |
+| Superficies | [raices.mjs](../raices.mjs) crea una textura continua de 1024 × 1024 con semilla 805. Se repite cada 23 m en tierra. El brillo alterna azul profundo y cian. Se prolonga por paredes, deriva en el agua, desatura las copas y dobla hierba y juncos desde la base. |
 | Acero | `ACERO` en [animo.ts](../../src/mundo/animo.ts) asocia escudo, arma, mano e incensario a los héroes. La protección combina el máximo de sus influencias en XZ. En los materiales se desvanece entre 1,55 y 3,95 m con borde irregular. El manto usa su propio borde. Al alejarse el grupo, el lugar vuelve a oscurecerse. |
 | Partículas | Un solo `THREE.Points` agrupa 3700 motas candidatas. Suben en las zonas invadidas, se desvanecen con la distancia y evitan los claros. Se mezclan con luz aditiva sin escribir profundidad. |
 | Accesibilidad y fallos | Con movimiento reducido se muestra el alcance final desde el primer cuadro y se detiene el reloj ambiental. Si falla la máscara, quedan el manto y los aceros. `?paisaje=original#niebla` omite las máscaras de paisaje y conserva el estado narrativo de niebla. |

@@ -7,6 +7,7 @@ from obra import TAU
 # Colores en luz lineal, apagados por la lluvia
 CRUDO, VINO, INDIGO, OCRE, MUSGO = (.40, .34, .25), (.19, .050, .045), (.055, .070, .125), (.33, .20, .070), (.105, .135, .065)
 BARRO, TIZA, HUMO = (.30, .125, .060), (.42, .37, .29), (.080, .066, .056)
+LATON = (.86, .415, .115)
 
 
 # ---------- piezas que se repiten ----------
@@ -312,11 +313,17 @@ def linterna(o):
     o.tubo([(0, .52, 0), (0, .38, 0)], .008, 4, 'hierro', tapas=False)
     torno(o, 0, .27, 0, [(.135, 0), (.140, .015), (.045, .10), (.020, .125), (0, .126)], 4, 'hierro')
     torno(o, 0, 0, 0, [(0, 0), (.120, 0), (.120, .025), (0, .026)], 4, 'hierro')
+    # Filetes de latón y rombo de hierro delante de cada cristal.
+    for y, r in ((.016, .123), (.27, .144)):
+        torno(o, 0, y, 0, [(r, 0), (r, .012)], 4, 'barro', LATON)
     for j in range(4):
         with o.en(0, 0, 0, j / 4 * TAU + TAU / 8):
             o.tabla((.0, .15, .110), (.014, .26, .014), material='hierro')
         with o.en(0, 0, 0, j / 4 * TAU):
             o.rejilla(lambda u, v: ((u * .070, .025 + v * .245, .074), (u * .22 + .27, v * .4 + .05)), [-1, 1], [0, 1], 'ventana', (0, 0, 1))
+            o.tubo([(0, .244, .083), (.054, .15, .083), (0, .056, .083), (-.054, .15, .083), (0, .244, .083)], .007, 4, 'hierro', tapas=False)
+            for y in (.043, .257):
+                o.tubo([(-.078, y, .081), (.078, y, .081)], .006, 4, 'hierro', tapas=False)
 
 
 def farol(o):

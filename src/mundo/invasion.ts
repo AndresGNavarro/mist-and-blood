@@ -32,9 +32,9 @@ const MANCHA = /* glsl */ `
     vec3 mancha = mix(frio, vec3(.009,.004,.024) + frio * vec3(.33,.17,.46), pozo * .82);
     mancha *= 1. - .84 * smoothstep(.13,.72,tinta.g) * venas;
     float latido = .5 + .5*cos(uPulso * 1.48 - length(p)*.92 + tinta.r*4.);
-    vec3 fosforo = mix(vec3(.16,.055,.43), vec3(.14,.61,.88), smoothstep(.55,.94,latido));
+    vec3 fosforo = mix(vec3(.034,.062,.17), vec3(.044,.48,.65), smoothstep(.55,.94,latido));
     float brillo = (tinta.b * (1. + .9*latido) + tinta.g*tinta.g*.17) * venas;
-    mancha += fosforo * brillo * (.48 + .72 * tinta.r);
+    mancha += fosforo * brillo * (.38 + .47 * tinta.r);
     // Un borde frío breve precede a la mancha. Se extingue al pasar el frente.
     mancha += vec3(.06,.24,.34) * (1. - paso) * (1. + tinta.g);
     return mix(luz, mancha, k);
@@ -51,7 +51,7 @@ const PINTAR = {
   obra: /* glsl */ `
     float baseFria = 1. - smoothstep(.32,3.15, vLugar.y);
     vec2 pared = vLugar.xz + vec2(.67,-.58) * vLugar.y;
-    outgoingLight = invadir(outgoingLight, vLugar.xz, pared, .46 + .53*baseFria, .64*baseFria);`,
+    outgoingLight = invadir(outgoingLight, vLugar.xz, pared, .46 + .53*baseFria, .41*baseFria);`,
   copa: /* glsl */ `
     float marchita = llegada(vSavia.xz,.5);
     outgoingLight = mix(outgoingLight, vec3(.56,.50,.87)*dot(outgoingLight,vec3(.3,.6,.1)), .89*marchita);`,

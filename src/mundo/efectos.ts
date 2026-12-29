@@ -237,6 +237,14 @@ export class Efectos {
   alumbrar(en: THREE.Vector3, color: THREE.Color, fuerza: number, dura: number): void {
     this.luz.position.copy(en); this.luz.color.copy(color); this.luces = { edad: 0, dura, fuerza };
   }
+  /** Una luz que acompaña a algo mientras dura. Un destello puede taparla un momento. */
+  arder(sigue: () => THREE.Vector3, color: THREE.Color, fuerza: number, dura: number, sube = .2, baja = .4): void {
+    this.agregar(new THREE.Object3D(), dura, (_, s) => {
+      if (this.luces) return;
+      this.luz.position.copy(sigue()); this.luz.color.copy(color);
+      this.luz.intensity = fuerza * suave(0, sube, s) * suave(0, baja, dura - s) * (1 + .09 * Math.sin(s * 23) + .07 * Math.sin(s * 37));
+    });
+  }
   /** Anillo que se abre sobre el suelo. */
   onda(en: THREE.Vector3, radio: number, dura: number, color: THREE.Color, fuerza = 0.8): void {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2), material(ONDA, color)), u = m.material.uniforms;

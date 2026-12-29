@@ -6,7 +6,7 @@ import os
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 from comun import mezcla, rango
-from mercado import CRUDO, HUMO, TIZA, cesto, cubeta, huacal, linterna, rollo, torno
+from mercado import CRUDO, HUMO, LATON, TIZA, cesto, cubeta, huacal, linterna, rollo, torno
 from obra import TAU
 
 CUBIERTA = .80  # altura de la cubierta sobre el agua
@@ -52,7 +52,19 @@ def rotulo(o, x, y, z, ancho, alto, texto, mide, tol, tono=(.29, .34, .38)):
     """Tabla de puntas recortadas, con su texto."""
     a, h, q = ancho / 2, alto / 2, alto * .30
     o.losa([(-a + x, y - h + q), (-a + q + x, y - h), (a - q + x, y - h), (a + x, y - h + q), (a + x, y + h - q), (a - q + x, y + h), (-a + q + x, y + h), (-a + x, y + h - q)], [], z - .03, z + .03, 'madera', tono)
-    letras(o, texto, x, y, z + .038, mide, (.62, .55, .42), tol)
+    letras(o, texto, x, y, z + .038, mide, (.84, .67, .40), tol)
+    if texto == 'nombre':
+        # Placa de esmalte bajo las letras para que el farol no las borre al acercarse.
+        b, v = mide / 2 + .04, alto * .36
+        o.losa([(x - b, y - v), (x + b, y - v), (x + b, y + v), (x - b, y + v)],
+               [], z + .031, z + .034, 'barro', (.066, .021, .022))
+        # La misma orla acompaña el nombre en la pasarela y dentro de la taberna.
+        for k in (-1, 1):
+            borde = y + k * h * .82
+            o.tubo([(x - a + q, borde, z + .038), (x + a - q, borde, z + .038)], .010, 5, 'barro', LATON)
+            u = x + k * (a - q)
+            o.tubo([(u, y + .10, z + .04), (u + .068, y, z + .04), (u, y - .10, z + .04),
+                    (u - .068, y, z + .04), (u, y + .10, z + .04)], .015, 5, 'barro', LATON, tapas=False)
 
 
 def portal(o, x, z):
@@ -62,6 +74,11 @@ def portal(o, x, z):
         o.viga((x + k * 1.38, 3.20, z), (x + k * .92, 3.76, z), .09, .09, 1, tono=(.62, .68, .72), fina=True)
         for i in range(3):
             o.tubo([(x + k * 1.40 + math.cos(a) * .165, .98 + i * .055, z + math.sin(a) * .165) for a in rango(0, TAU, 9)], .030, 4, 'junco', CABO, tapas=False)
+        # Abrazaderas junto al amarre de junco y bajo el travesaño.
+        for y, radio in ((.914, .163), (1.16, .163), (3.1, .14), (3.68, .14)):
+            u = x + k * (1.40 if y < 2 else 1.38)
+            o.tubo([(u + math.cos(a) * radio, y, z + math.sin(a) * radio) for a in rango(0, TAU, 12)],
+                   .019, 5, 'barro', LATON, tapas=False)
         o.tubo([(x + k * .95, 3.78, z + .09), (x + k * .95, 3.50, z + .09)], .012, 4, 'hierro', tapas=False)  # de aquí cuelga la tabla
     o.viga((x - 1.92, 3.83, z), (x + 1.92, 3.86, z), .18, .18, 3, tono=(.66, .72, .76), chueca=.03)
     rotulo(o, x, 3.29, z + .09, 2.44, .50, 'nombre', 1.80, .0035)

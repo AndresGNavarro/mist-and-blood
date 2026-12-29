@@ -122,7 +122,13 @@ function guirnalda(t: Taller, p: Pieza): void {
     for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.3, 0.25 + uv.getY(k) * 0.15); // el vidrio más claro de la ventana
     t.viga([q.x, q.y, q.z], [q.x, q.y - 0.12, q.z], 0.02, 'junco');
     t.poner('ventana', g, { p: [q.x, q.y - 0.24, q.z], uv: false, tono: i % 3 ? '#ffffff' : '#ffd9b0' });
-    t.poner('hierro', new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.025, 8), { p: [q.x, q.y - 0.24 + r * 1.2, q.z] });
+    // Dos aros sujetan el papel. De la base cuelga un rombo como los del puente.
+    const y = q.y - 0.24;
+    for (const lado of [-1, 1]) {
+      t.poner('hierro', new THREE.CylinderGeometry(r * .72, r * .72, .028, 8), { p: [q.x, y + lado * r * 1.12, q.z] });
+    }
+    t.poner('barro', new THREE.CylinderGeometry(r * 1.02, r * 1.02, .012, 8), { p: [q.x, y, q.z], tono: '#9d4025' });
+    t.poner('barro', new THREE.OctahedronGeometry(.038).scale(1, 1.7, 1), { p: [q.x, y - r * 1.3 - .05, q.z], tono: i % 3 ? '#ca4926' : '#f7b456' });
   });
 }
 

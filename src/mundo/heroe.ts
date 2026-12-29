@@ -18,6 +18,7 @@ export class Heroe {
   private actual = 'reposo';
   private luego = 'reposo'; // lo que sigue al terminar una habilidad
   private rumbo = 0;
+  private espera = 0; // segundos que sostiene la postura
   private zancada = 1.4; // metros que avanza el ciclo de caminar; cada modelo trae la suya
 
   private constructor(readonly modelo: THREE.Object3D, clips: THREE.AnimationClip[]) {
@@ -80,7 +81,10 @@ export class Heroe {
     clip.tracks = [...clip.tracks.filter((t) => !escala(t)), ...reposo.tracks.filter(escala)]; // el tamaño de cada parte, y lo que va oculto, es como en reposo
     this.acciones.set(nombre, this.mezclador.clipAction(clip));
   }
+  /** Se queda en la postura en la que va: así carga más tiempo quien recita más fuerte. */
+  sostener(segundos: number): void { this.espera = segundos; }
   reposar(directo = false): void {
+    this.espera = 0;
     if (directo) { this.mezclador.stopAllAction(); this.actual = 'reposo'; this.acciones.get('reposo')!.reset().play(); } else this.pasar('reposo', 0.35);
   }
   /** Dónde está ahora un punto del modelo que se mueve con ese hueso. `p` es su lugar con los brazos en reposo de modelado. */
@@ -118,6 +122,7 @@ export class Heroe {
   actualizar(dt: number, animado = true): void {
     const falta = Math.atan2(Math.sin(this.rumbo - this.modelo.rotation.y), Math.cos(this.rumbo - this.modelo.rotation.y));
     this.modelo.rotation.y += falta * Math.min(1, dt * GIRO);
-    if (animado || !this.enReposo) this.mezclador.update(dt);
+    const quieto = Math.min(dt, this.espera); this.espera -= quieto;
+    if (animado || !this.enReposo) this.mezclador.update(dt - quieto);
   }
 }

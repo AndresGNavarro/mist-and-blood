@@ -2,6 +2,7 @@ import enemigos from './datos/enemigos.json';
 import datos from './datos/escenarios/junquera.json';
 import guion from './datos/escenas/encuentro.json';
 import misiones from './datos/misiones.json';
+import { botonCaptura } from './mundo/captura.ts';
 import { GRUPO } from './mundo/grupo.ts';
 import { Pueblo, type Lugar } from './mundo/pueblo.ts';
 import { Musica } from './musica.ts';
@@ -40,13 +41,20 @@ requestAnimationFrame(() => setTimeout(async () => {
     lugares.append(boton);
     if (!i) mostrar(lugar, boton);
   });
-  GRUPO.forEach(({ nombre, marca, accion }, i) => {
+  const verHeroe = (i: number, directo?: boolean) => {
+    pueblo.verHeroe(i, directo);
+    elegir(heroes.querySelectorAll('button')[i]);
+    golpe.textContent = GRUPO[i].accion;
+    if (!pueblo.niebla.puesta) texto.textContent = GRUPO[i].nombre;
+  };
+  GRUPO.forEach(({ nombre, marca }, i) => {
     const boton = Object.assign(document.createElement('button'), { type: 'button', innerHTML: simbolo(marca) + nombre });
-    boton.addEventListener('click', () => { pueblo.verHeroe(i); elegir(boton); golpe.textContent = accion; });
+    boton.addEventListener('click', () => verHeroe(i));
     heroes.append(boton);
     const senal = Object.assign(document.createElement('span'), { className: 'senal', innerHTML: simbolo(marca), hidden: true });
     $('senales').append(senal); pueblo.senales.push(senal);
   });
+  heroes.after(botonCaptura(() => pueblo.captura.pedir(pueblo.niebla.puesta ? 'Junquera-niebla' : 'Junquera')));
   golpe.addEventListener('click', () => pueblo.golpear());
   hexagonos.addEventListener('click', () => {
     const ver = hexagonos.getAttribute('aria-pressed') !== 'true';
@@ -89,7 +97,18 @@ requestAnimationFrame(() => setTimeout(async () => {
   const llegar = () => {
     if (location.hash === '#niebla') { salirConNiebla(); return; }
     if (location.hash === '#muelle') { pueblo.salirDeTaberna(); seguir(); return; }
-    lugares.querySelectorAll('button')[1].click(); // la loma va justo después de «Jugar»
+    const vista = new URLSearchParams(location.search).get('vista');
+    const indice = datos.lugares.findIndex((l) => l.id === vista);
+    const personaje = GRUPO.findIndex((h) => h.marca === vista);
+    if (personaje >= 0) {
+      verHeroe(personaje, true);
+      return;
+    }
+    const posicion = Math.max(0, indice); // Sin vista explícita, la cámara se posa en la loma.
+    const lugar = datos.lugares[posicion];
+    pueblo.ir(lugar, true);
+    mostrar(lugar, lugares.querySelectorAll('button')[posicion + 1]);
+    if (indice >= 0) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const fin = new AbortController(), espera = setTimeout(() => { fin.abort(); jugar.click(); }, 3500);
     for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { clearTimeout(espera); fin.abort(); }, { signal: fin.signal, capture: true, passive: true });

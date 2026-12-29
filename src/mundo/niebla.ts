@@ -29,6 +29,8 @@ export class Niebla {
   private lugares: { value: THREE.Vector4[] };
   private halos: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[];
   private segundos = 0;
+  /** Avance de la invasión, también para la transición de color de la escena. */
+  get avance(): number { return this.segundos / DURACION; }
   private frente = { value: alcance(0) };
   private carga?: Promise<void>;
   private origen: THREE.IUniform<THREE.Vector2>;

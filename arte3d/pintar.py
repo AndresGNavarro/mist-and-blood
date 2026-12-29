@@ -271,7 +271,10 @@ def escudo():
     friso, fino = tramo(226, 231, y) * tramo(391, 386, y), suelto(r, 1.2)
     detalle = fino - suelto(r, 9)
     d = detalle / (suelto(detalle ** 2, 30) ** .5 + .012)
-    c = tonos(parejo(.6 * suelto(r, 6) + .4 * suelto(r, 16)), [(62, 36, 42), (104, 64, 50), (146, 96, 62), (190, 136, 82)], (.30, .72, .95), .04)
+    # La pátina une las manchas grandes. Las motas claras siguen las cavidades del relieve.
+    bronce = .66 * parejo(suelto(r, 12)) + .34 * parejo(fino)
+    c = tonos(bronce, [(55, 44, 40), (87, 65, 49), (124, 92, 60), (181, 140, 92)], (.27, .63, .85), .105)
+    c = tinte(c, color(182, 138, 88), tramo(.93, 2.2, d) * .66)
     c = tinte(c, tonos(parejo(suelto(r, 8)), [(26, 30, 40), (38, 46, 54), (52, 62, 66)], (.45, .85), .04), friso)
     monje = suelto(sum(dentro(m, x, y) for m in MONJES).clip(0, 1).astype(np.float32), 3)
     figura = friso * tramo(.35, .65, monje)
@@ -280,14 +283,15 @@ def escudo():
     c = entinta(c, friso * tramo(.05, .3, monje) * tramo(.75, .45, monje))  # el contorno de cada monje
     filos = np.max([np.exp(-((y - q) / 7) ** 2) for q in (153, 195, 221, 394, 417, 487, 704, 943)], 0)  # las molduras
     c = tinte(c, color(236, 176, 104), tramo(.55, 1.0, d) * filos * (1 - figura))
-    c = tinte(c, color(204, 146, 88), tramo(1.7, 2.3, d) * (1 - friso))
+    c = tinte(c, color(212, 162, 97), tramo(1.65, 2.3, d) * (1 - friso))
     return entinta(c, tramo(.75, 1.25, -d) * np.maximum(figura, .85 * filos) * .95)
 
 
-# Los colores de su lámina: hierro oscuro con óxido, cuero café, malla gris y tabardo vino.
-HIERRO = [(28, 27, 36), (62, 60, 68), (102, 97, 100), (164, 156, 150)]
-PLACAS = dict(acero=HIERRO, malla=[(18, 17, 25), (50, 48, 56), (98, 94, 98), (158, 150, 146)], cuero=[(40, 24, 26), (78, 48, 40), (118, 76, 54), (170, 120, 82)], tela=[(34, 13, 26), (60, 22, 34), (84, 33, 44), (118, 58, 60)],
-              bordado=[(122, 78, 44), (178, 126, 58), (216, 166, 82), (240, 206, 134)], bronce=[(52, 34, 40), (74, 48, 46), (96, 64, 52), (176, 128, 84)], escudo=[(58, 34, 40), (102, 64, 50), (148, 98, 64), (206, 150, 92)], hueco=[(6, 7, 12)] * 4)
+# Acero pavonado, cantos pulidos, asta estriada y terciopelo granate.
+HIERRO = [(24, 23, 29), (47, 46, 53), (80, 78, 84), (150, 146, 145)]
+PLACAS = dict(acero=HIERRO, malla=[(18, 17, 25), (50, 48, 56), (98, 94, 98), (158, 150, 146)], cuero=[(40, 24, 26), (78, 48, 40), (118, 76, 54), (170, 120, 82)], tela=[(40, 14, 24), (70, 22, 35), (97, 32, 42), (142, 55, 54)],
+              asta=[(16, 13, 17), (39, 30, 32), (68, 52, 49), (115, 91, 76)], filo=[(60, 53, 54), (104, 94, 88), (165, 151, 135), (221, 206, 184)],
+              bordado=[(122, 78, 44), (178, 126, 58), (216, 166, 82), (240, 206, 134)], bronce=[(65, 42, 35), (117, 75, 46), (166, 117, 66), (218, 169, 103)], escudo=[(58, 34, 40), (102, 64, 50), (148, 98, 64), (206, 150, 92)], hueco=[(6, 7, 12)] * 4)
 
 
 def baluarte(archivo):
@@ -297,27 +301,30 @@ def baluarte(archivo):
     liso = suaviza(suaviza(c, 4), 2)
     g, ao = liso @ GRIS, borroso(orm[..., 0], 2)
     v = .46 * parejo(g) + .24 * parejo(borroso(g, 5)) + .30 * parejo(borroso(ao, 3))
-    p, detalle = np.zeros_like(c), borroso(crudo, .8) - borroso(crudo, 6)
+    p, detalle, cota = np.zeros_like(c), borroso(crudo, .8) - borroso(crudo, 6), 0
     marcado = detalle / (borroso(detalle ** 2, 24) ** .5 + .006)
     for zona, donde in zonas('baluarte', N):
         cubierto = donde > .5
         q = np.interp(v, np.quantile(v[cubierto], np.linspace(0, 1, 500)), np.linspace(0, 1, 500)).astype(np.float32)
         if zona == 'malla':  # los anillos ya vienen dibujados: solo se juntan en tres tonos
-            q = np.clip(.42 + .20 * marcado, 0, 1) * tramo(-.1, .5, q)
-        pinta = tonos(q, PLACAS[zona], (.26, .64, .93), .03)
+            q, cota = np.clip(.50 + .26 * marcado, 0, 1), donde  # va entre los paños: si además se le oscurece el hueco, se pierde
+        if zona in ('acero', 'asta', 'tela'):
+            # Se conserva parte del grano fino del metal y de las fibras bajo la mancha de tinta.
+            q = np.clip(q + .085 * np.clip(marcado, -1.5, 1.5), 0, 1)
+        pinta = tonos(q, PLACAS[zona], (.26, .64, .93), .090 if zona in ('acero', 'tela') else .035)
         if zona == 'acero':
             rojizo = borroso(c[..., 0], 1.5) / (borroso(c[..., 2], 1.5) + .01)
             mancha = tramo(.62, .70, .6 * parejo(rojizo) + .4 * parejo(ruido(N, 411, 8, 90, 1.3)))
-            pinta = tinte(pinta, tonos(q, [(48, 26, 28), (96, 54, 42), (140, 84, 58), (184, 126, 88)], (.26, .64, .93), .03), mancha * .8)
+            pinta = tinte(pinta, tonos(q, [(48, 26, 28), (96, 54, 42), (140, 84, 58), (184, 126, 88)], (.26, .64, .93), .03), mancha * .12)
             picado = tramo(.78, .86, .7 * parejo(ruido(N, 977, 70, 70, 1.2)) + .3 * parejo(rojizo))
-            pinta = tinte(pinta, tonos(q, [(84, 40, 28), (138, 68, 38), (188, 100, 50), (214, 136, 76)], (.26, .64, .93), .03), picado * .8)  # óxido vivo, en motas
+            pinta = tinte(pinta, tonos(q, [(84, 40, 28), (138, 68, 38), (188, 100, 50), (214, 136, 76)], (.26, .64, .93), .03), picado * .12)  # óxido en motas
             pinta = tinte(pinta, color(206, 200, 190), tramo(1.5, 2.1, marcado) * tramo(.30, .55, q) * .8)  # el filo gastado
         if zona == 'tela':  # el lodo se come el color hacia la orilla
             sucio = tramo(.44, .30, (liso.max(-1) - liso.min(-1)) / (liso.max(-1) + .001))
             pinta = tinte(pinta, pinta * color(118, 98, 118), sucio * .7)
         p = tinte(p, pinta, donde)
     raya = tramo(1.5, 2.3, surcos(crudo, 1.4, 9)) * tramo(.02, .05, borroso(crudo, 9))
-    p = entinta(entinta(p, raya, .75), tramo(.52, .32, ao), .85)
+    p = entinta(entinta(p, raya * (1 - .6 * cota), .75), tramo(.52, .32, ao) * (1 - .85 * cota), .85)
     return p + (estampa('baluarte', 'escudo', escudo(), p) - p) * (.62 + .38 * tramo(.35, .75, ao))[..., None]
 
 

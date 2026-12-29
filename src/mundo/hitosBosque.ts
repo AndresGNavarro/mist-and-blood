@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ruido, sembrar, suave } from './ruido.ts';
-import { Taller, type Material } from './taller.ts';
+import { Taller, type Material, type Trio } from './taller.ts';
 import { alArroyo, alCamino, altura, datos, enPlaza, margenClaro, tablero } from './terrenoBosque.ts';
 
 const V = THREE.Vector3,
@@ -15,19 +15,91 @@ function farol(t: Taller, luces: THREE.Vector3[], x: number, y: number, z: numbe
     t.viga([-0.1, 2.44, 0], [0.59, 3.29, 0], 0.125);
     for (let k = 0; k < 5; k++) t.caja('junco', 0.266, 0.058, 0.266, [-0.11, 2.86 + k * 0.081, 0], [0.02, 0.05 * k, 0.07]);
     for (const h of [0.5, 0.83, 3.5]) t.caja('hierro', 0.27, 0.1, 0.27, [-0.04 * h, h, 0]);
+    const azul = '#25202e',
+      canto = '#4e5362',
+      cobre = '#b76236',
+      luz = '#ffbe67',
+      oscuro = '#191622';
+    const pieza = (g: THREE.BufferGeometry, p: Trio, tono: string, r: Trio = [0, 0, 0]) => t.poner('forja', g, { p, tono, r });
+    const banda = (w: number, h: number, y: number, color: string, d = w) => t.caja('forja', w, h, d, [0, y, 0], undefined, color);
+    const boton = (x: number, y: number, z: number, r: number, tono: string) => pieza(new THREE.IcosahedronGeometry(r, 0), [x, y, z], tono);
+    // El anclaje usa las dos cintas remachadas del puente.
+    for (const dx of [0.64, 0.91]) {
+      t.en(dx, 3.15 + 0.152 * (dx + 0.49), 0, 0, () => {
+        banda(0.061, 0.196, 0, azul, 0.189);
+        for (const k of lados) boton(0, 0, 0.098 * k, 0.02, luz);
+      });
+    }
+    t.caja('forja', 0.075, 0.205, 0.196, [1.006, 3.375, 0], [0, 0, 0.148], cobre);
     t.en(0.82, 2.52, 0, 0.24, () => {
-      t.poner('hierro', new THREE.TorusGeometry(0.119, 0.025, 5, 14), { p: [0, 0.66, 0] });
-      t.poner('hierro', new THREE.CylinderGeometry(0.04, 0.42, 0.27, 4), { p: [0, 0.397, 0], r: [0, pi / 4, 0] });
-      t.caja('brasa', 0.356, 0.46, 0.356, [0, 0, 0]);
-      for (const s of lados) {
-        t.caja('hierro', 0.51, 0.075, 0.51, [0, s * 0.241, 0]);
-        for (const q of lados) t.viga([s * 0.164, -0.26, q * 0.164], [s * 0.211, 0.26, q * 0.211], 0.04, 'hierro');
-      }
-      t.caja('hierro', 0.32, 0.32, 0.32, [0, -0.27, 0], [0, pi / 4, pi / 4]);
-      t.poner('barro', new THREE.OctahedronGeometry(0.1), { p: [0, -0.55, 0], tono: oro });
+      pieza(new THREE.TorusGeometry(0.104, 0.022, 6, 18), [0, 0.655, 0], azul);
+      pieza(new THREE.TorusGeometry(0.095, 0.0075, 4, 18), [0, 0.655, 0.016], luz);
+      pieza(new THREE.CylinderGeometry(0.052, 0.107, 0.086, 8), [0, 0.508, 0], cobre);
+      pieza(new THREE.CylinderGeometry(0.077, 0.406, 0.222, 4), [0, 0.378, 0], azul, [0, pi / 4, 0]);
+      for (const s of lados)
+        for (const q of lados) {
+          t.viga([s * 0.052, 0.493, q * 0.052], [s * 0.283, 0.267, q * 0.283], 0.019, 'forja', cobre);
+          t.viga([s * 0.203, -0.228, q * 0.203], [s * 0.203, 0.249, q * 0.203], 0.04, 'forja', azul);
+        }
+      banda(0.586, 0.019, 0.27, luz);
+      banda(0.567, 0.059, 0.238, oscuro);
+      banda(0.511, 0.01, 0.21, cobre);
+      banda(0.456, 0.046, -0.238, oscuro);
+      banda(0.459, 0.012, -0.219, luz);
+      banda(0.501, 0.032, -0.268, azul);
+      pieza(new THREE.CylinderGeometry(0.305, 0.08, 0.156, 4), [0, -0.357, 0], azul, [0, pi / 4, 0]);
+      pieza(new THREE.CylinderGeometry(0.086, 0.071, 0.021, 8), [0, -0.437, 0], cobre);
+      pieza(new THREE.OctahedronGeometry(0.086).scale(0.76, 1.37, 0.76), [0, -0.541, 0], luz);
+
+      t.caja('brasa', 0.396, 0.441, 0.396, [0, 0, 0]);
+      for (let i = 0; i < 4; i++)
+        t.en(0, 0, 0, (i * pi) / 2, () => {
+          for (const s of lados) {
+            t.caja('forja', 0.007, 0.433, 0.008, [s * 0.187, 0, 0.224], undefined, cobre);
+            for (const y of [-0.24, 0.24]) boton(s * 0.174, y, y > 0 ? 0.286 : 0.234, 0.016, luz);
+            t.caja('forja', 0.422, 0.012, 0.012, [0, 0.171 * s, 0.207], undefined, oscuro);
+            for (const q of lados) t.viga([s * 0.18, q * 0.068, 0.207], [s * 0.085, q * 0.171, 0.207], 0.012, 'forja', azul);
+          }
+          // El motivo de ocho rayos de la clave del santuario se repite en el vidrio.
+          pieza(new THREE.RingGeometry(0.082, 0.106, 20), [0, 0, 0.213], oscuro);
+          pieza(new THREE.RingGeometry(0.081, 0.086, 20), [0, 0, 0.215], cobre);
+          for (let j = 0; j < 8; j++) {
+            const a = (j * pi) / 4,
+              d = j % 2 ? 0.123 : 0.178;
+            t.viga(
+              [0.046 * Math.cos(a), 0.046 * Math.sin(a), 0.211],
+              [d * Math.cos(a), d * Math.sin(a), 0.211],
+              j % 2 ? 0.009 : 0.014,
+              'forja',
+              oscuro
+            );
+          }
+          t.caja('forja', 0.071, 0.071, 0.018, [0, 0, 0.212], [0, 0, pi / 4], oscuro);
+          t.caja('forja', 0.045, 0.045, 0.016, [0, 0, 0.224], [0, 0, pi / 4], luz);
+          for (const s of lados) {
+            t.caja('forja', 0.095, 0.017, 0.018, [s * 0.099, 0.32, 0.214], undefined, canto);
+            for (let k = 0; k < 3; k++) t.caja('forja', 0.01, 0.014, 0.018, [s * (0.055 + k * 0.04), 0.235, 0.281], undefined, cobre);
+          }
+        });
       luces.push(t.punto(0, 0, 0));
     });
   });
+}
+
+/** Los remates se apoyan en cada poste y el rombo marca las dos entradas y la mitad del puente. */
+function remate(t: Taller, x: number, h: number, d: number, rombo: boolean): void {
+  t.caja('forja', 0.306, 0.022, 0.306, [x, h + 1.164, d], undefined, '#d8924b');
+  t.caja('forja', 0.308, 0.037, 0.308, [x, h + 1.237, d], undefined, '#2b2935');
+  t.caja('forja', 0.245, 0.014, 0.245, [x, h + 1.261, d], undefined, '#af6443');
+  for (const q of lados)
+    t.poner('forja', new THREE.IcosahedronGeometry(0.032, 0), { p: [x + 0.084 * q, h + 1.271, d + 0.076], tono: '#ffcc71' });
+  if (!rombo) return;
+  t.caja('forja', 0.255, 0.37, 0.246, [x, h + 0.56, d], undefined, '#922e28');
+  for (const s of lados) {
+    t.caja('forja', 0.259, 0.022, 0.258, [x, h + 0.56 + s * 0.17, d], undefined, '#f6a344');
+    t.caja('forja', 0.121, 0.121, 0.028, [x, h + 0.56, d + s * 0.125], [0, 0, pi / 4], '#eeb361');
+    t.caja('forja', 0.063, 0.063, 0.035, [x, h + 0.56, d + s * 0.133], [0, 0, pi / 4], '#592228');
+  }
 }
 
 function pasarela(t: Taller, luces: THREE.Vector3[]): void {
@@ -59,6 +131,7 @@ function pasarela(t: Taller, luces: THREE.Vector3[]): void {
         t.caja('hierro', 0.281, 0.081, 0.281, [px, h + 1.12, d]);
         t.caja('madera', 0.305, 0.075, 0.305, [px, h + 1.2, d]);
         for (let k = 0; k < 3; k++) t.caja('junco', 0.27, 0.05, 0.27, [px, h + 0.8 + k * 0.064, d], [0.024, 0.03 * k, 0.03]);
+        remate(t, px, h, d, i % 3 === 0);
         if (!i) continue;
         const prev = d - (largo - 0.45) / 6,
           antes = tablero(prev + z);
@@ -166,7 +239,8 @@ function santuario(t: Taller, luces: THREE.Vector3[]): void {
       t.en(u, 2.33, 0.746, 0, () => emblema(t, 0.19));
       for (let i = 0; i < 4; i++) {
         const d = 3.85 + i * 0.74;
-        for (let j = 0; j < 5 - i; j++) t.caja('piedra', 0.76, 0.48, 0.99, [s * d, j * 0.47 + 0.17, -0.12 * i], [0, 0.16 * t.azar(), 0.04 * t.azar()]);
+        for (let j = 0; j < 5 - i; j++)
+          t.caja('piedra', 0.76, 0.48, 0.99, [s * d, j * 0.47 + 0.17, -0.12 * i], [0, 0.16 * t.azar(), 0.04 * t.azar()]);
       }
       farol(t, luces, s * 4.36, 0, 1.88, s);
     }
@@ -205,7 +279,13 @@ function roble(t: Taller, luces: THREE.Vector3[]): void {
     for (const s of lados) {
       t.rama(
         'corteza',
-        [new V(0, -0.9, 0), new V(s * 0.49, 1.8, 0), new V(s * 0.64, 3.33, 0.14), new V(s * 1.47, 4.93, 0.27), new V(s * 2.38, 5.7 + s * 0.68, 0.11)],
+        [
+          new V(0, -0.9, 0),
+          new V(s * 0.49, 1.8, 0),
+          new V(s * 0.64, 3.33, 0.14),
+          new V(s * 1.47, 4.93, 0.27),
+          new V(s * 2.38, 5.7 + s * 0.68, 0.11),
+        ],
         1.15,
         0.52,
         12
@@ -276,7 +356,9 @@ function cubrirFlancos(t: Taller, luces: THREE.Vector3[]) {
         for (let i = 0; i < 10; i++) t.piedra(0.28, [Math.cos(i * 0.628) * 0.88, 0.09, Math.sin(i * 0.628) * 0.88], i, 0.79, 1);
         for (let i = 0; i < 6; i++) t.viga([0, 0.89, 0], [0.7 * Math.cos(i * 1.05), 0, 0.7 * Math.sin(i * 1.05)], 0.17, 'corteza');
         for (let i = 0; i < 7; i++)
-          t.poner('brasa', new THREE.OctahedronGeometry(0.25).scale(1, t.azar() * 2.4 + 1.2, 1), { p: [0.33 * Math.cos(i), 0.42, 0.33 * Math.sin(i)] });
+          t.poner('brasa', new THREE.OctahedronGeometry(0.25).scale(1, t.azar() * 2.4 + 1.2, 1), {
+            p: [0.33 * Math.cos(i), 0.42, 0.33 * Math.sin(i)],
+          });
         luces.push(t.punto(0, 0.95, 0));
       } else {
         t.poner('corteza', new THREE.CylinderGeometry(0.64, 0.86, 1.37, 11), { p: [0, 0.47, 0] });
@@ -326,7 +408,8 @@ export function hitos(paleta: Record<Material, THREE.MeshStandardMaterial>) {
         z = p.getZ(i);
       const k = 0.52 + 0.48 * suave(-0.18, 0.53, y - altura(x, z));
       c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
-      if (m === 'piedra') p.setXYZ(i, x + 0.12 * (ruido(x, y, z) - 0.5), y + 0.13 * (ruido(y, z, x) - 0.5), z + 0.09 * (ruido(z, x, y) - 0.5));
+      if (m === 'piedra')
+        p.setXYZ(i, x + 0.12 * (ruido(x, y, z) - 0.5), y + 0.13 * (ruido(y, z, x) - 0.5), z + 0.09 * (ruido(z, x, y) - 0.5));
     }
   });
   return { obra, luces };

@@ -770,9 +770,10 @@ function cartaFuria(ficha, prefijo, arte) {
       `<circle cx="${x}" cy="${fila}" r="${r - 6}" fill="none" stroke="${brass}" stroke-width="1" opacity=".45"/>` +
       sello(x, fila, r * 0.56, 0.38);
   }
-  const regla = lineas(ficha.regla, 540, 29);
-  if (regla.length > 4 || regla.some((t) => ancho(t, 29) > 540)) fallos.push('regla');
-  regla.forEach((t, j) => (c += txt(315, tope + 287 + (j - (regla.length - 1) / 2) * 31, 29, '#dce7e7', cifra(t, cream))));
+  // El rasgo es del héroe, no de la Furia: va aparte, bajo la línea de puntos.
+  const regla = bloque([ficha.regla, ficha.rasgo].filter(Boolean).join('|'), 540, 29, 31);
+  if (regla.alto > 146 || regla.textos.some((t) => anchoTexto(t, 29) > 540)) fallos.push('regla');
+  c += pintaBloque(regla, 315, tope + 279 - regla.alto / 2, 29, 31, '#dce7e7', cream);
   c += separador(cambio);
   const titulo = ficha.habilidad || 'Habilidad',
     costo = 'GASTA ' + gasto,

@@ -1,4 +1,5 @@
 import combinaciones from '../datos/combinaciones.json' with { type: 'json' };
+import heroes from '../datos/heroes.json' with { type: 'json' };
 
 export type Elemento = 'fuego' | 'agua' | 'tierra' | 'aire' | 'luz' | 'oscuridad';
 export type Mezcla = 'vapor' | 'lodo' | 'incendio' | 'lava' | 'escarcha' | 'polvo' | 'eclipse';
@@ -15,6 +16,12 @@ export function combinar(habia: Terreno | undefined, cae: Elemento): Terreno {
 
 /** Una combinación se puede gastar como cualquiera de los dos elementos que la forman. */
 export const sirve = (t: Terreno, de: string): boolean => t === de || !!mezcla(t)?.de.includes(de);
+
+/** Terrenos que no le hacen daño a alguien. Es parte del personaje, no de una carta. */
+export const esInmune = (quien: string, t: Terreno): boolean => ((heroes as Record<string, { inmune?: string[] }>)[quien]?.inmune ?? []).includes(t);
+
+/** Vida que quita el terreno a quien está ahí al formarse o entra después, por su pie o empujado. No la para el escudo. */
+export const danoDeTerreno = (t: Terreno | undefined, quien = ''): number => (t === 'lava' && !esInmune(quien, t) ? 1 : 0);
 
 /** Movimiento que cuesta entrar en la casilla. */
 export const costo = (t?: Terreno): number => (t === 'lodo' ? 2 : 1);

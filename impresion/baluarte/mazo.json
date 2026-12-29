@@ -33,7 +33,7 @@
             "lectura": "ígnar, tóle kínerem; kínis kádat, kámpus árdeat; klángor, tóna"
           }
         ],
-        "comun": "Recoger 1. Con 2 monedas o más, acumula furia.",
+        "comun": "Recoger 1. Con 2 monedas o más, acumula furia. | El elemento queda en tu recorrido.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -537,6 +537,7 @@
     "nombre": "Furia",
     "maximo": 3,
     "regla": "«Acumula furia» te da 1 punto. Se conserva entre rondas y lo que pase del máximo se pierde.",
+    "rasgo": "La Lava no te hace daño.",
     "habilidad": "Erupción",
     "gasto": 3,
     "valor": 2,

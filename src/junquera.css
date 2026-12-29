@@ -40,7 +40,7 @@ header { padding: 1.5rem 1.75rem 4rem; background: linear-gradient(to bottom, rg
 h1 { margin: 0; font: 400 2.5rem/1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
 .texto { margin: 0.5rem 0 0; max-inline-size: 34rem; text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); }
 .guia { margin: 0.25rem 0 0; max-inline-size: 34rem; font-size: 0.9375rem; color: var(--niebla); text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); transition: opacity 400ms ease-out; }
-.guia.vista { opacity: 0; }
+.guia.vista, body:has(#heroes [aria-current]) .guia { opacity: 0; }
 footer { grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.75rem 1rem; background: rgb(18 22 27 / 0.9); pointer-events: auto; }
 nav, .opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 
@@ -61,6 +61,7 @@ button, a {
 button:hover, a:hover { background: var(--hierro); }
 button:active { background: #353d47; }
 [aria-current='true'] { background: var(--hierro); border-color: var(--hierro-claro); }
+#guardar { display: grid; place-content: center; color: var(--hilo); }
 .opciones button { border-color: var(--hierro-claro); }
 [aria-pressed='true'] { background: var(--hueso); color: var(--noche); }
 [aria-pressed='true']:hover { background: #fffaf0; }
@@ -73,7 +74,7 @@ button:active { background: #353d47; }
 @media (width >= 64rem) {
   footer { padding-inline: 1.25rem; }
   nav button { padding-inline: 0.6rem; }
-  .opciones { position: fixed; inset-block-start: 1.5rem; inset-inline-end: 1.75rem; }
+  .opciones { position: fixed; inset-block-start: 1.5rem; inset-inline-end: 1.75rem; max-inline-size: calc(100% - 18.5rem); justify-content: flex-end; }
   .opciones :is(button, a):not(:hover, :active, [aria-pressed='true']) { background: rgb(18 22 27 / 0.75); }
 }
 @media (width < 48rem) {

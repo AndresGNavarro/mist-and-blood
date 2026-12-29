@@ -38,7 +38,26 @@ export function dibujarConTinta(): void {
     pintado += tono * smoothstep(.12, .15, dot(totalSpecular, GRIS)) * .10;
     #ifdef PERSONAJE
       vec3 contraluz = normalize((viewMatrix * vec4(-.55, .55, -.62, 0.)).xyz);
-      pintado += vec3(.22, .70, .78) * smoothstep(.54, .60, 1. - saturate(dot(normal, normalize(vViewPosition)))) * smoothstep(.15, .30, dot(normal, contraluz)) * .5;
+      float canto = 1. - saturate(dot(normal, normalize(vViewPosition)));
+      float orientacion = dot(normal, contraluz);
+      #ifdef TELA_BALUARTE
+        // El atlas comparte acero y paño. La tela mate refleja luz difusa en los pliegues.
+        float tela = smoothstep(.75, .86, roughnessFactor) * (1. - smoothstep(.01, .05, metalnessFactor));
+        vec3 mate = pintado + propio * (.15 + .70 * smoothstep(.46, .96, canto));
+      #endif
+      #ifdef HEROE
+        // Luz de recorte en dos tintas. La cara frontal conserva el color propio de cada héroe.
+        float filo = smoothstep(.56, .65, canto);
+        float calido = smoothstep(.05, .32, orientacion);
+        vec3 reflejo = mix(vec3(.075, .335, .43), vec3(.76, .375, .108), calido);
+        pintado += reflejo * filo * smoothstep(.10, .32, abs(orientacion)) * .58;
+        pintado += propio * vec3(.09, .145, .18) * (1. - clara * viva);
+      #else
+        pintado += vec3(.22, .70, .78) * smoothstep(.54, .60, canto) * smoothstep(.15, .30, orientacion) * .5;
+      #endif
+      #ifdef TELA_BALUARTE
+        pintado = mix(pintado, mate, tela);
+      #endif
     #endif
     outgoingLight = pintado + totalEmissiveRadiance;
   }`;
@@ -83,10 +102,11 @@ function linea(): THREE.MeshBasicMaterial {
 }
 
 /** Viste a un personaje para este estilo: luz propia de personaje y una línea de tinta alrededor. Con `pintura`, cambia su textura por la ilustrada. */
-export function entintar(modelo: THREE.Object3D, pintura?: THREE.Texture): void {
+export function entintar(modelo: THREE.Object3D, pintura?: THREE.Texture, heroe = false): void {
   const mallas: THREE.Mesh[] = []; modelo.traverse((o) => { if (o instanceof THREE.Mesh) mallas.push(o); });
   for (const o of mallas) {
-    const m = o.material as THREE.MeshStandardMaterial; m.defines = { ...m.defines, PERSONAJE: '', ...(pintura && m.map ? { PINTADO: '' } : {}) };
+    const m = o.material as THREE.MeshStandardMaterial; m.defines = { ...m.defines, PERSONAJE: '', ...(heroe ? { HEROE: '' } : {}), ...(pintura && m.map ? { PINTADO: '' } : {}) };
+    if (m.name === 'baluarte' && m.roughnessMap) m.defines.TELA_BALUARTE = '';
     if (pintura && m.map) { pintura.channel = m.map.channel; m.map = pintura; m.normalScale.setScalar(0.45); }
     m.needsUpdate = true;
     if (m.name === 'luz') { m.transparent = true; m.depthWrite = false; m.emissiveIntensity = 1.6; continue; } // lo que es pura luz no lleva línea

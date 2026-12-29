@@ -40,7 +40,7 @@ La casilla **La carta se olvida al usar esta acción** dibuja una carta tachada,
 
 La línea que separa las dos mitades se corre sola cuando una necesita más espacio.
 
-La página 20 del [manual 1.22](../manual-de-reglas-1.22.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
+La página 20 del [manual 1.24](../manual-de-reglas-1.24.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
 
 ## Datos iniciales
 
@@ -65,7 +65,7 @@ También puedes duplicar una entrada de `cartas` en una copia de [mazo.json](maz
 
 - `superior` e `inferior` admiten `experiencia`, con `tipo` (`fija`, `enemigo`, `usos` o vacío) y tres `valores`. Solo `usos` lee los tres; los otros tipos toman el primero. Usa 0 en el uso que no dé nada. `elementos`, opcional, dice qué deja cada uso.
 - `persistente` indica que la carta se queda en la mesa hasta completar su efecto.
-- `furia` es opcional y va junto a `cartas`. Añade al final de la lista una carta marcador con `nombre`, `maximo` (1 a 5), `regla`, `habilidad`, `gasto`, `valor` (daño), `elemento` y `texto`. No cuenta como carta del mazo.
+- `furia` es opcional y va junto a `cartas`. Añade al final de la lista una carta marcador con `nombre`, `maximo` (1 a 5), `regla`, `rasgo`, `habilidad`, `gasto`, `valor` (daño), `elemento` y `texto`. `rasgo` es lo que distingue al héroe además de la Furia y se escribe bajo la línea de puntos. No cuenta como carta del mazo.
 
 Para actualizar las dos páginas después de modificar sus fuentes o su mazo inicial, ejecuta `node impresion/baluarte/generar.mjs` desde la raíz del proyecto con sus dependencias instaladas. El navegador seguirá mostrando la copia local si ya había cambios guardados. Si esa copia es anterior a la experiencia, toma la del mazo inicial para las cartas que conserven su nombre. Cada mitad también recibe los textos y las casillas nuevas si conserva los textos de una versión anterior, que se guardan en [textos-anteriores.json](textos-anteriores.json). Usa **Abrir mazo** para cargar los datos nuevos.
 

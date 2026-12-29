@@ -612,6 +612,8 @@ function acomodarMitades(c, base) {
   c.superior = { ...fisica, tipo: 'accion', nota: '' };
 }
 function actualizarTextos(mazo) {
+  // El rasgo del héroe llegó después que la Furia.
+  if (mazo?.furia && mazo.furia.rasgo === undefined && recursos.origen.furia?.rasgo) mazo.furia.rasgo = recursos.origen.furia.rasgo;
   if (mazo?.furia && recursos.origen.furia && recursos.anteriores?.Furia?.texto.includes(mazo.furia.texto)) {
     mazo.furia.texto = recursos.origen.furia.texto;
     if (mazo.furia.elemento === recursos.anteriores.Furia.elemento) mazo.furia.elemento = recursos.origen.furia.elemento;

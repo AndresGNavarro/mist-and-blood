@@ -12,10 +12,69 @@
     <section class="mazo" aria-labelledby="titulo">
       <div class="cabecera">
         <h1 id="titulo"></h1>
+        <button id="ambas" type="button" aria-pressed="false" hidden disabled>Ver ambas</button>
         <button id="muestra" type="button" aria-pressed="false" disabled>Ver hechizos</button>
       </div>
       <fieldset id="heroes" class="grupo"><legend>Héroe</legend></fieldset>
       <fieldset id="rivales" class="grupo"><legend>Enemigos</legend></fieldset>
+      <fieldset id="ediciones" class="grupo" aria-label="Mazo del Baluarte" hidden></fieldset>
+      <section id="furia" aria-labelledby="nombre-carta" hidden>
+        <fieldset class="grupo" id="cartas-furia" aria-label="Cartas disponibles"></fieldset>
+        <section id="propuesta" aria-labelledby="titulo-propuesta">
+          <div class="cabecera">
+            <h2 id="titulo-propuesta">Efectos</h2>
+            <button id="elementos" type="button" disabled>Ver elementos</button>
+          </div>
+          <fieldset class="grupo" id="pools" aria-labelledby="titulo-propuesta"></fieldset>
+          <p id="idea"></p>
+        </section>
+        <article class="ficha-furia">
+          <header>
+            <b id="iniciativa" title="Iniciativa"></b>
+            <h2 id="nombre-carta"></h2>
+          </header>
+          <div id="cosecha">
+            <div class="mitad">
+              <fieldset class="grupo" id="arco" aria-label="Nivel del conjuro"></fieldset>
+              <button id="superior" type="button" disabled><strong id="escudo"></strong><small id="objetivo"></small></button>
+              <p id="bono"></p>
+              <p id="comun"></p>
+              <fieldset class="grupo" id="monedas"><legend>Monedas cerca</legend></fieldset>
+            </div>
+            <div class="mitad">
+              <button id="inferior" type="button" disabled><strong id="pasos"></strong><small>Acción</small></button>
+              <p id="ronda"></p>
+            </div>
+          </div>
+          <div id="magma" hidden>
+            <div class="mitad">
+              <button id="lanzar" type="button" disabled><strong id="golpear"></strong><small>Superior</small></button>
+              <p id="bono-magma"></p>
+              <fieldset class="grupo" id="puntos-furia"><legend>Furia del golpe</legend></fieldset>
+              <p id="potencia"></p>
+            </div>
+            <div class="mitad">
+              <button id="persistir" type="button" disabled><strong id="persistente"></strong><small>Inferior</small></button>
+              <p id="cura-magma"></p>
+              <p id="recibir-magma"></p>
+              <div id="usos" aria-label="Usos de la acción persistente">
+                <span class="persiste" title="Permanece en juego"></span>
+                <span id="estrellas"></span>
+                <span id="olvida" title="Se olvida al completar el tercer uso"></span>
+              </div>
+              <p id="premio"></p>
+            </div>
+          </div>
+        </article>
+        <details id="recitacion">
+          <summary id="guia"></summary>
+          <ol id="versos"></ol>
+        </details>
+        <details>
+          <summary id="total-mazo"></summary>
+          <ol id="indice"></ol>
+        </details>
+      </section>
       <section id="piloto" aria-label="Prueba de efectos">
         <div class="cabecera">
           <h2>Prueba de efectos</h2>

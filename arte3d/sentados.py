@@ -17,7 +17,7 @@ from comun import TAU  # noqa: E402
 from sentarse import BAJA, telas_de_persona, tender  # noqa: E402
 
 PIES = dict(pie_i=((.165, -.340, .087), 0.0, 15.0), pie_d=((-.160, -.385, .087), 0.0, 11.0))
-TELAS_B = [([f'tela{i}a', f'tela{i}b'], [Vector((math.sin(g) * .20, -math.cos(g) * .16, 1.0)), Vector((math.sin(g) * .27, -math.cos(g) * .23, .66))], Vector((math.sin(g), -math.cos(g), 0))) for i, g in enumerate(baluarte.TELAS)]
+TELAS_B = [([f'tela{i}a', f'tela{i}b'], [baluarte.cuelga(g, 0), baluarte.cuelga(g, 1)], Vector((math.sin(g), -math.cos(g), 0))) for i, g in enumerate(baluarte.TELAS)]
 
 
 def respira(k, q, cabeza, mira=2.0):
@@ -27,8 +27,8 @@ def respira(k, q, cabeza, mira=2.0):
 
 def del_baluarte(k):
     """El escudo recargado en el muslo y la maza de pie, bajo la mano."""
-    return respira(k, dict(baluarte.REPOSO, cadera=(0.0, .10, -.435), yaw=0.0, torso=-3.0, inclina=9.0, ladea=0.0, cabeza=-4.0, mira=2.0, pie_i=((.215, -.330, .105), 0, 20), pie_d=((-.205, -.390, .105), 0, 14),
-                           puno=(-.440, -.200, .700), maza=(-.06, -.16, -.98), mano=(.10, -.98, .15), codo_d=(-.85, .40, -.30), escudo=(.520, -.120, .640), esc_yaw=24, esc_cae=4, esc_ladea=0, viento=.15), 8)
+    return respira(k, dict(baluarte.REPOSO, cadera=(0.0, .10, -.530), yaw=0.0, torso=-3.0, inclina=9.0, ladea=0.0, cabeza=-4.0, mira=2.0, pie_i=((.215, -.390, .105), 0, 20), pie_d=((-.205, -.450, .105), 0, 14),
+                           puno=(-.492, -.205, .713), maza=(-.06, -.16, -.98), mano=(.10, -.98, .15), codo_d=(-.85, .40, -.30), escudo=(.498, -.177, 1.002), esc_yaw=24, esc_cae=4, esc_ladea=0, viento=.15), 8)
 
 
 def de_la_ballestera(k):

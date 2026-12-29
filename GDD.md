@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.22](impresion/manual-de-reglas-1.22.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.24](impresion/manual-de-reglas-1.24.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,7 +52,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.22](impresion/manual-de-reglas-1.22.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.24](impresion/manual-de-reglas-1.24.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
@@ -70,7 +70,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 | Fuego + agua | Vapor | Desventaja al atacar desde ahí o a quien esté ahí |
 | Agua + tierra | Lodo | Entrar cuesta 2 |
 | Fuego + aire | Incendio | Se extiende y hiere a quien termine ahí |
-| Fuego + tierra | Lava | 1 de daño al formarse o al entrar |
+| Fuego + tierra | Lava | 1 de daño al formarse o al entrar. El Baluarte es inmune |
 | Agua + aire | Escarcha | Actúa al final de la ronda |
 | Tierra + aire | Remolino | Lanza hasta 3 casillas al azar |
 
@@ -139,7 +139,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.22](impresion/manual-de-reglas-1.22.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.24](impresion/manual-de-reglas-1.24.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
@@ -171,7 +171,7 @@ La página 20 del [manual 1.22](impresion/manual-de-reglas-1.22.pdf) los explica
 
 | Héroe | Vida | Papel | Por qué va a la capital | Mazo con las reglas actuales |
 | --- | --- | --- | --- | --- |
-| **Baluarte** | 16 | Aguanta y controla el espacio, con tierra y fuego | Fue soldado de la Corona, rompió campanas y desertó | En prueba |
+| **Baluarte** | 10 | Aguanta y controla el espacio, con tierra y fuego | Fue soldado de la Corona, rompió campanas y desertó | En prueba |
 | **Cronista** | 12 | Hace daño con la voz y deja elementos | Dibuja mapas de los pueblos perdidos | Pendiente |
 | **Ballestera** | 11 | Marca, frena y remata de lejos | Rompieron la campana de su pueblo y no sabe volver | Pendiente |
 | **Velada** | 13 | Mueve, esconde y levanta a los demás | Busca a quienes se pierden en la niebla | Pendiente |
@@ -179,6 +179,7 @@ La página 20 del [manual 1.22](impresion/manual-de-reglas-1.22.pdf) los explica
 - Los cuatro tienen modelo, animaciones y un mazo de 8 cartas hecho con las reglas 1.0. Ese mazo debe rehacerse. **Regla de diseño:** ninguna carta se parece a otra.
 - El manual ya trae un conjuro de ejemplo por héroe: Dardo de fuego, Fila de bronce, Lluvia de virotes y Traer de vuelta.
 - **Baluarte con Furia (en prueba).** Nueve cartas que acumulan hasta 3 de Furia, que se conserva entre rondas. La Erupción gasta los 3, hace 2 de daño a cada enemigo adyacente y deja fuego en su casilla, no Lava. Ver la [propuesta](output/Baluarte/Propuesta-furia.md). **Decidido:** una carta puede llevar conjuro en las dos mitades; todo bono se gana recitando. Su identidad es la de un volcán y gastar la Furia es su erupción; los nombres de las cartas ya siguen esa idea y la [personalidad](output/Baluarte/Propuesta-personaje.md) está propuesta, sin aprobar.
+- **Baluarte, inmune a la Lava (decidido el 29 de diciembre de 2026).** Es su segundo rasgo, junto a la Furia. No recibe daño al formarse Lava en su casilla, al entrar en ella ni si lo empujan, sea suya o de otro. Como no es daño recibido, tampoco le da Furia. El fuego, el Incendio y las heridas sí le afectan. Está escrito en su carta de Furia, y sobre las cartas el manual dice que mandan ellas.
 - **Quinto y sexto héroe (por decidir).** Nara e Ilyas solo tienen un símbolo guardado. Con un máximo de 4 jugadores no hacen falta; servirían para dar más de dónde elegir.
 
 > **Origen del mazo de prueba.** Se adaptó de un personaje de Gloomhaven. Los nombres, textos y versos son nuevos, pero la estructura de las cartas sigue de cerca al original. Conviene alejarla antes de publicar o vender.
@@ -189,15 +190,38 @@ Más detalle: [mazos de la Ballestera y la Velada](output/Mazos_Ballestera_y_Vel
 
 **Decidido.** Cada tipo tiene un mazo de acciones. Van por el héroe más cercano y se mueven lo justo para atacarlo.
 
-| Enemigo | Vida | Qué obliga a hacer | Estado |
+| Enemigo | Vida en nivel 1 | Qué obliga a hacer | Estado |
 | --- | --- | --- | --- |
 | **Bandido** | 6 | No quedarse solo | Reglas, modelo y animaciones |
-| **Jefe de los bandidos** | 11 por héroe | No amontonarse; callar su llamado con un hechizo | Reglas, modelo y animaciones |
-| **Eco** | 4 | Evitar que te rodeen | Reglas |
-| **Guardián** | 9; élite, 18 | Esperar el momento y romper su escudo | Reglas |
+| **Jefe de los bandidos** | 10 por héroe | No amontonarse; callar su llamado con un hechizo | Reglas, modelo y animaciones |
+| **Eco** | 3 | Evitar que te rodeen | Reglas |
+| **Guardián** | 10 y Escudo 1; élite, 11 y Escudo 2 | Esperar el momento y romper su escudo | Reglas |
 | **Silenciador** | — | Jugar cuando la magia falla | Solo la idea |
 
 **Decidido:** todos sueltan oro al morir. La regla está en [Progresión](#9-progresión).
+
+### Enemigos por nivel
+
+Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al final su escudo.
+
+| Nivel de la misión | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Eco | 2 · 3 · 1 | 3 · 3 · 1 | 3 · 3 · 2 | 5 · 3 · 2 | 6 · 3 · 3 | 8 · 3 · 3 | 9 · 4 · 3 | 11 · 4 · 3 |
+| Eco élite | 4 · 3 · 2 | 5 · 3 · 2 | 5 · 4 · 3 | 7 · 4 · 3 | 8 · 4 · 4 | 11 · 4 · 4 | 12 · 5 · 4 | 15 · 5 · 4 |
+| Bandido | 5 · 2 · 2 | 6 · 3 · 2 | 6 · 3 · 3 | 9 · 3 · 3 | 10 · 4 · 3 | 11 · 4 · 4 | 14 · 4 · 4 | 16 · 5 · 4 |
+| Bandido élite * | 9 · 2 · 3 · 0 | 9 · 2 · 3 · 1 | 10 · 2 · 4 · 1 | 10 · 3 · 4 · 2 | 11 · 3 · 4 · 2 | 12 · 3 · 5 · 2 | 14 · 3 · 5 · 2 | 14 · 3 · 5 · 3 |
+| Guardián * | 10 · 1 · 3 · 0 | 10 · 1 · 3 · 1 | 11 · 1 · 4 · 1 | 11 · 1 · 4 · 2 | 12 · 2 · 4 · 2 | 13 · 2 · 5 · 2 | 16 · 2 · 5 · 2 | 16 · 2 · 5 · 3 |
+| Guardián élite * | 10 · 2 · 4 · 1 | 11 · 2 · 4 · 2 | 14 · 2 · 5 · 2 | 15 · 2 · 5 · 3 | 17 · 2 · 6 · 3 | 19 · 3 · 6 · 3 | 20 · 3 · 7 · 3 | 21 · 3 · 7 · 4 |
+| Jefe (vida por héroe) | 8 · 3 · 3 | 10 · 3 · 3 | 12 · 4 · 3 | 13 · 4 · 4 | 15 · 4 · 4 | 16 · 5 · 5 | 19 · 5 · 5 | 23 · 5 · 5 |
+
+- **De dónde salen.** Son las tablas de cuatro monstruos de Gloomhaven parecidos a los nuestros: el bandido, de *Bandit Guard*, que en nivel 1 ya era idéntico; el jefe, de *Bandit Commander*; el Guardián, de *Stone Golem*, y el Eco, de *Vermling Scout*.
+- **Qué cambió en nivel 1.** El Eco pasó de 4 a 3 de vida; el jefe, de 11 a 10 por héroe; el Guardián, de 9 a 10 con Escudo 1, y su élite, de 18 a 11 con Escudo 2.
+- **Acciones.** Están escritas para el enemigo normal en nivel 1. En los demás casos se suma o se resta a Mover y a Golpear lo que cambie en la tabla. Quien no se mueve sigue sin moverse, y los bonos, como el +2 de *A traición*, no cambian.
+- **Escudo propio.** Vuelve al empezar cada ronda y se suma al de las acciones. En Gloomhaven frena cada ataque; aquí se gasta al recibir daño, como el de los héroes, así que protege menos.
+- **Bandido élite.** Desde el nivel 4, sus golpes dejan con desventaja.
+- **Enemigos nuevos.** Cada uno se crea con su tabla de los ocho niveles, tomada de un monstruo de referencia.
+
+**Por decidir:** el jefe de referencia no puede ser aturdido ni inmovilizado. El nuestro sí.
 
 **Ideas sin aprobar:** la Bestia rastreadora, el Farolero de la niebla, el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
 
@@ -236,6 +260,16 @@ Más detalle: [mazos de la Ballestera y la Velada](output/Mazos_Ballestera_y_Vel
 | **3. El altar** | Camino de las tumbas | Vencer al Guardián y llegar al altar | Sí | Sí | No |
 | **4. El Silenciador** | Bajo la Campana | Vencerlo y liberar a los ocho | Sí | No | No |
 
+**Enemigos según el grupo**
+
+| Misión | 2 héroes | 3 héroes | 4 héroes | Refuerzos |
+| --- | --- | --- | --- | --- |
+| **1. Los bandidos** | Jefe y 3 bandidos | Jefe y 4 bandidos | Jefe y 6 bandidos | Cuando el jefe llama y falta alguno |
+| **2. Los Ecos** | 3 Ecos | 3 Ecos | 3 Ecos | No |
+| **3. El altar** | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | 1 Eco por ronda, hasta 4 |
+
+**Por decidir:** las misiones 2 y 3 todavía no crecen con el grupo. Se ajustarán al trabajar cada mapa, con más enemigos o con élites.
+
 - **Final:** la campana vuelve a su sitio y, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos.
 - **Camino del bosque** es un mapa 3D que ya se recorre, pero no pertenece a ninguna misión. Ver su [ficha](arte3d/escenarios/bosque.md).
 - **En prueba:** que el jefe vuelva por el acero de los héroes y lleve un pago sin nombre.
@@ -245,7 +279,7 @@ Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus va
 
 ## 9. Progresión
 
-**Decidido:** las reglas de Gloomhaven son la base, porque ya están probadas. La experiencia y los niveles conservan sus cantidades, y los enemigos sueltan oro al morir. Las reglas están en el manual y la experiencia, en las cartas del Baluarte; falta todo en el programa.
+**Decidido:** las reglas de Gloomhaven son la base, porque ya están probadas. La experiencia y los niveles conservan sus cantidades, y los enemigos sueltan oro al morir. Las reglas están en el manual y la experiencia, en las cartas del Baluarte. En el programa ya están las tablas y sus cálculos, con pruebas, pero ninguna pantalla los usa todavía.
 
 ### Experiencia
 
@@ -262,9 +296,25 @@ Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus va
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Experiencia total | 0 | 45 | 95 | 150 | 210 | 275 | 345 | 420 | 500 |
 
-Solo se sube de nivel en el pueblo.
+Solo se sube de nivel en el pueblo. La experiencia no se gasta ni vuelve a cero.
 
-**Por decidir: qué da cada nivel.** En Gloomhaven da una carta nueva a elegir, una mejora del mazo de modificadores y más vida. La cantidad de cartas en la mano no cambia. Aquí no hay mazo de modificadores, porque se usa el d20, así que esa mejora necesita un reemplazo.
+**Qué da cada nivel**
+
+- **Más vida,** según la tabla del héroe.
+- **Una carta nueva a elegir,** de su nivel o de uno menor. Se suma a las que ya tiene.
+- **La mano no crece.** Antes de cada misión se eligen las cartas que se llevan, siempre la misma cantidad.
+- **Por decidir: una mejora.** En Gloomhaven cambia el mazo de modificadores. Aquí se usa el d20, así que necesita un reemplazo.
+
+**Vida por nivel**
+
+| Nivel | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baluarte | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 |
+| Cronista, Ballestera y Velada | 12, 11 y 13 | – | – | – | – | – | – | – | – |
+
+El Baluarte usa la vida de su personaje de referencia. Los otros tres conservan la de antes, que ya no guarda proporción: tienen más que él, aunque él es quien aguanta. Tendrán su tabla cuando se elija su referencia.
+
+**Cartas del Baluarte por nivel.** Su referencia lleva 9 cartas a la misión. Tiene 9 de nivel 1, que ya están adaptadas, 3 de nivel X, disponibles desde el principio, y 2 por cada nivel del 2 al 9. Faltan por adaptar las 3 de nivel X y esas 16.
 
 > **Ojo con el ritmo.** Con 10 a 20 de experiencia por misión, el nivel 2 llega entre la tercera y la quinta, y el 9 pide de 25 a 50 misiones. El Libro I tiene cuatro. O la campaña crece, o hay misiones opcionales, o se acelera la tabla.
 
@@ -280,20 +330,70 @@ Solo se sube de nivel en el pueblo.
 
 ### Nivel de la misión
 
-**Decidido como parte de esa base:** de esta tabla salen el valor de cada moneda y el bono al ganar.
+**Decidido como parte de esa base:** de esta tabla salen el valor de cada moneda, el bono al ganar y el daño de las trampas del mapa.
 
 | Nivel de la misión | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Oro por moneda | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 6 |
 | Experiencia al ganar | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 |
+| Daño de las trampas | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 
-El nivel normal es el promedio del grupo entre 2, redondeado hacia arriba. Fácil resta 1, difícil suma 1 y muy difícil suma 2. Un grupo que empieza juega en nivel 1. Falta definir cuánta vida y daño suman los enemigos en cada nivel.
+El nivel normal es el promedio del grupo entre 2, redondeado hacia arriba. Fácil resta 1, difícil suma 1 y muy difícil suma 2. Un grupo que empieza juega en nivel 1. Se elige antes de empezar y no cambia durante la misión.
+
+También fija los números de los enemigos, que están en [Enemigos por nivel](#enemigos-por-nivel).
+
+### Al terminar la misión
+
+**Decidido:** la experiencia y el oro se entregan según el nivel de la misión.
+
+1. **Se cumple la condición.** La ronda se juega hasta el final, así que todavía se pueden recoger monedas.
+2. **Oro.** Cada héroe cambia las monedas que recogió por el valor de la tabla. Las que quedan en el suelo se pierden.
+3. **Experiencia.** Suma la que ganó con sus cartas y, solo si ganaron, la de la tabla.
+4. **Si pierden,** conserva el oro y la experiencia de sus cartas, pero no recibe el bono. Vale lo mismo para quien quedó fuera.
+5. **Descanso.** Recupera toda su vida y todas sus cartas, también las olvidadas.
+6. **En el pueblo,** sube de nivel si le alcanza.
+
+**Ejemplo.** Un héroe recoge 3 monedas y gana 5 de experiencia con sus cartas:
+
+| Nivel de la misión | Si ganan | Si pierden |
+| --- | --- | --- |
+| 1 | 6 de oro y 11 de experiencia | 6 de oro y 5 de experiencia |
+| 4 | 12 de oro y 17 de experiencia | 12 de oro y 5 de experiencia |
+| 7 | 18 de oro y 23 de experiencia | 18 de oro y 5 de experiencia |
+
+### Preparar un escenario con niveles
+
+Cada escenario nuevo debe servir para cualquier nivel, del 0 al 7. Su ficha anota:
+
+| Dato | Cómo se escribe |
+| --- | --- |
+| Enemigos | Casilla por casilla, qué sale con 2, 3 y 4 héroes: nada, uno normal o uno élite. Sus números no van en la ficha: salen de su tabla |
+| Monedas y experiencia al ganar | No se anotan: salen del nivel de la misión |
+| Trampas del mapa | Dónde están y si además dan un estado. El daño sale del nivel: 2 + N |
+| Objetos con vida o metas con cantidad | Una cuenta con **N** (nivel de la misión) y **H** (número de héroes), como «vida: 4 + N × H» |
+| Refuerzos | Cuándo salen, cuántos según H y el tope. No dejan monedas |
+
+La cuenta de la tabla es solo un ejemplo de cómo se escribe.
+
+**Por decidir:** en Gloomhaven, quien juega solo lleva dos héroes o más y sube 1 el nivel de los enemigos y de las trampas, sin más premio. Falta ver si se adopta.
+
+**Dónde está en el proyecto**
+
+| Qué | Archivo |
+| --- | --- |
+| Experiencia, dificultad, oro y trampas por nivel | `src/datos/niveles.json` |
+| Vida de cada héroe por nivel | `src/datos/heroes.json`, en `vidaPorNivel` |
+| Números de cada enemigo por nivel | `src/datos/enemigos.json`, en `niveles` |
+| Enemigos de cada misión con 2, 3 o 4 héroes | `src/datos/misiones.json`, en `con` |
+| Cálculos | `src/reglas/niveles.ts` y `src/reglas/misiones.ts` |
+
+`prepararMision` reúne todo: recibe la misión, los niveles del grupo y la dificultad, y devuelve el nivel, el pago y cada enemigo con sus números. `pagoDeMision` calcula lo que se lleva cada héroe al terminar.
 
 ### En las cartas
 
 Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). Los demás héroes seguirán el mismo criterio.
 
-*Cosecha de ceniza* es la primera carta con Recoger: toma monedas a 1 casilla y da escudo 1, 2 o 3, según el verso.
+*Cosecha de ceniza* es la primera carta con Recoger: toma monedas a 1 casilla y da escudo 1, 2 o 3, según el verso. **Decidido:** el elemento, tierra en resonante y Lava en arcano, queda en cada casilla que pisa al moverse.
 
 ### Qué se ha tomado del reglamento de Gloomhaven
 
@@ -306,10 +406,10 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 | Movimiento, vista, empujar, atraer y trampas | En el manual |
 | Estados, ventaja y desventaja | En el manual, con cambios |
 | Elementos | En el manual, rehechos: caen en el mapa y se combinan |
-| Enemigos con mazo de acciones | En el manual; élite, solo el Guardián |
+| Enemigos con mazo de acciones, normales y élite | En el manual y en los datos |
 | Mazo de modificadores | Reemplazado por el d20 |
-| Experiencia, niveles y oro | En el manual; falta qué da cada nivel |
-| Nivel de la misión y dificultad | En el manual; faltan los enemigos por nivel |
+| Experiencia, niveles y oro | En el manual; tablas y cálculos, en el programa. Falta la mejora que reemplaza al mazo de modificadores |
+| Nivel de la misión y dificultad | En el manual; tablas y cálculos, en el programa |
 | Objetos, tienda y cofres | Sin integrar |
 | Objetivos secretos y misión personal | Sin integrar |
 | Eventos, reputación y crecimiento de la ciudad | Sin integrar |
@@ -328,6 +428,7 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 - Personajes modelados en 3D, con su propio símbolo y fieles a su lámina.
 - Imagen nítida: ningún filtro que borre el detalle.
 - Cámara que se aleja hasta 28 m, para distinguir siempre a los personajes.
+- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte; las demás siguen su [guía](arte3d/efectos/LEEME.md).
 - Belforte se ve a lo lejos, entre niebla.
 
 El modelo esbelto del Baluarte está **en prueba**. Guías: [escenarios](arte3d/escenarios/LEEME.md), [La Junquera](arte3d/escenarios/la-junquera.md) y [producción](arte3d/escenarios/produccion.md).
@@ -378,13 +479,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.22.
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.24.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.22 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.24 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |
@@ -408,9 +509,10 @@ Orden sugerido, por confirmar:
 
 | Tema | Una fuente dice | Otra dice | Sugerencia |
 | --- | --- | --- | --- |
-| Cartas por héroe | Manual: 8 | Baluarte con Furia: 9 | Llevar 8 a la misión y elegirlas entre todas las que tenga |
+| Cartas por héroe | Manual: 8 | Baluarte con Furia y su referencia: 9 | Llevar 8 a la misión y elegirlas entre todas las que tenga |
 | Mapa de El altar | Lore: Camino de las tumbas | Manual: el mismo mapa que las dos primeras | Un mapa propio en el juego; el compartido, en papel |
-| Vida de los bandidos | Ficha: 5, y 9 por héroe el jefe | Manual y datos: 6, y 11 por héroe | Lo del manual |
+| Vida de los héroes | Baluarte: 10, como su referencia | Los otros tres: 11 a 13, de la escala anterior | Elegir la referencia de cada uno y usar su tabla |
+| Vida de los bandidos | Ficha: 5, y 9 por héroe el jefe | Manual y datos: 6, y 10 por héroe | Lo del manual |
 | «Olvidar» una carta | Manual: olvidar | Lore: propone «agotar», para que no suene a recuerdos | «Agotar» |
 | Silenciador | Lore: anula una raíz | Manual: ya no hay raíces, hay runas | Rediseñarlo con runas o con la casilla de Silencio |
 
@@ -421,7 +523,7 @@ En orden de cuánto detienen lo demás:
 1. **Voz en línea:** ¿los demás te oyen recitar, o solo ven el resultado?
 2. **Sin voz:** ¿cómo juega quien no puede o no quiere hablar?
 3. **Mazo del Baluarte:** ¿se queda la Furia? ¿Con 8 o 9 cartas?
-4. **Progresión:** ¿qué ventaja da cada nivel y qué se compra con el oro?
+4. **Progresión:** ¿qué mejora da cada nivel además de vida y carta, y qué se compra con el oro?
 5. **Primera versión:** ¿basta con la misión 1 jugable en línea?
 6. **Público y venta:** ¿para quién es, y será gratis o de pago?
 7. **Campaña:** ¿cuántos libros y misiones?

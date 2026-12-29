@@ -30,6 +30,17 @@ Copiar este archivo junto a la [guía](LEEME.md) como `ficha-nombre-del-lugar.md
 
 **Plano y límites** [enlace y extensión]. **Cruce que debe fallar** [trayecto bloqueado y motivo]. **Ocupación** [objetos, márgenes, excepciones y posiciones de espera].
 
+## Combate y nivel
+
+Completar si el escenario tiene combate, según el [sistema de niveles](../../GDD.md#preparar-un-escenario-con-niveles). **N** es el nivel de la misión, de 0 a 7, y **H**, el número de héroes. El oro, la experiencia al ganar, el daño de las trampas y los números de los enemigos salen de N y no se anotan. Escribir en cada casilla «no», «normal» o «élite».
+
+| Enemigo | Casilla X e Y | 2 héroes | 3 héroes | 4 héroes |
+|---|---|---|---|---|
+| [ ] | [ ] | [ ] | [ ] | [ ] |
+| Refuerzos: cuándo, cuántos y tope | [ ] | [ ] | [ ] | [ ] |
+
+**Se gana cuando** [ ]. **Trampas** [casillas y estado que dan, si lo hay]. **Objetos con vida o metas con cantidad** [cuenta con N y H].
+
 ## Arte y construcción
 
 | Decisión | Elección del escenario | Archivo o parámetro que la controla |

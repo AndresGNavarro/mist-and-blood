@@ -11,9 +11,10 @@ import { numerar } from '../src/escena/dado.ts';
 import { aciertos, aCsv, type Intento } from '../src/registro.ts';
 import combinaciones from '../src/datos/combinaciones.json';
 import { calificar, danoDe, fuerza, leerDado, resolver, tirar, tirarD20, type Raiz } from '../src/reglas/combate.ts';
-import { combinar, costo, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
+import { combinar, costo, danoDeTerreno, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
 import { dar, modo, sanar, terminarTurno, type Estados } from '../src/reglas/estados.ts';
 import { rectas, seVen } from '../src/reglas/hexagonos.ts';
+import { puestosDe, type Mision } from '../src/reglas/misiones.ts';
 import { diagnosticar, preparar } from '../src/voz/audio.ts';
 import { calificarRecitado } from '../src/voz/calificar.ts';
 
@@ -68,6 +69,11 @@ describe('combinaciones de elementos', () => {
   });
   it('una combinación se gasta como cualquiera de sus dos elementos', () => {
     expect([sirve('lava', 'fuego'), sirve('lava', 'tierra'), sirve('lava', 'agua'), sirve('agua', 'agua')]).toEqual([true, true, false, true]);
+  });
+  it('la Lava quita 1 de vida a todos menos al Baluarte, que es inmune', () => {
+    for (const quien of ['cronista', 'ballestera', 'velada', 'bandido', 'guardian']) expect(danoDeTerreno('lava', quien)).toBe(1);
+    expect(danoDeTerreno('lava', 'baluarte')).toBe(0);
+    for (const t of ['fuego', 'tierra', 'incendio', undefined] as (Terreno | undefined)[]) expect(danoDeTerreno(t, 'cronista')).toBe(0);
   });
   it('solo el lodo cuesta doble', () => { for (const t of ['lava', 'vapor', 'polvo', undefined] as (Terreno | undefined)[]) expect(costo(t)).toBe(1); expect(costo('lodo')).toBe(2); });
 });
@@ -163,13 +169,12 @@ describe('elementos y descansos', () => {
     expect(reglas.descansoLargo.iniciativa).toBeGreaterThan(Math.max(...todas));
   });
   it('el altar usa al Guardián élite, con más vida que el normal', () => {
-    expect(misiones.altar.enemigos[0]).toEqual(['guardian', 8, 4, 'elite']);
+    for (const n of [2, 3, 4]) expect(puestosDe('altar', n)[0]).toEqual({ tipo: 'guardian', x: 8, y: 4, rango: 'elite' });
     expect(enemigos.guardian.vidaElite).toBeGreaterThan(enemigos.guardian.vida);
   });
 });
 
 describe('los bandidos', () => {
-  const { bandidos } = misiones, puestos = [...bandidos.enemigos, ...bandidos.conTres, ...bandidos.conCuatro] as [string, number, number][];
   it('cada uno tiene dos habilidades base, dos veces en su mazo, y sus especiales una sola vez', () => {
     for (const [quien, especiales] of [['bandido', 1], ['jefe', 2]] as const) {
       const veces = new Map<string, number>(), mazo: { nombre: string; especial?: boolean }[] = enemigos[quien].acciones;
@@ -180,16 +185,15 @@ describe('los bandidos', () => {
       for (const [nombre, n] of veces) expect(n).toBe(unicas.has(nombre) ? 1 : 2);
     }
   });
-  it('hay un jefe y tres bandidos por cada dos héroes', () => {
-    const cuantos = (lista: unknown[][]) => lista.filter(([t]) => t === 'bandido').length;
-    expect(puestos.filter(([t]) => t === 'jefe')).toHaveLength(1);
-    expect(cuantos(bandidos.enemigos)).toBe(3);
-    expect(cuantos(puestos)).toBe(6);
+  it('hay un jefe, y tres, cuatro o seis bandidos con dos, tres o cuatro héroes', () => {
+    const cuantos = (tipo: string) => [2, 3, 4].map((n) => puestosDe('bandidos', n).filter((p) => p.tipo === tipo).length);
+    expect([cuantos('jefe'), cuantos('bandido')]).toEqual([[1, 1, 1], [3, 4, 6]]);
   });
   it('en todas las misiones, cada enemigo empieza solo en una casilla libre', () => {
-    for (const lista of [puestos, misiones.practica.enemigos, misiones.altar.enemigos] as [string, number, number][][]) {
-      expect(new Set(lista.map(([, x, y]) => `${x},${y}`)).size).toBe(lista.length);
-      for (const [, x, y] of lista) expect(misiones.mapa[y][x]).toBe('.');
+    for (const mision of ['bandidos', 'practica', 'altar'] as Mision[]) for (const n of [2, 3, 4]) {
+      const lista = puestosDe(mision, n);
+      expect(new Set(lista.map(({ x, y }) => `${x},${y}`)).size).toBe(lista.length);
+      for (const { x, y } of lista) expect(misiones.mapa[y][x]).toBe('.');
     }
   });
 });

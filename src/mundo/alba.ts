@@ -17,9 +17,9 @@ export function alba(reloj: THREE.IUniform<number>, faroles: THREE.Vector3[], su
                 + .48*sin(6.*pLuz.x)*sin(6.3*pLuz.y);
       float hierba = verde * (1. - losa) * (1. - charco);
       float valor = dot(outgoingLight,vec3(.28,.58,.14));
-      vec3 pradera = vec3(.43,.87,.48) * (.055+.63*valor);
+      vec3 pradera = vec3(.20,.57,.47) * (.055+.63*valor);
       outgoingLight = mix(outgoingLight,pradera,hierba*.78);
-      outgoingLight *= mix(vec3(1.),mix(vec3(.71,.87,.96),vec3(1.82,1.51,.86),smoothstep(.48,1.43,sol)),uLumbre);
+      outgoingLight *= mix(vec3(1.),mix(vec3(.71,.87,.96),vec3(1.57,1.30,.79),smoothstep(.48,1.43,sol)),uLumbre);
       #include <opaque_fragment>`
     );
   };
@@ -100,7 +100,7 @@ export function alba(reloj: THREE.IUniform<number>, faroles: THREE.Vector3[], su
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     vertexShader: `varying vec2 v; void main(){ v=uv; vec4 p = modelViewMatrix[3]; p.xy+=position.xy; p.z+=.26; gl_Position=projectionMatrix*p; }`,
-    fragmentShader: `varying vec2 v; void main(){float d=2.*length(v-.5);gl_FragColor=vec4(1.,.41,.06,.53*pow(max(0.,1.-d),3.));}`,
+    fragmentShader: `varying vec2 v; void main(){float d=2.*length(v-.5);gl_FragColor=vec4(1.,.41,.06,.32*pow(max(0.,1.-d),3.)*smoothstep(.16,.32,d));}`,
   });
   const luz = new THREE.PlaneGeometry(2.85, 2.85);
   for (const p of faroles) {

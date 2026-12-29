@@ -77,6 +77,27 @@ export function materiales({ fotos }: { fotos: Map<string, THREE.Texture> }, tie
     const envejecer = intemperie(musgo, ruido3, trepa);
     m.onBeforeCompile = (s) => {
       envejecer(s);
+      if (n === 'madera' || n === 'corteza') {
+        // Reducir la veta a tres valores grandes mantiene legibles la silueta y los herrajes.
+        const tronco = n === 'corteza';
+        const fondo = tronco ? 'vec3(.086, .068, .071)' : 'vec3(.24, .135, .082)';
+        const mezcla = tronco ? '.80' : techado ? '.30' : '.61';
+        s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', /* glsl */ `
+          float vetaLuz = dot(diffuseColor.rgb, vec3(.3, .6, .1));
+          vec3 tinte = ${fondo} * (.55 + .45 * smoothstep(.036, .068, vetaLuz) + .38 * smoothstep(.16, .21, vetaLuz));
+          diffuseColor.rgb = mix(diffuseColor.rgb, tinte, ${mezcla});
+          #include <normal_fragment_begin>`);
+      }
+      if (n === 'paja' || n === 'piedra') {
+        // Unificar tejados y sillares sin tapar el dibujo de las juntas.
+        const paja = n === 'paja';
+        const fondo = paja ? 'vec3(.16, .125, .09)' : 'vec3(.185, .175, .17)';
+        s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', /* glsl */ `
+          float valor = dot(diffuseColor.rgb, vec3(.3, .6, .1));
+          vec3 plano = ${fondo} * (.36 + .47 * smoothstep(.018, .072, valor) + .45 * smoothstep(.16, .26, valor));
+          diffuseColor.rgb = mix(diffuseColor.rgb, plano, ${paja ? '.70' : '.38'});
+          #include <normal_fragment_begin>`);
+      }
       if (!roble) return;
       s.uniforms.uRoble = { value: roble };
       if (clima) s.uniforms.uClima = { value: clima };
@@ -96,7 +117,7 @@ export function materiales({ fotos }: { fotos: Map<string, THREE.Texture> }, tie
         .replace('#include <roughnessmap_fragment>', /* glsl */ `#include <roughnessmap_fragment>
           roughnessFactor = mix(roughnessFactor, .52 - .15 * veta + .12 * poro, .22 + .64 * remojo);`);
     };
-    m.customProgramCacheKey = () => `intemperie${musgo}_${trepa}${roble ? (clima ? '|muelle' : '|roble') : ''}`;
+    m.customProgramCacheKey = () => `intemperie${n}_${techado}_${musgo}_${trepa}${roble ? (clima ? '|muelle' : '|roble') : ''}`;
     return m;
   };
   const junco = superficie('junco'), ramitas = std({ map: junco.map });
@@ -106,11 +127,30 @@ export function materiales({ fotos }: { fotos: Map<string, THREE.Texture> }, tie
   };
   const liso = (o: THREE.MeshStandardMaterialParameters) => std({ aoMap: sombras, ...o });
   const todos: Record<Material, THREE.MeshStandardMaterial> = {
-    yeso: de('yeso', 1, 0), madera: de('madera', 1, 0.35), paja: de('paja', 1.1, 0.8, { side: THREE.DoubleSide }), piedra: de('piedra', 1.1, 0.9), roca: de('roca', 1, 0.8), corteza: de('corteza', 1.6, 0.9, { aoMap: null }, 0.6),
+    yeso: de('yeso', 1, 0), madera: de('madera', 0.22, 0.35), paja: de('paja', 0.24, 0.46, { side: THREE.DoubleSide }),
+    piedra: de('piedra', 0.46, 0.9), roca: de('roca', 1, 0.8), corteza: de('corteza', 0.32, 0.9, { aoMap: null }, 0.6),
+    forja: std({}),
     fleco: std({ map: fotos.get('fleco') ?? null, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), ventana: std({ color: '#000000', emissive: '#ffffff', emissiveMap: fotos.get('ventana'), emissiveIntensity: 1.5, roughness: 0.4 }),
     lona: de('lona', 1, 0, { side: THREE.DoubleSide }), barro: liso({ roughness: 0.62, side: THREE.DoubleSide }), brasa: std({ color: '#160703', emissive: '#ff5a18', emissiveIntensity: 1.7 }),
     hierro: liso({ color: '#2b2d30', metalness: 0.6, roughness: 0.55 }), junco: liso({ ...junco, bumpScale: 2 }), oscuro: std({ color: '#0a0908' }), hoja: std({ side: THREE.DoubleSide, roughness: 0.7 }), cera: liso({ color: '#cdbb93', emissive: '#ff9a3c', emissiveIntensity: 0.12, roughness: 0.6 }),
     rojo: std({ color: '#b3201f' }), red: std({ map: red(), alphaToCoverage: true, side: THREE.DoubleSide }), ramitas,
+  };
+  // Metal pintado por caras. Los remaches y cintas comparten una sola malla en el bosque.
+  todos.forja.onBeforeCompile = (s) => {
+    s.vertexShader = 'varying vec3 vForja;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvForja = normal;');
+    s.fragmentShader = 'varying vec3 vForja;\n' + s.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `
+      float cara = dot(normalize(vForja), normalize(vec3(-.74, .76, .36)));
+      outgoingLight = diffuseColor.rgb * (.45 + .40 * smoothstep(-.31, -.25, cara) + .45 * smoothstep(.32, .38, cara));
+      outgoingLight += vec3(.07, .11, .15) * smoothstep(.77, .82, cara);
+      #include <opaque_fragment>`);
+  };
+  todos.forja.customProgramCacheKey = () => 'forja';
+  todos.brasa.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
+      #ifdef VIDRIO
+        float radio = length((vUv - vec2(.5, .43)) * vec2(.68, 1.));
+        totalEmissiveRadiance *= mix(vec3(.55, .28, .16), vec3(1.1, 1.47, 2.), 1. - smoothstep(.10, .65, radio));
+      #endif`);
   };
   Object.values(todos).forEach(conHueco); // cualquiera puede quedar entre la cámara y el grupo
   return todos;

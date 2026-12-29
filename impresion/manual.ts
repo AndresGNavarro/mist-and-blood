@@ -14,6 +14,7 @@ import reglas from '../src/datos/reglas.json' with { type: 'json' };
 import { danoDe, fuerza, leerDado, type Forma, type Raiz } from '../src/reglas/combate.ts';
 import { describe, type AccionEnemiga } from '../src/reglas/enemigos.ts';
 import { centro, clave, ESQUINAS, RADIO, seVen, toca, type Celda } from '../src/reglas/hexagonos.ts';
+import { puestosDe, type Mision } from '../src/reglas/misiones.ts';
 import { simbolo, type Marca } from '../src/simbolo.ts';
 import { icono } from './iconos.ts';
 
@@ -197,7 +198,7 @@ const enemigosHoja = hoja('Los enemigos', `
   </div>
   ${POR_TIPO.map((t) => { const vistas = new Set<string>(); return `<h2 class="rival">${t.nombre} <small>${t.vidaPorHeroe ? `${t.vidaPorHeroe} de vida por héroe` : `${t.vida} de vida${t.vidaElite ? `; élite, ${t.vidaElite}` : ''}`}</small></h2><table class="acciones">${t.acciones.filter((a) => !vistas.has(a.nombre) && vistas.add(a.nombre)).map((a) => `<tr><th>${a.nombre}</th><td class="ini">${t.acciones.filter((x) => x.nombre === a.nombre).map((x) => x.iniciativa).join(', ')}</td><td>${[...new Set(t.acciones.filter((x) => x.nombre === a.nombre).map((x) => describe(x).join(' ')))].join('<br>')}</td></tr>`).join('')}</table>`; }).join('')}`);
 
-const puestos = (lista: readonly unknown[][]) => { const n = new Map<string, number>(); for (const [t] of lista) n.set(t as string, (n.get(t as string) ?? 0) + 1); return [...n].map(([t, k]) => `${k} ${k > 1 && t !== 'guardian' ? { eco: 'Ecos', bandido: 'bandidos' }[t] : { eco: 'Eco', bandido: 'bandido', jefe: 'jefe', guardian: 'Guardián élite' }[t]}`).join(', ').replace(/, ([^,]*)$/, ' y $1'); };
+const puestos = (mision: Mision) => { const n = new Map<string, number>(); for (const { tipo } of puestosDe(mision, 2)) n.set(tipo, (n.get(tipo) ?? 0) + 1); return [...n].map(([t, k]) => `${k} ${k > 1 && t !== 'guardian' ? { eco: 'Ecos', bandido: 'bandidos' }[t] : { eco: 'Eco', bandido: 'bandido', jefe: 'jefe', guardian: 'Guardián élite' }[t]}`).join(', ').replace(/, ([^,]*)$/, ' y $1'); };
 const { bandidos, practica, altar } = misiones;
 const cx = (x: number, y: number) => centro({ x, y });
 const mapa = `<svg class="mapa" viewBox="-1.1 -1.25 23.2 16.35">${misiones.mapa.flatMap((f, y) => [...f].map((l, x) => { const [a, b] = cx(x, y); return `<polygon points="${ESQUINAS.map(([p, q]) => `${(a + p).toFixed(3)},${(b + q).toFixed(3)}`).join(' ')}" class="${{ '#': 'muro', H: 'salida', A: 'altar' }[l] ?? ''}"/>${l === '#' ? `<path class="lapida" d="M${a - 0.4} ${b + 0.55}v-.75a.4 .4 0 0 1 .8 0v.75z"/>` : l === 'T' ? `<path class="tumba" d="M${a - 0.55} ${b + 0.4}l.3-.8h.5l.3.8z"/>` : l === 'A' ? `<text x="${a}" y="${b + 0.2}">Altar</text>` : l === 'H' ? `<text x="${a}" y="${b + 0.2}">Inicio</text>` : ''}`; })).join('')}</svg>`;
@@ -206,9 +207,9 @@ const misionesHoja = hoja('Las misiones', `
   ${mapa}
   <p class="leyenda"><span class="c-salida">Inicio</span><span class="c-muro">Lápida: tapa el paso y la vista</span><span class="c-tumba">Tumba: se puede pisar; de ahí salen los refuerzos</span><span class="c-altar">Altar</span></p>
   <table><tr><th>Misión</th><th>Enemigos con dos héroes</th><th>Se gana cuando</th></tr>
-    <tr><td><b>1. ${bandidos.nombre}</b></td><td>${puestos(bandidos.enemigos)}. Con tres héroes, ${bandidos.conTres.length} bandido más; con cuatro, ${bandidos.conTres.length + bandidos.conCuatro.length}.</td><td>Cae el jefe. Los demás huyen.</td></tr>
-    <tr><td><b>2. ${practica.nombre}</b></td><td>${puestos(practica.enemigos)}</td><td>No queda ninguno.</td></tr>
-    <tr><td><b>3. ${altar.nombre}</b></td><td>${puestos(altar.enemigos)}. Cada ronda sale un Eco nuevo, hasta un máximo de ${altar.refuerzos.tope}.</td><td>Al cerrar la ronda, el Guardián está vencido y los héroes en pie están en el altar o junto a él.</td></tr></table>
+    <tr><td><b>1. ${bandidos.nombre}</b></td><td>${puestos('bandidos')}. Con tres héroes, ${puestosDe('bandidos', 3).length - puestosDe('bandidos', 2).length} bandido más; con cuatro, ${puestosDe('bandidos', 4).length - puestosDe('bandidos', 2).length}.</td><td>Cae el jefe. Los demás huyen.</td></tr>
+    <tr><td><b>2. ${practica.nombre}</b></td><td>${puestos('practica')}</td><td>No queda ninguno.</td></tr>
+    <tr><td><b>3. ${altar.nombre}</b></td><td>${puestos('altar')}. Cada ronda sale un Eco nuevo, hasta un máximo de ${altar.refuerzos.tope}.</td><td>Al cerrar la ronda, el Guardián está vencido y los héroes en pie están en el altar o junto a él.</td></tr></table>
   <h2>Refuerzos</h2>
   <p>Salen al cerrar la ronda, en la tumba más cercana a un héroe, y actúan desde la siguiente. Si la tumba está ocupada, no salen. Cuando el jefe llama a su banda, el bandido que llega sigue la misma regla.</p>`);
 

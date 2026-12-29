@@ -13,6 +13,7 @@ import reglas from '../src/datos/reglas.json' with { type: 'json' };
 import { fuerza, type Raiz } from '../src/reglas/combate.ts';
 import { basica, conjura, mejora, type Accion } from '../src/reglas/acciones.ts';
 import { describe, type AccionEnemiga } from '../src/reglas/enemigos.ts';
+import { enemigoEnNivel, puestosDe } from '../src/reglas/misiones.ts';
 import { simbolo, type Marca } from '../src/simbolo.ts';
 
 const url = (ruta: string) => pathToFileURL(resolve(ruta)).href;
@@ -62,8 +63,8 @@ const hex = (cx: number, cy: number, r: number) => Array.from({ length: 6 }, (_,
 function mapa(): string {
   const marcas = new Map<string, string[]>();
   const marcar = (x: number, y: number, texto: string) => marcas.set(`${x},${y}`, [...(marcas.get(`${x},${y}`) ?? []), texto]);
-  misiones.altar.enemigos.forEach(([t, x, y], i) => marcar(x as number, y as number, t === 'guardian' ? 'Guardián' : `Eco ${i}`)); marcar(8, 3, 'Eco 3*');
-  misiones.bandidos.enemigos.forEach(([t, x, y], i) => marcar(x as number, y as number, t === 'jefe' ? 'Jefe' : `Bandido ${i}`));
+  puestosDe('altar', 2).forEach(({ tipo, x, y }, i) => marcar(x, y, tipo === 'guardian' ? 'Guardián' : `Eco ${i}`)); marcar(8, 3, 'Eco 3*');
+  puestosDe('bandidos', 2).forEach(({ tipo, x, y }, i) => marcar(x, y, tipo === 'jefe' ? 'Jefe' : `Bandido ${i}`));
   const casillas = misiones.mapa.flatMap((fila, y) => [...fila].map((l, x) => {
     const [cx, cy] = centro(x, y), marca = marcas.get(`${x},${y}`);
     let s = `<polygon points="${hex(cx, cy, R)}" class="${l === '#' ? 'muro' : l === 'H' ? 'inicio' : l === 'A' ? 'altar' : 'suelo'}"/>`;
@@ -89,7 +90,7 @@ const enemigosYFichas = `<section class="hoja enemigos">
   <div class="fichas">${ficha('baluarte', 'Baluarte')}${ficha('cronista', 'Cronista')}${ficha('guardian', 'Guardián')}${[1, 2, 3, 4].map((n) => ficha('eco', `Eco ${n}`)).join('')}</div>
   <div class="fichas">${elemento('fuego', 'Fuego', 7)}${elemento('agua', 'Agua', 5)}${elemento('vapor', 'Vapor', 4)}</div>
   <h2>Vida de los enemigos</h2>
-  <p>Marquen la vida actual con un marcador. Al salir un Eco nuevo, usen un número libre y vuelvan a ponerlo en 4.</p>
+  <p>Marquen la vida actual con un marcador. Al salir un Eco nuevo, usen un número libre y vuelvan a ponerlo en ${enemigos.eco.vida}. El Guardián élite empieza cada ronda con Escudo ${enemigoEnNivel('guardian', 1, 'elite', 2).escudo}, y se mueve y golpea 1 más de lo que dice su acción.</p>
   <div class="vidas">${[1, 2, 3, 4].map((n) => `<b>Eco ${n}</b>${pista(enemigos.eco.vida)}`).join('')}<b>Guardián élite</b>${pista(enemigos.guardian.vidaElite)}</div>
 </section>`;
 
@@ -101,7 +102,7 @@ const hojaDeBandidos = `<section class="hoja enemigos bandidos">
     <h2>Reglas de esta partida</h2>
     <p><b>Inmovilizado.</b> No te mueves hasta el final de tu siguiente turno, pero puedes atacar y recitar. La soga del jefe se suelta si un aliado está junto a ti cuando empieza tu turno.</p>
     <p><b>Atraer y empujar.</b> Atraer acerca al héroe a quien lo golpeó; empujar lo aleja. Solo a casillas libres. Si anulas el golpe, no te mueve ni te inmoviliza.</p>
-    <p><b>Llamar a la banda.</b> El bandido nuevo sale en la tumba más cercana a un héroe y actúa desde la ronda siguiente. Nunca hay más de ${misiones.bandidos.enemigos.length - 1}. Un hechizo débil no calla al jefe.</p>
+    <p><b>Llamar a la banda.</b> El bandido nuevo sale en la tumba más cercana a un héroe y actúa desde la ronda siguiente. Nunca hay más de ${puestosDe('bandidos', 2).length - 1}. Un hechizo débil no calla al jefe.</p>
   </div><div>
     <h2>Fichas y vida</h2>
     <div class="fichas">${ficha('jefe', 'Jefe')}${[1, 2, 3].map((n) => ficha('bandido', `Bandido ${n}`)).join('')}</div>

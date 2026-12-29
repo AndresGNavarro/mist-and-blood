@@ -1,6 +1,6 @@
 # Baluarte con Furia: propuesta
 
-Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.22](../../impresion/manual-de-reglas-1.22.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
+Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.24](../../impresion/manual-de-reglas-1.24.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
 
 [Abrir el mazo en el editor](Plantilla.html) · [Ver las cartas](Cartas-furia.png) · [Ver las guías de recitación](Guias-furia.png) · [Personaje y nombres](Propuesta-personaje.md)
 
@@ -14,7 +14,14 @@ Estos detalles los completé yo y falta confirmarlos:
 - Se usa en tu turno, sin gastar ninguna mitad de carta.
 - Es un ataque: tira un d20 por enemigo, y el escudo lo reduce.
 - El fuego cae en tu casilla, como en los hechizos de área. Si ahí ya había tierra, se combinan en Lava, como con cualquier hechizo.
-- La Lava que tú formas no te daña al aparecer. Si sales y vuelves a entrar, sí.
+
+## Inmune a la Lava
+
+**Decidido el 29 de diciembre de 2026.** La Lava no le hace daño al Baluarte: ni al formarse bajo él, ni al entrar, ni si lo empujan, sea suya o de otro. Está escrito en la carta de Furia.
+
+- Puede pelear parado sobre su propia Lava, mientras los enemigos la rodean.
+- No es daño recibido, así que no le da Furia ni gasta usos de *Corazón de magma*.
+- Solo es inmune a la Lava. El fuego, el Incendio y las heridas le afectan como a todos.
 
 ## Cómo se convierten las bonificaciones
 
@@ -56,7 +63,7 @@ Cada acción da la misma cantidad que en la carta original. Se marca con una est
 
 | Ini. | Original | Baluarte | Furia | Qué cambia |
 | --- | --- | --- | --- | --- |
-| 41 | Gravedigger | Cosecha de ceniza | Acumula si recoges 2 monedas o más | Recoger 1 en los tres niveles, como la original, con escudo 1, 2 y 3. Resonante agrega Mover 3; arcano, además, daño 1 en área. |
+| 41 | Gravedigger | Cosecha de ceniza | Acumula si recoges 2 monedas o más | Recoger 1 en los tres niveles, como la original, con escudo 1, 2 y 3. Resonante agrega Mover 3; arcano, además, daño 1 en área. El elemento queda en cada casilla que recorres. |
 | 46 | Fiendish Power | Corazón de magma | +1 de daño por punto. Acumula al recibir daño, 3 veces | Igual que el original. |
 | 52 | Unending Misery | Temblor | Acumula por cada punto de vida que pierdas | Mismas mitades que el original. El área usa 1, 2 y 4, y no daña a los aliados. |
 | 53 | Siphoning Life | Boca del cráter | — | Cura 4, 5 o 6 y daña a 0, 1 o 2 enemigos. |

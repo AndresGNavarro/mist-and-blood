@@ -30,9 +30,11 @@ h1 { display: flex; align-items: center; gap: 0.6rem; font: 400 2rem/1 var(--tit
 .cabecera button[aria-pressed="false"]:enabled { color: var(--oro); }
 .cabecera button::before { content: ""; width: .59rem; height: .65rem; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
 .cabecera button[aria-pressed="true"]::before { clip-path: none; height: .59rem; }
-#piloto { display: grid; gap: .4rem; padding: .55rem; background: #1b2129; border-block: 1px solid #675638; }
-#piloto h2 { margin: 0; color: var(--hueso); font: 400 1.18rem/1.2 var(--titulo); }
-#piloto :is(button, label) { min-block-size: 1.9rem; font-size: .87rem; }
+#piloto, #propuesta { display: grid; gap: .4rem; padding: .55rem; background: #1b2129; border-block: 1px solid #675638; }
+#piloto h2, #propuesta h2 { margin: 0; color: var(--hueso); font: 400 1.18rem/1.2 var(--titulo); }
+#propuesta .cabecera button::before { content: none; }
+#idea { color: var(--niebla); font-size: .9rem; }
+:is(#piloto, #propuesta) :is(button, label) { min-block-size: 1.9rem; font-size: .87rem; }
 #version:disabled label { opacity: .6; cursor: default; }
 #atajos { display: flex; gap: .3rem; }
 #atajos button { flex: 1; padding-inline: .25rem; line-height: 1.06; }
@@ -79,6 +81,7 @@ canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: none
 .voz-3 { background: var(--oro); color: var(--noche); font-size: 1.5rem; }
 .opciones { position: absolute; inset-block-start: 1rem; inset-inline: 1rem; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; pointer-events: none; }
 .opciones > * { pointer-events: auto; }
+#guardar { display: grid; place-items: center; color: var(--hilo); }
 fieldset { display: flex; align-items: center; border: 0; }
 legend { float: inline-start; padding: 0 0.5rem 0 0; text-shadow: 0 1px 4px rgb(12 15 19 / 0.9); }
 .opciones a, fieldset label { display: grid; place-content: center; }
@@ -111,3 +114,78 @@ label input { position: absolute; opacity: 0; pointer-events: none; }
 .grupo label { padding-inline: 7px; font-size: 14px; }
 .volumen { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.25rem; padding-inline: 0.6rem; border-radius: 3px; background: rgb(12 15 19 / 0.78); }
 .volumen input { position: static; inline-size: 5.5rem; accent-color: var(--hilo); opacity: 1; pointer-events: auto; cursor: pointer; }
+
+/* Mazo de Furia. Las dos franjas con el triángulo reproducen la mitad elegida. */
+#furia { display: grid; gap: .55rem; line-height: 1.24; }
+.ficha-furia { overflow: hidden; border: 1px solid #957545; border-radius: .45rem; background: linear-gradient(150deg, #372328, #201b21 60%, #201f20); }
+.ficha-furia header {
+  display: flex; align-items: end; gap: .58rem; padding: .48rem .66rem;
+  min-height: 5.9rem; border-bottom: 1px solid #926f40;
+  background: linear-gradient(180deg, #21171909 24%, #160e0fe6 90%), url('/arte/baluarte.webp') 50% 2% / cover;
+}
+.ficha-furia h2 { font: 400 1.43rem/1.14 var(--titulo); color: #fff1d6; text-shadow: 0 1px 5px #000; }
+#iniciativa { align-self: stretch; display: grid; place-items: center; margin-top: -.48rem; padding: .24rem .28rem .6rem; background: var(--vino); color: #ffe3ae; clip-path: polygon(0 0,100% 0,100% 74%,50% 100%,0 74%); height: 2.35rem; min-width: 1.95rem; font-size: 1.14rem; }
+.mitad { display: grid; gap: .47rem; padding: .66rem; font-size: .947rem; }
+.mitad + .mitad { border-top: 1px solid #876b45; background: #11151b52; }
+.mitad button { display: flex; align-items: center; gap: .44rem; min-height: 2.36rem; background: #42262b; border-color: #a6814d; color: #ffdda1; }
+.mitad button::before { content: ''; border-left: .5rem solid currentColor; border-block: .32rem solid transparent; }
+.mitad button strong { font-size: 1.11rem; }
+.mitad button small { margin-left: auto; font-size: .9em; }
+.mitad button:hover:enabled:not([aria-current]) { background: #663638; }
+.mitad button[aria-current='true'] { background: #f0d6aa; color: #26180e; }
+.ficha-furia fieldset label { min-height: 1.85rem; padding: .22rem; background: #1e191d; border-color: #765e4b; }
+.ficha-furia fieldset label:hover { background: #42272b; }
+.ficha-furia fieldset label:has(:checked) { background: #e7c994; border-color: #e7c994; color: #221713; }
+#monedas legend, #puntos-furia legend { font-size: .94em; color: #dcc7ac; }
+#bono, #potencia { color: #ffcc80; }
+#bono:empty { display: none; }
+#furia summary { cursor: pointer; color: var(--hilo); padding: .24rem 0; }
+#furia summary:hover { color: var(--hueso); }
+#furia ol { padding: .44rem .14rem .52rem; font-size: .94rem; }
+#versos li { display: block; color: #f2d8a4; }
+#versos small { display: block; margin-top: .12rem; color: var(--niebla); font-size: .94em; }
+#indice { gap: .38rem; }
+#indice li { display: flex; gap: .6rem; color: var(--niebla); }
+
+#indice b { color: var(--hilo); }
+.curacion { color: #80edbb; }
+.herida { color: #ff9572; }
+#cartas-furia label {
+  display: flex; justify-content: center; align-items: center; text-align: center;
+  min-height: 2.1rem; padding: .26rem; font-size: .93rem;
+  background: transparent; border: 0; border-radius: 0; border-bottom: 2px solid #49413b; color: var(--niebla);
+}
+#cartas-furia label:hover { background: #211f23; }
+#cartas-furia label:has(:checked) { color: #ffdb96; border-color: #da984d; background: linear-gradient(transparent, #95442338); }
+.ficha-furia:has(#magma:not([hidden])) header {
+  background: linear-gradient(0deg, #1d0b08f5, #28131514 72%), radial-gradient(ellipse at 52% 26%, transparent 18%, #a32a114f 67%, #ff892c78), url('/arte/baluarte.webp') 50% 12% / cover;
+}
+#lanzar strong { font-size: 1rem; }
+#potencia, #cura-magma { display: flex; align-items: center; gap: .3rem; }
+#potencia::before, #cura-magma::before {
+  content: ""; flex: none; width: 1.56rem; height: 1.16rem; background: url('../impresion/iconos-cartas/arco.png') center / contain no-repeat;
+}
+#cura-magma::before { background-image: url('../impresion/iconos-cartas/cura.png'); }
+#recibir-magma { padding-top: .44rem; border-top: 1px dashed #97774b; }
+#usos, #estrellas { display: flex; justify-content: center; align-items: center; gap: .14rem; }
+#usos { padding: .18rem; border-radius: .25rem; background: #0c1c27; }
+#usos .persiste, #estrellas span, #olvida { display: block; height: 1.84rem; aspect-ratio: 1.36; background: center / contain no-repeat; }
+#usos .persiste { background-image: url('../impresion/iconos-cartas/persistente.png'); }
+#estrellas span { background-image: url('../impresion/iconos-cartas/exp.png'); }
+#usos #olvida { background-image: url('../impresion/iconos-cartas/olvida.png'); }
+#estrellas span, #olvida { opacity: .34; transition: opacity .2s, filter .2s; }
+#estrellas span.ganada, #olvida.ganada { opacity: 1; filter: drop-shadow(0 0 .16rem #ffc47652); }
+#premio { text-align: center; color: #e6c698; font-size: .91em; }
+.marcador:not(:empty) { color: #ffcf8d; margin-top: .22rem; font-weight: bold; }
+@media (width < 52rem) {
+  .opciones:has(#voz[hidden]) { gap: .3rem; }
+  .opciones:has(#voz[hidden]) > * { font-size: .89rem; min-height: 1.9rem; padding: .2rem .36rem; }
+  .detalle:has(.marcador) { font-size: .89rem; }
+  .detalle:has(.marcador) h2 { font-size: 1.08rem; }
+}
+@media (height < 48rem) {
+  .mazo:has(#furia:not([hidden])) { gap: .48rem; padding-block: .76rem; }
+  .mazo:has(#furia:not([hidden])) > fieldset label { min-height: 1.85rem; }
+  .ficha-furia header { min-height: 5rem; }
+  .mitad { gap: .38rem; padding: .52rem .6rem; }
+}

@@ -15,7 +15,7 @@ const runas = [
   'M-7 12L6-12V10M-8-6L7 4', 'M0-13L8-2L0 7L-8-2ZM0 7V14',
   'M-7-10L0-2L7-10M-7 10L0 2L7 10', 'M-8 5Q0-14 8 5M0-13V13',
 ];
-function grabar(clave: Forma | Marca): THREE.CanvasTexture {
+export function grabar(clave: Forma | Marca): THREE.CanvasTexture {
   const previa = tintas.get(clave);
   if (previa) return previa;
   const lienzo = document.createElement('canvas'), marca = clave in simbolos;

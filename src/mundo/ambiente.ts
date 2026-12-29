@@ -106,7 +106,9 @@ export function reflejos(puntos: THREE.Vector3[]): THREE.Mesh {
         gl_Position = projectionMatrix * viewMatrix * vec4(p.x, uNivel + .03, p.y, 1.); }`,
     fragmentShader: /* glsl */ `varying vec3 vMancha; varying float vFuerza; uniform float uTiempo;
       void main(){ float o = .6 * sin(vMancha.y * 8.3 + uTiempo * 1.2) + .4 * sin(vMancha.y * 14.7 - uTiempo * 1.9 + vMancha.x * 2.); float x = abs(vMancha.x + o * .26);
-        float a = smoothstep(.95, .1, x) * smoothstep(0., .22, vMancha.z) * smoothstep(1., .4, vMancha.z) * (.62 + .38 * o) * vFuerza; gl_FragColor = vec4(vec3(1., .43, .11) * a, a); }`,
+        float franja = smoothstep(.28, .42, o + .22 * sin(vMancha.y * 27. + uTiempo * 2.));
+        float a = (1. - smoothstep(.18, .84, x)) * smoothstep(0., .22, vMancha.z) * (1. - smoothstep(.4, 1., vMancha.z)) * (.38 + .68 * franja) * vFuerza;
+        gl_FragColor = vec4(vec3(1., .48, .135) * a, a); }`,
   });
   const r = new THREE.Mesh(g, m); r.frustumCulled = false; r.renderOrder = 2;
   return r;

@@ -1,4 +1,5 @@
 import datos from './datos/escenarios/taberna.json';
+import { botonCaptura } from './mundo/captura.ts';
 import { GRUPO } from './mundo/grupo.ts';
 import { Taberna } from './mundo/taberna.ts';
 import { momentos, type Momento } from './mundo/apertura.ts';
@@ -53,6 +54,7 @@ requestAnimationFrame(() => setTimeout(async () => {
   escena.addEventListener('click', (e) => { if (!(e.target as Element).closest('#saltar, #sola')) avanzar(); });
   $('saltar').addEventListener('click', () => void fundir(() => taberna.apertura.saltar()));
   addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('saliendo'); }); // si se vuelve con «atrás»
+  heroes.after(botonCaptura(() => taberna.captura.pedir(contada ? 'Barcaza-niebla' : 'Barcaza')));
   musica.control($('opciones')); void musica.tocar('pueblo');
   if (import.meta.env.DEV) Object.assign(window, { taberna, musica });
   if (location.hash === '#niebla') { taberna.apertura.alCambiar = mostrar; await taberna.comenzar(); taberna.apertura.saltar(); } // se vuelve del pueblo con niebla

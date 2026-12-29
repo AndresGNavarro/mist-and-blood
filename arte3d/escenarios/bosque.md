@@ -2,9 +2,15 @@
 
 **Prueba jugable independiente · Mist & Blood**
 
-[Mapa completo](http://localhost:5173/bosque.html?vista=mapa) · [Vista del puente](http://localhost:5173/bosque.html) · [Bosque con niebla](http://localhost:5173/bosque.html?vista=mapa#niebla) · [Plano técnico](bosque.svg) · [Cómo aportar referencias](referencias.md)
+[Mapa completo](http://localhost:5173/bosque.html?vista=mapa) · [Vista del puente](http://localhost:5173/bosque.html) · [Farol](http://localhost:5173/bosque.html?vista=farol) · [Puente con niebla](http://localhost:5173/bosque.html#niebla) · [Mapa con niebla](http://localhost:5173/bosque.html?vista=mapa#niebla) · [Plano técnico](bosque.svg) · [Cómo aportar referencias](referencias.md)
 
 Inicia el proyecto con `npm run dev` y abre **Camino del bosque** en el menú principal. Las direcciones de esta ficha usan el puerto local 5173. El recorrido está separado del guion del pueblo y de los encuentros de la campaña.
+
+## Luz y materiales
+
+El sol de ocho rayos del santuario se repite sobre los cristales de los faroles. El cobre, el latón y las abrazaderas carmesí se agrupan en una sola malla de forja en [hitosBosque.ts](../../src/mundo/hitosBosque.ts). El [acabado de color](../../src/mundo/contraluz.ts) usa la dirección de la cámara y la profundidad del paisaje. El claro pasa de miel a bermellón a medida que avanza la invasión. Las vistas de grupo y mapa atenúan la viñeta y suprimen el resplandor del horizonte para conservar la lectura de las casillas.
+
+Para comparar el mismo encuadre, añade `?vista=farol` o `?vista=grupo` antes de `#niebla`. También se admite cualquier identificador de `vistas` o `mapa`.
 
 ## Intención y recorrido
 
@@ -29,11 +35,11 @@ La referencia aportada en la conversación sugería una franja de agua horizonta
 - **Mapa** presenta las dos orillas con el norte arriba. El dorado identifica al grupo y el rojo a los rivales. Toca un destino para caminar hasta él sin salir de esta vista.
 - **Grupo** sigue a los cuatro héroes. Arrastrar desplaza el encuadre. La rueda acerca o aleja. El botón del hexágono muestra las casillas disponibles en el mapa o sobre el grupo.
 - **Recorrer** sigue el camino hasta el santuario en 23 pasos desde el inicio. **Pausar** permite cambiar de cámara y **Continuar** reanuda la marcha. Al llegar se puede **Regresar**. Desde un claro la ruta puede tomar un atajo para volver al camino.
-- **El puente**, **La carreta**, **Roble partido** y **Santuario** permiten inspeccionar el lugar. En estas vistas puedes arrastrar, usar la rueda y girar con Q o E.
+- **El puente**, **La carreta**, **Roble partido**, **Santuario** y **Farol** permiten inspeccionar el lugar. En estas vistas puedes arrastrar, usar la rueda y girar con Q o E.
 - **Invocar la niebla** activa el frente desde el santuario. Los faroles se enfrían, se apagan los rayos y las raíces invaden el suelo, la madera, la vegetación y el río. El acero de los héroes despeja el entorno inmediato. Las casillas se conservan. **Volver al alba** recarga la escena y devuelve la fila al inicio.
 - **Guardar vista** descarga una imagen JPG sin la interfaz. La toma de mapa sale cuadrada e incluye las marcas de posición. Desactiva las casillas si prefieres una captura limpia.
 
-[Puente al alba](capturas/bosque-alba.jpg) · [Puente con niebla](capturas/bosque-niebla.jpg) · [Grupo en el campamento con niebla](capturas/mapa-niebla.jpg)
+[Puente al alba](capturas/bosque-alba.jpg) · [Puente con niebla](capturas/bosque-niebla.jpg) · [Mapa con niebla](capturas/mapa-niebla.jpg) · [Santuario](capturas/santuario.jpg)
 
 ## Componentes compartidos
 
@@ -60,6 +66,6 @@ npm run build
 
 El primer comando actualiza el clima y ambos SVG del bosque. Para trabajar sobre la [plantilla](plantilla.svg), guarda una copia. La opción `--comprobar` vuelve a calcular los datos sin escribir archivos. [Las pruebas del bosque](../../pruebas/bosque.test.ts) verifican conexiones, paso obligado, flancos, puestos, clima y marcha con movimiento normal y reducido.
 
-En desarrollo, `bosque.html?medir&vista=mapa` permite inspeccionar las mediciones en la consola. Comparar con la ventana visible y con la misma resolución. La sesión automatizada mostró intervalos irregulares, algunos de un segundo, distintos del tiempo de dibujo. Queda pendiente confirmar una tasa de cuadros sostenida en una sesión de juego normal. La música y la narración propias del bosque quedan fuera de esta prueba visual.
+En desarrollo, `bosque.html?medir&vista=mapa` permite inspeccionar las mediciones en la consola. Comparar con la ventana visible y con la misma resolución. En la revisión del nuevo acabado a 1280 × 720, la marcha del grupo con niebla dio 11,6 ms de mediana y 12,9 ms en el percentil 95 del tiempo de dibujo en 60 muestras con foco. Estos datos describen una prueba breve. El ritmo sostenido depende del equipo y sigue pendiente de medir en una sesión larga. La música y la narración propias del bosque quedan fuera de esta prueba visual.
 
 [Guía de escenarios](LEEME.md) · [Ficha para otro escenario](ficha.md)

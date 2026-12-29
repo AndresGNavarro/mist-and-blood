@@ -1,6 +1,10 @@
 {
   "eco": {
-    "nombre": "Eco", "vida": 4,
+    "nombre": "Eco", "vida": 3,
+    "niveles": {
+      "normal": { "vida": [2, 3, 3, 5, 6, 8, 9, 11], "mover": [3, 3, 3, 3, 3, 3, 4, 4], "golpe": [1, 1, 2, 2, 3, 3, 3, 3] },
+      "elite": { "vida": [4, 5, 5, 7, 8, 11, 12, 15], "mover": [3, 3, 4, 4, 4, 4, 5, 5], "golpe": [2, 2, 3, 3, 4, 4, 4, 4] }
+    },
     "acciones": [
       { "nombre": "Acecho", "iniciativa": 32, "mover": 3, "golpe": 1, "alcance": 1 },
       { "nombre": "Enjambre", "iniciativa": 52, "mover": 3, "golpe": 1, "alcance": 1, "grupo": 1 },
@@ -9,7 +13,11 @@
     ]
   },
   "guardian": {
-    "nombre": "Guardián", "vida": 9, "vidaElite": 18,
+    "nombre": "Guardián", "vida": 10, "vidaElite": 11,
+    "niveles": {
+      "normal": { "vida": [10, 10, 11, 11, 12, 13, 16, 16], "mover": [1, 1, 1, 1, 2, 2, 2, 2], "golpe": [3, 3, 4, 4, 4, 5, 5, 5], "escudo": [0, 1, 1, 2, 2, 2, 2, 3] },
+      "elite": { "vida": [10, 11, 14, 15, 17, 19, 20, 21], "mover": [2, 2, 2, 2, 2, 3, 3, 3], "golpe": [4, 4, 5, 5, 6, 6, 7, 7], "escudo": [1, 2, 2, 3, 3, 3, 3, 4] }
+    },
     "acciones": [
       { "nombre": "Vigilia", "iniciativa": 70, "mover": 0, "golpe": 3, "alcance": 3 },
       { "nombre": "Avance", "iniciativa": 58, "mover": 1, "golpe": 3, "alcance": 3 },
@@ -19,6 +27,10 @@
   },
   "bandido": {
     "nombre": "Bandido", "vida": 6,
+    "niveles": {
+      "normal": { "vida": [5, 6, 6, 9, 10, 11, 14, 16], "mover": [2, 3, 3, 3, 4, 4, 4, 5], "golpe": [2, 2, 3, 3, 3, 4, 4, 4] },
+      "elite": { "vida": [9, 9, 10, 10, 11, 12, 14, 14], "mover": [2, 2, 2, 3, 3, 3, 3, 3], "golpe": [3, 3, 4, 4, 4, 5, 5, 5], "escudo": [0, 1, 1, 2, 2, 2, 2, 3], "desventajaDesde": 4 }
+    },
     "acciones": [
       { "nombre": "Tajo", "iniciativa": 36, "mover": 3, "golpe": 2, "alcance": 1 },
       { "nombre": "Tajo", "iniciativa": 56, "mover": 3, "golpe": 2, "alcance": 1 },
@@ -28,7 +40,10 @@
     ]
   },
   "jefe": {
-    "nombre": "Jefe", "vidaPorHeroe": 11,
+    "nombre": "Jefe", "vidaPorHeroe": 10,
+    "niveles": {
+      "normal": { "vida": [8, 10, 12, 13, 15, 16, 19, 23], "mover": [3, 3, 4, 4, 4, 5, 5, 5], "golpe": [3, 3, 3, 4, 4, 5, 5, 5] }
+    },
     "acciones": [
       { "nombre": "Tajo ancho", "iniciativa": 62, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },
       { "nombre": "Tajo ancho", "iniciativa": 78, "mover": 2, "golpe": 3, "alcance": 1, "todos": true },

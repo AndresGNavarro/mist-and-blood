@@ -15,7 +15,7 @@ const miembro = (nombre: string, marca: Marca, color: string, accion: string, pr
 
 /** Los cuatro héroes, en el orden en que caminan. */
 export const GRUPO = [
-  miembro('Baluarte', 'baluarte', '#6d2030', 'Golpear', { cabeza: 1.08, manoL: 1.18, manoR: 1.24, escudo: 1.1 }, { tipo: 'tajo', hueso: 'manoR', punta: [-0.493, 0.9, 0.6], color: '#58c6ee', rompe: true }),
+  miembro('Baluarte', 'baluarte', '#6d2030', 'Golpear', { cabeza: 1.04, manoL: 1.07, manoR: 1.03, escudo: 1.02 }, { tipo: 'tajo', hueso: 'manoR', punta: [-0.449, 0.942, 0.573], color: '#58c6ee', rompe: true }),
   miembro('Ballestera', 'ballestera', '#47553a', 'Disparar', { cabeza: 1.16, manoL: 1.14, manoR: 1.14, arma: 1.22 }, { tipo: 'tiro', hueso: 'virote', punta: [0, 1.186, 0.72], color: '#8fe0a4', en: 0.7 }),
   miembro('Cronista', 'cronista', '#33386b', 'Recitar', { cabeza: 1.17, manoL: 1.2, manoR: 1.3, libro: 1.2, aro0: 1.3, aro1: 1.3, aro2: 1.3 }, { tipo: 'voz', hueso: 'manoR', punta: [-0.412, 0.873, -0.01], color: '#f0a83c', en: 1.3 }),
   miembro('Velada', 'velada', '#cfc5ae', 'Golpear', { cabeza: 1.14, manoL: 1.16, manoR: 1.16, incensario: 1.32 }, { tipo: 'tajo', hueso: 'incensario', punta: [-0.5, 0.84, 0.45], color: '#ff7a3a', desde: 0.5, hasta: 0.9 }),

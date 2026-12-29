@@ -25,6 +25,7 @@ import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
 import { Niebla } from './niebla.ts';
 import { construir, cuelga, muelle, puente } from './piezas.ts';
+import { Captura } from './captura.ts';
 import { acabadoTinta } from './pintura.ts';
 import { estandarte } from './estandarte.ts';
 import { Tormenta } from './tormenta.ts';
@@ -49,15 +50,16 @@ function envejecer(g: THREE.BufferGeometry, m: Material): void {
 
 /** La Junquera: el pueblo, la vista y el grupo que lo recorre. */
 export class Pueblo {
+  readonly captura = new Captura();
   private render: THREE.WebGLRenderer;
-  private sol = new THREE.DirectionalLight('#7fc4d8', 1.5);
-  private contraluz = new THREE.DirectionalLight('#5a6cff', 0.25);
+  private sol = new THREE.DirectionalLight('#8fd4de', 1.6);
+  private contraluz = new THREE.DirectionalLight('#82bde4', 0.38);
   private escena = new THREE.Scene();
   private camara = new THREE.PerspectiveCamera(38, 1, 0.3, 900);
   readonly vista: Vista;
   private frases: Frases;
   private compositor: EffectComposer;
-  private acabado = acabadoTinta(this.camara);
+  private acabado = acabadoTinta(this.camara, 'junquera');
   private luces: Luces;
   private efectos = new Efectos();
   private golpes = new Map<number, Golpe>();
@@ -132,7 +134,14 @@ export class Pueblo {
     this.gente = new Gente(obra, mats); this.escena.add(this.gente.grupo);
     this.rueda.add(...rueda); this.rueda.position.copy(salidas.rueda);
     this.humo = vapores(salidas.humo, salidas.caida, salidas.vapor); this.escena.add(this.humo, this.lluvia);
-    const lejos = this.ciudad.grupo; lejos.position.set(177, -0.6, -331); /* a unos 420 m de la loma, en la misma dirección */ lejos.rotation.y = -0.45; lejos.scale.setScalar(1.42); this.tormenta = new Tormenta(this.render, tiempo, Math.atan2(118, 246), this.ciudad.rayo); this.escena.add(lejos, this.tormenta.malla, this.estandarte);
+    const lejos = this.ciudad.grupo;
+    lejos.position.set(177, -0.6, -331);
+    lejos.rotation.y = -0.45;
+    lejos.scale.setScalar(1.42);
+    const claro = new THREE.Vector3(118, 27, -246).normalize();
+    this.acabado.uniforms.uClaro.value.copy(claro);
+    this.tormenta = new Tormenta(this.render, tiempo, Math.atan2(claro.x, -claro.z), this.ciudad.rayo);
+    this.escena.add(lejos, this.tormenta.malla, this.estandarte);
 
     const lampara = (color: string, fuerza: number, alcance: number) => (en: THREE.Vector3): Lampara => ({ en, color, fuerza, alcance, tiembla: true });
     const lamparas: Lampara[] = [...salidas.velas.map(lampara('#ff8a3c', 10, 7.5)), ...salidas.fuego.map(lampara('#ff6a2a', 18, 9)), ...salidas.puertas.map(lampara('#ff8a3c', 10, 10)), ...salidas.faroles.map(lampara('#ff9a4a', 20, 10)),
@@ -197,7 +206,8 @@ export class Pueblo {
       const h = await modeloDelGrupo(figura);
       if (ataque) { const g = armarGolpe(h, this.efectos, ataque); this.golpes.set(i, g); this.escena.add(g.grupo); }
       this.figuras[i].clear().add(h.modelo); this.heroes.set(i, h);
-      h.mirar(-0.55 + [0, 0.3, -0.25, 0.2][i % 4], true);
+      // En la fila inicial, deja libre la vista entre la maza y el escudo.
+      h.mirar([-1.29, -0.25, -0.8, -0.35][i % 4], true);
     } catch (error) { console.error(`No se pudo cargar ${archivo}`, error); }
   }
 
@@ -218,8 +228,8 @@ export class Pueblo {
   /** En la portada, el grupo se ve a contraluz de la ciudad y hay un estandarte clavado en la loma. */
   private alumbrar(portada: boolean): void {
     if (!this.niebla.puesta) {
-      this.contraluz.color.set(portada ? '#ff5a30' : '#5a6cff'); this.contraluz.intensity = portada ? 1.1 : 0.25;
-      this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.5;
+      this.contraluz.color.set(portada ? '#ff743f' : '#82bde4'); this.contraluz.intensity = portada ? 1.1 : 0.38;
+      this.luces.foco.intensity = portada ? 26 : 190; this.sol.intensity = portada ? 0.85 : 1.6;
     }
     const { x, z, giro } = datos.portada.estandarte; this.estandarte.visible = portada; this.estandarte.position.set(x, altura(x, z) - 0.15, z); this.estandarte.rotation.y = giro;
   }
@@ -241,15 +251,21 @@ export class Pueblo {
   /** Pasa a la cámara de juego, que acompaña a quien va al frente. */
   jugar(directo = this.quieto.matches): void { this.quien = 0; this.alumbrar(false); this.vista.jugar(this.figuras[0].position, directo); }
   /** Acerca la vista a un personaje. */
-  verHeroe(i = 0): void {
+  verHeroe(i = 0, directo = this.quieto.matches): void {
     const f = this.figuras[i], frente = this.heroes.get(i)?.modelo.rotation.y ?? 0, mira = f.position.clone().add(new THREE.Vector3(0, 1.02, 0)), rayo = new THREE.Raycaster(), hacia = new THREE.Vector3();
-    const lejos = 4.6 * Math.max(1, 0.8 / this.camara.aspect), desde = [-0.35, 0.35, -0.8, 0.8, -1.3, 1.3, 2.2, Math.PI].map((a) => mira.clone().add(new THREE.Vector3(Math.sin(frente + a), 0.16, Math.cos(frente + a)).normalize().multiplyScalar(lejos)));
+    // De frente se distinguen ambos luceros de la maza, las astas y el friso de la campana.
+    const escudo = this.aceros[i] === 'escudo', angulos = [-0.35, 0.35, -0.8, 0.8, -1.3, 1.3, 2.2, Math.PI];
+    if (escudo) {
+      angulos.unshift(-0.08, 0.1);
+      mira.y -= Math.min(0.16, this.vista.margen * 0.85);
+    }
+    const lejos = 4.6 * Math.max(1, 0.8 / this.camara.aspect), desde = angulos.map((a) => mira.clone().add(new THREE.Vector3(Math.sin(frente + a), escudo ? 0.1 : 0.16, Math.cos(frente + a)).normalize().multiplyScalar(lejos)));
     // Busca un lado desde donde nada tape la cabeza, las manos ni las piernas.
     const cuerpo = [[0, 0.8], [-0.45, -0.1], [0.55, 0], [0, -0.6]].map(([x, y]) => new THREE.Vector3(x * Math.cos(frente), y, -x * Math.sin(frente)).add(mira));
     const seVen = (d: THREE.Vector3) => cuerpo.filter((p) => { rayo.set(d, hacia.subVectors(p, d).normalize()); rayo.far = d.distanceTo(p) - 0.3; return !this.tapan(rayo.ray, d.distanceTo(p), i) && !rayo.intersectObjects(this.fijos).length; }).length;
     let lugar = desde[0], mejor = -1;
     for (const d of desde) { const n = seVen(d); if (n > mejor) { mejor = n; lugar = d; } if (n === cuerpo.length) break; }
-    this.quien = i; this.vista.volar(lugar, mira);
+    this.quien = i; this.vista.volar(lugar, mira, directo);
   }
   /** ¿Algún compañero se atraviesa antes de llegar a esa distancia? */
   private tapan(rayo: THREE.Ray, lejos: number, menos: number): boolean {
@@ -347,9 +363,14 @@ export class Pueblo {
     }
 
     this.render.info.reset();
+    this.acabado.uniforms.uPeligro.value = this.niebla.avance;
+    this.acabado.uniforms.uAlta.value = this.vista.aire;
+    // Cerca de los personajes mantiene la tinta. La bruma separa las casas de la orilla opuesta.
+    this.acabado.uniforms.uTrazo.value.set(0.83, 12 + 18 * this.vista.aire, 59 + 22 * this.vista.aire);
     this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture; // los dos lienzos se turnan
     const alto = (this.lienzo.clientHeight * this.densidad) / (2 * Math.tan((this.camara.fov * Math.PI) / 360)); (this.humo.material as THREE.ShaderMaterial).uniforms.uAlto.value = alto; this.efectos.alto = alto;
     this.compositor.render();
+    this.captura.tomar(this.lienzo);
     this.cuidarRitmo(dt);
   }
 

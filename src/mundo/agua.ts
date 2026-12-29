@@ -31,6 +31,7 @@ export function agua(terreno: Geografia, tiempo: THREE.IUniform<number>, cielo: 
   g.setAttribute('extra', new THREE.BufferAttribute(extra, 2));
   const material = new THREE.MeshStandardMaterial({ color: '#1f5a68', roughness: 0.13, metalness: 0.45, transparent: true, envMap: cielo, envMapIntensity: 0.55 });
   if (fotos.has('clima')) material.defines = { ...material.defines, PAISAJE: 1 };
+  if (!rueda) material.defines = { ...material.defines, ARROYO: 1 };
   material.onBeforeCompile = (s) => {
     s.uniforms.uTiempo = tiempo; s.uniforms.uOndas = { value: ondas() };
     if (fotos.has('clima')) {
@@ -66,7 +67,18 @@ export function agua(terreno: Geografia, tiempo: THREE.IUniform<number>, cielo: 
         normal = normalize((viewMatrix * vec4(normalize(vec3(-r.x, 1., -r.y)), 0.)).xyz);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(reflectedLight.directSpecular.b)) * .1; // sin manchas naranjas de velas y faroles: de eso se encarga reflejos()`)
-      .replace('#include <opaque_fragment>', 'outgoingLight /= 1. + 1.5 * outgoingLight; // brillo contenido: el cielo está cubierto\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', /* glsl */ `
+        outgoingLight /= 1. + 1.5 * outgoingLight;
+        // Trazo corto sobre las crestas. El claro entre los árboles refleja el sol a un lado del puente.
+        float faseAgua = .63 * o1.z + .37 * o2.z;
+        float trazo = smoothstep(.633, .647, faseAgua) * smoothstep(.04, .24, abs(o2.x - .5));
+        float claroAgua = 0.;
+        #ifdef ARROYO
+          claroAgua = 1. - smoothstep(.18, 3.3, abs(vPlano.x + vPlano.y * .3 - 4.8));
+        #endif
+        vec3 crestaLuz = mix(vec3(.144, .461, .465), vec3(1.24, .69, .27), claroAgua);
+        outgoingLight = mix(outgoingLight * vec3(.68, .89, 1.), crestaLuz, trazo * (.28 + .55 * claroAgua));
+        #include <opaque_fragment>`);
   };
   const m = new THREE.Mesh(g, material);
   m.receiveShadow = true;

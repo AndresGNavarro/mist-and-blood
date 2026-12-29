@@ -1,6 +1,6 @@
 """Las animaciones de las cartas del Baluarte. Cada una es una lista de posturas: el segundo en que llega, los cambios sobre el reposo y cómo llega.
-Mira hacia -Y y su izquierda, la del escudo, es +X. La maza cuelga de la mano derecha, a escuadra con el antebrazo.
-Los momentos en que golpea o recita también los usa src/mundo/habilidades.ts: si cambias uno aquí, cámbialo allá."""
+Mira hacia -Y y su izquierda, la del escudo, es +X. El puño derecho sostiene la maza doble por el centro. Cada postura indica el eje hacia el lucero que golpea.
+Los momentos en que golpea o recita también los usan src/mundo/habilidades.ts, src/mundo/cosecha.ts y src/mundo/magma.ts: si cambias uno aquí, cámbialo allá."""
 import math
 from comun import TAU, suave
 from posturas import ENTRA, PAREJO, SALE, VAIVEN, entre, pasos, secuencia, voces
@@ -20,17 +20,67 @@ def habilidades(reposo):
     zancada_i = dict(pie_i=((.17, -.62, .105), 0, 8), pie_d=((-.21, .12, .150), 26, 22))
     A = {}
 
+    # Cosecha de ceniza. Apoya el lucero en el suelo, recoge la ceniza y adelanta la campana.
+    carga = R(cadera=(-.014, .014, -.015), torso=-16, inclina=-4, cabeza=11, mira=-4,
+              puno=(-.55, -.20, 1.37), maza=(.035, -.15, -1), escudo=(.55, -.25, 1.14), esc_yaw=27)
+    suelo = R(cadera=(-.01, -.11, -.315), torso=11, inclina=18, cabeza=-12, mira=8, holgura=9,
+              puno=(-.47, -.54, .696), maza=(.018, -.07, -1), mano=(0, -.81, -.59),
+              escudo=(.55, -.53, 1.01), esc_yaw=12, esc_cae=-3, viento=1.8)
+    recoge = R(cadera=(0, -.035, -.095), torso=1, inclina=6, cabeza=9, mira=5,
+               puno=(-.48, -.36, .92), maza=(.032, -.09, -1),
+               escudo=(.28, -.52, 1.11), esc_yaw=-18, esc_cae=-9, viento=1.5)
+    protege = R(cadera=(-.025, -.085, -.096), torso=-14, inclina=5, cabeza=10, mira=-6,
+                puno=(-.59, -.12, 1.08), maza=(.16, -.17, -.98), escudo=(.16, -.62, 1.19),
+                esc_yaw=2, esc_cae=1, viento=2.2, holgura=6)
+    A['cosecha'] = secuencia([(0, inicio, PAREJO), (.52, carga, VAIVEN), (.88, suelo, ENTRA),
+                              (1.12, suelo, PAREJO), (1.92, recoge, VAIVEN), (2.21, protege, SALE),
+                              (2.74, protege, PAREJO), (3.42, inicio, VAIVEN)])
+
+    # Corazón de magma, arriba. Carga el lucero bajo, planta el pie y lanza la piedra de abajo arriba.
+    atras = R(cadera=(-.04, .06, -.10), torso=-26, yaw=-8, cabeza=29, inclina=13, mira=-7,
+              puno=(-.68, .09, .94), maza=(-.46, .48, -.75), mano=(-.46, -.83, -.4),
+              escudo=(.30, -.46, 1.14), esc_yaw=-9, esc_cae=-6, viento=1.7)
+    carga_magma = {**atras, 'torso': -32, 'cadera': (-.06, .075, -.175), 'puno': (-.67, .24, .89),
+                   'maza': (-.56, .61, -.57), 'cabeza': 35, 'viento': 2.4}
+    paso = dict(pie_d=((-.20, -.51, .105), 0, 9), pie_i=((.22, .17, .133), 14, 25), holgura=7)
+    barre = R(**paso, cadera=(-.04, -.13, -.18), torso=5, cabeza=0, inclina=17, mira=-7,
+              puno=(-.61, -.45, .84), maza=(-.24, -.61, -.77), mano=(-.44, -.65, -.37),
+              escudo=(.57, -.31, 1.09), esc_yaw=26, viento=2.7)
+    lanza = R(**paso, cadera=(-.035, -.19, -.115), torso=24, cabeza=-21, inclina=13, mira=-9, yaw=7,
+              puno=(-.35, -.83, 1.14), maza=(-.19, -.98, .09), mano=(.1, -.45, -.85),
+              escudo=(.60, -.17, 1.12), esc_yaw=42, viento=3.2)
+    alto = {**lanza, 'puno': (-.32, -.73, 1.46), 'maza': (-.19, -.74, .65), 'inclina': 8, 'torso': 28}
+    A['magma'] = secuencia([(0, inicio, PAREJO), (.54, atras, VAIVEN), (.86, carga_magma, VAIVEN),
+                            (1.10, barre, ENTRA), (1.25, lanza, PAREJO), (1.46, alto, SALE),
+                            (1.77, {**alto, 'mira': -2, 'viento': 1.8}, VAIVEN), (2.58, inicio, VAIVEN)])
+
+    # Abajo. Al empezar el turno aparta la campana y ofrece el peto. Con cada daño retrocede y se afirma.
+    respira = R(cadera=(0, .02, -.068), torso=-15, cabeza=6, inclina=12, mira=13, puno=(-.41, -.44, .89),
+                maza=(-.10, -.23, -.97), escudo=(.49, -.24, 1.04), esc_yaw=20)
+    late = R(cadera=(0, .005, -.016), torso=-11, cabeza=6, inclina=-7, mira=-10, respira=3,
+             puno=(-.71, -.26, 1.27), maza=(-.32, -.19, -.94), escudo=(.68, -.21, 1.24),
+             esc_yaw=38, esc_cae=-8, viento=2.1)
+    A['corazon'] = secuencia([(0, inicio, PAREJO), (.34, respira, VAIVEN), (.68, late, SALE),
+                              (.91, {**late, 'mira': -4}, VAIVEN), (1.30, inicio, VAIVEN)])
+    retrocede = R(cadera=(-.04, .105, -.11), torso=-22, cabeza=8, inclina=-8, mira=4, ladea=-5,
+                  puno=(-.62, -.06, 1.02), maza=(-.24, -.52, -.82),
+                  escudo=(.54, -.17, 1.12), esc_yaw=29, viento=2.5)
+    aguanta = R(cadera=(0, .025, -.14), torso=5, cabeza=-4, inclina=14, mira=2,
+                puno=(-.43, -.44, .92), maza=(-.10, -.25, -.96), escudo=(.29, -.49, 1.08), esc_yaw=4)
+    A['latido'] = secuencia([(0, inicio, PAREJO), (.21, retrocede, SALE), (.53, aguanta, VAIVEN),
+                             (.96, inicio, VAIVEN)])
+
     # ---------- Desafío ----------
     arma = dict(cubierto, escudo=(.20, -.46, 1.14), cadera=(-.01, -.02, -.07), inclina=8, cabeza=2)
     alza = R(**arma, torso=-8, puno=(-.52, -.12, 1.26), maza=(-.12, -.78, .62), mano=(.25, -.45, -.65))
     toca = R(**arma, torso=4, puno=(-.40, -.24, 1.18), maza=(.68, -.50, .20), mano=(.25, -.25, -.90))
     reta = R(cadera=(-.01, .02, -.04), inclina=-9, mira=-13, cabeza=0, torso=2, escudo=(.56, -.20, 1.13), esc_yaw=38, puno=(-.60, -.14, 1.17), maza=(-.52, -.50, .69), mano=(-.55, -.40, -.60), codo_d=(-.9, .4, -.3))
     A['provocar'] = secuencia([(0, inicio, PAREJO), (.36, alza, VAIVEN), (.48, toca, ENTRA), (.66, alza, SALE), (.78, toca, ENTRA), (1.02, alza, SALE), (1.16, toca, ENTRA), (1.24, toca, PAREJO), (1.55, reta, SALE), (2.05, {**reta, 'mira': -15, 'inclina': -10}, PAREJO), (2.6, inicio, VAIVEN)])
-    A['alentar'] = secuencia([(0, inicio, PAREJO), (.30, R(cadera=(-.02, .02, -.09), torso=-14, inclina=8, puno=(-.46, .06, .98), maza=(-.30, -.50, -.80)), VAIVEN),
-                              (.68, R(cadera=(-.01, -.03, .0), torso=9, inclina=-7, mira=-12, cabeza=8, puno=(-.33, -.17, 1.98), maza=(-.06, -.72, .69), mano=(.02, .55, .80), codo_d=(-.9, -.2, -.1), escudo=(.50, -.24, 1.08), esc_yaw=28), SALE),
-                              (1.12, R(cadera=(-.01, -.03, .0), torso=10, inclina=-8, mira=-14, cabeza=22, puno=(-.32, -.17, 2.0), maza=(-.02, -.70, .71), mano=(.02, .55, .80), codo_d=(-.9, -.2, -.1), escudo=(.51, -.24, 1.09), esc_yaw=30), PAREJO),
-                              (1.40, R(cadera=(0, -.10, -.06), torso=22, inclina=7, mira=-4, cabeza=-12, puno=(-.24, -.55, 1.50), maza=(.04, -.97, .16), mano=(.05, -.25, -.95), codo_d=(-.9, .3, -.2), escudo=(.48, -.22, 1.05), esc_yaw=30), VAIVEN),
-                              (1.70, R(cadera=(0, -.10, -.06), torso=22, inclina=7, mira=-4, cabeza=-12, puno=(-.24, -.56, 1.50), maza=(.04, -.97, .16), mano=(.05, -.25, -.95), codo_d=(-.9, .3, -.2), escudo=(.48, -.22, 1.05), esc_yaw=30), PAREJO), (2.2, inicio, VAIVEN)])
+    A['alentar'] = secuencia([(0, inicio, PAREJO), (.30, R(cadera=(-.02, .02, -.09), torso=-14, inclina=8, puno=(-.61, -.14, 1.12), maza=(.08, -.80, -.61)), VAIVEN),
+                              (.68, R(cadera=(-.01, -.03, .0), torso=9, inclina=-7, mira=-12, cabeza=8, puno=(-.33, -.17, 1.98), maza=(.26, -.72, .69), mano=(.02, .55, .80), codo_d=(-.9, -.2, -.1), escudo=(.50, -.24, 1.08), esc_yaw=28), SALE),
+                              (1.12, R(cadera=(-.01, -.03, .0), torso=10, inclina=-8, mira=-14, cabeza=22, puno=(-.32, -.17, 2.0), maza=(.15, -.70, .71), mano=(.02, .55, .80), codo_d=(-.9, -.2, -.1), escudo=(.51, -.24, 1.09), esc_yaw=30), PAREJO),
+                              (1.40, R(cadera=(0, -.10, -.06), torso=22, inclina=7, mira=-4, cabeza=-12, puno=(-.24, -.55, 1.50), maza=(-.08, -.96, -.50), mano=(.05, -.25, -.95), codo_d=(-.9, .3, -.2), escudo=(.48, -.22, 1.05), esc_yaw=30), VAIVEN),
+                              (1.70, R(cadera=(0, -.10, -.06), torso=22, inclina=7, mira=-4, cabeza=-12, puno=(-.24, -.56, 1.50), maza=(-.08, -.96, -.50), mano=(.05, -.25, -.95), codo_d=(-.9, .3, -.2), escudo=(.48, -.22, 1.05), esc_yaw=30), PAREJO), (2.2, inicio, VAIVEN)])
 
     # ---------- Pie firme ----------
     ancho = dict(holgura=11, pie_i=((.27, -.18, .105), 0, 22), pie_d=((-.27, .16, .105), 0, 26))
@@ -84,9 +134,9 @@ def habilidades(reposo):
                                (1.75, R(cadera=(-.01, 0, -.02), inclina=-7, mira=-11, torso=2, cabeza=0, respira=3, escudo=(.50, -.24, 1.07), esc_yaw=26, puno=(-.54, -.08, 1.02), maza=(-.40, -.40, -.80)), VAIVEN), (2.3, inicio, VAIVEN)])
 
     # ---------- Remolino ----------
-    vuela = dict(cadera=(0, 0, -.13), inclina=9, torso=16, ladea=-3, cabeza=-14, mira=-3, puno=(-.70, -.32, 1.24), maza=(-.84, -.52, .02), mano=(-.45, .72, -.40), codo_d=(-.5, .7, -.4), escudo=(.52, -.16, 1.10), esc_yaw=44, viento=2.6, arrastre=22)
+    vuela = dict(cadera=(0, 0, -.13), inclina=9, torso=16, ladea=-3, cabeza=-14, mira=-3, puno=(-.70, -.32, 1.24), maza=(-.23, -.94, -.31), mano=(-.45, .72, -.40), codo_d=(-.5, .7, -.4), escudo=(.52, -.16, 1.10), esc_yaw=44, viento=2.6, arrastre=22)
     gira = lambda g, s=0, **k: R(**{**vuela, **k}, gira=g, pie_i=((.23, .06 - s, .105), 0, 20), pie_d=((-.23, -.06 + s, .105), 0, 14))
-    voces(A, 'remolino', [(0, inicio, PAREJO), (.50, gira(-52, torso=-30, cabeza=34, cadera=(0, .02, -.19), puno=(-.52, .18, 1.08), maza=(-.62, .76, -.10), mano=(-.55, -.45, -.65), codo_d=(-.8, .3, -.5)), VAIVEN),
+    voces(A, 'remolino', [(0, inicio, PAREJO), (.50, gira(-52, torso=-30, cabeza=34, cadera=(0, .02, -.19), puno=(-.52, .18, 1.08), maza=(.22, .23, -.30), mano=(-.55, -.45, -.65), codo_d=(-.8, .3, -.5)), VAIVEN),
                                (.72, gira(60, .16), ENTRA), (.90, gira(180, -.16), PAREJO), (1.08, gira(300, .16), PAREJO), (1.34, gira(384, 0, cadera=(0, -.02, -.17), torso=24), SALE), (1.62, gira(384, 0, cadera=(0, -.02, -.16), torso=22), PAREJO), (2.2, {**inicio, 'gira': 360}, VAIVEN)], 1, base, .7, pies=True)
 
     def atravesar(k):
@@ -98,8 +148,8 @@ def habilidades(reposo):
 
     # ---------- Última campanada ----------
     alto = R(cadera=(-.02, .10, .015), yaw=-14, torso=-26, inclina=-14, ladea=-3, cabeza=32, mira=-4, puno=(-.30, .16, 1.98), maza=(.10, .86, .28), mano=(.0, -.30, .95), codo_d=(-.8, -.5, .2), escudo=(.56, -.26, 1.22), esc_yaw=34, pie_i=((.215, .15, .125), 12, 26))
-    cae = R(**zancada_d, cadera=(.02, -.42, -.25), yaw=12, torso=30, inclina=38, cabeza=-26, mira=-16, puno=(-.06, -.98, .98), maza=(.16, -.90, -.36), mano=(.1, -.35, -.93), codo_d=(-.9, .3, 0), escudo=(.52, -.34, 1.02), esc_yaw=40, viento=2)
-    A['campanada'] = secuencia([(0, inicio, PAREJO), (.36, R(cadera=(-.02, .02, -.10), torso=-16, inclina=9, cabeza=18, puno=(-.56, .10, .98), maza=(-.45, .55, -.70), mano=(-.35, -.35, -.85)), VAIVEN), (1.02, alto, VAIVEN), (1.20, {**alto, 'inclina': -16}, PAREJO),
+    cae = R(**zancada_d, cadera=(.02, -.42, -.25), yaw=12, torso=30, inclina=38, cabeza=-26, mira=-16, puno=(-.06, -.98, .98), maza=(-.06, -.96, -.36), mano=(.1, -.35, -.93), codo_d=(-.9, .3, 0), escudo=(.52, -.34, 1.02), esc_yaw=40, viento=2)
+    A['campanada'] = secuencia([(0, inicio, PAREJO), (.36, R(cadera=(-.02, .02, -.10), torso=-16, inclina=9, cabeza=18, puno=(-.68, -.03, 1.14), maza=(-.49, .32, -.45), mano=(-.35, -.35, -.85)), VAIVEN), (1.02, alto, VAIVEN), (1.20, {**alto, 'inclina': -16}, PAREJO),
                                 (1.31, R(**zancada_d, cadera=(.0, -.22, -.12), yaw=0, torso=4, inclina=12, cabeza=2, mira=-8, puno=(-.24, -.52, 1.86), maza=(.05, -.42, .90), mano=(.05, -.88, .30), codo_d=(-.9, .1, .1), escudo=(.55, -.30, 1.12), esc_yaw=38, viento=2), ENTRA),
                                 (1.40, cae, PAREJO), (1.95, {**cae, 'cadera': (.02, -.41, -.265)}, SALE), (2.7, inicio, VAIVEN)])
     agacha = dict(hincado, inclina=30, cabeza=0, mira=8, escudo=(.46, -.16, .915), esc_yaw=36, esc_cae=0)
@@ -111,8 +161,8 @@ def habilidades(reposo):
     hunde = R(**ancho, cadera=(0, .06, -.18), inclina=3, torso=-13, cabeza=11, mira=-5, escudo=(.15, -.41, 1.09), esc_yaw=1, esc_cae=-8, puno=(-.50, .08, .98), maza=(-.35, -.30, -.89))
     sube = R(**zancada_d, cadera=(.02, -.40, -.06), yaw=14, torso=26, inclina=3, cabeza=-24, mira=-6, puno=(-.15, -.90, 1.58), maza=(.12, -.62, .77), mano=(.05, -.80, -.55), codo_d=(-.9, .3, -.2), escudo=(.62, -.24, 1.12), esc_yaw=56, viento=2.2)
     A['devolver'] = secuencia([(0, inicio, PAREJO), (.30, resiste, VAIVEN), (.42, resiste, PAREJO), (.50, hunde, SALE), (.72, resiste, VAIVEN), (.80, hunde, SALE), (1.05, R(cadera=(-.02, .08, -.22), yaw=-14, torso=-30, inclina=14, cabeza=36, mira=-4, escudo=(.34, -.42, 1.10), esc_yaw=14, puno=(-.52, .26, .80), maza=(-.30, .55, -.78), mano=(-.15, -.70, -.60)), VAIVEN),
-                               (1.18, R(**zancada_d, cadera=(.0, -.28, -.20), yaw=2, torso=6, inclina=14, cabeza=0, mira=-4, escudo=(.52, -.32, 1.12), esc_yaw=36, puno=(-.36, -.62, .84), maza=(-.02, -.74, -.67), mano=(.05, -.55, -.70), viento=2), ENTRA),
+                               (1.18, R(**zancada_d, cadera=(.0, -.28, -.20), yaw=2, torso=6, inclina=14, cabeza=0, mira=-4, escudo=(.52, -.32, 1.12), esc_yaw=36, puno=(-.36, -.62, .84), maza=(.25, -.74, -.67), mano=(.05, -.55, -.70), viento=2), ENTRA),
                                (1.28, sube, PAREJO), (1.62, {**sube, 'cadera': (.02, -.39, -.07)}, SALE), (2.3, inicio, VAIVEN)])
-    guarda = R(**ancho, cadera=(0, -.02, -.13), inclina=11, torso=-10, cabeza=9, mira=-8, **cubierto, puno=(-.42, -.16, 1.36), maza=(-.10, -.30, .95), mano=(.1, -.92, -.30), codo_d=(-.95, .3, -.1))
+    guarda = R(**ancho, cadera=(0, -.02, -.13), inclina=11, torso=-10, cabeza=9, mira=-8, **cubierto, puno=(-.48, -.18, 1.36), maza=(.10, .30, -.95), mano=(.1, -.92, -.30), codo_d=(-.95, .3, -.1))
     A['guardia'] = secuencia([(0, inicio, PAREJO), (.34, guarda, SALE), (1.15, {**guarda, 'respira': 1.6}, PAREJO), (1.65, inicio, VAIVEN)])
     return A

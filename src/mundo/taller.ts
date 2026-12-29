@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ruido, sembrar } from './ruido.ts';
 
-export type Material = 'yeso' | 'madera' | 'paja' | 'fleco' | 'piedra' | 'roca' | 'hierro' | 'junco' | 'ventana' | 'rojo' | 'red' | 'corteza' | 'ramitas' | 'oscuro' | 'hoja' | 'cera' | 'lona' | 'barro' | 'brasa';
-type Trio = [number, number, number];
+export type Material = 'yeso' | 'madera' | 'paja' | 'fleco' | 'piedra' | 'roca' | 'hierro' | 'junco' | 'ventana' | 'rojo' | 'red' | 'corteza' | 'ramitas' | 'oscuro' | 'hoja' | 'cera' | 'lona' | 'barro' | 'brasa' | 'forja';
+export type Trio = [number, number, number];
 /** Metros que cubre cada repetición de la textura. */
 const TILE: Partial<Record<Material, number>> = { paja: 2.4, madera: 1.7, yeso: 2.6, piedra: 2.3, roca: 1.6, junco: 1.4, corteza: 1.6 };
 

@@ -2,6 +2,15 @@ import cartas from './datos/cartas.json';
 import enemigos from './datos/enemigos.json';
 import palabras from './datos/palabras.json';
 import { Campo, type Voz } from './mundo/campo.ts';
+import { botonCaptura } from './mundo/captura.ts';
+import { ensayarCosecha } from './mundo/cosecha.ts';
+import { ensayarMagma } from './mundo/magma.ts';
+import { ensayarCosechaCon, ensayarElementos, ensayarMagmaCon, repertorio } from './mundo/pool/cartas.ts';
+import { estampa } from './mundo/pool/estampa.ts';
+import type { Pool } from './mundo/pool/pool.ts';
+import { arcos, conjuroCosecha, cosecha, type Arco } from './reglas/cosecha.ts';
+import { mazoFuria, topeFuria, type MitadFuria } from './reglas/furia.ts';
+import { experienciaPorUso, golpeMagma, magma, vidaMaxima, type Corazon } from './reglas/magma.ts';
 import { Musica } from './musica.ts';
 import { animacion, basica, conjura, mejora, type Accion, type Practicante } from './reglas/acciones.ts';
 import { describe, type AccionEnemiga, type Rival } from './reglas/enemigos.ts';
@@ -29,9 +38,28 @@ const trio = $<HTMLButtonElement>('trio'), version = $<HTMLFieldSetElement>('ver
 const botones = new Map<Accion, HTMLButtonElement>();
 let nivel: Voz = inicio === 'potente' || inicio === 'piloto' ? 3 : 2;
 /** Lo último que se probó: media carta de un héroe o las versiones de una habilidad enemiga. */
-let ultima: { nombre: string; accion: Accion; boton: HTMLButtonElement } | { cartas: AccionEnemiga[]; boton: HTMLButtonElement } | null = null, espera = 0, campo: Campo | null = null;
+let ultima: { mitad: MitadFuria; boton: HTMLButtonElement } | { elementos: Pool; boton: HTMLButtonElement } | { nombre: string; accion: Accion; boton: HTMLButtonElement } | { cartas: AccionEnemiga[]; boton: HTMLButtonElement } | null = null, espera = 0, campo: Campo | null = null;
 let repite = false, turno = 0, primero = 0;
 let recorrido = hechizos;
+let furia = !inicio, arco: Arco = 3, monedas = 2;
+const ambas = $<HTMLButtonElement>('ambas');
+const fichas = {
+  cosecha: { carta: cosecha, superior: $<HTMLButtonElement>('superior'), inferior: $<HTMLButtonElement>('inferior') },
+  magma: { carta: magma, superior: $<HTMLButtonElement>('lanzar'), inferior: $<HTMLButtonElement>('persistir') },
+};
+type CartaFuria = keyof typeof fichas;
+let carta: CartaFuria = new URLSearchParams(location.search).get('carta') === 'magma' ? 'magma' : 'cosecha';
+let puntos = 2, enPareja = false;
+/** Los efectos nuevos y, sin pool, los de antes, para comparar. */
+const POOLS: Record<string, Pool | undefined> = { estampa, antes: undefined };
+const pedida = new URLSearchParams(location.search).get('efectos') ?? '';
+let propuesta = pedida in POOLS ? pedida : 'estampa';
+
+function verAmbas(activa: boolean) {
+  enPareja = activa;
+  ambas.textContent = activa ? 'Detener' : 'Ver ambas';
+  ambas.setAttribute('aria-pressed', String(activa));
+}
 
 function pararMuestra() {
   if (!turno) return;
@@ -47,7 +75,35 @@ const probar = () => {
   clearTimeout(espera);
   lista.querySelector('[aria-current]')?.removeAttribute('aria-current');
   atajos.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  $('furia').querySelector('[aria-current]')?.removeAttribute('aria-current');
   ultima.boton.setAttribute('aria-current', 'true');
+  if ('elementos' in ultima) {
+    const titulo = document.createElement('h2'), estado = document.createElement('p');
+    titulo.textContent = `${ultima.elementos.nombre} · Elementos`; detalle.replaceChildren(titulo, estado);
+    return ensayarElementos(campo, ultima.elementos, (mensaje) => { estado.textContent = mensaje; });
+  }
+  if ('mitad' in ultima) {
+    const pool = POOLS[propuesta], titulo = document.createElement('h2'), estado = document.createElement('p');
+    const mitad = ultima.mitad;
+    detalle.replaceChildren(titulo, estado);
+    if (carta === 'magma') {
+      titulo.textContent = `${magma.nombre} · ${mitad === 'superior' ? 'Golpe' : 'Persistente'}`;
+      const marcador = document.createElement('p');
+      marcador.className = 'marcador';
+      if (mitad === 'inferior') detalle.append(marcador);
+      marcarUsos();
+      const narrar = (mensaje: string, datos?: Corazon) => {
+        estado.textContent = mensaje;
+        if (!datos) return;
+        marcarUsos(datos);
+        marcador.textContent = `Vida ${datos.vida}/${vidaMaxima} · Furia ${datos.furia}/${topeFuria} · Experiencia ${datos.experiencia}`;
+      };
+      return pool ? ensayarMagmaCon(campo, pool, mitad, puntos, narrar) : ensayarMagma(campo, mitad, puntos, narrar);
+    }
+    titulo.textContent = `${cosecha.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : cosecha.inferior.titulo}`;
+    const narrar = (mensaje: string) => { estado.textContent = mensaje; };
+    return pool ? ensayarCosechaCon(campo, pool, mitad, arco, monedas, narrar) : ensayarCosecha(campo, mitad, arco, monedas, narrar);
+  }
   if ('cartas' in ultima) { detalle.innerHTML = `<h2>${ultima.cartas[0].nombre}</h2><p>${explica(ultima.cartas)}</p>`; return campo.atacar(ultima.cartas[0]); }
   const { nombre, accion } = ultima;
   atajos.children[piloto.findIndex((p) => p.accion === accion)]?.setAttribute('aria-current', 'true');
@@ -71,7 +127,12 @@ const mazoRival = (quien: Rival) => {
 };
 /** Muestra el mazo de quien se eligió y lo pone al centro del patio. */
 const mostrar = () => {
-  voz.hidden = muestra.hidden = $('piloto').hidden = esRival(heroe);
+  const nuevo = heroe === 'baluarte' && furia;
+  $('ediciones').hidden = heroe !== 'baluarte';
+  verAmbas(false);
+  $('furia').hidden = ambas.hidden = !nuevo;
+  lista.hidden = nuevo;
+  voz.hidden = muestra.hidden = $('piloto').hidden = nuevo || esRival(heroe);
   atajos.querySelector('[aria-current]')?.removeAttribute('aria-current');
   if (esRival(heroe)) {
     const dato = enemigos[heroe];
@@ -83,6 +144,23 @@ const mostrar = () => {
   $('titulo').innerHTML = `${simbolo(heroe)}${NOMBRES[heroe]}`; document.title = `Habilidades ${heroe === 'ballestera' || heroe === 'velada' ? 'de la' : 'del'} ${NOMBRES[heroe]}`;
   clearTimeout(espera); ultima = null; detalle.textContent = ''; campo?.elegir(heroe);
   botones.clear();
+  if (nuevo) {
+    lista.replaceChildren();
+    if (campo) {
+      campo.situar({ mira: 0, lejos: .84 });
+      campo.yo.heroe.mirar(.78, true);
+    }
+    const ficha = fichas[carta];
+    $('nombre-carta').textContent = ficha.carta.nombre;
+    $('iniciativa').textContent = String(ficha.carta.iniciativa);
+    $('cosecha').hidden = $('recitacion').hidden = carta !== 'cosecha';
+    $('magma').hidden = carta !== 'magma';
+    ficha.superior.disabled = ficha.inferior.disabled = ambas.disabled = !campo; actualizarPropuesta();
+    marcarUsos();
+    $('furia').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    ultima = { mitad: 'superior', boton: ficha.superior };
+    return;
+  }
   lista.replaceChildren(...cartas[heroe].map((c) => {
     const li = document.createElement('li');
     li.innerHTML = `<h2><b class="ini">${c.iniciativa}</b> ${c.nombre}</h2>`;
@@ -103,6 +181,107 @@ const opciones = <T, E>(donde: HTMLElement, grupo: string, lista: [string, T][],
     radio.addEventListener('change', () => hace(v)); rotulo.append(radio, n); donde.append(rotulo);
   }
 };
+/** La carta y la guía se leen del mismo mazo que se edita para imprimir. */
+function actualizarCosecha() {
+  const { escudo, elemento, texto, versos } = conjuroCosecha(arco);
+  $('escudo').textContent = `${cosecha.superior.efecto} ${escudo}`;
+  const bonos = texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean);
+  if (elemento) bonos.push(`Deja ${elemento}`);
+  $('bono').textContent = bonos.join(' · ');
+  $('guia').textContent = `Guía de recitación · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
+  $('versos').replaceChildren(...versos.map(({ verso, lectura }) => {
+    const li = document.createElement('li'), pronunciacion = document.createElement('small');
+    pronunciacion.textContent = lectura;
+    li.append(verso, pronunciacion);
+    return li;
+  }));
+}
+function probarFuria(mitad: MitadFuria, juntas = false) {
+  pararMuestra();
+  verAmbas(juntas);
+  ultima = { mitad, boton: fichas[carta][mitad] };
+  probar();
+}
+
+function marcarUsos(datos?: Corazon) {
+  for (const [i, estrella] of [...$('estrellas').children].entries()) estrella.classList.toggle('ganada', i < (datos?.usos ?? 0));
+  $('olvida').classList.toggle('ganada', !!datos?.olvidada);
+  const total = experienciaPorUso.length;
+  $('premio').textContent = datos?.olvidada ? `${datos.usos} de ${total} usos · Carta olvidada` :
+    datos ? `${datos.usos} de ${total} usos · +1 de experiencia por uso` : '1 de experiencia por uso · Se olvida al tercero';
+}
+function actualizarGolpe() {
+  const { ataque, alcance } = golpeMagma(puntos);
+  $('potencia').textContent = `${ataque} de daño · Alcance ${alcance}`;
+}
+$('golpear').textContent = magma.superior.titulo!.replace(' Alcance', ' · Alcance');
+$('bono-magma').textContent = magma.superior.texto!;
+$('persistente').textContent = magma.inferior.titulo!;
+const [cura, recibir] = magma.inferior.texto!.split(' | ');
+$('cura-magma').textContent = cura;
+$('recibir-magma').textContent = recibir;
+$('estrellas').replaceChildren(...experienciaPorUso.map((p, i) =>
+  Object.assign(document.createElement('span'), { title: `Uso ${i + 1} · ${p} de experiencia` })));
+actualizarGolpe();
+opciones<number, number>($('puntos-furia'), 'puntos', Array.from({ length: topeFuria + 1 }, (_, n) => [String(n), n]), puntos, (v) => {
+  puntos = v; actualizarGolpe(); probarFuria('superior');
+});
+
+opciones<CartaFuria, CartaFuria>($('cartas-furia'), 'carta', [[cosecha.nombre, 'cosecha'], [magma.nombre, 'magma']], carta, (v) => {
+  carta = v;
+  const url = new URL(location.href);
+  url.searchParams.set('carta', carta);
+  history.replaceState(null, '', url);
+  mostrar();
+});
+/** Dice cómo son los efectos elegidos. Los efectos de antes no pintan elementos sueltos. */
+function actualizarPropuesta() {
+  const pool = POOLS[propuesta];
+  $('idea').textContent = pool?.idea ?? 'Los efectos que ya tenía el juego, para comparar.';
+  $<HTMLButtonElement>('elementos').disabled = !campo || !pool;
+}
+function verElementos() {
+  const pool = POOLS[propuesta]; if (!pool) return;
+  pararMuestra(); verAmbas(false); ultima = { elementos: pool, boton: $<HTMLButtonElement>('elementos') }; probar();
+}
+$('elementos').addEventListener('click', verElementos);
+opciones($('pools'), 'propuesta', [...Object.entries(POOLS).map(([id, p]) => [p?.nombre ?? 'Los de antes', id] as [string, string])], propuesta, (v) => {
+  propuesta = v; actualizarPropuesta();
+  const url = new URL(location.href); url.searchParams.set('efectos', v); history.replaceState(null, '', url);
+  if (ultima && 'elementos' in ultima && POOLS[v]) verElementos(); else probarFuria(ultima && 'mitad' in ultima ? ultima.mitad : 'superior');
+});
+for (const ficha of Object.values(fichas)) {
+  ficha.superior.addEventListener('click', () => probarFuria('superior'));
+  ficha.inferior.addEventListener('click', () => probarFuria('inferior'));
+}
+ambas.addEventListener('click', () => {
+  if (enPareja) return mostrar();
+  repite = false; $('repetir').setAttribute('aria-pressed', 'false');
+  probarFuria('superior', true);
+});
+$('objetivo').textContent = `Conjuro · ${cosecha.superior.objetivo}`;
+$('comun').textContent = cosecha.superior.comun!.replaceAll(' | ', ' ');
+$('pasos').textContent = cosecha.inferior.titulo!;
+$('ronda').textContent = cosecha.inferior.texto!.replace(/^\|\s*/, '');
+$('total-mazo').textContent = `Mazo de Furia · ${mazoFuria.length} cartas`;
+$('indice').replaceChildren(...mazoFuria.map((c) => {
+  const li = document.createElement('li'), ini = document.createElement('b');
+  ini.textContent = String(c.iniciativa);
+  li.append(ini, c.nombre);
+  if (Object.values(fichas).some((f) => c === f.carta)) li.append(' · En el patio');
+  return li;
+}));
+
+opciones($('ediciones'), 'edicion', [['Mazo de Furia', true], ['Mazo anterior', false]], furia, (v) => {
+  pararMuestra(); furia = v; mostrar();
+});
+opciones<Arco, Arco>($('arco'), 'arco', [['Base', 1], ['Resonante', 2], ['Arcano', 3]], arco, (v) => {
+  arco = v; actualizarCosecha(); probarFuria('superior');
+});
+opciones<number, number>($('monedas'), 'monedas', [0, 1, 2, 3].map((n) => [String(n), n]), monedas, (v) => {
+  monedas = v; probarFuria('superior');
+});
+actualizarCosecha();
 const elegir = (q: Practicante | Rival) => { pararMuestra(); heroe = q; history.replaceState(null, '', `#${q}`); mostrar(); };
 opciones($('heroes'), 'heroe', heroes.map((h) => [NOMBRES[h], h]), heroe, elegir);
 opciones($('rivales'), 'heroe', Object.entries(RIVALES).map(([q, n]) => [n, q as Rival]), heroe, elegir);
@@ -116,7 +295,11 @@ opciones(version, 'version', [['Original', false], ['Effekseer', true]], true, (
 mostrar();
 const alternar = (id: string, hace: (si: boolean) => void) => { const b = $(id); b.addEventListener('click', () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); hace(si); }); };
 function mostrarHechizo({ h, nombre, accion }: (typeof hechizos)[number]) {
-  if (h !== heroe) {
+  if (h !== heroe || (h === 'baluarte' && furia)) {
+    if (h === 'baluarte' && furia) {
+      furia = false;
+      $('ediciones').querySelectorAll('input')[1].checked = true;
+    }
     heroe = h;
     if (!turno) history.replaceState(null, '', `#${h}`);
     $('heroes').querySelectorAll('input')[heroes.indexOf(h)].checked = true;
@@ -163,11 +346,18 @@ async function prepararPiloto(c: Campo) {
 }
 const musica = new Musica(); musica.control(document.querySelector('.opciones')!); void musica.tocar('patio');
 alternar('lenta', (si) => { if (campo) campo.ritmo = si ? 0.3 : 1; });
-alternar('repetir', (si) => { pararMuestra(); repite = si; if (si) probar(); else clearTimeout(espera); });
+alternar('repetir', (si) => { pararMuestra(); verAmbas(false); repite = si; if (si) probar(); else clearTimeout(espera); });
 
 try {
   campo = await Campo.crear($<HTMLCanvasElement>('campo'), $('letreros'));
-  campo.alTerminar = () => { if (turno || repite) espera = window.setTimeout(turno ? siguiente : probar, 500); };
+  await campo.calentar(Object.values(POOLS).flatMap((p) => (p ? repertorio(p) : [])));
+  $('lenta').before(botonCaptura(() => campo?.captura.pedir(`Patio-${heroe}`)));
+  campo.alTerminar = () => {
+    if (enPareja && ultima && 'mitad' in ultima) {
+      if (ultima.mitad === 'superior') espera = window.setTimeout(() => probarFuria('inferior', true), 450);
+      else verAmbas(false);
+    } else if (turno || repite) espera = window.setTimeout(turno ? siguiente : probar, 500);
+  };
   mostrar();
   muestra.disabled = false;
   document.body.classList.add('listo');
