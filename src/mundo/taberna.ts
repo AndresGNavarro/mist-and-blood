@@ -75,7 +75,7 @@ export class Comensal {
   }
 }
 
-/** El interior de El Plato de Más, donde empieza la aventura. */
+/** El interior de La Barcaza, donde empieza la aventura. */
 export class Taberna {
   private render: THREE.WebGLRenderer;
   private escena = new THREE.Scene();

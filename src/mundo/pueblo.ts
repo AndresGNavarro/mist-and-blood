@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { ajustarExterior, componerExterior, modeloDelGrupo, renderExterior } from './exterior.ts';
+import { cuadricula, Marcha } from './marcha.ts';
 import datos from '../datos/escenarios/junquera.json';
 import { base, libre, MODELADAS, ocupa, piezas, SOBRE_AGUA, TECHO } from '../reglas/escenario.ts';
 import { FORMACION } from '../reglas/encuentro.ts';
-import { ANCHO, camino, celdaEn, centro, clave, RADIO, type Celda } from '../reglas/hexagonos.ts';
+import { camino, celdaEn, centro, clave, type Celda } from '../reglas/hexagonos.ts';
 import { ACERO } from './animo.ts';
-import { agua, calado, cascada, detallar, lluvia, reflejos, tiempo, vapores, vegetacion } from './ambiente.ts';
+import { agua } from './agua.ts';
+import { detallar } from './flora.ts';
+import { calado, cascada, lluvia, reflejos, tiempo, vapores, vegetacion } from './ambiente.ts';
 import { armarGolpe, Sacudida, type Golpe } from './ataques.ts';
 import { Belforte } from './belforte.ts';
 import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
@@ -27,21 +28,14 @@ import { construir, cuelga, muelle, puente } from './piezas.ts';
 import { acabadoTinta } from './pintura.ts';
 import { estandarte } from './estandarte.ts';
 import { Tormenta } from './tormenta.ts';
-import { limitar, mezcla, ruido, suave } from './ruido.ts';
-import { guijarros, suelo } from './suelo.ts';
+import { mezcla, ruido, suave } from './ruido.ts';
+import { guijarros, lumbre, suelo } from './suelo.ts';
 import { Taller, type Material } from './taller.ts';
-import { altura, muelles, piso } from './terreno.ts';
-import { abrirHuecos, dibujarConTinta, entintar } from './tinta.ts';
+import { altura, geografia, muelles, piso, regionJunquera } from './terreno.ts';
+import { abrirHuecos } from './tinta.ts';
 import { Vista } from './vista.ts';
 
 export type Lugar = (typeof datos.lugares)[number];
-
-dibujarConTinta();
-// Un solo píxel roto o altísimo se vuelve una mancha blanca al pasar por el resplandor: se limita al salir de cada material.
-THREE.ShaderChunk.opaque_fragment = `outgoingLight = clamp(outgoingLight, vec3(0.), vec3(6.));\n${THREE.ShaderChunk.opaque_fragment}`;
-
-const PASO = 1; // segundos por casilla
-const MAX_RUTA = 60;
 
 /** Quita lo recto y nuevo a los objetos sueltos: los tuerce un poco y los oscurece junto al suelo. */
 function envejecer(g: THREE.BufferGeometry, m: Material): void {
@@ -90,13 +84,9 @@ export class Pueblo {
   private fijos: THREE.Object3D[] = []; // lo que puede tapar la vista de cerca
   private sombras = 0;
   private hueco = 0; // cuánto se abren los techos sobre el grupo
-  private rastro: Celda[] = [];
-  private origen: Celda[] = [];
-  private ruta: Celda[] = [];
-  private avance = 0;
+  private marcha = new Marcha(this.figuras, this.heroes, piso);
   private libres = new Map<string, Celda>();
   private cuadricula!: THREE.LineSegments;
-  private marcas: THREE.InstancedMesh;
   private quieto = matchMedia('(prefers-reduced-motion: reduce)');
   private previo = 0;
   private lentos = 0;
@@ -121,14 +111,7 @@ export class Pueblo {
   }
   private constructor(private lienzo: HTMLCanvasElement, figuras: Figura[], capa: HTMLElement, obra: Obra) {
     this.frases = new Frases(capa);
-    this.render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
-    this.render.toneMapping = THREE.NeutralToneMapping; // respeta los colores planos
-    this.render.toneMappingExposure = 1.35;
-    this.render.info.autoReset = false; // para medir el cuadro completo, no solo la última pasada
-    this.render.shadowMap.enabled = true;
-    this.render.shadowMap.type = THREE.PCFShadowMap;
-    this.render.shadowMap.autoUpdate = false; // las casas no se mueven; se actualiza cuando camina el grupo
-
+    this.render = renderExterior(lienzo);
     const { fondo, ambiente } = pintarCielo(this.render, true);
     this.escena.background = fondo; this.escena.environment = ambiente; this.escena.environmentIntensity = 0.22;
     this.escena.fog = new THREE.FogExp2(NOCHE, 0.006);
@@ -144,7 +127,7 @@ export class Pueblo {
     construir(t, piezas); guijarros(t); puente(t, datos.puente); for (const m of muelles) muelle(t, m);
     this.matas = vegetacion(obra.fotos.get('clima'));
     this.fijos = [...fijos, ...t.terminar(mats, envejecer)];
-    const lago = agua(salidas.rueda, ambiente, obra.fotos), reflejo = reflejos(salidas.reflejos);
+    const lago = agua(geografia, tiempo, ambiente, obra.fotos, salidas.rueda), reflejo = reflejos(salidas.reflejos);
     this.escena.add(this.suelo, ...this.fijos, lago, ...this.matas, cascada(salidas.caida), reflejo, ...piezas.filter((p) => SOBRE_AGUA.includes(p.tipo)).map(calado), this.rueda, this.campana);
     this.gente = new Gente(obra, mats); this.escena.add(this.gente.grupo);
     this.rueda.add(...rueda); this.rueda.position.copy(salidas.rueda);
@@ -157,6 +140,7 @@ export class Pueblo {
     this.luces = new Luces(lamparas);
     const fogatas = salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo));
     this.niebla = new Niebla({
+      region: { ...regionJunquera, lumbre },
       escena: this.escena, sol, foco: this.luces.foco, lamparas, ventana: mats.ventana,
       ausentes: [this.campana, this.gente.grupo, reflejo], reloj: tiempo, cuantos: figuras.length, fogatas,
       superficies: { suelo: this.suelo, agua: lago, matas: this.matas, obra: mats },
@@ -173,21 +157,16 @@ export class Pueblo {
     }
 
     for (let y = -30; y <= 16; y++) for (let x = -24; x <= 16; x++) if (libre({ x, y })) this.libres.set(clave({ x, y }), { x, y });
-    this.cuadricula = this.hacerCuadricula(); this.escena.add(this.cuadricula);
-    const anillo = new THREE.RingGeometry(RADIO * 0.72, RADIO * 0.86, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
-    this.marcas = new THREE.InstancedMesh(anillo, new THREE.MeshBasicMaterial({ color: '#ece7da', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), MAX_RUTA);
-    this.marcas.count = 0; this.marcas.frustumCulled = false; this.escena.add(this.marcas);
+    this.cuadricula = cuadricula(this.libres.values(), altura, piso); this.escena.add(this.cuadricula);
+    this.escena.add(this.marcha.marcas); this.marcha.alPisar = (c) => this.alPisar(c);
     this.formar(figuras);
     this.recorrido = new Recorrido(this.camara, this.quieto);
-    this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => this.hacerCuadricula(c), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
+    this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => cuadricula(c, altura, piso), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
     this.aceros = figuras.map((f) => ACERO[(f as Miembro).marca]);
 
     const casas = piezas.filter((p) => p.largo && MODELADAS.includes(p.tipo));
-    this.vista = new Vista(this.camara, lienzo, datos.limites, this.quieto, (x, z) => Math.max(...casas.map((p) => (ocupa(p, x, z, 1.5) ? base(p) + (TECHO[p.tipo] ?? 6.8) : -Infinity))));
-    this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
-    this.compositor.addPass(new RenderPass(this.escena, this.camara));
-    this.compositor.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 1));
-    this.compositor.addPass(new OutputPass()); this.compositor.addPass(this.acabado);
+    this.vista = new Vista(this.camara, lienzo, datos.limites, this.quieto, (x, z) => Math.max(...casas.map((p) => (ocupa(p, x, z, 1.5) ? base(p) + (TECHO[p.tipo] ?? 6.8) : -Infinity))), piso);
+    this.compositor = componerExterior(this.render, this.escena, this.camara, this.acabado);
 
     new ResizeObserver(() => this.ajustar()).observe(lienzo);
     this.escuchar();
@@ -212,11 +191,10 @@ export class Pueblo {
     await compila;
   }
   /** Cambia el retrato por el personaje modelado. Si el archivo no carga, se queda el retrato. */
-  private async vestir(i: number, { modelo: archivo = '', pintura, proporcion, ataque }: Figura): Promise<void> {
+  private async vestir(i: number, figura: Figura): Promise<void> {
+    const { ataque, modelo: archivo } = figura;
     try {
-      const [h, textura] = await Promise.all([Heroe.cargar(archivo, proporcion), pintura ? new THREE.TextureLoader().loadAsync(pintura) : undefined]);
-      if (textura) { textura.flipY = false; textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8; }
-      entintar(h.modelo, textura);
+      const h = await modeloDelGrupo(figura);
       if (ataque) { const g = armarGolpe(h, this.efectos, ataque); this.golpes.set(i, g); this.escena.add(g.grupo); }
       this.figuras[i].clear().add(h.modelo); this.heroes.set(i, h);
       h.mirar(-0.55 + [0, 0.3, -0.25, 0.2][i % 4], true);
@@ -247,8 +225,8 @@ export class Pueblo {
   }
   /** El grupo acaba de salir de la taberna: aparece en el muelle, de cara al pueblo. */
   salirDeTaberna(): void {
-    this.origen = this.rastro = datos.salida;
-    this.figuras.forEach((f, i) => { const [x, z] = centro(this.rastro[i]); f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(-Math.PI / 2 + [0, 0.3, -0.25, 0.2][i % 4], true); });
+    this.marcha.situar(datos.salida);
+    this.figuras.forEach((f, i) => { const [x, z] = centro(datos.salida[i]); f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(-Math.PI / 2 + [0, 0.3, -0.25, 0.2][i % 4], true); });
     this.jugar(true); this.render.shadowMap.needsUpdate = true;
   }
   /** Entra la niebla: la gente ya está en la taberna y en la plazoleta espera la banda. */
@@ -258,7 +236,7 @@ export class Pueblo {
   }
   /** Todos están en sus casillas: la vista de juego se queda sobre el tablero. */
   private asentar(p: THREE.Vector3): void {
-    this.origen = this.rastro = FORMACION; this.quien = 0; this.vista.jugar(p, true); this.vista.mira.copy(p); this.vista.acercarse(this.camara.aspect < 1.3 ? 38 : 32); this.render.shadowMap.needsUpdate = true;
+    this.marcha.situar(FORMACION); this.quien = 0; this.vista.jugar(p, true); this.vista.mira.copy(p); this.vista.acercarse(this.camara.aspect < 1.3 ? 38 : 32); this.render.shadowMap.needsUpdate = true;
   }
   /** Pasa a la cámara de juego, que acompaña a quien va al frente. */
   jugar(directo = this.quieto.matches): void { this.quien = 0; this.alumbrar(false); this.vista.jugar(this.figuras[0].position, directo); }
@@ -281,26 +259,13 @@ export class Pueblo {
   golpear(i = Math.max(0, this.quien)): void { this.heroes.get(i)?.golpear(); }
   verCuadricula(si: boolean): void { this.cuadricula.visible = si; }
 
-  /** Contorno de cada casilla libre, pegado al relieve. */
-  private hacerCuadricula(celdas: Iterable<Celda> = this.libres.values()): THREE.LineSegments {
-    const pos: number[] = [];
-    for (const c of celdas) {
-      const [x, z] = centro(c), y0 = piso(x, z), v = Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3 + Math.PI / 6, px = x + Math.cos(a) * RADIO * 0.95, pz = z + Math.sin(a) * RADIO * 0.95; return [px, Math.max(altura(px, pz), y0 - 0.25) + 0.09, pz]; });
-      v.forEach((p, i) => pos.push(...p, ...v[(i + 1) % 6]));
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#ece7da', transparent: true, opacity: 0.5, depthWrite: false }));
-    l.visible = false; l.renderOrder = 1;
-    return l;
-  }
-
   /** Coloca al grupo. Figuras provisionales: el retrato de cada héroe sobre una base de su color. */
   private formar(figuras: Figura[]): void {
     const w = 0.52, h = 1.72, forma = new THREE.Shape(); forma.moveTo(-w, 0); forma.lineTo(w, 0); forma.lineTo(w, h - w); forma.absarc(0, h - w, w, 0, Math.PI, false); forma.lineTo(-w, 0);
     const cargador = new THREE.TextureLoader(), cuerpo = new THREE.ExtrudeGeometry(forma, { depth: 0.05, bevelEnabled: false, curveSegments: 16 }), cara = new THREE.ShapeGeometry(forma, 16), uv = cara.getAttribute('uv') as THREE.BufferAttribute, p = cara.getAttribute('position');
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (h / 1.5) * 0.92, 0.06 + (p.getY(i) / h) * 0.92);
     const inicio = datos.inicio as Celda, fila = [inicio, ...[1, 2, 3].map((k) => ({ x: inicio.x - (k % 2 && !(inicio.y & 1) ? 1 : 0), y: inicio.y + k }))].map((c) => (this.libres.has(clave(c)) ? c : inicio));
-    this.rastro = fila; this.origen = fila;
+    this.marcha.situar(fila);
     figuras.forEach((f, i) => {
       const g = new THREE.Group(), textura = cargador.load(f.retrato); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8;
       const borde = new THREE.MeshStandardMaterial({ color: f.color, roughness: 0.7 }), base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.13, 28), borde), carta = new THREE.Mesh(cuerpo, borde), frente = new THREE.Mesh(cara, new THREE.MeshStandardMaterial({ map: textura, roughness: 0.75, emissive: '#ffffff', emissiveMap: textura, emissiveIntensity: 0.6 }));
@@ -329,58 +294,34 @@ export class Pueblo {
     };
     /** Quién o qué está bajo el puntero, si no lo tapa un edificio. Los puestos no cuentan: su gente está adentro. */
     const mirar = () => { const tapa = rayo.intersectObjects(this.bultos.children).find((t) => t.object.name !== 'puesto'); return { quien: this.frases.buscar(rayo.ray, (tapa?.distance ?? Infinity) + 1), taberna: tapa?.object.name === 'taberna' }; };
-    const rutaA = (c: Celda | null) => (c && this.encuentro.estado === 'lejos' ? camino(this.rastro[0], c, (v) => this.libres.has(clave(v))) : null);
+    const rutaA = (c: Celda | null) => (c && this.encuentro.estado === 'lejos' ? camino(this.marcha.actual, c, (v) => this.libres.has(clave(v))) : null);
     this.lienzo.addEventListener('pointerdown', (e) => { abajo = e.button === 0 ? [e.clientX, e.clientY] : null; this.vista.soltar(); });
     this.lienzo.addEventListener('pointermove', (e) => {
-      if (espera || this.ruta.length || e.buttons) return;
+      if (espera || this.marcha.andando || e.buttons) return;
       espera = true; requestAnimationFrame(() => { espera = false; const r = rutaA(celda(e)), h = tocaHeroe() >= 0, { quien, taberna } = mirar(), habla = h || e.pointerType === 'touch' ? null : quien;
-        this.frases.mostrar(habla); this.marcar(h || habla ? null : r); this.lienzo.style.cursor = habla ? 'help' : h || taberna || r?.length ? 'pointer' : ''; this.lienzo.title = !h && !habla && taberna ? 'Entrar a El Plato de Más' : '';
+        this.frases.mostrar(habla); this.marcha.marcar(h || habla ? null : r); this.lienzo.style.cursor = habla ? 'help' : h || taberna || r?.length ? 'pointer' : ''; this.lienzo.title = !h && !habla && taberna ? 'Entrar a La Barcaza' : '';
       });
     });
-    this.lienzo.addEventListener('pointerleave', () => { this.frases.mostrar(null); if (!this.ruta.length) this.marcar(null); });
+    this.lienzo.addEventListener('pointerleave', () => { this.frases.mostrar(null); if (!this.marcha.andando) this.marcha.marcar(null); });
     this.lienzo.addEventListener('pointerup', (e) => {
-      if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6 || this.ruta.length) return;
+      if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6 || this.marcha.andando) return;
       const r = rutaA(celda(e)), h = tocaHeroe(), { quien, taberna } = mirar();
       this.frases.mostrar(h < 0 ? quien : null, e.pointerType === 'touch');
       if (h >= 0) this.golpear(h); else if (quien) return; else if (taberna) this.alEntrar(); else if (r?.length) this.caminar(r);
     });
   }
-  private marcar(ruta: Celda[] | null): void {
-    const m = new THREE.Matrix4(), n = Math.min(ruta?.length ?? 0, MAX_RUTA);
-    for (let i = 0; i < n; i++) { const [x, z] = centro(ruta![i]), k = i === n - 1 ? 1.12 : 0.42; this.marcas.setMatrixAt(i, m.makeScale(k, 1, k).setPosition(x, piso(x, z) + 0.1, z)); }
-    this.marcas.count = n; this.marcas.instanceMatrix.needsUpdate = true;
-  }
-  /** El grupo camina en fila: cada quien pisa donde pisó el de adelante. */
   caminar(ruta: Celda[]): void {
-    this.jugar(); this.frases.mostrar(null); this.marcar(ruta); this.alCaminar(); this.lienzo.style.cursor = '';
-    this.ruta = [...ruta]; this.avance = 0; this.origen = this.rastro; this.rastro = [this.ruta[0], ...this.origen].slice(0, this.figuras.length);
-  }
-  private andar(dt: number): void {
-    if (!this.ruta.length) return;
-    this.avance += this.quieto.matches ? 1 : dt / PASO;
-    while (this.avance >= 1 && this.ruta.length) {
-      this.alPisar(this.ruta.shift()!);
-      this.avance = this.ruta.length ? this.avance - 1 + (this.quieto.matches ? 1 : 0) : 1;
-      if (this.ruta.length) { this.origen = this.rastro; this.rastro = [this.ruta[0], ...this.origen].slice(0, this.figuras.length); }
-    }
-    const t = limitar(this.avance), sigue = this.ruta.length > 0;
-    this.figuras.forEach((f, i) => {
-      const [ax, az] = centro(this.origen[i]), [bx, bz] = centro(this.rastro[i]), x = mezcla(ax, bx, t), z = mezcla(az, bz, t);
-      const h = this.heroes.get(i), anda = sigue && (ax !== bx || az !== bz);
-      f.position.set(x, mezcla(piso(ax, az), piso(bx, bz), t) + (h ? 0 : Math.abs(Math.sin(t * Math.PI * 2)) * 0.07), z);
-      h?.caminar(anda ? ANCHO / PASO : 0); if (ax !== bx || az !== bz) h?.mirar(Math.atan2(bx - ax, bz - az));
-    });
-    if (!this.ruta.length) { this.origen = this.rastro; this.marcar(null); }
+    this.jugar(); this.frases.mostrar(null); this.marcha.caminar(ruta); this.alCaminar(); this.lienzo.style.cursor = '';
   }
 
   private cuadro(ahora: number): void {
     const dt = Math.min(0.1, Math.max(0, ahora - this.previo) / 1000); this.previo = ahora;
     if (!this.quieto.matches) { tiempo.value += dt; this.rueda.rotation.z -= dt * 0.5; }
     this.lluvia.visible = !this.quieto.matches;
-    this.andar(dt);
-    if (this.niebla.puesta && this.ruta.length && this.encuentro.toca(this.origen[0])) { this.ruta = []; this.marcar(null); this.encuentro.empezar(); }
+    this.marcha.actualizar(dt, this.quieto.matches);
+    if (this.niebla.puesta && this.marcha.andando && this.encuentro.toca(this.marcha.actual)) { this.marcha.parar(); this.encuentro.empezar(); }
     // Las sombras del pueblo son fijas: se rehacen seguido solo cuando alguien se mueve.
-    let mueve = this.ruta.length > 0 || this.encuentro.mueve;
+    let mueve = this.marcha.andando || this.encuentro.mueve;
     for (const h of this.heroes.values()) { h.actualizar(dt, !this.quieto.matches); mueve ||= !h.enReposo; }
     if (!this.quieto.matches && !this.niebla.puesta) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position), this.recorrido.despeja) || mueve;
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
@@ -437,13 +378,7 @@ export class Pueblo {
   }
 
   private ajustar(): void {
-    const { clientWidth: w, clientHeight: h } = this.lienzo;
-    if (!w || !h) return;
-    this.render.setPixelRatio(this.densidad); this.render.setSize(w, h, false);
-    this.compositor.setPixelRatio(this.densidad); this.compositor.setSize(w, h);
-    this.acabado.uniforms.uPaso.value.set(1 / (w * this.densidad), 1 / (h * this.densidad));
-    this.acabado.uniforms.uGrueso.value = Math.max(1, (h * this.densidad) / 1000); // la línea se ve igual de gruesa en cualquier pantalla
-    this.camara.aspect = w / h; this.camara.updateProjectionMatrix();
+    ajustarExterior(this.render, this.compositor, this.camara, this.acabado, this.densidad);
   }
   /** Datos de dibujo, para medir el rendimiento. */
   get medidas(): { triangulos: number; llamadas: number } { return { triangulos: this.render.info.render.triangles, llamadas: this.render.info.render.calls }; }

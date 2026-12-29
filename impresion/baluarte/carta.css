@@ -1,0 +1,13 @@
+svg,
+svg text {
+  font-family: Alegreya, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-kerning: normal;
+}
+svg {
+  display: block;
+}
+svg .fell {
+  font-family: Fell, serif;
+  font-variant-numeric: normal;
+}

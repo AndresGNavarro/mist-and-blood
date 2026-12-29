@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--oro:#dfbe80;--lino:#f3e6ce}
 body{margin:0;background:radial-gradient(ellipse at 48% 8%,#1a2a32 0%,#10181e 40%,#090d12 90%);color:var(--lino);font:16px/1.4 'Segoe UI',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
-main{width:min(94vw,1220px,calc((100svh - 298px)*16 / 9));min-width:min(94vw,600px);margin:14px auto}
+main{width:min(94vw,1280px,calc((100svh - 337px)*16 / 9));min-width:min(94vw,600px);margin:14px auto}
 header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
 b,.etiqueta,small{font:600 11px/1.4 'Segoe UI',system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--oro)}
 h1,h2{font:normal clamp(31px,4vw,48px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:3px 0 0}h2{font-size:clamp(24px,3vw,31px);letter-spacing:-.02em;white-space:nowrap}
@@ -17,8 +17,16 @@ button{font-size:22px;padding:4px 14px}
 #vista{position:relative;overflow:hidden;aspect-ratio:16/9;outline:1px solid #a68c60;box-shadow:0 10px 40px #0006;margin:16px 0;--corte:42%;background:#0c1016;touch-action:pan-y}
 #vista:focus-within,select:focus-visible,button:focus-visible{outline:2px solid #fff3c9;outline-offset:3px}
 .toma{position:absolute;inset:0;overflow:hidden}
-.toma img{position:absolute;top:var(--fila);left:-102.708333%;width:204.583333%;height:auto;pointer-events:none;user-select:none}
-.antes{clip-path:inset(0 calc(100% - var(--corte)) 0 0)}.antes img{left:-1.875%}
+.toma img{position:absolute;top:var(--fila);left:var(--derecha,-102.708333%);width:var(--ancho,204.583333%);height:auto;pointer-events:none;user-select:none}
+.antes{clip-path:inset(0 calc(100% - var(--corte)) 0 0)}.antes img{left:var(--izquierda,-1.875%)}
+.niebla{--derecha:-102.34375%;--izquierda:-1.40625%;--ancho:203.75%}
+.niebla .despues .etiqueta{color:#aff0ff}
+.serie{margin-top:11px;justify-content:start;gap:20px;border-bottom:1px solid #bfad883d}
+.serie a{color:#b4c3c6;text-decoration:none;font:600 14px/2.3 'Segoe UI',sans-serif;border-bottom:2px solid transparent}
+.serie a:hover,.serie a:focus-visible{color:white}
+.serie a[aria-current]{border-bottom-color:var(--oro);color:var(--oro)}
+.serie a:last-child{margin-left:auto;color:#afe4f4}
+@media(max-width:490px){.serie{gap:12px}.serie a{font-size:13px}}
 .despues{clip-path:inset(0 0 0 var(--corte))}
 .etiqueta{position:absolute;top:14px;padding:7px 11px;background:#071016db;border:1px solid #b79a5f66;color:#f5ebd8;border-radius:2px;font-size:10px}
 .antes .etiqueta{left:14px}.despues .etiqueta{right:14px;color:#ffda92}
@@ -33,6 +41,7 @@ nav div{display:flex;align-items:center;gap:13px}
 </style>
 <main>
 <header><div><b>Mist &amp; Blood &nbsp; ◆ &nbsp; Arte del escenario</b><h1>La Junquera</h1></div><select aria-label="Elegir una vista"></select></header>
+<nav class="serie" aria-label="Serie de capturas"><a href="#materiales">Materiales</a><a href="#niebla">La niebla</a><a href="Mist-and-Blood-La-niebla.mp4">▶ Recorrido · 21 s</a></nav>
 <div id="vista">
   <div class="toma despues"><img alt=""><span class="etiqueta">Actual</span></div>
   <div class="toma antes"><img alt=""><span class="etiqueta">Original</span></div>
@@ -44,29 +53,54 @@ nav div{display:flex;align-items:center;gap:13px}
 <footer><span>Arrastra la línea para comparar las capturas del juego.</span><b>Material Maker + FastNoise Lite</b></footer>
 </main>
 <script>
-const lugares=[
+const materiales=[
   ['Puente del molino','Las lajas aparecen en los bordes del camino. El centro conserva las rodadas que llevan al puente.','Paisaje',0],
   ['Entrada a la plazoleta','El musgo se mezcla con la piedra y las flores crecen entre las matas, fuera de la ruta del grupo.','Paisaje',1],
   ['Vereda de las huertas','La tierra cambia de tono por zonas. Donde se desgasta el suelo asoman piedras claras entre los surcos.','Muelle',0],
   ['Juncal','Las espigas doradas sobresalen de las hojas. En la orilla se distinguen hilos de espuma entre los juncos.','Paisaje',2],
   ['La ribera','El fondo del lago pasa del verde de las aguas bajas al azul de las zonas profundas.','Muelle',1],
   ['Muelle de la taberna','En los pilotes y las tablas bajas, el agua oscurece las vetas del roble y cambia su brillo.','Muelle',2],
-  ['Umbral de El Plato de Más','Las suelas dejan marcas en las tablas húmedas. El rastro se desvanece a unos pasos de la puerta.','Taberna',0],
+  ['Umbral de La Barcaza','Las suelas dejan marcas en las tablas húmedas. El rastro se desvanece a unos pasos de la puerta.','Taberna',0],
   ['Mesa de dados','La bebida derramada se extiende desde la boca de la jarra volcada hasta los dados.','Taberna',1],
   ['La barra','Los tarros han dejado cercos en el roble. El borde donde se apoyan los clientes se ve más pulido.','Taberna',2]
 ];
+const invasion=[
+  ['Puente del molino','La niebla entra por el puente. Bajo los adoquines asoman raíces de luz que trepan por los muros del molino.','Niebla',0],
+  ['La orilla del lago','Las ventanas de la taberna se apagan. En la superficie del lago quedan reflejos azules que se mueven con el agua.','Niebla',1],
+  ['El muelle','El acero de cada héroe despeja la niebla a su alrededor. Las tablas recuperan su tono cálido al paso del grupo.','Niebla',2],
+  ['La plazoleta','Los puestos quedan vacíos. Entre los bancos y los faroles apagados, la niebla cubre el empedrado.','Niebla-Detalles',0],
+  ['El juncal','Las espigas se doblan y pierden el dorado. Del suelo brotan chispas que suben en medio de la lluvia.','Niebla-Detalles',1],
+  ['Camino de las huertas','Las flores se encogen al pasar la niebla. Entre las cercas se distinguen las primeras ramificaciones.','Niebla-Detalles',2]
+];
 const selector=document.querySelector('select'), zona=document.querySelector('#vista'), mando=document.querySelector('input');
-lugares.forEach(([nombre],i)=>selector.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+nombre,i)));
+let lugares;
+function serie(){
+  const niebla=location.hash==='#niebla';
+  lugares=niebla?invasion:materiales;
+  zona.classList.toggle('niebla',niebla);
+  zona.querySelector('.antes .etiqueta').textContent=niebla?'Antes':'Original';
+  zona.querySelector('.despues .etiqueta').textContent=niebla?'Bajo la niebla':'Actual';
+  mando.setAttribute('aria-label',niebla?'Porcentaje del pueblo antes de la niebla':'Porcentaje de la imagen original');
+  document.querySelectorAll('.serie a[href^="#"]').forEach(a=>{
+    if(a.hash===(niebla?'#niebla':'#materiales'))a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  selector.replaceChildren();
+  lugares.forEach(([nombre],i)=>selector.add(new Option(String(i+1).padStart(2,'0')+'   ·   '+nombre,i)));
+  mostrar(0);
+}
 function mostrar(i){
   const n=(i+lugares.length)%lugares.length,[titulo,texto,archivo,fila]=lugares[n];
   selector.selectedIndex=n;
-  zona.style.setProperty('--fila',-(90+594*fila)*100/540+'%');
+  const arriba=lugares===invasion?(115+790*fila)/720:(90+594*fila)/540;
+  zona.style.setProperty('--fila',-arriba*100+'%');
   zona.querySelectorAll('img').forEach(img=>img.src='La-Junquera-'+archivo+'.jpg');
   document.querySelector('h2').textContent=titulo;document.querySelector('p').textContent=texto;
-  document.querySelector('small').textContent='0'+(n+1)+' / 09';
+  document.querySelector('small').textContent='0'+(n+1)+' / 0'+lugares.length;
 }
 document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>mostrar(selector.selectedIndex+(i?1:-1)));
 selector.onchange=()=>mostrar(selector.selectedIndex);
 mando.oninput=()=>zona.style.setProperty('--corte',mando.value+'%');
-mostrar(0);
+addEventListener('hashchange',serie);
+serie();
 </script></html>

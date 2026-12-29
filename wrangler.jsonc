@@ -4,7 +4,8 @@
   "name": "mist-and-blood", // la dirección es mist-and-blood.<tu subdominio>.workers.dev
   "account_id": "2cc998da9bab53c6f99b524efbd799c3",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false, // en pausa: sin dirección pública. Para reactivarlo, cambia a true
+  "preview_urls": false,
   "main": "servidor/voz.ts",
   "assets": { "directory": "./dist-web" },
   "r2_buckets": [{ "binding": "VOZ", "bucket_name": "mist-and-blood-voz" }]

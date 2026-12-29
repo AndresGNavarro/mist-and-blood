@@ -11,7 +11,7 @@ import { alArroyo, alCamino, enMuelle, enPlaza, enPuente, lago } from '../src/mu
 const mapa = readFileSync('public/pueblo/clima.bin');
 const media = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
 
-describe('La Junquera y El Plato de Más', () => {
+describe('La Junquera y La Barcaza', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('lee el mapa de FastNoise Lite desde el noroeste y respeta sus límites', () => {

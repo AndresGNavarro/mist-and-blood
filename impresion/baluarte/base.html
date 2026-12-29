@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Mist &amp; Blood · Cartas del Baluarte</title>
+    <style id="fuentes">
+      {{FUENTES}}
+    </style>
+    <style>
+      {{ESTILO}}
+    </style>
+  </head>
+  <body>
+    <div id="taller">
+      <header>
+        <div class="marca">
+          {{JUEGO}}
+          <h1>Cartas del Baluarte</h1>
+        </div>
+        <div class="botonera">
+          <span id="estado" role="status">Abriendo el mazo…</span>
+          <button id="abrir">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 19V5H9L12 8H22V11H5L2 19H19L23 11" />
+            </svg>
+            Abrir mazo
+          </button>
+          <button id="guardar" class="principal">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3V16 M7 11L12 16 17 11 M3 16V21H21V16" />
+            </svg>
+            Guardar mazo
+          </button>
+          <input type="file" id="archivo" accept=".json,application/json" hidden />
+        </div>
+      </header>
+      <main>
+        <aside>
+          <div class="linea rotulo">
+            <h2>{{SIMBOLO}} Mazo</h2>
+            <span id="cuenta"></span>
+          </div>
+          <nav id="lista" aria-label="Cartas del Baluarte"></nav>
+          <p id="leyenda" hidden>Por completar</p>
+          <button id="nueva" class="borde">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 4V20M4 12H20" />
+            </svg>
+            Nueva carta
+          </button>
+          <div class="linea gestos">
+            <button id="duplicar">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 8H21V21H8Z M16 5V3H3V16H5" />
+              </svg>
+              Duplicar
+            </button>
+            <button id="quitar">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6H20M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17" />
+              </svg>
+              Quitar
+            </button>
+          </div>
+          <button id="deshacer" hidden>
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 4L2 9M2 9L7 14M2 9H14A6 6 0 1 1 14 21H11" />
+            </svg>
+            Deshacer
+          </button>
+        </aside>
+        <section id="centro" aria-label="Vista previa de la carta">
+          <div class="vista">
+            <div id="figura"></div>
+            <div class="linea pie">
+              <button id="ilustracion" title="Elige un PNG, JPG o WebP de tu equipo">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 4H21V20H3Z M3 17L9 11L13 15L16 12L21 17 M15 8a1.5 1.5 0 1 1 0 .1" />
+                </svg>
+                Cambiar ilustración
+              </button>
+              <button id="sinArte" hidden>Usar original</button>
+              <span id="tamano">63 × 87,5 mm</span>
+              <input type="file" id="imagen" accept="image/png,image/jpeg,image/webp" hidden />
+            </div>
+            <div class="salidas">
+              <button id="svg" class="borde" title="Guardar la vista actual como SVG">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3V16 M7 11L12 16 17 11 M3 16V21H21V16" />
+                </svg>
+                SVG
+              </button>
+              <button id="png" class="borde" title="Guardar la vista actual como PNG">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3V16 M7 11L12 16 17 11 M3 16V21H21V16" />
+                </svg>
+                PNG
+              </button>
+              <button id="imprimir" class="borde">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 8V3H18V8M6 18H2V8H22V18H18 M6 14H18V22H6Z M17 11H19" />
+                </svg>
+                Imprimir
+              </button>
+            </div>
+          </div>
+        </section>
+        <section id="panel">
+          <div class="linea cabecera">
+            <h2>Contenido</h2>
+            <div class="modos" role="group" aria-label="Parte que quieres editar">
+              <button id="frente" aria-pressed="true">Carta</button>
+              <button id="versos" aria-pressed="false">Versos</button>
+            </div>
+          </div>
+          <form id="edicion" autocomplete="off">
+            <div id="anverso">
+              <div class="par nombre">
+                <label>
+                  Nombre
+                  <input data-campo="nombre" placeholder="Nombre de la carta" />
+                </label>
+                <label>
+                  Iniciativa
+                  <input data-campo="iniciativa" type="number" min="1" max="99" placeholder="–" />
+                </label>
+              </div>
+              <div class="linea tituloSeccion">
+                <h3>Acción superior</h3>
+                <select data-campo="superior.tipo" aria-label="Formato de la acción superior">
+                  <option value="conjuro">Conjuro</option>
+                  <option value="accion">Acción física</option>
+                </select>
+              </div>
+              <section id="magia">
+                <div class="par efecto">
+                  <label>
+                    Efecto
+                    <select data-campo="superior.efecto">
+                      <option>Escudo</option>
+                      <option>Daño</option>
+                    </select>
+                  </label>
+                  <label>
+                    Objetivo o alcance
+                    <input data-campo="superior.objetivo" placeholder="Opcional" />
+                  </label>
+                </div>
+                <div class="arco etiquetas">
+                  <span></span>
+                  <span>Valor</span>
+                  <span>Efecto de cada arco</span>
+                </div>
+                <div class="arco">
+                  <span class="puntos" aria-label="Arco 1"><i></i></span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    placeholder="–"
+                    data-campo="superior.niveles.0.valor"
+                    aria-label="Valor del arco 1"
+                  />
+                  <textarea
+                    rows="1"
+                    data-campo="superior.niveles.0.texto"
+                    aria-label="Texto del arco 1"
+                    placeholder="Efecto opcional"
+                  ></textarea>
+                </div>
+                <div class="arco">
+                  <span class="puntos" aria-label="Arco 2">
+                    <i></i>
+                    <i></i>
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    placeholder="–"
+                    data-campo="superior.niveles.1.valor"
+                    aria-label="Valor del arco 2"
+                  />
+                  <textarea
+                    rows="1"
+                    data-campo="superior.niveles.1.texto"
+                    aria-label="Texto del arco 2"
+                    placeholder="Efecto opcional"
+                  ></textarea>
+                </div>
+                <div class="arco">
+                  <span class="puntos" aria-label="Arco 3">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    placeholder="–"
+                    data-campo="superior.niveles.2.valor"
+                    aria-label="Valor del arco 3"
+                  />
+                  <textarea
+                    rows="1"
+                    data-campo="superior.niveles.2.texto"
+                    aria-label="Texto del arco 3"
+                    placeholder="Efecto opcional"
+                  ></textarea>
+                </div>
+                <label>
+                  Condición común
+                  <input data-campo="superior.comun" placeholder="Opcional" />
+                </label>
+                <label class="check">
+                  <input type="checkbox" data-campo="superior.soloDos" />
+                  Solo para los dos primeros arcos
+                </label>
+              </section>
+              <section id="fisica" hidden>
+                <label>
+                  Acción y valor
+                  <input data-campo="superior.titulo" placeholder="Ej. Golpear 2" />
+                </label>
+                <label>
+                  Descripción
+                  <textarea rows="4" data-campo="superior.texto"></textarea>
+                </label>
+                <label>
+                  Nota o coste
+                  <input data-campo="superior.nota" placeholder="Opcional" />
+                </label>
+              </section>
+              <div class="linea tituloSeccion"><h3>Acción inferior</h3></div>
+              <div class="par efecto">
+                <label>
+                  Icono
+                  <select data-campo="inferior.icono">
+                    <option value="andar">Movimiento</option>
+                    <option value="cambio">Intercambio</option>
+                    <option value="reaccion">Reacción</option>
+                    <option value="escudo">Escudo</option>
+                    <option value="ventaja">Ventaja</option>
+                    <option value="golpe">Golpe</option>
+                    <option value="cura">Curación</option>
+                    <option value="ninguno">Sin icono</option>
+                  </select>
+                </label>
+                <label>
+                  Acción y valor
+                  <input data-campo="inferior.titulo" placeholder="Ej. Mover 3" />
+                </label>
+              </div>
+              <label>
+                Descripción
+                <textarea rows="2" data-campo="inferior.texto" placeholder="Opcional"></textarea>
+              </label>
+            </div>
+            <section id="recitar" hidden>
+              <p class="texto">
+                Cada verso y su pronunciación van en una guía independiente del mismo tamaño que la carta.
+              </p>
+              <div class="letra">
+                <label>
+                  <span>
+                    <span class="puntos" aria-label="Arco 1"><i></i></span>
+                    Verso 1
+                  </span>
+                  <textarea rows="2" data-campo="superior.niveles.0.verso"></textarea>
+                </label>
+                <label>
+                  Pronunciación
+                  <input data-campo="superior.niveles.0.lectura" placeholder="Opcional" />
+                </label>
+              </div>
+              <div class="letra">
+                <label>
+                  <span>
+                    <span class="puntos" aria-label="Arco 2">
+                      <i></i>
+                      <i></i>
+                    </span>
+                    Verso 2
+                  </span>
+                  <textarea rows="2" data-campo="superior.niveles.1.verso"></textarea>
+                </label>
+                <label>
+                  Pronunciación
+                  <input data-campo="superior.niveles.1.lectura" placeholder="Opcional" />
+                </label>
+              </div>
+              <div class="letra">
+                <label>
+                  <span>
+                    <span class="puntos" aria-label="Arco 3">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                    </span>
+                    Verso 3
+                  </span>
+                  <textarea rows="2" data-campo="superior.niveles.2.verso"></textarea>
+                </label>
+                <label>
+                  Pronunciación
+                  <input data-campo="superior.niveles.2.lectura" placeholder="Opcional" />
+                </label>
+              </div>
+            </section>
+          </form>
+          <div id="validacion" role="status"></div>
+          <p id="referencia" class="texto" hidden></p>
+        </section>
+      </main>
+      <footer>
+        <span>La brecha · Datos de trabajo del Baluarte</span>
+        <details>
+          <summary>Cómo guardar y reutilizar las cartas</summary>
+          <p>
+            Elige una carta o crea una nueva. La plantilla guarda los cambios en este navegador si hay espacio
+            disponible. Para conservarlos en un archivo, usa
+            <b>Guardar mazo</b>
+            . Con
+            <b>Abrir mazo</b>
+            puedes recuperar ese JSON, incluidas las ilustraciones que hayas añadido.
+          </p>
+          <p>
+            Los puntos dorados indican qué cartas quedan por completar. Puedes guardarlas en el mazo y terminarlas
+            después. SVG y PNG exportan la carta o la guía que tengas a la vista. Para imprimir, selecciona papel
+            carta y escala del 100 %.
+          </p>
+          <p>
+            Los ocho nombres y las iniciativas proceden del mazo 1.0. Fila de bronce usa el conjuro del manual 1.6.
+            Los demás datos siguen en revisión. El editor trabaja con una copia independiente del juego.
+          </p>
+          <button id="originales" class="borde">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 4L2 9M2 9L7 14M2 9H14A6 6 0 1 1 14 21H11" />
+            </svg>
+            Recuperar el mazo inicial
+          </button>
+        </details>
+      </footer>
+    </div>
+    <dialog id="opciones">
+      <form method="dialog">
+        <div class="linea">
+          <h2>Imprimir</h2>
+          <button aria-label="Cerrar">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5L19 19M5 19L19 5" />
+            </svg>
+          </button>
+        </div>
+      </form>
+      <div id="seleccion"></div>
+      <p id="resumen" class="texto"></p>
+    </dialog>
+    <dialog id="confirmar">
+      <form method="dialog">
+        <h2 id="pregunta"></h2>
+        <p id="detalle" class="texto"></p>
+        <div class="botonera">
+          <button value="no" class="borde" autofocus>Cancelar</button>
+          <button value="si" class="principal" id="aceptar">Continuar</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="mensaje" role="status" hidden></div>
+    <div id="papel"></div>
+    <script type="application/json" id="recursos">
+      {{RECURSOS}}
+    </script>
+    <script>
+      'use strict';{{CODIGO}}
+    </script>
+  </body>
+</html>

@@ -1,21 +1,20 @@
 import * as THREE from 'three';
-import datos from '../datos/escenarios/junquera.json';
+import type { Geografia } from './geografia.ts';
 import { sembrar } from './ruido.ts';
 import type { Material } from './taller.ts';
-import { NIVEL_AGUA, piso } from './terreno.ts';
 
 export type Superficies = {
   suelo: THREE.Mesh; agua: THREE.Mesh; matas: THREE.InstancedMesh[];
   obra: Record<Material, THREE.MeshStandardMaterial>;
 };
 
-// El frente parte del puente. La mancha de cada material adelanta o retrasa su llegada.
+// El mapa fija el origen del frente. La mancha de cada material adelanta o retrasa su llegada.
 export const DURACION = 5.4;
 export const alcance = (segundos: number) => -7 + 96 * Math.min(1, Math.max(0, segundos / DURACION)) ** 1.55;
 export const FRENTE = /* glsl */ `
-  uniform float uAlcance;
+  uniform float uAlcance; uniform vec2 uOrigen;
   float llegada(vec2 p, float n) {
-    float d = length(p - vec2(${datos.puente.x.toFixed(2)}, ${datos.puente.z.toFixed(2)}));
+    float d = length(p - uOrigen);
     return smoothstep(-3., 3., uAlcance - d + (n - .5) * 7.);
   }`;
 
@@ -63,10 +62,10 @@ const PINTAR = {
 };
 
 type Zona = keyof typeof PINTAR;
-type Uniformes = { uAlcance: THREE.IUniform<number>; uPulso: THREE.IUniform<number>; uAceros: THREE.IUniform<THREE.Vector4[]> };
+type Uniformes = { uOrigen: THREE.IUniform<THREE.Vector2>; uAlcance: THREE.IUniform<number>; uPulso: THREE.IUniform<number>; uAceros: THREE.IUniform<THREE.Vector4[]> };
 
 /** La distancia se mide en el suelo, incluso si el acero está levantado. */
-export function defensa(cuantos: number): string {
+function defensa(cuantos: number): string {
   return /* glsl */ `uniform vec4 uAceros[${cuantos}];
     float proteccion(vec2 p, float n) {
       float libre = 0.;
@@ -103,7 +102,13 @@ export function impregnar(superficies: Superficies, raices: THREE.Texture, unifo
             #include <project_vertex>`);
         s.fragmentShader = 'varying float vMarchita;\n' + s.fragmentShader;
       } else if (zona === 'copa') {
-        s.vertexShader = 'varying vec3 vSavia;\n' + s.vertexShader.replace('#include <project_vertex>', 'vSavia = (modelMatrix * vec4(transformed,1.)).xyz;\n#include <project_vertex>');
+        s.vertexShader = 'varying vec3 vSavia;\n' + s.vertexShader.replace('#include <project_vertex>', `
+          vec4 brote = vec4(transformed,1.);
+          #ifdef USE_INSTANCING
+            brote = instanceMatrix * brote;
+          #endif
+          vSavia = (modelMatrix * brote).xyz;
+          #include <project_vertex>`);
         s.fragmentShader = `${FRENTE} varying vec3 vSavia;\n${s.fragmentShader}`;
       } else {
         s.fragmentShader = `${FRENTE} ${proteger} ${MANCHA}\n${s.fragmentShader}`;
@@ -121,19 +126,12 @@ export function impregnar(superficies: Superficies, raices: THREE.Texture, unifo
   for (const m of new Set(matas.map(o => o.material as THREE.Material))) aplicar(m, 'mata');
 }
 
-export async function cargarRaices(): Promise<THREE.Texture> {
-  const cargador = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  const t = new THREE.Texture(await cargador.loadAsync(`${import.meta.env.BASE_URL}pueblo/raices.webp`));
-  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true;
-  return t;
-}
-
 /** Polvo que sube a contracorriente de la lluvia, solo sobre las zonas invadidas.
  * Una única nube de puntos, con profundidad para ocultarse detrás de la gente. */
-export function cenizas(raices: THREE.Texture, uniformes: Uniformes): THREE.Points {
+export function cenizas(raices: THREE.Texture, uniformes: Uniformes, { piso, NIVEL_AGUA }: Geografia, zona: { x: number[]; z: number[] }): THREE.Points {
   const azar = sembrar(1433), pos: number[] = [], fases: number[] = [];
   for (let i = 0; i < 3700; i++) {
-    const x = -46 + azar() * 82, z = -50 + azar() * 80;
+    const x = zona.x[0] + azar() * (zona.x[1] - zona.x[0]), z = zona.z[0] + azar() * (zona.z[1] - zona.z[0]);
     pos.push(x, Math.max(NIVEL_AGUA, piso(x, z)) + .05, z);
     fases.push(azar(), azar(), azar());
   }

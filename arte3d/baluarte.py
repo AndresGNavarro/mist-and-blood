@@ -439,23 +439,24 @@ def construir(c, M):
 
     # Escudo: el trozo de campana. loc son las coordenadas del arte enderezado.
     alto, ancho, R, g0 = 1.46, .60, .46, .76
-    roto = [(0, .137), (.042, .134), (.089, .143), (.149, .142), (.16, .099), (.202, .11), (.248, .113), (.301, .088), (.385, .101), (.417, .095), (.425, .060), (.494, .048), (.562, .052), (.597, .040), (.605, .004), (.666, .002), (.753, .004), (.77, .029), (.792, .055), (.855, .049), (.874, .041), (.92, .039), (.976, .045), (1, .058)]
+    roto = [(0, .138), (.029, .142), (.075, .153), (.11, .149), (.122, .132), (.17, .14), (.188, .123), (.236, .125), (.246, .093), (.27, .089), (.325, .096), (.338, .069), (.346, .058), (.4, .057), (.437, .049), (.497, .052), (.528, .043), (.548, .019), (.59, .011), (.64, .019), (.688, .013), (.735, .021), (.744, .038), (.764, .054), (.809, .063), (.865, .051), (.903, .045), (.968, .043), (1, .049)]
     us = [r[0] for r in roto]
-    bandas = [.190, .384, .669, .928]
+    bandas = [.195, .221, .394, .417, .487, .704, .943]
+    lisas = [.31, .455, .595, .83, .985, 1.0]
 
     def escudo(u, k):
         b = dict(roto)[u]
-        filas = [b + .002, .150] + sorted([.27, .43, .55, .80, .985, 1.0] + [x + d for x in bandas for d in (-.006, 0, .006)])
+        filas = [b + .004, .165] + sorted(lisas + [x + d for x in bandas for d in (-.006, 0, .006)])
         v = filas[k]
         sale = .008 if any(abs(v - x) < .001 for x in bandas) else 0
         g = (u - .5) * 2 * g0
         r = R * (1 + .03 * suave(.90, 1.0, v)) + sale
         return ESCUDO + Vector((math.sin(g) * r * ancho * mezcla(1.0, .76, suave(.1, 1, v)) / (2 * R * math.sin(g0)), R * .86 - math.cos(g) * r * .86 - .085, (.30 - v) * alto)), (u, 1 - v)
-    nfil = 2 + 6 + 4 * 3
+    nfil = 2 + len(lisas) + len(bandas) * 3
     c.superficie('escudo', escudo, us, list(range(nfil)), M['escudo'], 'escudo', grosor=.030, angulo=45, invertir=True, canto=M['bronce'])
 
     def reverso(u, k):
-        p = escudo(u, [0, 5, 11, nfil - 1][k])[0]
+        p = escudo(u, [0, 8, 17, nfil - 1][k])[0]
         return Vector((ESCUDO.x + (p.x - ESCUDO.x) * .93, p.y + .029, p.z)), (u * .6, k * .4)
     c.superficie('reverso', reverso, us, [0, 1, 2, 3], M['bronce'], 'escudo', mira=None)
     c.tubo('agarre', [ESCUDO + Vector((0, y, z)) for y, z in ((-.05, .10), (0, .085), (0, 0), (0, -.085), (-.05, -.10))], .014, cuero, 'escudo', 8)

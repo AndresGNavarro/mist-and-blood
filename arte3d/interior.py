@@ -1,4 +1,4 @@
-"""El interior de El Plato de Más, abierto como casa de muñecas para la cámara de juego. Uso: npm run interior
+"""El interior de La Barcaza, abierto como casa de muñecas para la cámara de juego. Uso: npm run interior
 Los lugares salen de src/datos/escenarios/taberna.json. y = 0 es el piso, la pared del muelle queda en -z y la barra en -x."""
 import json
 import math
@@ -605,7 +605,7 @@ def decorar(o):
             o.viga((d + k * .78, 0, .05), (d + k * .78, ALTO, .05), .20, .20, 3, tono=NOGAL)
         o.puerta(d, .02, 1.98, 1.12, escalon=False)
         o.punto('puerta', d, 1.2, .3)
-        barcaza.rotulo(o, d, 2.74, .25, 2.10, .42, 'nombre', 1.82, .0035)
+        barcaza.rotulo(o, d, 2.74, .25, 2.10, .42, 'nombre', 1.55, .0035)
         remos(o, .3, 2.86, .08)
         for i, (x, t) in enumerate(((-1.10, (.12, .10, .085)), (-.72, INDIGO))):
             capa(o, x, 1.82, .16, .92 - i * .10, t, i * 2)

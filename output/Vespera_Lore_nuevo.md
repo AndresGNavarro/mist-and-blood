@@ -98,13 +98,13 @@ Es un pueblo de cordeleros a la orilla del lago. Cosecha junco y con él hace la
 
 **La campana de la capilla** mantiene la niebla al otro lado del puente.
 
-**El Plato de Más** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa.
+**La Barcaza** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa.
 
 **Mencía** es la tabernera. Su hermano Lope y otros ocho vecinos trabajan en la mina de la capital. Es lo que paga el pueblo por conservar su campana. Hace unos días salieron al amanecer con la escolta, como siempre. Al atardecer no volvió nadie, ni ellos ni los soldados.
 
 ## 6. La reunión en la taberna
 
-Cuatro forasteros cenan en El Plato de Más, cada uno en su mesa. Los cuatro llevan acero sin permiso y lo esconden.
+Cuatro forasteros cenan en La Barcaza, cada uno en su mesa. Los cuatro llevan acero sin permiso y lo esconden.
 
 Esa noche, una banda de bandidos irrumpe en el pueblo, rompe la campana y se lleva el acero. El pueblo había pagado su tributo y aun así la pierde. La niebla entra, y con ella se descubre el secreto de los cuatro: **su acero empieza a brillar debajo de la capa.**
 
@@ -119,7 +119,7 @@ Nadie más en La Junquera puede llegar a la capital. Mencía tiene un pedazo esc
 
 ### Escena de apertura
 
-La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar. Nunca ha salido del lago.
+La taberna de La Junquera es una barcaza amarrada al muelle. Nunca ha salido del lago.
 
 Esa noche había cuatro forasteros, cada uno en su mesa. Ninguno se había quitado la capa.
 
@@ -185,7 +185,7 @@ Al vencerlo, los héroes liberan a los ocho y recuperan el acero de La Junquera.
 
 ### Final
 
-La campana de La Junquera vuelve a su sitio y la niebla se retira hasta el puente. En El Plato de Más, Mencía va dando la vuelta a los nueve cuencos.
+La campana de La Junquera vuelve a su sitio y la niebla se retira hasta el puente. En La Barcaza, Mencía va dando la vuelta a los nueve cuencos.
 
 Esa noche, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos. Una está donde la Ballestera dice que estaba su casa.
 

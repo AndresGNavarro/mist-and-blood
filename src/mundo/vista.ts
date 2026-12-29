@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { limitar, mezcla, suave } from './ruido.ts';
-import { piso } from './terreno.ts';
+import type { Campo } from './geografia.ts';
 
 /** Hasta dónde se aleja la vista, en metros, y su inclinación ahí: 0 es desde arriba y 1.57 es a ras de suelo. */
 export const LEJOS = 28, AEREA = 0.5;
@@ -39,7 +39,7 @@ export class Vista {
   private libre: number; // la lente de las demás vistas
   private toma: { ancha: Toma; alta: Toma; t: number } | null = null; // la portada
 
-  constructor(private camara: THREE.PerspectiveCamera, lienzo: HTMLElement, private limites: { x: number[]; z: number[] }, private quieto: { matches: boolean }, private tejado: (x: number, z: number) => number = () => -Infinity) {
+  constructor(private camara: THREE.PerspectiveCamera, lienzo: HTMLElement, private limites: { x: number[]; z: number[] }, private quieto: { matches: boolean }, private tejado: (x: number, z: number) => number = () => -Infinity, private piso: Campo = () => 0) {
     this.libre = camara.fov;
     // La rueda se atiende aquí, antes que en los controles, para que acerque y aleje sin brincos.
     lienzo.addEventListener('wheel', (e) => {
@@ -66,14 +66,23 @@ export class Vista {
 
   /** Se está usando la cámara de juego. */
   get fija(): boolean { return this.jugando; }
+  /** Vista norte arriba. El encuadre reserva un margen para los controles en pantallas estrechas. */
+  plano(ancho: number, fondo: number, x: number, z: number): void {
+    this.jugando = false; this.sigue = null; this.vuelo = null; this.control.enabled = false;
+    const distancia = Math.max(fondo, ancho / this.camara.aspect) / (2 * Math.tan(this.libre*Math.PI/360));
+    this.mira.set(x,0,z); this.camara.position.set(x,distancia,z+0.01);
+    this.camara.fov = this.libre; this.camara.updateProjectionMatrix(); this.camara.lookAt(this.mira);
+  }
   /** Pasa a la cámara de juego y acompaña a quien está en `p`, que puede moverse. */
   jugar(p: THREE.Vector3, directo = this.quieto.matches, lejos = FIJA.lejos): void {
+    this.control.enabled = true;
     if (!this.jugando) { this.lejos = this.meta = lejos; this.alza = 0; this.vuelo = { t: directo ? 1 : 0, de: [this.camara.position.clone(), this.mira.clone()], a: [] }; }
     this.jugando = true; this.control.enableRotate = false; this.sigue = p;
   }
   /** Acerca o aleja la cámara de juego, poco a poco, hasta esa distancia. */
   acercarse(lejos: number): void { this.meta = this.enTablero(lejos); }
   volar(desde: THREE.Vector3, mira: THREE.Vector3, directo = this.quieto.matches): void {
+    this.control.enabled = true;
     this.jugando = false; this.control.enableRotate = true; this.sigue = null;
     this.sobre = false; this.vuelo = { t: directo ? 1 : 0, de: [this.camara.position.clone(), this.mira.clone()], a: [desde, mira] };
   }
@@ -124,7 +133,7 @@ export class Vista {
     mira.set(limitar(mira.x, x[0], x[1]), limitar(mira.y, 0, techo), limitar(mira.z, z[0], z[1]));
     camara.position.setFromSpherical(esfera).add(mira); // sale siempre de la mira: así el borde del pueblo no tuerce la vista
     const p = camara.position, casa = Math.max(0, this.sobre ? this.tejado(p.x, p.z) - p.y : 0);
-    this.alza = Math.max(0, piso(p.x, p.z) + 1.3 - p.y, this.quieto.matches ? casa : mezcla(this.alza, casa, 1 - Math.exp(-dt * 9)));
+    this.alza = Math.max(0, this.piso(p.x, p.z) + 1.3 - p.y, this.quieto.matches ? casa : mezcla(this.alza, casa, 1 - Math.exp(-dt * 9)));
     p.y += this.alza; camara.lookAt(mira);
   }
 

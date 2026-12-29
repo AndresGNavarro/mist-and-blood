@@ -12,7 +12,7 @@ CARAS = {
     'velada': ((460, 70, 660, 270), [(545, 88), (575, 97), (596, 112), (602, 150), (600, 185), (590, 212), (574, 236), (558, 240), (540, 230), (522, 208), (508, 180), (506, 145), (508, 115), (525, 97)], (.045, .038, .036)),
 }
 for nombre, (caja, contorno, fuera) in CARAS.items():
-    a = np.asarray(Image.open(os.path.join(AQUI, f'referencias/{nombre}_anterior.webp')).convert('RGB').crop(caja).resize((800, 800), Image.LANCZOS)).astype(np.float32) / 255
+    a = np.asarray(Image.open(os.path.join(AQUI, f'referencias/anteriores/{nombre}_anterior.webp')).convert('RGB').crop(caja).resize((800, 800), Image.LANCZOS)).astype(np.float32) / 255
     a = a ** .62
     luz = a @ np.array([.3, .59, .11], np.float32)
     ancha = gaussian_filter(luz, 90) + .05

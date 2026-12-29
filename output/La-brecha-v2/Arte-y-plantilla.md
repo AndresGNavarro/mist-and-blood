@@ -1,0 +1,57 @@
+# La brecha · Plantilla de cartas
+
+[Abrir la plantilla](Plantilla.html) · [Comparar los ejemplos](Cuatro-hechizos.png) · [Imprimir la hoja](../pdf/La-brecha-v2.pdf)
+
+## Cómo usarla
+
+Elige un héroe y pulsa **Probar textos**. Cada cambio actualiza la carta. Si un texto excede su espacio, el editor indica qué campo acortar y conserva en pantalla la última versión que cabe. El botón **Guardar carta en SVG** descarga la carta con su ilustración y sus fuentes. Los campos editados se conservan en la pestaña hasta que recargues la página. **Leer conjuro** muestra los versos originales del ejemplo seleccionado.
+
+El PDF reúne cuatro cartas de 63 × 87,5 mm con sus guías de lectura recortables. Para comprobar el tamaño, imprime en papel carta horizontal al 100 % y mide la línea de control de 20 mm.
+
+## Decisiones de composición
+
+- La iniciativa queda en la esquina superior izquierda. El símbolo y el color corresponden a cada héroe.
+- Los rombos enlazan cada arco con el verso de su guía. Las cantidades se leen de izquierda a derecha. La nota bajo una llave afecta solo a las columnas unidas.
+- La maza y la bota del borde izquierdo representan Golpear 2 y Mover 2. Si la acción inferior ya es Mover 2 sin condiciones, solo aparece la acción principal.
+- La antigua franja de recordatorios medía 7,1 mm de alto. En el centro, la línea se sitúa a 65,6 mm del borde superior. La acción inferior dispone de 21,9 mm hasta el borde, frente a los 12,6 mm de la primera propuesta.
+- Los efectos y versos proceden de los ejemplos del [manual 1.6](../../impresion/manual-de-reglas-1.6.pdf), páginas 8 y 9. Las iniciativas y las acciones inferiores proceden del [mazo 1.0](../../src/datos/cartas.json). Todo queda en la carpeta de propuestas, al margen de los datos del juego.
+
+## Arte y prompts
+
+La herramienta integrada de generación de imágenes de Codex produjo las ilustraciones. Se conserva la imagen del Baluarte de la primera propuesta. Esa imagen funciona como referencia de estilo para las otras tres. Las láminas de [Baluarte y Ballestera](../../arte3d/referencias/heroes/heroes%282%29.png) y [Cronista y Velada](../../arte3d/referencias/heroes/heroes.png) fijan el vestuario y los rasgos de cada héroe.
+
+### Fila de bronce
+
+[Carta en PNG](Fila-de-bronce.png) · [Arte sin texto](arte/fila-de-bronce.png)
+
+```text
+Use case: illustration-story. An original epic wide landscape 16:9 ink-and-gouache fantasy card illustration, full bleed. Use the supplied reference as exact costume and identity guide, especially the guardian on the left. The armored guardian called El Baluarte strides through dense rolling blue-gray fog and plants his huge broken bell-shard shield to protect the green-hooded crossbow woman almost lost in silhouettes in the background to his left. A powerful low three-quarter angle CHEST-UP action shot. The guardian fills the image, his bell helmet at x=51%, y=31%, plenty of air above helmet. A wide sweep of billowing tattered wine-red cloth flies off to the left. Dramatic atmospheric perspective, silhouettes of pointed ruined arches and a distant bell tower behind them. His helmet MUST look exactly like a heavy inverted steel church bell with a small suspension loop, a flared lower rim, a single dark narrow straight eye slit, no eyes, no face, no feathers or horns. Layered shoulder plates with notched rims, deep oxblood tabard with his small gold three-battlement and down triangle chest crest. At right foreground, his unmistakable oversized shield is a curved jagged-topped fragment of a broken church bell with thin golden horizontal bands and hooded figures embossed, occupying the right third. Warm resonance emanates from the shield as three delicate sweeping arcs of luminous gold passing through blue mist and golden dust. Pale rim light plays across dark cool armor. Wind whips at the cloak. Rich hand-painted dark graphic novel art, clear silhouette, visibly drawn in ink with hard slashes of light, textured cel shadows and painterly edges, restrained saturated palette, close to the reference with slightly more woodcut ink in the shadows. An exciting and carefully composed monumental scene legible at small size. No text or letters, no numbers, no typography, no layout, no frame or card border, no overlaid symbols, no extra characters, no flames.
+```
+
+### Dardo de fuego
+
+[Carta en PNG](Dardo-de-fuego.png) · [Arte sin texto](arte/dardo-de-fuego.png)
+
+```text
+Use case: illustration-story. Make one original edge-to-edge wide 16:9 landscape fantasy illustration for a printed ability card in the same project Mist & Blood. Reference 1 is the identity and wardrobe guide ONLY, choose just the requested character from that pair. Reference 2 is the precise look of a finished painting from this series; match its cool atmospheric perspective, confident black ink contours, hard slashes of light, big readable shapes, textured cel shadows and painterly gouache with confident brushwork. Do not reproduce its armored guardian or his shield. Character and moment: El Cronista, the older dark-skinned bald mage with the short white beard from LEFT of character reference, calling forth a single dart of crimson fire. His solemn expressive weathered face in strong three-quarter profile, looking sharply to the right of frame; his hands are ordinary human, with exactly five fingers. Black indigo robe with fine gold trim, thick navy curling scarf thrown by the wind, bright brass open rings floating around his casting right forearm. A single narrow bright magical firebolt streaking from his palm upward to the right with the silhouette of a dart and strands of fiery orange trailing back. His face is offset slightly left of middle, still dominant, and flame on right counterbalances it. A sliver of his large bound grimoire at the left lower edge. Warm, sharply shaped ochre highlights on his dark face from the spell. Background is a remote high tower amid rain and cool steely mist rolling through a dark stone city. No woman, no knight.
+Make an iconic thumbnail composition: a single large, vivid chest-up figure. Keep the face near (46% width, 34% height), breathing space above the head, expression and unique hero prop entirely readable in the upper 75% of the image. Avoid key details in upper left corner as a small banner will cover that corner. Clouds of mist and diagonal cloth tension. Leave the lowest quarter darker and simpler so a future title can occupy it, just continue the scene to the edges. Full-bleed artwork only, absolutely NO text, no typography, no letters, no numbers, no runes, no border, NO UI, no card layout, no corner ribbons. No collage, no repeated figures. No photorealism, clean artwork.
+```
+
+### Lluvia de virotes
+
+[Carta en PNG](Lluvia-de-virotes.png) · [Arte sin texto](arte/lluvia-de-virotes.png)
+
+```text
+Use case: illustration-story. Make one original edge-to-edge wide 16:9 landscape fantasy illustration for a printed ability card in the same project Mist & Blood. Reference 1 is the identity and wardrobe guide ONLY, choose just the requested character from that pair. Reference 2 is the precise look of a finished painting from this series; match its cool atmospheric perspective, confident black ink contours, hard slashes of light, big readable shapes, textured cel shadows and painterly gouache with confident brushwork. Do not reproduce its armored guardian or his shield. Character and moment: La Ballestera, the determined adult female crossbow ranger on the RIGHT of character reference, dark braided hair and weathered olive green hood with gold embroidered seams. Cinematic chest-up action shot, three-quarter profile firing a large mechanical wooden medieval crossbow to the right and slightly upwards from a misty battlement. Her eyes follow the shot. Clearly recognizable wooden stock, a metal lathe bow and gold inlay, thoughtfully foreshortened; taut olive cloak streams behind her. A single fan of luminous golden bolts soars diagonally up to the right from the crossbow into dark cold mist, slender brilliant trails. Gold light rim on her cheek. Background is a distant pointed belltower and broken arches among storm-tossed pines. Dynamic composition, her head slightly left of center under intact rough cloth hood, viewer can easily recognize her face in the upper half, weapon toward right foreground. No knight, no helmet, no other people, no flames, no modern weapons.
+Make an iconic thumbnail composition: a single large, vivid chest-up figure. Keep the face near (46% width, 34% height), breathing space above the head, expression and unique hero prop entirely readable in the upper 75% of the image. Avoid key details in upper left corner as a small banner will cover that corner. Clouds of mist and diagonal cloth tension. Leave the lowest quarter darker and simpler so a future title can occupy it, just continue the scene to the edges. Full-bleed artwork only, absolutely NO text, no typography, no letters, no numbers, no runes, no border, NO UI, no card layout, no corner ribbons. No collage, no repeated figures. No photorealism, clean artwork.
+```
+
+### Traer de vuelta
+
+[Carta en PNG](Traer-de-vuelta.png) · [Arte sin texto](arte/traer-de-vuelta.png)
+
+```text
+Use case: illustration-story. Make one original edge-to-edge wide 16:9 landscape fantasy illustration for a printed ability card in the same project Mist & Blood. Reference 1 is the identity and wardrobe guide ONLY, choose just the requested character from that pair. Reference 2 is the precise look of a finished painting from this series; match its cool atmospheric perspective, confident black ink contours, hard slashes of light, big readable shapes, textured cel shadows and painterly gouache with confident brushwork. Do not reproduce its armored guardian or his shield. Character and moment: La Velada, the mature pale woman from the RIGHT of the character reference, head and shoulders in close three-quarter profile with a solemn, kind face. Her delicate weathered ivory lace veil sweeps to the left in the breeze, a wine-red stole with very thin gold edging over a white robe, hanging red wax seals. Her hands lift the short chains of her distinctive small pierced-bronze covered censer from the reference, at right foreground level with her face. Cold aquamarine luminous ribbons of healing water and a few suspended droplets rise from the censer in a sweeping curve to a kneeling soldier lost in fog in the far right distance. A thin warm golden rim light hits her face, she looks intently toward the soldier. Backdrop is a lakeside chapel ruin silhouetted through layered moody violet-blue fog. Single clear focal face, realistic anatomy and chain attachment. No flames, no male mage, no guardian, no other large people.
+Make an iconic thumbnail composition: a single large, vivid chest-up figure. Keep the face near (46% width, 34% height), breathing space above the head, expression and unique hero prop entirely readable in the upper 75% of the image. Avoid key details in upper left corner as a small banner will cover that corner. Clouds of mist and diagonal cloth tension. Leave the lowest quarter darker and simpler so a future title can occupy it, just continue the scene to the edges. Full-bleed artwork only, absolutely NO text, no typography, no letters, no numbers, no runes, no border, NO UI, no card layout, no corner ribbons. No collage, no repeated figures. No photorealism, clean artwork.
+```
+

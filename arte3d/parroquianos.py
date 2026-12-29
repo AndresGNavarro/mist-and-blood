@@ -1,4 +1,4 @@
-"""Los que están dentro de El Plato de Más: vecinos de aldeanos.py y cuatro caras nuevas, con lo que hace cada quien en la taberna.
+"""Los que están dentro de La Barcaza: vecinos de aldeanos.py y cuatro caras nuevas, con lo que hace cada quien en la taberna.
 Mencía es provisional hasta tener su diseño. Uso: npm run parroquianos"""
 import math
 import os

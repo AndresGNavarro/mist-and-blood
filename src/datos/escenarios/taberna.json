@@ -1,5 +1,5 @@
 {
-  "nombre": "El Plato de Más",
+  "nombre": "La Barcaza",
   "texto": "Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa larga. Hoy hay nueve.",
   "cuarto": { "ancho": 17, "fondo": 11.4, "alto": 3.3 },
   "limites": { "x": [-8.15, 8.15], "z": [-5.35, 5.35] },
@@ -88,7 +88,7 @@
     },
     {
       "quien": "alfarero", "nombre": "Vecino dormido", "hace": "dormir", "x": 7.35, "z": 0.05, "giro": 30, "asiento": "taburete", "tono": "#c3b7c9",
-      "frases": [["piensa", "Zzz… una vez al año… se hace a la mar…"], ["piensa", "Zzz… nomás cierro los ojos un ratito…"]],
+      "frases": [["piensa", "Zzz… otro caldo… y ya me voy…"], ["piensa", "Zzz… nomás cierro los ojos un ratito…"]],
       "tras": [["piensa", "Zzz… cierren esa ventana… hace frío…"], ["piensa", "Zzz… ya zarpamos… ya era hora…"]]
     }
   ],

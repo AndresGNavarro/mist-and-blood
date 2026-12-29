@@ -31,7 +31,7 @@ VOCES = {
 }
 RITMO, PARECIDO = (8, 14.6), .983  # letras por segundo que se aceptan, y cuánto debe parecerse cada frase al narrador (otra persona da .98 o menos)
 SEMILLAS = {'anciano': 11, 'cronista': 27, 'anciana': 13}
-MUESTRA = ('La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar. Nunca ha salido del lago. '
+MUESTRA = ('La taberna de La Junquera es una barcaza amarrada al muelle. Nunca ha salido del lago. '
            'En la capilla sonó un golpe de metal. Luego otro. '
            'El aire frío apagó las velas. Después, debajo de cuatro capas, empezó a brillar una luz dorada.')
 

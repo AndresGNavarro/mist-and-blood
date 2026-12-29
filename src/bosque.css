@@ -1,0 +1,45 @@
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/im-fell-double-pica/latin-400.css';
+:root { color-scheme: dark; font: 18px 'Alegreya Sans', sans-serif; color: #f9f1d9; background: #0b171b; --oro: #edc37d; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+header, footer { position: absolute; left: 0; right: 0; pointer-events: none; text-shadow: 0 2px 5px #000, 0 0 14px #071115; }
+header { top: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 3vh 3.2vw 7vh; background: linear-gradient(#061219cf, transparent); }
+footer { bottom: 0; text-align: center; padding: 5vh 0 3.2vh; background: linear-gradient(transparent, #030c12e3); }
+h1 { font: 400 clamp(25px,3.2vw,48px)/1.06 'IM Fell Double Pica', serif; margin: 7px 0; }
+a { font-size: 0.82rem; font-weight: 700; text-decoration: none; color: var(--oro); text-transform: uppercase; letter-spacing: .15em; }
+button, a { cursor: pointer; pointer-events: auto; }
+button { display: inline-flex; justify-content: center; align-items: center; font: 700 1rem 'Alegreya Sans',sans-serif; color: inherit; padding: .65em .92em; background: transparent; border: 0; min-height: 44px; }
+button:hover, a:hover, button[aria-pressed=true] { color: #ffda92; }
+button[aria-pressed=true] { box-shadow: inset 0 -2px var(--oro); background: #ddb37516; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffecbc; outline-offset: -2px; }
+.acciones, .grupo, nav, .barra { display: inline-flex; align-items: stretch; justify-content: center; }
+.barra { gap: 12px; }
+.acciones, .grupo, nav { background: #07161bf0; border: 1px solid #cfb37a80; box-shadow: 0 4px 16px #07111677; border-radius: 4px; }
+#guardar, #grupo { border-right: 1px solid #cfb37a48; }
+#recorrer { background: #ebc686; color: #171816; min-width: 109px; }
+#recorrer:hover { background: #ffdf9d; }
+#ayuda { margin: 0 4vw 12px; font-size: .97rem; }
+#carga { position: absolute; top: 47%; width: 100%; text-align: center; font: 26px 'IM Fell Double Pica',serif; }
+@media(max-width:910px) {
+  :root { font-size: 16px; }
+  button { padding: .48em .66em; }
+  .barra { flex-direction: column; align-items: center; gap: 6px; }
+  footer { padding-bottom: max(12px,env(safe-area-inset-bottom)); }
+  #ayuda { font-size: .9rem; }
+  nav { max-width: 98vw; }
+}
+@media(max-width:515px) {
+  header { flex-direction: column; gap: 5px; }
+  nav button { font-size: 14px; padding: .42em .34em; }
+  .acciones button { min-height: 37px; font-size: 15px; }
+}
+@media(max-height:500px) {
+  #ayuda, h1 { display:none; }
+  .barra { flex-direction:row; gap: 3px; }
+  button { font-size: 13px; padding: .35em .45em; min-height: 35px; }
+  #recorrer { min-width: 64px; }
+}

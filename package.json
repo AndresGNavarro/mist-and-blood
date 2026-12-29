@@ -24,6 +24,7 @@
     "narrador": "node narrador/grabar.mjs",
     "pintar": "node arte3d/exportar.mjs pintar",
     "paisaje": "node arte3d/paisaje.mjs",
+    "paisaje:bosque": "node arte3d/bosque.mjs",
     "musica": "node arte3d/exportar.mjs ../musica/componer",
     "cancion": "node arte3d/exportar.mjs ../musica/preparar",
     "manual": "node impresion/manual.ts",

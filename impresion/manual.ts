@@ -58,7 +58,7 @@ if (!seVen(VISTAS[0].a, VISTAS[0].b, (c) => VISTAS[0].tapan.some((t) => clave(t)
 const EJ = { voz: 'normal' as const, tiro: 12, escudo: 2 }, ejFuerza = fuerza('zarka', 'tir', EJ.voz), ejDano = danoDe(ejFuerza, leerDado(EJ.tiro));
 
 const inicio = hoja('Qué es Mist & Blood'.replace('&', '&amp;'), `
-  <p class="entrada">Entre un pueblo y otro solo hay niebla, y la niebla no está vacía. De una a cuatro personas llevan a los héroes que pueden cruzarla. Se juega por turnos, con cartas, sobre un mapa de casillas hexagonales, y los hechizos se recitan en voz alta.</p>
+  <p class="entrada">Entre un pueblo y otro solo hay niebla, y la niebla no está vacía. Los héroes llevan acero, y por eso pueden cruzarla. Juegan de una a cuatro personas, cada una con un héroe, por turnos y con cartas, sobre un mapa de casillas hexagonales. Los hechizos se recitan en voz alta.</p>
   <div class="dos">
     <div><h2>Tres ideas</h2>
       <p><b>Tus cartas son tu aguante.</b> Cada ronda usas dos. Al descansar las recuperas, menos una que se pierde. Cuando ya no juntas dos, quedas fuera.</p>

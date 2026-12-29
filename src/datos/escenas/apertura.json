@@ -1,6 +1,6 @@
 {
   "momentos": [
-    { "toma": {"mira": [0.2, -1.2, 0.1], "giro": 22, "alza": 42, "lejos": 37, "entra": -3}, "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar. Nunca ha salido del lago." },
+    { "toma": {"mira": [0.2, -1.2, 0.1], "giro": 22, "alza": 42, "lejos": 37, "entra": -3}, "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. Nunca ha salido del lago." },
     { "toma": {"mira": [2.2, 0.3, -0.5], "giro": 34, "alza": 30, "lejos": 27, "entra": -2}, "texto": "Esa noche había cuatro forasteros, cada uno en su mesa. Ninguno se había quitado la capa." },
     { "pasa": ["cena"], "toma": {"mira": [-0.7, 0.8, 0.1], "giro": 28, "alza": 30, "lejos": 10.5, "entra": -1}, "texto": "Mencía sirvió la cena y dejó nueve cuencos boca abajo en la mesa larga." },
     { "pasa": ["pregunta"], "toma": {"mira": [-2.5, 1.0, 2.0], "giro": 40, "alza": 17, "lejos": 9}, "quien": "Velada", "texto": "¿Espera gente?" },

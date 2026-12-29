@@ -1,0 +1,49 @@
+{
+  "nombre": "Camino del bosque",
+  "semilla": 247,
+  "limites": { "x": [-25, 25], "z": [-27, 25] },
+  "inicio": [{"x":-1,"y":9}, {"x":0,"y":10}, {"x":-1,"y":11}, {"x":0,"y":12}],
+  "destino": {"x":0,"y":-14},
+  "camino": [[0,32],[0,19],[-0.6,16],[-4,11],[-4,8],[-2,5],[0,3],[0,-4],[2,-7],[5,-11],[5,-14],[2,-17],[0,-20],[0,-27]],
+  "rio": [[-60,1],[-29,1.4],[-21,1.8],[-14,0.4],[-8,-0.4],[0,0],[8,0.6],[16,-0.5],[24,-2.1],[44,-3]],
+  "puente": { "x":0, "z":0, "ancho":4.4, "largo":12.6 },
+  "claros": [
+    { "nombre":"Mirador", "x":-14, "z":-16.4, "rx":9.6, "rz":8.5 },
+    { "nombre":"Orilla alta", "x":-5.1, "z":-10.8, "rx":8.2, "rz":4.6 },
+    { "nombre":"Pedregal", "x":14.7, "z":-16.5, "rx":10, "rz":9.3 },
+    { "nombre":"Ribera norte", "x":9.3, "z":-10, "rx":9.8, "rz":4.6 },
+    { "nombre":"Caravana", "x":-14.1, "z":15.1, "rx":9.9, "rz":7.9 },
+    { "nombre":"Desvío", "x":-6.5, "z":13.7, "rx":7.9, "rz":5.6 },
+    { "nombre":"Ribera sur", "x":6.3, "z":10, "rx":10.1, "rz":4 },
+    { "nombre":"Campamento", "x":15.8, "z":15, "rx":8.8, "rz":8.8 }
+  ],
+  "arboles": [[-6.1,5.9,1.18],[6.7,16.1,1.24],[-5,-6,1.33],[5,-5.4,0.86],[-6.6,20,1.2],[4.1,17.3,1.05],[-2.2,-16.9,1.1],[-6.2,-21,1.22],[6.7,-22,1.3]],
+  "farolCarreta": { "x":-9.28, "z":10.25 },
+  "obstaculos": [
+    { "tipo":"ruina", "x":-17, "z":-19.2, "radio":2.55 },
+    { "tipo":"carga", "x":-10.8, "z":-11.5, "radio":1.65 },
+    { "tipo":"ruina", "x":18.4, "z":-13, "radio":2.55 },
+    { "tipo":"tocón", "x":12.8, "z":-20.4, "radio":1.65 },
+    { "tipo":"carga", "x":-17.4, "z":13.9, "radio":1.65 },
+    { "tipo":"tocón", "x":-10.9, "z":18.9, "radio":1.65 },
+    { "tipo":"carga", "x":19.9, "z":13.3, "radio":1.65 },
+    { "tipo":"fogata", "x":14.7, "z":16.6, "radio":1.65 }
+  ],
+  "enemigos": [
+    { "tipo":"bandido", "x":-7, "y":8 },
+    { "tipo":"bandido", "x":6, "y":9 },
+    { "tipo":"bandido", "x":-6, "y":-9 },
+    { "tipo":"bandido", "x":-4, "y":-6 },
+    { "tipo":"jefe", "x":8, "y":-10 },
+    { "tipo":"bandido", "x":6, "y":-6 }
+  ],
+  "carreta": { "x":-7.7, "z":8.8, "giro":-0.42 },
+  "roble": { "x":8.7, "z":-12.5 },
+  "santuario": { "x":0, "z":-22.4, "radio":5.6 },
+  "vistas": [
+    { "id":"puente", "nombre":"El puente", "desde":[4.25,3.65,13.4], "mira":[-0.15,1.19,-0.8] },
+    { "id":"carreta", "nombre":"La carreta", "desde":[-0.8,2.5,15.5], "mira":[-6.8,1.28,8.1] },
+    { "id":"roble", "nombre":"Roble partido", "desde":[-0.6,2.33,-2.98], "mira":[8,3.42,-12.8] },
+    { "id":"santuario", "nombre":"Santuario", "desde":[2.65,2.62,-9.5], "mira":[0,2.94,-22.5] }
+  ]
+}

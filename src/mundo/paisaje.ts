@@ -9,19 +9,23 @@ export function indicePaisaje(x: number, z: number): number {
   return (pixel(z) * LADO + pixel(x)) * 4;
 }
 
-/** Las máscaras contienen datos lineales. El interior solo comparte la madera. */
-export async function cargarPaisaje(fotos: Map<string, THREE.Texture>, interior = false): Promise<void> {
-  if (new URLSearchParams(location.search).get('paisaje') === 'original') return;
-  const ruta = `${import.meta.env.BASE_URL}pueblo/`;
+const ruta = (archivo: string) => `${import.meta.env.BASE_URL}pueblo/${archivo}`;
+export const paisajeOriginal = () => new URLSearchParams(globalThis.location?.search).get('paisaje') === 'original';
+
+/** Los canales son datos lineales. ImageBitmap hace el volteo al decodificar. */
+export async function mascara(nombre: string): Promise<THREE.Texture> {
   const imagenes = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  const mascara = async (nombre: string) => {
-    const t = new THREE.Texture(await imagenes.loadAsync(`${ruta}${nombre}.webp`));
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-    t.flipY = false; t.needsUpdate = true;
-    return t;
-  };
+  const t = new THREE.Texture(await imagenes.loadAsync(ruta(nombre + '.webp')));
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  t.flipY = false; t.needsUpdate = true;
+  return t;
+}
+
+/** El interior solo comparte la madera. Las raíces se piden al entrar en la niebla. */
+export async function cargarPaisaje(fotos: Map<string, THREE.Texture>, interior = false, carpeta = 'pueblo'): Promise<void> {
+  if (paisajeOriginal()) return;
   const clima = async () => {
-    const respuesta = await fetch(`${ruta}clima.bin`);
+    const respuesta = await fetch(`${import.meta.env.BASE_URL}${carpeta}/clima.bin`);
     if (!respuesta.ok) throw new Error(`clima.bin (${respuesta.status})`);
     const datos = new Uint8Array(await respuesta.arrayBuffer());
     if (datos.length !== LADO * LADO * 4) throw new Error('Tamaño inesperado de clima.bin');

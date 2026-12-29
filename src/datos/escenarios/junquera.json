@@ -397,8 +397,8 @@
     },
     {
       "id": "taberna",
-      "nombre": "El Plato de Más",
-      "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. El letrero dice que una vez al año se hace a la mar, pero nunca ha salido del lago.",
+      "nombre": "La Barcaza",
+      "texto": "La taberna de La Junquera es una barcaza amarrada al muelle. Nunca ha salido del lago.",
       "desde": [16.4, 3.6, 5.9],
       "mira": [26.8, 2, -2.1]
     }

@@ -1,4 +1,4 @@
-"""El Plato de Más, la barcaza que sirve de taberna. La arma edificios.py.
+"""La Barcaza, la barcaza que sirve de taberna. La arma edificios.py.
 y = 0 es el nivel del agua, +z mira al muelle y +x es la proa. La pasarela, el portal y los pilotes van con la barcaza."""
 import json
 import math
@@ -62,11 +62,9 @@ def portal(o, x, z):
         o.viga((x + k * 1.38, 3.20, z), (x + k * .92, 3.76, z), .09, .09, 1, tono=(.62, .68, .72), fina=True)
         for i in range(3):
             o.tubo([(x + k * 1.40 + math.cos(a) * .165, .98 + i * .055, z + math.sin(a) * .165) for a in rango(0, TAU, 9)], .030, 4, 'junco', CABO, tapas=False)
-        for arriba, abajo in ((3.78, 3.50), (3.06, 2.94)):  # de aquí cuelgan las dos tablas
-            o.tubo([(x + k * .95, arriba, z + .09), (x + k * .95, abajo, z + .09)], .012, 4, 'hierro', tapas=False)
+        o.tubo([(x + k * .95, 3.78, z + .09), (x + k * .95, 3.50, z + .09)], .012, 4, 'hierro', tapas=False)  # de aquí cuelga la tabla
     o.viga((x - 1.92, 3.83, z), (x + 1.92, 3.86, z), .18, .18, 3, tono=(.66, .72, .76), chueca=.03)
-    rotulo(o, x, 3.29, z + .09, 2.44, .50, 'nombre', 2.12, .0035)
-    rotulo(o, x, 2.86, z + .09, 2.16, .20, 'lema', 1.96, .0022, (.33, .39, .43))
+    rotulo(o, x, 3.29, z + .09, 2.44, .50, 'nombre', 1.80, .0035)
     with o.en(x + 1.74, 3.25, z, .3):
         linterna(o)
         o.punto('reflejo', 0, .15, .1)

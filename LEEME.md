@@ -1,10 +1,14 @@
 # Mist & Blood
 
+**Creación de escenarios** · [Guía de arte y construcción](arte3d/escenarios/LEEME.md) · [Plano de La Junquera](arte3d/escenarios/junquera.svg) · [Producción y pruebas](arte3d/escenarios/produccion.md) · [Ficha para un mapa nuevo](arte3d/escenarios/ficha.md)
+
+- **[Camino del bosque](http://localhost:5173/bosque.html?vista=mapa)** · Prueba 3D independiente con dos orillas, claros, seis rivales de muestra y un único puente. [Ficha y controles](arte3d/escenarios/bosque.md) · [Cómo traer un dibujo de otro mapa](arte3d/escenarios/referencias.md) · [Plantilla](arte3d/escenarios/plantilla.svg)
 - **Pantalla inicial:** http://localhost:5173, con el pueblo en vivo detrás, el menú y la música.
 - **Fase 0, prueba de voz:** http://localhost:5173/voz.html, tres hechizos que se recitan en voz alta, con puntaje de pronunciación y d20.
-- **Fase 1, prueba en papel:** `impresion/prueba-en-papel.pdf`, con reglas, mapa, cartas y fichas. Imprimir en tamaño carta, al 100%.
+- **Reglas vigentes:** [manual 1.6](impresion/manual-de-reglas-1.6.pdf), del 27 de diciembre de 2026: conjuros de tres versos, todo o nada. **El programa todavía usa la versión 1.0** en datos, voz, simulador, cartas y los otros dos PDF.
+- **Fase 1, prueba en papel:** `impresion/prueba-en-papel.pdf`, con reglas, mapa, cartas y fichas de la versión 1.0. Imprimir en tamaño carta, al 100%.
 - **La presentación:** al elegir «Jugar», el narrador cuenta dónde estamos mientras la cámara recorre el pueblo, y termina en la puerta de la taberna. Corre sola; con «Seguir» o un clic se pasa al siguiente texto y con «Saltar la escena» se va directo a la taberna.
-- **El Plato de Más:** la taberna por dentro, donde empieza la aventura. Se entra al terminar la presentación, o directo en http://localhost:5173/taberna.html. Con «Empezar la historia» se ve la escena de apertura, que dura lo que tardes en leerla y se puede saltar. Con «Salir al muelle» se pasa al pueblo.
+- **La Barcaza:** la taberna por dentro, donde empieza la aventura. Se entra al terminar la presentación, o directo en http://localhost:5173/taberna.html. Con «Empezar la historia» se ve la escena de apertura, que dura lo que tardes en leerla y se puede saltar. Con «Salir al muelle» se pasa al pueblo.
 - **La Junquera:** el primer pueblo en 3D. Se llega al salir de la taberna, o directo en http://localhost:5173/#junquera. Con clic en la barcaza se vuelve a la taberna.
 - **Los bandidos:** después de la escena de la taberna, sal al muelle: el pueblo está cubierto de niebla y sin gente. Camina hasta la plazoleta y la banda les sale al paso; al final todos quedan en sus casillas, listos para la primera misión. Para verlo directo: http://localhost:5173/index.html#niebla. El combate todavía no se juega en el navegador.
 - **El narrador:** un anciano cuenta, con voz y subtítulos, la presentación y lo que pasa en la taberna, al salir al pueblo con niebla y en el encuentro con los bandidos. La escena de la taberna corre sola; con «Avance automático» se cambia a pasarla con clics. Los diálogos de los personajes solo se leen.
@@ -18,17 +22,18 @@
 | `npm install` | Instala las librerías (solo la primera vez) |
 | `npm run modelo` | Descarga el modelo de voz, 242 MB, si falta |
 | `npm run dev` | Abre el juego en http://localhost:5173 |
-| `npm test` | Comprueba las reglas, el dado y el puntaje |
+| `npm test` | Comprueba reglas, voz, rutas, cámara, materiales, niebla y escenas, entre otros sistemas |
+| `node arte3d/escenarios/plano.mjs` | Regenera el plano de referencia de La Junquera. Con `--comprobar` verifica si coincide con los datos actuales sin modificarlo |
 | `npm run web` | Compila lo que se publica: el juego en `dist-web` y, en `dist-r2`, el modelo de voz y su motor |
 | `npm run entrar` | Conecta este equipo con tu cuenta de Cloudflare (solo la primera vez) |
 | `npm run publicar` | Compila esa versión y la sube a Cloudflare: **queda a la vista de cualquiera que tenga la dirección** |
 | `npm run imprimir` | Vuelve a crear el PDF con los datos actuales (usa Chrome o Edge) |
-| `npm run manual` | Vuelve a crear el [manual de reglas](impresion/manual-de-reglas.pdf) con los datos actuales |
+| `npm run manual` | Vuelve a crear el [manual 1.0](impresion/manual-de-reglas.pdf) con los datos actuales. No toca el 1.6, que está en su propio archivo |
 | `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular bandidos 1000` cambia misión y cantidad (`bandidos`, `practica` o `altar`), y `npm run simular altar 300 baluarte,velada`, la pareja |
 | `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos. Nombres: `baluarte`, `ballestera`, `cronista` y `velada`. Para los enemigos, `npm run heroe -- bandidos bandido` y `npm run heroe -- bandidos jefe`; después corre `npm run pintar -- bandido jefe` |
 | `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna, el mercado y los barrios nuevos con Blender, en unos 30 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
 | `npm run arboles` | Vuelve a crear el sauce y los demás árboles con Blender, en unos 10 segundos |
-| `npm run paisaje` | Regenera la humedad, las zonas de vegetación, las lajas y el desgaste de la taberna con FastNoise Lite. Con `npm run paisaje -- --materiales` exporta también los [materiales de piedra y roble](arte3d/materiales/LEEME.md) desde Material Maker |
+| `npm run paisaje` | Regenera la humedad, las zonas de vegetación, las lajas, las raíces de la niebla y el desgaste de la taberna con FastNoise Lite. Con `npm run paisaje -- --materiales` exporta también los [materiales de piedra y roble](arte3d/materiales/LEEME.md) desde Material Maker |
 | `npm run gente` | Vuelve a crear a los habitantes del pueblo con Blender, en unos 35 segundos |
 | `npm run interior` | Vuelve a crear el interior de la taberna con Blender, en unos 20 segundos. `npm run interior -- borrador` lo hace más rápido, con sombras menos finas |
 | `npm run parroquianos` | Vuelve a crear a la gente de la taberna y lo que hace, en unos 40 segundos |
@@ -44,6 +49,8 @@
 | `npm run medir` | Califica las grabaciones de `pruebas/recitados`. Las de `pruebas/audio` son del léxico anterior |
 
 ## Dónde cambiar cada cosa
+
+Estos archivos siguen las reglas 1.0. Falta pasarlos a la 1.6, después de reestructurar a los héroes.
 
 - `src/datos/reglas.json`: límites de débil, normal y potente, resultados del d20, bono de voz, daño, acciones básicas, descansos, herida, veneno, cartas que cuesta resistir un golpe y alcance para gastar elementos.
 - `src/datos/palabras.json`: palabras, sílabas y sonidos. Al cambiar una, graba ejemplos en `pruebas/recitados` y corre `npm run medir` para ver si el juego la distingue.
@@ -69,7 +76,7 @@
 - `src/mundo/`: cómo se construye y se ilumina el pueblo. `suelo.ts` tiene el lodo, las rodadas, los charcos y las piedras sueltas; `ambiente.ts`, el agua, los juncos, la hierba y la lluvia; `gente.ts`, cómo se mueven los habitantes y las gallinas; `vista.ts`, la cámara: arriba están la distancia máxima, el ángulo de la vista aérea y la velocidad de la rueda y del giro.
 - `src/mundo/taberna.ts`: la escena de la taberna: luz del hogar, velas, lago, y cómo se levantan, caminan y se sientan los héroes. `src/reglas/taberna.ts` dice qué casillas están libres.
 - `src/mundo/apertura.ts`: lleva la escena: la cámara, quién habla y lo que hace cada persona. `src/mundo/animo.ts` cambia la luz: apaga las velas, cierra la niebla y enciende el acero, que la aparta a su alrededor.
-- `src/mundo/niebla.ts`: cubre el pueblo de niebla, apaga las velas y abre un claro alrededor del acero de cada héroe. `src/mundo/encuentro.ts` lleva la escena de los bandidos; `src/mundo/recorrido.ts`, la presentación, y `src/mundo/encuadre.ts` coloca la cámara de todas las escenas.
+- `src/mundo/niebla.ts` cubre el pueblo de niebla, apaga las velas y abre un claro alrededor del acero de cada héroe. `src/mundo/invasion.ts` hace avanzar las raíces desde el puente, marchita los juncos y oscurece el agua. Puedes [comparar seis vistas de la aldea](output/La-Junquera.html#niebla). `src/mundo/encuentro.ts` lleva la escena de los bandidos, `src/mundo/recorrido.ts` se ocupa de la presentación y `src/mundo/encuadre.ts` coloca la cámara de todas las escenas.
 - `src/mundo/campanario.ts`: la campana de la capilla: forma, bronce pintado y yugo.
 - `src/narrador.ts`: escribe los subtítulos, calcula cuánto dura cada uno y, si hay grabación en `public/voces`, la dice mientras baja la música. `src/datos/voces.json` lista las grabaciones y sus segundos; lo escribe `npm run narrador`.
 - `narrador/grabar.py`: graba la voz copiando la de `narrador/anciano.flac`, el final de la muestra elegida. Usa Qwen3-TTS (gratis, licencia Apache 2.0) en tu tarjeta de video y sin internet; el programa y sus dos modelos están en `Documentos/lengua-arcana-voz`, fuera del juego. `VOCES` describe a los tres narradores que se compararon.
@@ -85,17 +92,19 @@
 - `arte3d/persona.py`: el cuerpo que comparten la Ballestera, el Cronista, la Velada y los bandidos. `materiales.py` tiene sus telas, cueros y metales, y `taller.py` arma y exporta a todos.
 - `arte3d/edificios.py`: forma de las casas, el molino y la capilla. `obra.py` tiene las piezas de construcción (vigas, piedras, techo de paja, ventanas y puertas) y `superficies.py`, las texturas de paja, piedra, yeso, madera, roca, lodo, hierba y corteza. `arboles.py` hace el sauce y los demás árboles.
 - `arte3d/pintar.py`: los colores y las líneas de tinta de cada textura. Los colores de cada material están en su lista de tonos, del más oscuro al más claro.
-- `arte3d/taberna.py`: El Plato de Más, con su pasarela, letrero, mástil y lo que hay en cubierta. Se crea con `npm run edificios`. La pasarela va pegada a la barcaza: si mueves una, revisa que siga llegando al muelle. Para cambiar el letrero, edita los textos en `arte3d/letras.mjs`, corre `node arte3d/letras.mjs` y luego `npm run edificios`.
+- `arte3d/taberna.py`: La Barcaza, con su pasarela, letrero, mástil y lo que hay en cubierta. Se crea con `npm run edificios`. La pasarela va pegada a la barcaza: si mueves una, revisa que siga llegando al muelle. Para cambiar el letrero, edita los textos en `arte3d/letras.mjs`, corre `node arte3d/letras.mjs` y luego `npm run edificios`.
 - `arte3d/barrio.py`: las casonas de piso alto, la cordelería, los palafitos, el ahumadero y la atalaya; también el horno, los huertos, el espantapájaros, los cuervos y lo que cada casa guarda contra sus muros. Se crean con `npm run edificios`.
 - `arte3d/mercado.py`: los puestos, el pozo, el brasero, los faroles, la banca y la gallina. Se crean con `npm run edificios`.
 - `arte3d/aldeanos.py`: los seis habitantes, lo que cargan y sus animaciones. Se crean con `npm run gente`.
 - `arte3d/interior.py`: la taberna por dentro, abierta por el lado de la cámara. Toma las medidas de `taberna.json`.
 - `arte3d/parroquianos.py`: Mencía (diseño provisional), el músico, la cordelera y el marinero, más los vecinos de `aldeanos.py`, y lo que hace cada quien en la taberna. `sentados.py` sienta a los héroes y `sentarse.py` acomoda la ropa sobre las piernas.
 - `arte3d/apertura.py`: los gestos de la escena, como asustarse, asomarse a la ventana, tapar el acero o detener a Mencía en la puerta. `musica/sonidos.py` crea los sonidos.
-- `arte3d/preparar_caras.py`: saca los rostros de las ilustraciones. Solo hace falta repetirlo si cambias una ilustración.
+- `arte3d/referencias`: las láminas en que se basan los modelos. Aquí van las nuevas: `heroes`, `enemigos` o `lugares`. En `anteriores` están las que ya no son vigentes; de ahí salen todavía las caras de la Ballestera, el Cronista y la Velada, y el casco del Baluarte. `public/arte` es solo para las imágenes que muestran el juego y los PDF.
+- `arte3d/preparar_caras.py`: saca los rostros de las ilustraciones anteriores. Solo hace falta repetirlo si cambias una ilustración.
+- `arte3d/rectificar_escudo.py`: saca el relieve del escudo de `referencias/heroes/heroes(2).png`. Necesita SciPy, que ya viene en el entorno del narrador. Después corre `npm run heroe -- baluarte` y `npm run pintar -- baluarte`.
 - `src/datos/sonidos.json`: qué sonidos se aceptan como equivalentes, de 0 a 1.
 
-El PDF del lore, en `public/lore`, y las láminas PNG de `public/arte` no se incluyen al compilar (`npm run build` y `npm run web`).
+El PDF del lore, en `public/lore`, y cualquier PNG de `public/arte` no se incluyen al compilar (`npm run build` y `npm run web`).
 
 Las grabaciones de prueba se llaman `hechizo_caso_voz.wav`, por ejemplo `zarka-tir_bien_Ana.wav`, en 16 kHz, mono y 16 bits.
 
@@ -103,7 +112,9 @@ La voz se califica en el equipo y no se envía a ningún servidor. El registro g
 
 ## Publicar en la web
 
-El juego está en https://mist-and-blood.mist-and-blood.workers.dev. Se publica en Cloudflare desde este equipo, sin GitHub. Casi todo son archivos estáticos. El modelo de voz (230 MiB) y su motor (25.6 MiB) pasan del límite de 25 MiB por archivo, así que se guardan en R2, el almacén de Cloudflare, y los entrega `servidor/voz.ts`. La configuración está en `wrangler.jsonc` y las cabeceras, en `public/_headers`.
+**En pausa desde el 27 de diciembre de 2026:** la dirección pública está apagada y nada se borró. Para reactivarla, cambia `"workers_dev"` a `true` en `wrangler.jsonc` y corre `npm run publicar`. Mientras siga en pausa, ese comando sube los archivos, pero nadie puede verlos.
+
+La dirección del juego es https://mist-and-blood.mist-and-blood.workers.dev. Se publica en Cloudflare desde este equipo, sin GitHub. Casi todo son archivos estáticos. El modelo de voz (230 MiB) y su motor (25.6 MiB) pasan del límite de 25 MiB por archivo, así que se guardan en R2, el almacén de Cloudflare, y los entrega `servidor/voz.ts`. La configuración está en `wrangler.jsonc` y las cabeceras, en `public/_headers`.
 
 1. `npm run entrar` abre el navegador para autorizar la cuenta. Solo hace falta la primera vez.
 2. También una sola vez: activa R2 en el panel de Cloudflare y crea el almacén con `node --use-system-ca node_modules/wrangler/bin/wrangler.js r2 bucket create mist-and-blood-voz`.

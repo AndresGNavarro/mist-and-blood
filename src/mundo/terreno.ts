@@ -1,3 +1,4 @@
+import { aLinea } from './geografia.ts';
 import datos from '../datos/escenarios/junquera.json' with { type: 'json' };
 import { capas, mezcla, suave } from './ruido.ts';
 
@@ -7,16 +8,6 @@ const { puente, plaza } = datos;
 export const muelles = [datos.muelle, ...datos.pasarelas];
 const rad = Math.PI / 180;
 
-function aLinea(x: number, z: number, linea: number[][]): number {
-  let mejor = Infinity;
-  for (let i = 1; i < linea.length; i++) {
-    const [ax, az] = linea[i - 1], dx = linea[i][0] - ax, dz = linea[i][1] - az;
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
-    const ex = x - ax - dx * t, ez = z - az - dz * t;
-    mejor = Math.min(mejor, ex * ex + ez * ez);
-  }
-  return Math.sqrt(mejor);
-}
 export const alArroyo = (x: number, z: number) => Math.min(...datos.arroyo.map((l) => aLinea(x, z, l)));
 export const alCamino = (x: number, z: number) => Math.min(...datos.caminos.map((l) => aLinea(x, z, l)));
 
@@ -54,3 +45,10 @@ export function piso(x: number, z: number): number {
   if (enPuente(x, z)) return Math.max(altura(x, z), lomoDelPuente(z - puente.z));
   return enMuelle(x, z) ? Math.max(altura(x, z), 0.12) : altura(x, z);
 }
+
+export const geografia = { altura, piso, alCamino, alArroyo, lago, enPlaza, NIVEL_AGUA };
+
+export const regionJunquera = {
+  terreno: geografia, origen: datos.puente,
+  manto: { x: [-60, 36], z: [-52, 46], paso: 1.5 }, polvo: { x: [-46, 36], z: [-50, 30] },
+};

@@ -1,5 +1,7 @@
 # Mazos de la Ballestera y la Velada
 
+> **Reglas anteriores.** Estos mazos se escribieron con la versión 1.0 (débil, normal y potente). El manual vigente es el [1.6](../impresion/manual-de-reglas-1.6.pdf) y las cartas se van a reestructurar.
+
 Aprobados el 2026-12-26. Ya están en `src/datos/cartas.json` y en el simulador. Los nombres son provisionales. Este documento ya lleva los ajustes que pidió el simulador: tres golpes de la Velada con 1 punto más (Vuelta de cadena, Amarre y Nadie se queda) y seis iniciativas movidas un número para no empatar con los enemigos.
 
 Seguí tu condición del mazo anterior: ninguna carta se parece a otra, ni dentro de un mazo ni con las del Baluarte y el Cronista. Cada héroe tiene tres hechizos; el resto es oficio.

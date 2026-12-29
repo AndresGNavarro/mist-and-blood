@@ -1,9 +1,9 @@
-// Saca de la tipografía de los títulos el contorno de los textos del letrero, porque Blender no abre .woff2. Si cambias un texto: node arte3d/letras.mjs
+// Saca de la tipografía de los títulos el contorno del texto del letrero, porque Blender no abre .woff2. Si cambias un texto: node arte3d/letras.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliDecompressSync } from 'node:zlib';
 
-const TEXTOS = { nombre: 'El Plato de Más', lema: 'Una vez al año se hace a la mar' };
+const TEXTOS = { nombre: 'La Barcaza' };
 const b = readFileSync(join(import.meta.dirname, '../node_modules/@fontsource/im-fell-double-pica/files/im-fell-double-pica-latin-400-normal.woff2'));
 const NOMBRES = ['cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm', 'glyf', 'loca'];
 

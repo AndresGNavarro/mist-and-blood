@@ -6,9 +6,9 @@ import { ANCHO, camino, celdaEn, centro, clave, distancia, RADIO, type Celda } f
 import { HUESO, type Efectos } from './efectos.ts';
 import { encuadrar, type Encuadre } from './encuadre.ts';
 import { BANDA } from './grupo.ts';
-import { Heroe } from './heroe.ts';
+import type { Heroe } from './heroe.ts';
 import { piso } from './terreno.ts';
-import { entintar } from './tinta.ts';
+import { modeloRival } from './exterior.ts';
 
 const VAHO = new THREE.Color('#2f7f86'), ROJO = new THREE.Color('#e8563e'), CLARO = new THREE.Color('#ece7da');
 const PASO = { jefe: 1.54 / 1.05, bandido: 1.45 / 0.92 }, TONOS = [1, 1.122, 1.335, 1.498]; // metros por segundo al andar, y la altura a la que suena cada acero
@@ -54,12 +54,8 @@ export class Encuentro {
 
   /** Trae a la banda. Mientras no esté, el grupo puede seguir caminando. */
   async cargar(): Promise<void> {
-    const cargador = new THREE.TextureLoader(), { escena, figuras, libres, cuadricula, compilar } = this.r;
-    const traer = async (q: keyof typeof BANDA) => {
-      const { modelo, pintura, proporcion, tam = 1 } = BANDA[q], [h, t] = await Promise.all([Heroe.cargar(modelo, proporcion), cargador.loadAsync(pintura)]);
-      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; entintar(h.modelo, t); h.modelo.scale.setScalar(tam); return h;
-    };
-    const [jefe, bandido] = await Promise.all([traer('jefe'), traer('bandido')]); let usado = false;
+    const { escena, figuras, libres, cuadricula, compilar } = this.r;
+    const [jefe, bandido] = await Promise.all([modeloRival(BANDA.jefe), modeloRival(BANDA.bandido)]); let usado = false;
     this.banda = puestos(figuras.length).map((puesto) => {
       const heroe = puesto.quien === 'jefe' ? jefe : usado ? bandido.copia() : bandido, raiz = new THREE.Group(); usado ||= puesto.quien === 'bandido';
       raiz.add(heroe.modelo); raiz.position.copy(punto(puesto.sale)); escena.add(raiz); return { puesto, heroe, raiz };

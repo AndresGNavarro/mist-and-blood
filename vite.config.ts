@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     preview: { headers },
     worker: { format: 'es' },
     optimizeDeps: { exclude: ['onnxruntime-web'] },
-    build: { outDir: salida, rolldownOptions: { input: ['index.html', 'taberna.html', 'junquera.html', 'habilidades.html', 'voz.html'] }, chunkSizeWarningLimit: 900 },
+    build: { outDir: salida, rolldownOptions: { input: ['index.html', 'taberna.html', 'junquera.html', 'bosque.html', 'habilidades.html', 'voz.html'] }, chunkSizeWarningLimit: 900 },
     plugins: [
       // Al grabar al narrador se guarda esta lista después de cada frase: no debe reiniciar una partida abierta. Las voces nuevas se oyen al recargar.
       { name: 'voces-sin-recargar', apply: 'serve', handleHotUpdate: ({ file }) => (file.endsWith('/src/datos/voces.json') ? [] : undefined) },

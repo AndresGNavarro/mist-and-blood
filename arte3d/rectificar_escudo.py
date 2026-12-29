@@ -1,35 +1,35 @@
-"""Endereza el escudo del arte del Baluarte y separa color y relieve. Se usa una sola vez: python arte3d/rectificar_escudo.py"""
+"""Endereza el escudo de la lámina del Baluarte y separa color y relieve. Se usa una sola vez: python arte3d/rectificar_escudo.py"""
 import os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-arte = np.asarray(Image.open(os.path.join(AQUI, 'referencias/baluarte_anterior.webp')).convert('RGB')).astype(np.float32) / 255
+arte = np.asarray(Image.open(os.path.join(AQUI, 'referencias/heroes/heroes(2).png')).convert('RGB')).astype(np.float32) / 255
 
-# Molduras del escudo medidas en la imagen (x, y), de arriba abajo; la primera y la última son los bordes.
-L1 = [(650, 470), (700, 430), (750, 405), (800, 393), (850, 398), (890, 425)]
+# Molduras del escudo medidas en la imagen (x, y), de arriba abajo; la primera es el borde roto, ya completo, y la última, el de abajo.
+L1 = [(570, 317), (597, 292), (610, 281), (625, 268), (640, 258), (650, 253), (665, 247), (680, 244), (695, 243), (710, 245), (720, 251), (730, 259), (738, 271)]
 CURVAS = [
-    [(x, y - 165) for x, y in L1], L1,
-    [(632, 537), (650, 512), (700, 475), (750, 448), (800, 435), (850, 437), (898, 470)],
-    [(640, 565), (700, 505), (750, 475), (800, 457), (850, 460), (903, 500)],
-    [(663, 705), (700, 685), (750, 665), (800, 658), (850, 655), (900, 662), (927, 685)],
-    [(668, 727), (700, 712), (750, 690), (800, 680), (850, 678), (900, 690), (930, 710)],
-    [(680, 793), (720, 775), (760, 760), (800, 753), (850, 750), (900, 755), (935, 770)],
-    [(718, 1005), (760, 990), (800, 980), (850, 973), (900, 973), (950, 985)],
-    [(722, 1033), (760, 1020), (800, 1010), (850, 1003), (900, 1000), (953, 1013)],
-    [(768, 1298), (850, 1290), (900, 1282), (965, 1270)],
-    [(782, 1372), (850, 1376), (900, 1372), (967, 1350)],
+    [(x - 14, y - 112) for x, y in L1], L1,
+    [(581, 344), (590, 333), (600, 321), (615, 308), (630, 296), (650, 285), (665, 278), (680, 274), (700, 273), (715, 276), (730, 284), (740, 295), (745, 305)],
+    [(584, 361), (600, 344), (615, 329), (630, 317), (650, 305), (665, 297), (680, 292), (700, 290), (715, 292), (730, 300), (740, 311), (746, 320)],
+    [(596, 451), (610, 444), (630, 435), (650, 428), (670, 423), (690, 420), (705, 420), (720, 422), (735, 427), (748, 434), (756, 441)],
+    [(596, 466), (610, 460), (630, 452), (650, 445), (670, 440), (690, 437), (705, 436), (720, 438), (735, 442), (748, 449), (757, 457)],
+    [(606, 512), (620, 507), (640, 499), (660, 493), (680, 489), (700, 486), (715, 485), (730, 486), (745, 489), (758, 495)],
+    [(626, 660), (640, 657), (660, 652), (680, 649), (700, 647), (720, 646), (740, 647), (755, 650), (763, 654)],
+    [(656, 825), (670, 826), (690, 827), (710, 826), (730, 823), (750, 817), (764, 810)],
+    [(664, 866), (680, 870), (700, 873), (720, 873), (740, 869), (755, 862), (763, 855)],
 ]
-IZQ = [596, 616, 633, 640, 663, 668, 680, 718, 722, 768, 783]
-DER = [866, 887, 898, 903, 926, 930, 935, 950, 953, 964, 967]
-CENTRO = np.array([228, 393, 435, 457, 658, 680, 753, 980, 1010, 1292, 1375.0])
+IZQ = [547, 570, 580, 584, 596, 597, 606, 627, 656, 664]
+DER = [713, 734, 740, 742, 752, 753, 755, 759, 761, 759]
+CENTRO = np.array([135, 247, 278, 297, 424, 441, 492, 651, 826, 868.0])
 NIVEL = (CENTRO - CENTRO[0]) / (CENTRO[-1] - CENTRO[0])
-AJUSTE = [np.polyfit(*np.array(c, float).T, 3 if len(c) > 4 else 2) for c in CURVAS]
+AJUSTE = [np.polyfit(*np.array(c, float).T, 4 if len(c) > 9 else 3) for c in CURVAS]
+VUELTA = .9  # el lado derecho se aleja de la vista: se estira para que recupere su ancho
 
 H, W = 1536, 768
 u, v = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H)
-x = np.interp(v, NIVEL, IZQ) * (1 - u) + np.interp(v, NIVEL, DER) * u
+x = np.interp(v, NIVEL, IZQ) + (np.interp(v, NIVEL, DER) - np.interp(v, NIVEL, IZQ)) * np.sin(VUELTA * u) / np.sin(VUELTA)
 ys = np.stack([np.polyval(p, x) for p in AJUSTE])
 k = np.clip(np.searchsorted(NIVEL, v) - 1, 0, len(NIVEL) - 2)
 t = (v - NIVEL[k]) / (NIVEL[k + 1] - NIVEL[k])
@@ -43,18 +43,11 @@ plano = (color / amplia[..., None] * 0.2).clip(0, 1)
 relieve = gaussian_filter(luz, 1.2) / amplia
 relieve = gaussian_filter(relieve, 1) * 0.6 + gaussian_filter(relieve, 5) * 0.4
 relieve = ((relieve - 0.4) / 2.4).clip(0, 1)
-
-# El diseño nuevo no lleva arcos: esa franja se cubre con el bronce liso de abajo, volteado.
-arriba, abajo = 726, 1003
-parche = slice(1090, 1090 + abajo - arriba)
-borde = np.minimum(1, np.minimum(np.arange(abajo - arriba), np.arange(abajo - arriba)[::-1]) / 12)[:, None]
-for im, m in ((plano, borde[..., None]), (relieve, borde)):
-    im[arriba:abajo] = im[arriba:abajo] * (1 - m) + im[parche][:, ::-1] * m
 Image.fromarray((plano * 255).astype(np.uint8)).save(os.path.join(AQUI, 'texturas/escudo_color.png'))
 Image.fromarray((relieve * 255).astype(np.uint8)).save(os.path.join(AQUI, 'texturas/escudo_relieve.png'))
 
 # Contorno roto de arriba, pasado a coordenadas del escudo (u, v).
-ROTO = [(617, 490), (626, 479), (640, 477), (656, 462), (653, 416), (666, 418), (679, 411), (690, 375), (714, 373), (722, 362), (715, 326), (736, 300), (755, 296), (763, 280), (759, 240), (776, 233), (800, 231), (808, 260), (818, 290), (834, 286), (838, 278), (850, 279), (866, 294), (872, 312)]
+ROTO = [(574, 304), (584, 303), (590, 294), (590, 281), (600, 278), (601, 264), (611, 257), (612, 248), (606, 236), (611, 228), (622, 226), (627, 218), (622, 204), (618, 198), (630, 190), (635, 180), (646, 177), (650, 168), (650, 150), (656, 142), (665, 145), (672, 140), (680, 145), (684, 158), (689, 170), (697, 179), (703, 173), (707, 171), (715, 176), (721, 184)]
 puntos = []
 for px, py in ROTO:
     d = (x - px) ** 2 + (y - py) ** 2

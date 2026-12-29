@@ -1,15 +1,20 @@
 import * as THREE from 'three';
 import { avivar, brillo, lucir, PALIDO, RUIDO, type Acero } from './animo.ts';
-import { alcance, cargarRaices, cenizas, DURACION, FRENTE, impregnar, type Superficies } from './invasion.ts';
+import { alcance, cenizas, DURACION, FRENTE, impregnar, type Superficies } from './invasion.ts';
 import type { Lampara } from './luces.ts';
-import { lumbre } from './suelo.ts';
-import { altura, NIVEL_AGUA } from './terreno.ts';
+import { mascara, paisajeOriginal } from './paisaje.ts';
+import type { Geografia } from './geografia.ts';
 
 const LEJOS = new THREE.Color().setRGB(0.069, 0.108, 0.184), ESPESA = 0.021; // el color en que se pierde lo lejano, y qué tan pronto
-const ZONA = { x: [-60, 36], z: [-52, 46], paso: 1.5 }, ALTOS = [0.12, 0.40, 0.72]; // dónde se arrastra, y a qué altura va cada capa
+const ALTOS = [0.12, 0.40, 0.72]; // dónde se arrastra, y a qué altura va cada capa
 const FUEGO = '#ff6a2a';
 
+export type RegionNiebla = {
+  terreno: Geografia; origen: { x: number; z: number }; lumbre: THREE.IUniform<number>;
+  manto: { x: number[]; z: number[]; paso: number }; polvo: { x: number[]; z: number[] };
+};
 type Cosas = {
+  region: RegionNiebla;
   escena: THREE.Scene; sol: THREE.DirectionalLight; foco: THREE.SpotLight; lamparas: Lampara[]; ventana: THREE.MeshStandardMaterial;
   /** Lo que ya no está cuando entra la niebla: la campana y la gente, que se refugió en la taberna. */
   ausentes: THREE.Object3D[]; reloj: THREE.IUniform<number>; cuantos: number;
@@ -26,8 +31,10 @@ export class Niebla {
   private segundos = 0;
   private frente = { value: alcance(0) };
   private carga?: Promise<void>;
+  private origen: THREE.IUniform<THREE.Vector2>;
 
   constructor(private c: Cosas) {
+    const { x, z } = c.region.origen; this.origen = { value: new THREE.Vector2(x, z) };
     this.aceros = Array.from({ length: c.cuantos }, () => ({ en: new THREE.Vector3(), k: 0, meta: 1 }));
     this.lugares = { value: this.aceros.map(() => new THREE.Vector4()) };
     this.halos = this.aceros.map(() => brillo(c.reloj)); this.grupo.add(this.manto(), ...this.halos); this.grupo.visible = false;
@@ -35,10 +42,11 @@ export class Niebla {
 
   /** Se precarga solo al salir bajo la niebla, antes de compilar la escena. */
   preparar(): Promise<void> {
-    return this.carga ??= cargarRaices().then(textura => {
-      const uniformes = { uAlcance: this.frente, uPulso: this.c.reloj, uAceros: this.lugares };
+    if (paisajeOriginal()) return Promise.resolve();
+    return this.carga ??= mascara('raices').then(textura => {
+      const uniformes = { uOrigen: this.origen, uAlcance: this.frente, uPulso: this.c.reloj, uAceros: this.lugares };
       impregnar(this.c.superficies, textura, uniformes);
-      this.grupo.add(cenizas(textura, uniformes));
+      this.grupo.add(cenizas(textura, uniformes, this.c.region.terreno, this.c.region.polvo));
     }).catch(error => console.warn('La niebla se mostrará sin las raíces del paisaje.', error));
   }
 
@@ -49,7 +57,7 @@ export class Niebla {
     this.puesta = this.grupo.visible = true;
     const { escena, sol, foco, lamparas, ventana, ausentes } = this.c;
     escena.fog = new THREE.FogExp2(LEJOS.getHex(), ESPESA); escena.background = LEJOS; escena.environmentIntensity = 0.2;
-    sol.intensity = 1.25; sol.color.set('#8fd6de'); foco.intensity *= 0.6; ventana.emissiveIntensity = 0.03; lumbre.value = 0;
+    sol.intensity = 1.25; sol.color.set('#8fd6de'); foco.intensity *= 0.6; ventana.emissiveIntensity = 0.03; this.c.region.lumbre.value = 0;
     for (const o of ausentes) o.visible = false;
     for (const fuego of this.c.fogatas) fuego.scale.set(.78, .55, .78);
     for (const l of lamparas) l.fuerza *= l.color === FUEGO ? 0.6 : l.tiembla ? 0 : 0.7; // el aire frío apagó las velas; las fogatas solo se encogen
@@ -65,11 +73,12 @@ export class Niebla {
 
   /** Tres capas de jirones que siguen el relieve. Lejos de los héroes se cierran. */
   private manto(): THREE.InstancedMesh {
-    const { x: [x0, x1], z: [z0, z1], paso } = ZONA, n = Math.round((x1 - x0) / paso), m = Math.round((z1 - z0) / paso);
+    const { x: [x0, x1], z: [z0, z1], paso } = this.c.region.manto, n = Math.round((x1 - x0) / paso), m = Math.round((z1 - z0) / paso);
+    const { altura, NIVEL_AGUA } = this.c.region.terreno;
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, m).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) p.setY(i, Math.max(altura(p.getX(i), p.getZ(i)), NIVEL_AGUA));
     const tela = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { uT: this.c.reloj, uAceros: this.lugares, uAlcance: this.frente },
+      transparent: true, depthWrite: false, uniforms: { uOrigen: this.origen, uT: this.c.reloj, uAceros: this.lugares, uAlcance: this.frente },
       vertexShader: 'varying vec3 vP; varying float vCapa; void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vCapa = float(gl_InstanceID); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }',
       fragmentShader: /* glsl */ `varying vec3 vP; varying float vCapa; uniform float uT; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO} ${FRENTE}
         void main(){
