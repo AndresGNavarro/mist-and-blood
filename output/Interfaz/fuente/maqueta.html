@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interfaz de combate</title>
+<style>
+/*FUENTES*/
+:root{color-scheme:dark;--noche:#0d151d;--panel:rgb(13 21 29/.93);--hierro:#22303b;--linea:#4d5d69;--niebla:#b9c6cf;--hueso:#f0ead9;--hilo:#c4a264;--vino:#6d2030;--rival:#e8563e;--oro:#f3bb58}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;overflow:hidden;background:#05080b;color:var(--hueso);font:22px/1.25 Alegreya,'Segoe UI',sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--hueso);outline-offset:3px}
+p,h2,h3,ul,ol{margin:0;padding:0;list-style:none;font-weight:400}
+b{font-weight:800}
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;fill:currentColor;flex:none}
+/* Barra de la maqueta: no es parte del juego */
+#barra{flex:none;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding:7px 16px;background:#e9e6de;color:#1b2126;font-size:16px}
+#barra div{display:flex;gap:4px;align-items:center}
+#barra button{min-height:36px;padding:0 13px;border-radius:4px;color:#1b2126}
+#barra button:hover{background:#d6d2c6}
+#barra button[aria-pressed=true]{background:#1b2126;color:#fff}
+#barra :focus-visible{outline-color:#1b2126;outline-offset:1px}
+#hueco{flex:1;position:relative;overflow:hidden}
+#juego{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#0b1a26}
+.tablero{position:absolute;inset:0;background-size:cover}
+#lineas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.titulo{font-family:Fell,serif;line-height:1.05}
+/* Vida: puntos hasta 13, barra después */
+.vida{display:flex;align-items:center;gap:8px;font-weight:700}
+.puntos{display:flex;gap:3px;flex:1;max-width:260px}
+.puntos i{flex:1;height:13px;background:#33424d}
+.puntos i.on{background:#dfe9d3}
+.rival .puntos i.on{background:var(--rival)}
+.barra{flex:1;height:13px;background:#33424d}.barra i{display:block;height:100%;background:var(--rival)}
+.furia{display:flex;gap:6px;align-items:center}
+.furia i{width:24px;height:24px;border-radius:50%;border:2px solid var(--hilo);background:#241016}
+.furia i.on{background:#e06a35;box-shadow:inset 0 0 0 4px #701b1b}
+.cara{background-size:cover;background-position:center;flex:none}
+.ini{background:var(--hueso);color:#15202a;font-weight:800;text-align:center;line-height:1}
+.rival .ini,.ini.rival{background:var(--rival);color:#1d0805}
+.dato{display:inline-flex;align-items:center;gap:5px;font-weight:800;white-space:nowrap}
+.dato .ic{color:var(--hilo);width:1.3em;height:1.3em}
+.boton{min-height:66px;padding:0 26px;border:2px solid #a34355;background:var(--vino);font:30px/1 Fell,serif;text-align:center;color:var(--hueso)}
+.boton:hover:not(:disabled){background:#862a3d}
+.boton:disabled{background:var(--hierro);border-color:var(--linea);color:#a5b2bb}
+.boton.quieto{font-size:25px;padding:0 8px;background:var(--noche);border-color:var(--linea)}
+.boton.voz{border-color:var(--oro);background:#2c2113;color:var(--oro)}
+.boton.voz:hover{background:#443218}
+/* Cartas */
+.carta{position:absolute;background-size:100% 100%;box-shadow:0 5px 18px rgb(0 0 0/.55);transition:transform .16s ease-out;display:block}
+.carta.sel{box-shadow:0 0 0 4px var(--hueso),0 8px 24px rgb(0 0 0/.6)}
+.sello{position:absolute;left:50%;top:-38px;translate:-50% 0;white-space:nowrap;padding:4px 12px;background:var(--hueso);color:#15202a;font-size:20px;font-weight:700}
+.jugada{position:absolute;background-size:100% 100%;box-shadow:0 6px 22px rgb(0 0 0/.6)}
+.mitad{position:absolute;left:0;right:0}
+.mitad:hover:not(:disabled){box-shadow:inset 0 0 0 4px var(--hueso)}
+.basica{position:absolute;left:1.5%;width:16%;z-index:2}.basica:hover{box-shadow:0 0 0 4px var(--hueso)}.mitad:disabled{background:rgb(8 13 18/.74)}
+.mitad .hecha{position:absolute;inset:0;display:grid;place-content:center;font:34px Fell,serif;color:var(--hueso)}
+#zoom{position:absolute;width:432px;height:600px;background-size:100% 100%;box-shadow:0 0 0 3px var(--hueso),0 14px 50px #000;pointer-events:none;z-index:30}
+#zoom[hidden]{display:none}
+/* Figuras sobre el tablero */
+.ficha{position:absolute;translate:-50% 0;display:flex;align-items:center;gap:7px;padding:3px 9px 3px 3px;background:var(--noche);font-size:21px;font-weight:800;white-space:nowrap;border:1px solid #000}
+.ficha .ini{padding:4px 8px;font-size:20px}
+.ficha .ic{color:var(--hilo)}
+.ficha.mira{outline:3px solid var(--hueso)}
+.ficha .estado{color:#ff9d8c}
+button.ficha:hover{background:var(--hierro)}
+/* Hoja del enemigo */
+.hoja{position:absolute;background:var(--panel);border:1px solid var(--linea);padding:18px 20px}
+.hoja header{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.hoja .cara{width:84px;height:84px}
+.hoja .titulo{font-size:34px}
+.cifras{display:flex;justify-content:space-between;margin:14px 0;padding:10px 0;border-block:1px solid var(--linea)}
+.cifras div{display:grid;justify-items:center;font-size:20px;color:var(--niebla);line-height:1.15}
+.cifras b{display:flex;align-items:center;gap:5px;font-size:31px;color:var(--hueso)}
+.cifras .ic{color:var(--hilo)}
+.hoja h3{font:27px/1.1 Fell,serif;margin-bottom:3px}
+.hoja p{color:var(--niebla)}
+.hoja .alerta{margin-top:10px;color:#ffb3a5;font-weight:700}
+.otros{display:flex;gap:6px;margin-top:14px}
+.otros button{flex:1;height:44px;border:1px solid var(--linea);text-align:center;font-weight:800}
+.otros button[aria-pressed=true]{background:var(--hueso);color:#15202a}
+/* Recitar */
+.recitar{position:absolute;background:var(--panel);border:1px solid var(--linea);padding:14px 22px 18px;display:grid;gap:5px;align-content:end}
+.recitar .arriba{display:flex;justify-content:space-between;align-items:center;color:var(--niebla)}
+.recitar .oye{display:flex;align-items:center;gap:4px;height:26px;color:var(--oro)}
+.oye i{width:5px;background:var(--oro);height:40%;animation:oye .7s ease-in-out infinite alternate}
+.oye i:nth-child(2){animation-delay:.2s}.oye i:nth-child(3){animation-delay:.4s}.oye i:nth-child(4){animation-delay:.1s}
+@keyframes oye{to{height:100%}}
+.verso{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center;padding:7px 0;border-top:1px solid #31414c;color:#a3b1bb}
+.verso q{quotes:none;font:25px/1.1 Fell,serif}
+.verso.toca{color:var(--hueso)}.verso.toca q{font-size:31px}
+.verso.dicho{color:var(--oro)}
+.verso .da{font-size:20px;line-height:1.12}.verso .da .dato{font-size:25px;color:inherit}.verso .da .ic{color:inherit}
+.recitar .mandos{display:flex;gap:12px}
+.recitar .mandos .boton{flex:1;min-height:54px;font-size:23px;padding:0 8px;white-space:nowrap}
+.recitar .fallo{flex:none!important;font:20px Alegreya,sans-serif!important;border-color:transparent;background:none;color:var(--niebla);text-decoration:underline}
+.aviso{position:absolute;padding:9px 16px;background:var(--hueso);color:#15202a;font-weight:700}
+
+/* ---------- 1. La cuerda ---------- */
+.v1 #cuerda{position:absolute;inset:0;width:100%;height:60px;overflow:visible;pointer-events:none}
+.farol{position:absolute;translate:-50% 0;display:grid;justify-items:center;width:200px}
+.farol .cuerpo{position:relative;width:86px;height:90px}
+.farol .vidrio{position:absolute;inset:14px 6px 10px;filter:saturate(.75) brightness(.92)}
+.farol svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.farol .ini{position:relative;margin-top:-12px;padding:4px 11px;font-size:27px}
+.farol .nombre{font-size:21px;font-weight:700;text-shadow:0 0 5px #06101a,0 0 5px #06101a,0 1px 9px #06101a}
+.farol.paso .vidrio{filter:grayscale(1) brightness(.4)}
+.farol.paso .ini{background:#5b6872;color:#0d151d}.farol.paso .nombre{color:#a9b6bf}
+.farol.va .cuerpo{width:112px;height:117px}
+.farol.va .vidrio{filter:none}
+.farol.va::before{content:'';position:absolute;top:-30px;width:270px;height:210px;background:radial-gradient(closest-side,rgb(255 206 130/.5),transparent)}
+.farol:hover .nombre{text-decoration:underline}
+.v1 .yo{position:absolute;left:28px;bottom:26px;width:400px;padding:16px;background:var(--panel);border:1px solid var(--linea);display:grid;grid-template-columns:104px 1fr;gap:6px 16px;align-items:center}
+.v1 .yo .cara{width:104px;height:124px;grid-row:span 3}
+.yo .titulo{font-size:34px}
+.montones{display:flex;gap:18px;color:var(--niebla);font-size:21px}.montones b{color:var(--hueso)}
+.v1 .hoja{right:28px;top:196px;width:326px}
+.v1 .fin{position:absolute;right:28px;bottom:26px;width:326px;display:grid;gap:10px}
+.pista{color:var(--niebla)}
+.v1 .fin .pista{padding:10px 14px;background:var(--panel)}
+.mision{position:absolute;left:28px;top:20px;width:290px;text-shadow:0 1px 8px #06101a,0 0 4px #06101a}
+.mision .titulo{font-size:36px}
+.v1 .abanico .carta{width:188px;height:261px;top:866px}
+.v1 .recitar{left:462px;width:690px;bottom:26px}
+.v1 .aviso{left:462px;bottom:460px}
+
+/* ---------- 2. La bitácora ---------- */
+.v2 .lado{position:absolute;top:0;bottom:0;background:var(--panel)}
+.v2 .izq{left:0;width:432px;padding:20px 0;display:flex;flex-direction:column;border-right:2px solid var(--hilo)}
+.v2 .der{right:0;width:388px;padding:18px;border-left:2px solid var(--hilo);display:flex;flex-direction:column;gap:10px}
+.v2 .izq .cab{padding:0 22px 14px}
+.v2 .cab .titulo{font-size:36px}
+.v2 .cab p{color:var(--niebla)}
+.fila{display:grid;grid-template-columns:62px 62px minmax(0,1fr);gap:0 14px;align-items:center;padding:9px 22px 9px 0;border-top:1px solid #2f3e49;width:100%}
+.fila .ini{font-size:32px;align-self:stretch;display:grid;place-content:center}
+.fila .cara{width:62px;height:62px}
+.fila .nombre{font-size:25px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.fila .nombre small{font-size:20px;font-weight:500;color:var(--niebla)}
+.fila.paso>*{opacity:.62}.fila.paso .ini{background:#8a959c}
+.fila.va{background:var(--hueso);color:#15202a}
+.fila.va .ini{background:var(--vino);color:var(--hueso)}
+.fila.va small{color:#3b464e}
+.fila.va .puntos i{background:#c2bcab}.fila.va .puntos i.on{background:#2c5a49}
+.fila .accion{grid-column:3;display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;font-size:25px}
+.fila .accion em{width:100%;font:normal 21px/1.2 Alegreya;color:var(--niebla)}
+.banda{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.banda button{display:flex;align-items:center;gap:7px;height:40px;padding:0 8px;background:#1b2833;font-weight:800;font-size:21px}
+.banda button:hover{background:#2b3c49}
+.banda button[aria-pressed=true]{outline:3px solid var(--hueso)}
+.banda .ic{color:#ff9d8c}
+.v2 .yo{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}
+.v2 .yo .vida{grid-column:1/3}.v2 .yo .puntos{max-width:none}
+.v2 .yo .titulo{font-size:31px}
+.v2 .der h3{font-size:22px;color:var(--niebla);margin-top:6px}
+.lomo{display:grid;grid-template-columns:60px 1fr;width:100%;height:82px;background:#172530;border:1px solid var(--linea);transition:translate .14s ease-out}
+.lomo:hover{background:#22333f}
+.lomo .ini{background:var(--vino);color:var(--hueso);font-size:31px;display:grid;place-content:center}
+.lomo .cont{padding:5px 12px;display:grid;align-content:center}
+.lomo .n{font:27px/1.1 Fell,serif}
+.lomo .m{display:flex;gap:12px;font-size:21px}
+.lomo .m>span{display:flex;gap:10px;align-items:center}.lomo .m>span+span{border-left:2px solid var(--hilo);padding-left:12px}
+.lomo.sel{translate:-34px 0;border:3px solid var(--hueso)}
+.v2 .der .boton{margin-top:auto;min-height:58px}
+.v2 .doscartas{position:relative;height:836px}
+.v2 .doscartas .jugada{left:26px;width:300px;height:413px}
+.v2 .sello2{font-size:20px;color:var(--hueso)}
+.enlace{text-decoration:underline;font-size:21px;color:var(--niebla)}
+.v2 .recitar{left:462px;width:700px;bottom:26px}
+.v2 .aviso{left:462px;bottom:26px}
+
+/* ---------- 3. Sobre el tablero ---------- */
+.v3 .velo{position:absolute;inset:0;background:linear-gradient(to top,rgb(5 12 18/.86),rgb(5 12 18/.3) 34%,transparent 46%)}
+.v3 .marcas{position:absolute;left:28px;top:22px;display:flex;gap:5px}
+.marca{display:grid;grid-template-columns:auto auto;background:var(--noche);height:60px;align-items:center}
+.marca .cara{width:52px;height:60px}.marca .ini{font-size:25px;min-width:42px;height:60px;display:grid;place-content:center}
+.marca.paso{opacity:.5}
+.marca.va{outline:4px solid var(--hueso);z-index:1}
+.v3 .mision{top:98px;width:330px}
+.v3 .mision .titulo{display:none}
+.placa{position:absolute;translate:-50% -100%;background:var(--noche);border:1px solid #000;padding:4px 9px 5px;min-width:112px;font-size:22px;font-weight:800;line-height:1.15}
+.placa .l1{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.placa .l1 .ini{padding:3px 7px;font-size:20px}
+.placa .puntos,.placa .barra{height:8px;margin:5px 0 4px;max-width:none;flex:none}.placa .puntos i{height:8px}
+.placa .l2{display:flex;gap:11px}
+.placa.mira{outline:3px solid var(--hueso);z-index:5}
+button.placa:hover{background:var(--hierro);z-index:5}
+.placa.va{outline:3px solid var(--hueso)}
+.v3 .hoja{width:326px;z-index:9}
+.v3 .abanico .carta{width:206px;height:286px;top:772px}
+.v3 .yo{position:absolute;right:28px;bottom:168px;width:326px;display:grid;gap:7px;text-shadow:0 1px 6px #000}
+.v3 .fin{position:absolute;right:28px;bottom:26px;width:326px;display:grid}
+.v3 .fin .pista{position:absolute;bottom:76px;right:0;width:326px;text-shadow:0 1px 6px #000}
+.par{position:absolute;width:292px;background:#0e1c25;box-shadow:0 6px 24px rgb(0 0 0/.65)}
+.par.fuera{opacity:.42}
+.trozo{position:relative;display:block;width:292px;background-repeat:no-repeat;background-size:292px 405.500px}
+.par h3{display:flex;justify-content:space-between;padding:7px 14px;font:24px/1.1 Fell,serif;background:var(--vino)}
+.par h3 span{font:800 22px Alegreya}
+.trozo:hover:not(:disabled){box-shadow:inset 0 0 0 4px var(--hueso)}
+.trozo.hecho{filter:brightness(.4)}
+.o{position:absolute;font:28px Fell,serif}
+.v3 .recitar{left:0;width:1240px;bottom:0;padding:40px 60px 30px 40px;border:0;background:linear-gradient(to right,rgb(5 12 18/.96) 72%,transparent)}
+.v3 .recitar .verso.toca q{font-size:41px}.v3 .recitar .verso q{font-size:29px}
+.v3 .aviso{left:700px;bottom:170px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav id="barra" aria-label="Maqueta">
+  <div id="propuestas" role="group" aria-label="Propuesta"></div>
+  <div id="fases" role="group" aria-label="Momento de la ronda"></div>
+</nav>
+<div id="hueco"><main id="juego"></main></div>
+<script>
+/*DATOS*/
+{
+const $=s=>document.querySelector(s),juego=$('#juego');
+/* Iconos: los mismos trazos de las cartas */
+const T={
+mover:'<g transform="rotate(-14) scale(1.12)"><path d="M-19 -22H3L2 -16H-18ZM-16 -14H1L3 -2Q7 2 20 6L22 12H3L-5 7L-8 10H-19L-15 -1ZM-19 13H-8L-5 11L3 15H22L20 19H0L-5 15L-9 17H-19Z"/></g>',
+golpe:'<g transform="rotate(45)"><path d="M0 -31L5.500 -23V7H-5.500V-23ZM-13 8.500H13V13H-13ZM-2.800 14.500H2.800V22H-2.800ZM0 22.500L4.500 27 0 31.500 -4.500 27Z"/></g><path d="M-25 5C-25 -13 -13 -25 5 -25C-7 -20 -20 -7 -25 5ZM25 -3C24 13 13 24 -3 25C8 20 20 8 25 -3Z"/>',
+alcance:'<g transform="rotate(45)"><path d="M-27 4C-22 -9 -12 -15 0 -15S22 -9 27 4" fill="none" stroke="currentColor" stroke-width="4.600"/><path d="M-27 4L0 17L27 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-2 -18H2V22H-2ZM0 -33L8 -17H-8ZM-7 19L0 14L7 19V28L0 23L-7 28Z"/></g>',
+escudo:'<path d="M-23 -22Q-9 -20 0 -28Q9 -20 23 -22C23 7 19 18 0 29C-19 18 -23 7 -23 -22Z" fill="none" stroke="currentColor" stroke-width="4.500"/>',
+cura:'<path d="M-8 -26H8V-8H26V8H8V26H-8V8H-26V-8H-8Z"/>',
+atraer:'<path d="M0 -29L28 0L0 29L-28 0Z" fill="none" stroke="currentColor" stroke-width="3.500"/><path d="M-2 -13L-20 0L-2 13V5H14V-5H-2Z"/>',
+queda:'<rect x="-17" y="-25" width="34" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M0 0C-4 -7 -12 -7 -12 0S-4 7 0 0C4 -7 12 -7 12 0S4 7 0 0Z" fill="none" stroke="currentColor" stroke-width="3.500"/>',
+herido:'<path d="M-18 -22L2 6M-5 -23L13 2M10 -22L20 -7" fill="none" stroke="currentColor" stroke-width="6"/><path d="M-10 8C-5 15 -3 18 -3 22A7 7 0 0 1 -17 22C-17 18 -15 15 -10 8Z"/>',
+vida:'<path d="M0 25C-20 9 -27 -1 -26 -11C-24 -25 -7 -26 0 -13C7 -26 24 -25 26 -11C27 -1 20 9 0 25Z"/>'};
+const ic=(k,t='')=>`<svg class="ic" viewBox="-31 -31 62 62" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}>${T[k]}</svg>`;
+const NOM={mover:'Mover',golpe:'Golpear',alcance:'Alcance',escudo:'Escudo',cura:'Curar',atraer:'Atraer',queda:'Persistente'};
+const dato=(k,v='')=>`<span class="dato">${ic(k,NOM[k])}${v}</span>`;
+
+/* Dónde se parte cada carta y qué trae cada mitad, en breve */
+const BREVE={41:[.753,[['escudo','1 a 3']],[['mover',3]]],46:[.736,[['golpe',2],['alcance',2]],[['queda'],['cura',2]]],52:[.574,['Pierden 4 de vida'],[['mover',2],['golpe',1]]],
+53:[.736,[['cura','4 a 6']],[['atraer',2],['cura',2]]],56:[.736,[['golpe',2]],[['queda']]],60:[.709,[['queda'],['mover',2],['golpe',1]],[['mover','2 a 3']]],
+65:[.734,[['golpe',5]],[['mover',3]]],73:[.625,[['golpe',4]],[['mover',3]]],79:[.734,[['mover',1],['golpe',3]],['Toma 2 usadas']]};
+const C=Object.fromEntries(DATOS.cartas.map(c=>[c.iniciativa,{...c,corte:BREVE[c.iniciativa][0],sup:BREVE[c.iniciativa][1],inf:BREVE[c.iniciativa][2]}]));
+const breve=l=>l.map(x=>typeof x==='string'?x:dato(...x)).join('');
+const MANO=[41,46,52,53,60,73,79];
+
+/* Situación de ejemplo: ronda 2 de «Los bandidos», nivel 1, cuatro héroes */
+const E=DATOS.enemigos,accion=(t,n)=>E[t].acciones.find(a=>a.nombre===n);
+const QUE={bandidos:{a:accion('bandido','Cuerda con gancho'),ini:46,dice:'Atrae 2 casillas a quien golpea.',base:{mover:3,golpe:2,alcance:1},vida:6},
+jefe:{a:accion('jefe','Tajo ancho'),ini:62,dice:'Golpea a todos los que tenga junto a él.',base:{mover:3,golpe:3,alcance:1},vida:40}};
+const ENEMIGOS=[{id:'j',de:'jefe',n:'',vida:36,c:[-4,-2]},...[[4,-2,-2],[6,-1,-4],[6,-2,0],[2,-2,-5,1],[6,-3,-1],[6,-3,-4]].map(([v,x,y,h],i)=>({id:'b'+(i+1),de:'bandidos',n:i+1,vida:v,c:[x,y],herido:!!h}))];
+const cubo=([x,y])=>{const q=x-(y-(y&1))/2;return[q,y,-q-y]},dist=(a,b)=>Math.max(...cubo(a).map((v,i)=>Math.abs(v-cubo(b)[i])));
+for(const e of ENEMIGOS)e.d=dist(e.c,[2,-2]),e.llega=QUE[e.de].a.mover+QUE[e.de].a.alcance>=e.d;
+const NOMBRE={baluarte:'Baluarte',cronista:'Cronista',ballestera:'Ballestera',velada:'Velada',bandidos:'Bandidos',jefe:'Jefe'};
+const ALIADOS=[['cronista',19,6,6],['ballestera',33,9,11],['velada',59,13,13]];
+
+const S={v:1,fase:'elegir',sel:[41,60],mira:'b1',vida:7,furia:2,escudo:0,uso:{},dice:null,dichos:0,aviso:'',verMano:false};
+const lead=()=>S.sel[0];
+/* La mitad de arriba de una carta va con la de abajo de la otra */
+const puede=(k,m)=>{const usos=Object.entries(S.uso);return !usos.length||usos.length===1&&+usos[0][0]!==k&&usos[0][1]!==m};
+const orden=()=>{const rev=S.fase!=='elegir',l=ALIADOS.map(([id,ini,vida,max])=>({id,ini,vida,max}));l.push({id:'baluarte',ini:lead(),vida:S.vida,max:10});for(const id of['bandidos','jefe'])l.push({id,ini:QUE[id].ini,rival:true});
+ if(!rev)return[...['baluarte','cronista','ballestera','velada','bandidos','jefe']].map(id=>{const o=l.find(x=>x.id===id);return{...o,ini:id==='baluarte'&&lead()?lead():'?'}});
+ l.sort((a,b)=>a.ini-b.ini);const yo=l.findIndex(x=>x.id==='baluarte');return l.map((o,i)=>({...o,clase:i<yo?'paso':i===yo?'va':''}))};
+const puntos=(v,m)=>m>13?`<span class="barra"><i style="width:${v/m*100}%"></i></span>`:`<span class="puntos">${Array.from({length:m},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span>`;
+const vida=(v,m)=>`<div class="vida">${puntos(v,m)}<span>${v} de ${m}</span></div>`;
+const furia=()=>`<div class="furia" role="img" aria-label="Furia ${S.furia} de 3">${[0,1,2].map(i=>`<i class="${i<S.furia?'on':''}"></i>`).join('')}<span>Furia</span></div>`;
+const cls=o=>`${o.clase||''} ${o.rival?'rival':''}`;
+const cifras=de=>{const q=QUE[de];return S.fase==='elegir'?q.base:{mover:q.a.mover,golpe:q.a.golpe,alcance:q.a.alcance}};
+const hoja=(est='')=>{const e=ENEMIGOS.find(x=>x.id===S.mira),q=QUE[e.de],c=cifras(e.de),rev=S.fase!=='elegir';
+ return`<section class="hoja rival" style="${est}" aria-label="Enemigo"><header><div class="cara r-${e.de}"></div><div><h2 class="titulo">${e.n?'Bandido '+e.n:'Jefe'}</h2>${e.herido?`<span class="estado" style="color:#ff9d8c">${ic('herido')} Herido</span>`:''}</div></header>${vida(e.vida,q.vida)}
+ <div class="cifras">${['mover','golpe','alcance'].map(k=>`<div><b>${ic(k)}${c[k]}</b>${NOM[k]}</div>`).join('')}<div><b>${ic('escudo')}0</b>Escudo</div></div>
+ ${rev?`<h3>${q.a.nombre}</h3><p>${q.dice}</p>${e.llega?'<p class="alerta">Te alcanza desde donde está.</p>':`<p style="margin-top:10px">Está a ${e.d} casillas. No te alcanza.</p>`}`:'<h3>Acción oculta</h3><p>Se revela al mismo tiempo que tus cartas.</p>'}
+ ${S.v===1?`<div class="otros" role="group" aria-label="Ver otro enemigo">${ENEMIGOS.map(x=>`<button data-mira="${x.id}" aria-pressed="${x.id===S.mira}" aria-label="${x.n?'Bandido '+x.n:'Jefe'}">${x.n||'J'}</button>`).join('')}</div>`:''}</section>`};
+const abanico=(x0,paso,w,giro)=>`<div class="abanico">${MANO.map((k,i)=>{const s=S.sel.indexOf(k),g=giro*(i-3);return`<button class="carta k${k} ${s>=0?'sel':''}" data-carta="${k}" data-zoom="${k}" aria-pressed="${s>=0}" aria-label="${C[k].nombre}, iniciativa ${k}" style="left:${x0+i*paso}px;transform:translateY(${s>=0?-46:giro?(i-3)**2*3:0}px) rotate(${s>=0?0:g}deg);z-index:${i}">${s===0?'<span class="sello">Tu iniciativa</span>':s===1?'<span class="sello">Segunda</span>':''}</button>`}).join('')}</div>`;
+const resto=(x,y,w,paso)=>MANO.filter(k=>!S.sel.includes(k)).map((k,i)=>`<div class="carta k${k}" data-zoom="${k}" tabindex="0" role="img" aria-label="En la mano: ${C[k].nombre}" style="left:${x+i*paso}px;top:${y}px;width:${w}px;height:${w*1.389}px"></div>`).join('');
+const usada=(k,m)=>S.uso[k]===m;
+const jugada=(k,est)=>{const t=C[k].corte*100;return`<div class="jugada k${k}" style="${est}">${[['superior',0,t],['inferior',t,100]].map(([m,a,b])=>`<button class="mitad" style="top:${m==='superior'?0:a}%;height:${b-a}%" data-usa="${k}:${m}" ${puede(k,m)?'':'disabled'} aria-label="${C[k].nombre}, mitad ${m}">${usada(k,m)?'<span class="hecha">Hecha</span>':''}</button>`).join('')}${basica(k,'superior',`top:${t-5.4}%;height:5.2%`)}${basica(k,'inferior',`top:${t+.2}%;height:5.2%`)}</div>`};
+const basica=(k,m,est)=>puede(k,m)?`<button class="basica" data-usa="${k}:${m}:b" style="${est}" title="Acción básica: ${m==='superior'?'Golpear 2':'Mover 2'}" aria-label="Acción básica: ${m==='superior'?'Golpear 2':'Mover 2'}"></button>`:'';
+const listo=()=>Object.keys(S.uso).length===2;
+const mandos=()=>S.fase==='elegir'?{pista:S.sel.length<2?`Elige ${2-S.sel.length===2?'dos cartas':'una carta más'}. La primera marca tu iniciativa.`:`Actuarás con iniciativa ${lead()}.`,boton:`<button class="boton" data-va="revelar" ${S.sel.length<2?'disabled':''}>Revelar</button>`,cambia:S.sel.length===2?`<button class="boton quieto" data-va="cambiar">Usar la ${S.sel[1]} como iniciativa</button>`:''}
+ :{pista:listo()?'Ya usaste tus dos mitades.':Object.keys(S.uso).length?'Falta la mitad contraria de la otra carta.':'Usa la mitad de arriba de una carta y la de abajo de la otra.',boton:`<button class="boton" data-va="terminar">Terminar turno</button>`,cambia:''};
+const recitar=()=>{const[k,m]=S.dice,h=C[k][m],n=h.niveles.slice(0,h.dosVersos?2:3),icono={Escudo:'escudo','Daño':'golpe',Curar:'cura',Mover:'mover'}[h.efecto];
+ return`<section class="recitar" aria-label="Recitar"><div class="arriba"><span class="titulo" style="font-size:30px;color:var(--hueso)">${C[k].nombre}</span><span class="oye" role="img" aria-label="El micrófono te escucha"><i></i><i></i><i></i><i></i></span></div>
+ ${n.map((v,i)=>`<div class="verso ${i<S.dichos?'dicho':i===S.dichos?'toca':''}"><q lang="la">${v.verso}</q><span class="da">${dato(icono,v.valor)}${v.texto?'<br>'+v.texto.replace('\n','<br>'):''}</span></div>`).join('')}
+ <div class="mandos">${S.dichos<n.length?`<button class="boton voz" data-va="decir">Simular ${['primer','segundo','tercer'][S.dichos]} verso</button>`:''}${S.dichos?`<button class="boton" data-va="lanzar">${S.dichos<n.length?'Parar aquí y lanzar':'Lanzar'}</button>`:''}<button class="boton fallo" data-va="fallar">Simular un error</button></div></section>`};
+const aviso=()=>S.aviso?`<p class="aviso" role="status">${S.aviso}</p>`:'';
+const P=()=>DATOS.puntos[S.v];
+const enPunto=i=>P().banda[i];
+/* Vida al pie de cada figura; las que están muy juntas la llevan a un lado */
+const LADO={2:[78,-14],4:[78,-20],5:[-84,-22]};
+const fichas=()=>ENEMIGOS.map((e,i)=>{const[,[x,y]]=enPunto(i),[dx,dy]=LADO[i]||[0,26];return`<button class="ficha rival ${e.id===S.mira?'mira':''}" data-mira="${e.id}" style="left:${x+dx}px;top:${y+dy}px" aria-label="${e.n?'Bandido '+e.n:'Jefe'}, ${e.vida} de vida"><span class="ini">${e.n||'J'}</span>${ic('vida')}${e.vida}${e.herido?`<span class="estado">${ic('herido')}</span>`:''}</button>`}).join('')
+ +P().heroes.map(([[x,y]],i)=>{const id=['baluarte','ballestera','cronista','velada'][i],v=id==='baluarte'?S.vida:ALIADOS.find(a=>a[0]===id)[2];return`<span class="ficha" style="left:${x+(i===2?74:i===1?20:i===3?84:0)}px;top:${y+(i===0?28:i===2?-8:i===3?-30:26)}px;padding-left:9px">${ic('vida')}${v}</span>`}).join('');
+const linea=(i,fuerte)=>{const[,[x,y]]=enPunto(i),[[X,Y]]=P().heroes[0],e=ENEMIGOS[i],ax=X-46,ay=Y-22,mx=(x+ax)/2,my=(y+ay)/2-70;return`<path d="M${x} ${y}Q${mx} ${my} ${ax} ${ay}" fill="none" stroke="#07111a" stroke-width="${e.llega?11:7}" opacity=".55"/><path d="M${x} ${y}Q${mx} ${my} ${ax} ${ay}" fill="none" stroke="#ff7a62" stroke-width="${e.llega?5:3}" ${e.llega?'marker-end="url(#pta)"':'stroke-dasharray="4 12" opacity=".8"'}/>`};
+const lineas=todas=>S.fase==='elegir'?'':`<svg id="lineas" viewBox="0 0 1920 1080" aria-hidden="true"><defs><marker id="pta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ff7a62"/></marker></defs>${ENEMIGOS.map((e,i)=>todas?e.llega||e.id===S.mira?linea(i):'':e.id===S.mira?linea(i):'').join('')}</svg>`;
+
+const VISTAS={
+1(){const o=orden(),m=mandos(),x=i=>420+i*228,y=X=>14-Math.pow((X-990)/700,2)*20;
+ const marco=r=>r?'<path d="M50 -6V8M22 20L50 6L78 20M14 20H86L80 92L50 104L20 92Z" />':'<path d="M50 -6V6M28 20C28 2 72 2 72 20M14 20H86V92H14Z"/>';
+ return`<svg id="cuerda" viewBox="0 0 1920 60" preserveAspectRatio="none" aria-hidden="true"><path d="M330 -8Q990 38 1650 -8" fill="none" stroke="#241a10" stroke-width="13"/><path d="M330 -8Q990 38 1650 -8" fill="none" stroke="#b08a55" stroke-width="8"/><path d="M330 -8Q990 38 1650 -8" fill="none" stroke="#6b4d2a" stroke-width="8" stroke-dasharray="3 8"/></svg>
+ <ol aria-label="Orden del turno">${o.map((q,i)=>`<li class="farol ${cls(q)}" style="left:${x(i)}px;top:${y(x(i))}px"><div class="cuerpo"><div class="vidrio cara r-${q.id}" style="${q.rival?'clip-path:polygon(0 0,100% 0,92% 88%,50% 100%,8% 88%)':''}"></div><svg viewBox="0 0 100 104" fill="none" stroke="#0a0f14" stroke-width="13" stroke-linejoin="round">${marco(q.rival)}</svg><svg viewBox="0 0 100 104" fill="none" stroke="${q.clase==='paso'?'#5b6872':q.rival?'#e8563e':'#d9c08c'}" stroke-width="5" stroke-linejoin="round">${marco(q.rival)}</svg></div><span class="ini">${q.ini}</span><span class="nombre">${NOMBRE[q.id]}</span></li>`).join('')}</ol>
+ <div class="mision"><h2 class="titulo">Ronda 2</h2><p>Vence al jefe.</p></div>
+ ${hoja()}
+ <section class="yo" aria-label="Tu héroe"><div class="cara r-baluarte"></div><h2 class="titulo">Baluarte</h2>${vida(S.vida,10)}<div style="display:flex;gap:18px;align-items:center">${furia()}${S.escudo?dato('escudo',S.escudo):''}</div><div class="montones" style="grid-column:1/3"><span><b>${S.fase==='elegir'?7:5}</b> en mano</span><span><b>2</b> usadas</span><span><b>0</b> olvidadas</span></div></section>
+ ${S.fase==='elegir'?abanico(462,146,188,2):S.fase==='recitar'?recitar():jugada(S.sel[0],'left:462px;top:640px;width:300px;height:417px')+jugada(S.sel[1],'left:778px;top:640px;width:300px;height:417px')+resto(1118,930,150,62)}
+ <div class="fin">${S.fase==='recitar'?'':`<p class="pista">${m.pista}</p>${m.cambia}${m.boton}`}</div>`},
+2(){const o=orden(),m=mandos(),turno=S.fase!=='elegir';
+ const fila=q=>{if(!q.rival)return`<li class="fila ${cls(q)}"><span class="ini">${q.ini}</span><div class="cara r-${q.id}"></div><div><div class="nombre">${NOMBRE[q.id]}<small>${q.clase==='va'?'Tu turno':q.clase==='paso'?'Ya actuó':''}</small></div>${vida(q.vida,q.max)}</div></li>`;
+  const c=cifras(q.id),g=QUE[q.id],l=ENEMIGOS.filter(e=>e.de===q.id);
+  return`<li class="fila rival ${q.clase||''}"><span class="ini" style="grid-row:span ${q.id==='jefe'?2:3}">${q.ini}</span><div class="cara r-${q.id}"></div><div class="nombre">${NOMBRE[q.id]}<small>${turno?g.a.nombre:'Acción oculta'}</small></div>
+  <div class="accion" style="grid-column:2/4">${dato('mover',c.mover)}${dato('golpe',c.golpe)}${dato('alcance',c.alcance)}${dato('escudo',0)}${turno?`<em>${g.dice}</em>`:''}${q.id==='jefe'?`<button style="width:100%" data-mira="j">${vida(36,40)}</button>`:''}</div>
+  ${q.id==='jefe'?'':`<div class="banda">${l.map(e=>`<button data-mira="${e.id}" aria-pressed="${e.id===S.mira}" aria-label="Bandido ${e.n}, ${e.vida} de 6 de vida"><span>${e.n}</span>${puntos(e.vida,6)}${e.herido?ic('herido','Herido'):''}</button>`).join('')}</div>`}</li>`};
+ const lomo=k=>{const s=S.sel.indexOf(k);return`<button class="lomo ${s>=0?'sel':''}" ${turno?'':`data-carta="${k}"`} data-zoom="${k}" aria-pressed="${s>=0}"><span class="ini">${k}</span><span class="cont"><span class="n">${C[k].nombre}</span><span class="m"><span>${breve(C[k].sup)}</span><span>${breve(C[k].inf)}</span></span></span></button>`};
+ const mano=MANO.filter(k=>!turno||!S.sel.includes(k));
+ return`<div class="lado izq"><div class="cab"><h2 class="titulo">Ronda 2</h2><p>Vence al jefe.</p></div><ol aria-label="Orden del turno">${o.map(fila).join('')}</ol></div>
+ <div class="lado der"><section class="yo" aria-label="Tu héroe"><h2 class="titulo">Baluarte</h2><div style="display:flex;gap:12px">${furia()}${S.escudo?dato('escudo',S.escudo):''}</div>${vida(S.vida,10)}</section>
+ ${turno&&!S.verMano?`<button class="enlace" data-va="mano">Ver las 5 cartas de tu mano</button><div class="doscartas">${jugada(S.sel[0],'top:0')}${jugada(S.sel[1],'top:423px')}</div>`:`${turno?'<button class="enlace" data-va="mano">Volver a las cartas jugadas</button>':'<h3>Tu mano</h3>'}${mano.map(lomo).join('')}<div class="montones"><span><b>2</b> usadas</span><span><b>0</b> olvidadas</span></div>${turno?'':`<p class="pista">${m.pista}</p>`}`}
+ ${S.fase==='recitar'?'':m.cambia.replace('class="boton quieto"','class="enlace"')+m.boton}</div>${S.fase==='recitar'?recitar():''}`},
+3(){const o=orden(),m=mandos(),turno=S.fase!=='elegir',num=id=>o.find(q=>q.id===id).ini;
+ const PL={1:[132,62],2:[128,86],3:[-124,56],5:[-155,68]};
+ const placas=ENEMIGOS.map((e,i)=>{const[,,[x,y]]=enPunto(i),[dx,dy]=PL[i]||[0,-8],q=QUE[e.de],c=cifras(e.de);return`<button class="placa rival ${e.id===S.mira?'mira':''}" data-mira="${e.id}" style="left:${x+dx}px;top:${Math.max(y+dy,98)}px" aria-label="${e.n?'Bandido '+e.n:'Jefe'}"><span class="l1"><span class="ini">${e.n||'J'}</span><span>${e.herido?ic('herido','Herido'):''} ${ic('vida')} ${e.vida}</span></span>${puntos(e.vida,q.vida).replace('span class="barra"','span style="display:block" class="barra"')}<span class="l2">${dato('mover',c.mover)}${dato('golpe',c.golpe)}${c.alcance>1?dato('alcance',c.alcance):''}</span></button>`}).join('');
+ const heroes=P().heroes.map(([,[x,y]],i)=>{const id=['baluarte','ballestera','cronista','velada'][i],q=o.find(z=>z.id===id);return`<div class="placa ${turno&&id==='baluarte'?'va':''}" style="left:${x+(i===2?-92:i===3?78:0)}px;top:${y+(i===2?142:i===3?16:-14)}px"><span class="l1"><span class="ini">${q.ini}</span><span>${ic('vida')} ${q.vida}</span></span>${puntos(q.vida,q.max)}</div>`}).join('');
+ const par=(a,b,x)=>{const ha=292*1.3889,ok=puede(a,'superior')||puede(b,'inferior')||usada(a,'superior')||usada(b,'inferior'),
+  tr=(k,m)=>{const c=C[k].corte,ini=m==='superior'?.322:c+.012,fin=m==='superior'?c-.012:1;return`<h3>${C[k].nombre}<span>${m==='superior'?'Arriba':'Abajo'}</span></h3><button class="trozo k${k} ${usada(k,m)?'hecho':''}" data-usa="${k}:${m}" ${puede(k,m)?'':'disabled'} aria-label="${C[k].nombre}, mitad ${m}" style="height:${(fin-ini)*ha}px;background-position:0 ${-ini*ha}px">${basica(k,m,m==='superior'?'bottom:0;height:18px':'top:0;height:18px').replaceAll('button','span')}</button>`};
+  return`<div class="par ${ok?'':'fuera'}" style="left:${x}px;bottom:26px">${tr(a,'superior')}${tr(b,'inferior')}</div>`};
+ const e=ENEMIGOS.findIndex(q=>q.id===S.mira);
+ return`<div class="velo"></div>${placas}${heroes}
+ <ol class="marcas" aria-label="Orden del turno">${o.map(q=>`<li class="marca ${cls(q)}"><div class="cara r-${q.id}" role="img" aria-label="${NOMBRE[q.id]}"></div><span class="ini">${q.ini}</span></li>`).join('')}</ol>
+ <div class="mision"><p><b>Ronda 2.</b> Vence al jefe.</p></div>
+ ${S.abre?hoja('right:28px;top:22px'):''}
+ ${S.fase==='elegir'?abanico(40,198,206,0):S.fase==='turno'?par(S.sel[0],S.sel[1],40)+`<span class="o" style="left:344px;bottom:180px">o</span>`+par(S.sel[1],S.sel[0],370)+resto(700,948,140,58):recitar()}
+ <section class="yo" aria-label="Tu héroe"><h2 class="titulo">Baluarte</h2>${vida(S.vida,10)}<div style="display:flex;gap:18px">${furia()}${S.escudo?dato('escudo',S.escudo):''}</div></section>
+ <div class="fin">${S.fase==='recitar'?'':`<p class="pista">${m.pista}</p>${m.boton}`}</div>`}
+};
+const PROP=[[1,'1. La cuerda'],[2,'2. La bitácora'],[3,'3. Sobre el tablero']],FASES=[['elegir','Elegir cartas'],['turno','Tu turno'],['recitar','Recitar']];
+function pintar(){const foco=document.activeElement?.closest?.('#juego')&&['carta','mira','usa','va'].map(k=>document.activeElement.dataset[k]&&`#juego [data-${k}="${document.activeElement.dataset[k]}"]`).find(Boolean);
+ juego.className='v'+S.v;
+ juego.innerHTML=`<div class="tablero" role="img" aria-label="La plazoleta de La Junquera con los cuatro héroes, el jefe y seis bandidos"></div>${lineas(S.v===3)}${S.v===3?'':fichas()}${VISTAS[S.v]()}${aviso()}<div id="zoom" hidden></div>`;
+ $('#propuestas').innerHTML=PROP.map(([v,n])=>`<button data-v="${v}" aria-pressed="${v===S.v}">${n}</button>`).join('');
+ $('#fases').innerHTML=FASES.map(([f,n])=>`<button data-f="${f}" aria-pressed="${f===S.fase}">${n}</button>`).join('');
+ history.replaceState(null,'',`#${S.v}-${S.fase}`);if(foco)$(foco)?.focus({preventScroll:true})}
+function fase(f){S.aviso='';S.verMano=false;S.dichos=0;if(f==='elegir'){S.uso={};S.escudo=0}else if(S.sel.length<2)S.sel=[41,60];
+ if(f==='recitar'){const k=S.sel.flatMap(k=>['superior','inferior'].map(m=>[k,m])).find(([k,m])=>C[k][m].tipo==='conjuro'&&puede(k,m));if(!k){S.fase='turno';S.aviso='Ninguna de las mitades que quedan es un conjuro.';return}S.dice=k;S.dichos=1}S.fase=f}
+const HACE={
+ revelar(){fase('turno')},cambiar(){S.sel.reverse()},mano(){S.verMano=!S.verMano},decir(){S.dichos++},
+ terminar(){fase('elegir');S.sel=[]},
+ lanzar(){const[k,m]=S.dice,h=C[k][m],v=h.niveles[S.dichos-1];S.uso[k]=m;if(h.efecto==='Escudo')S.escudo=v.valor;if(h.efecto==='Curar')S.vida=Math.min(10,S.vida+v.valor);S.fase='turno';S.aviso=`${C[k].nombre}: conjuro ${['base','resonante','arcano'][S.dichos-1]}.`},
+ fallar(){const[k,m]=S.dice;S.uso[k]=m;S.vida--;S.fase='turno';S.aviso='El conjuro se quebró. Recibes 1 de daño.'}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-usa]');if(!b)return;const d=b.dataset;S.aviso='';
+ if(d.v){S.v=+d.v;S.abre=false}else if(d.f)fase(d.f);
+ else if(d.carta){const k=+d.carta,i=S.sel.indexOf(k);if(i>=0)S.sel.splice(i,1);else{if(S.sel.length===2)S.sel.pop();S.sel.push(k)}}
+ else if(d.mira){S.abre=!(S.abre&&S.mira===d.mira);S.mira=d.mira}
+ else if(d.usa){const[k,m,b]=d.usa.split(':');if(usada(+k,m))return;if(b){S.uso[k]=m;S.aviso=`Acción básica: ${m==='superior'?'Golpear':'Mover'} 2.`}else if(C[k][m].tipo==='conjuro'){S.dice=[+k,m];S.dichos=0;S.fase='recitar'}else{S.uso[k]=m;S.aviso=`${C[k].nombre}: mitad de ${m==='superior'?'arriba':'abajo'} usada.`}}
+ else if(d.va)HACE[d.va]();
+ pintar()});
+/* La carta bajo el puntero, a tamaño de lectura */
+const ver=ev=>{const c=ev.target.closest?.('[data-zoom]'),z=$('#zoom');if(!z)return;if(!c){z.hidden=true;return}
+ const r=c.getBoundingClientRect(),j=juego.getBoundingClientRect(),k=j.width/1920,cx=(r.left+r.width/2-j.left)/k,cy=(r.top-j.top)/k,lomo=c.classList.contains('lomo');
+ z.className='k'+c.dataset.zoom;z.style.left=(lomo?1040:Math.min(1470,Math.max(20,cx-216)))+'px';z.style.top=(lomo?Math.min(460,Math.max(20,cy-240)):Math.max(20,cy-614))+'px';z.hidden=false};
+juego.addEventListener('pointerover',ver);juego.addEventListener('focusin',ver);juego.addEventListener('pointerleave',()=>{const z=$('#zoom');if(z)z.hidden=true});
+const medir=()=>{const h=$('#hueco'),k=Math.min(h.clientWidth/1920,h.clientHeight/1080);juego.style.transform=`scale(${k}) translate(-50%,-50%)`};
+const ojo=new ResizeObserver(medir);ojo.observe($('#hueco'));medir();
+const h=location.hash.match(/^#([123])-(elegir|turno|recitar)$/);if(h){S.v=+h[1];fase(h[2])}
+pintar();
+}
+</script>
+</body>
+</html>
