@@ -9,9 +9,15 @@ test('el Baluarte empieza con 10 de vida y gana 2 por nivel hasta 26', () => {
   expect(heroes.baluarte.vida).toBe(heroes.baluarte.vidaPorNivel[0]);
 });
 
+test('el Cronista empieza con 6 de vida y gana 1 por nivel hasta 14', () => {
+  const vidas = Array.from({ length: nivelMaximo }, (_, i) => vidaEnNivel('cronista', i + 1));
+  expect(vidas).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  expect(heroes.cronista.vida).toBe(heroes.cronista.vidaPorNivel[0]);
+});
+
 test('un héroe sin tabla solo tiene vida en el nivel 1', () => {
-  expect(vidaEnNivel('cronista', 1)).toBe(heroes.cronista.vida);
-  expect(() => vidaEnNivel('cronista', 2)).toThrow('Cronista');
+  expect(vidaEnNivel('ballestera', 1)).toBe(heroes.ballestera.vida);
+  expect(() => vidaEnNivel('ballestera', 2)).toThrow('Ballestera');
   expect(() => vidaEnNivel('baluarte', 10)).toThrow(RangeError);
   expect(() => vidaEnNivel('baluarte', 0)).toThrow(RangeError);
 });

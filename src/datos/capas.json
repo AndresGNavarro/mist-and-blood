@@ -1,0 +1,195 @@
+{
+  "carga": {"segundos": 2, "corte": [35, 6000], "sube": true, "usa": [2, 1], "pide": [
+    "Thick molten lava swelling and bubbling up inside a stone furnace, deep rumble rising steadily in intensity and stopping at its peak, close, dry, no music, no voice",
+    "Roaring underground fire being sucked in, low volcanic pressure building fast toward a peak, riser made only of fire and rock, dry, no music, no voice",
+    "Deep earth tremor growing stronger, low rocky rumble with cracking embers intensifying to a climax, close, dry, no music, no voice"
+  ] },
+  "piedra": {"segundos": 1.5, "corte": [180, 12000], "usa": [2, 1], "pide": [
+    "Heavy stone slabs grinding against each other under huge pressure, gritty, close, dry, no music",
+    "Massive iron war hammer lifted by a warrior in stone armor, heavy plates creaking and grit shifting, close, dry, no music, no voice",
+    "Basalt rock slowly cracking open, sharp splitting crackles, close, dry, no music"
+  ] },
+  "maza": {"segundos": 1, "corte": [70, 12000], "cumbre": 0.1, "usa": [1, 2], "pide": [
+    "One single huge heavy hammer swing whoosh, deep and fast, tearing the air, dry, one-shot, no impact",
+    "Massive blunt iron weapon swung once, low thick whoosh with a faint metallic hum, dry, one-shot, no impact",
+    "Fast violent whoosh of a very large object passing extremely close, strong burst of air, dry, one-shot, no impact"
+  ] },
+  "fuego": {"segundos": 1, "corte": [120, 14000], "usa": [2, 1], "pide": [
+    "Fireball launched and flying past, short fierce flame whoosh with crackle, dry, one-shot, no explosion",
+    "Burning boulder hurled through the air, short tearing roar of flames, dry, one-shot, no explosion",
+    "Blob of molten lava flying through the air, thick fiery hiss and flutter, short, dry, one-shot, no explosion"
+  ] },
+  "golpe": {"segundos": 1, "corte": [110, 16000], "dura": 0.3, "usa": [2, 3], "pide": [
+    "Single sharp stone crack, boulder striking solid rock, very close, dry, no reverb, one-shot",
+    "One brutal war hammer hit on stone and iron, hard attack, very close, dry, no reverb, one-shot",
+    "Thick slab of rock shattering in one blow, explosive snap, very close, dry, no reverb, one-shot"
+  ] },
+  "materia": {"segundos": 2, "corte": [220, 16000], "usa": [1, 3], "pide": [
+    "Molten lava splattering on cold stone, one wet heavy splat and then sizzling, close, dry, no music",
+    "Burst of flames at the moment of impact, fire flaring up at once and crackling, close, dry, no music",
+    "Red hot lava hitting wet stone, instant violent steam hiss and thick bubbling, close, dry, no music"
+  ] },
+  "peso": {"segundos": 1.5, "corte": [28, 240], "centro": true, "usa": [1], "pide": [
+    "Deep sub bass impact, one short powerful thump, clean, dry, no melody, one-shot",
+    "Low cinematic boom, giant stone fist hitting the ground once, heavy body, short decay, no melody",
+    "Muffled underground explosion, one chest-shaking low punch, short tail, no melody"
+  ] },
+  "cola": {"segundos": 2, "corte": [200, 16000], "usa": [1], "pide": [
+    "Small rocks and gravel raining down on a stone floor after a blast, scattered pebbles bouncing, fading out, dry, no music",
+    "Glowing embers and cinders falling, soft crackles and tiny ash hits, fading out, close, dry, no music",
+    "Stone debris crumbling and settling, dust falling and the last pebbles rolling to a stop, fading out, dry, no music"
+  ] },
+  "volcan": {"segundos": 4, "corte": [30, 14000], "usa": [2, 3], "pide": [
+    "Colossal cinematic impact, a volcano bursting in one instant hit, massive low end, cracking bedrock and roaring fire, long thunderous rumbling tail, no music, no melody, no voice",
+    "Epic movie trailer explosion made of lava and rock, one devastating hit right at the start, huge deep boom, burning debris, long dark tail, no music, no melody, no voice",
+    "Gigantic magma blast, violent instant attack, chest-crushing bass, stone shattering, fire roaring away into a wide valley, no music, no melody, no voice"
+  ] },
+  "montana": {"segundos": 3.5, "corte": [30, 14000], "usa": [1, 3, 2], "pide": [
+    "Massive cinematic stone impact, a mountain slab slammed into the ground, one instant enormous boom, cracking rock, long echoing tail, no music, no melody, no voice",
+    "Titan's stone hammer striking the earth once, instant colossal thud, ground splitting, deep reverberating tail in a huge canyon, no music, no melody, no voice",
+    "Epic heavy rock impact, instant brutal hit, deep low end punch, boulders breaking, wide rumbling decay, no music, no melody, no voice"
+  ] },
+  "erupcion": {"segundos": 5, "corte": [28, 15000], "usa": [3], "pide": [
+    "Titanic volcanic eruption, one instant apocalyptic explosion, then a roaring column of fire and lava rushing up, rocks flying, long thunder rolling away, epic cinematic, no music, no melody, no voice",
+    "A volcano exploding at full force, deafening instant blast with enormous bass, sustained jet of roaring flames, burning boulders raining, cinematic and terrifying, no music, no melody, no voice",
+    "Catastrophic eruption, earth torn open by an instant giant blast, monstrous fire roar and collapsing rock, long deep rumble fading, no music, no melody, no voice"
+  ] },
+  "rugido": {"segundos": 2.5, "corte": [35, 9000], "usa": [1, 2], "pide": [
+    "The earth itself growling like a colossal beast of magma, deep monstrous volcanic rumble swelling and fading, menacing, cinematic, no music, no melody, no voice",
+    "Deep guttural roar of lava boiling under a mountain, enormous and threatening, low distorted rumble rising then fading, cinematic, no music, no melody, no voice"
+  ] },
+  "succion": {"segundos": 2, "corte": [60, 14000], "sube": true, "usa": [2], "pide": [
+    "Reverse cinematic suck-in, air, ash and embers violently pulled into one point, building fast to a peak and cutting off abruptly, no music, no melody, no voice",
+    "Huge vacuum of fire and wind being inhaled by a volcano, intensity rising fast toward a peak, then sudden stop, no music, no melody, no voice"
+  ] },
+  "conjura": {"segundos": 3, "corte": [40, 12000], "sube": true, "usa": [2, 3], "pide": [
+    "Ancient earth power gathering, ash swirling in circles, giant stones humming and vibrating, energy swelling steadily to a mighty peak, cinematic, no music, no melody, no voice",
+    "Primal ritual energy rising from deep underground, resonant stone drone and whirling cinders growing stronger and stronger, dark and epic, no music, no melody, no voice",
+    "Dark elemental force building up, low resonant rumble, wind and sparks spiraling faster, tension rising to a climax, cinematic, no music, no melody, no voice"
+  ] },
+  "brota_fuego": {"segundos": 2, "corte": [60, 15000], "usa": [2], "pide": [
+    "Ground bursting into tall flames in one instant, powerful fiery whoosh with a deep thump, then fierce crackling, cinematic, no music, no melody, no voice",
+    "Wall of fire igniting all at once, explosive deep whoomph and roaring flames, cinematic, no music, no melody, no voice"
+  ] },
+  "brota_tierra": {"segundos": 2, "corte": [45, 14000], "usa": [1, 2], "pide": [
+    "Huge stone plates bursting up out of the ground at once, heavy cracking thud and grinding rock, gravel falling, cinematic, no music, no melody, no voice",
+    "Bedrock erupting upward in one violent push, deep rocky crunch, dirt and stones scattering, cinematic, no music, no melody, no voice"
+  ] },
+  "brota_lava": {"segundos": 2.5, "corte": [45, 14000], "usa": [2, 3], "pide": [
+    "Lava erupting from cracked ground, instant heavy viscous burst with deep boom, thick bubbling and violent sizzling, cinematic, no music, no melody, no voice",
+    "Molten rock geyser bursting out at once, powerful wet explosion, hissing and boiling magma, cinematic, no music, no melody, no voice",
+    "Thick magma splashing down with enormous weight, instant deep splat, furious sizzling steam, cinematic, no music, no melody, no voice"
+  ] },
+  "escudo": {"segundos": 2.5, "corte": [60, 15000], "usa": [1, 3], "pide": [
+    "Colossal bronze and stone tower shield slamming into place, one instant deep metallic impact, powerful resonant ring fading, epic, no music, no melody, no voice",
+    "Giant ancient bronze gate locking shut in one hit, massive clang with stone weight, long majestic resonance, no music, no melody, no voice",
+    "Enormous metal shield struck down into rock, instant heavy boom and noble deep gong-like ring, cinematic, no music, no melody, no voice"
+  ] },
+  "grieta": {"segundos": 2.5, "corte": [40, 14000], "usa": [1], "pide": [
+    "Ground splitting open violently, one giant crack tearing through bedrock, deep and terrifying, stones falling into the abyss, cinematic, no music, no melody, no voice",
+    "A huge fissure ripping across the earth, instant sharp crack like thunder followed by deep grinding rock, cinematic, no music, no melody, no voice"
+  ] },
+  "terremoto": {"segundos": 3, "corte": [30, 13000], "usa": [3, 2], "pide": [
+    "Violent earthquake shock, one instant enormous jolt, stone slabs thrown up and slamming back down, deep rolling rumble, cinematic, no music, no melody, no voice",
+    "The whole ground jumping from a titanic stomp, instant earth-shaking boom, slabs crashing down one after another, long low rumble, no music, no melody, no voice",
+    "Massive seismic blast wave through stone, instant deep hit, rattling rocks and rolling subterranean thunder, no music, no melody, no voice"
+  ] },
+  "fauces": {"segundos": 1.5, "corte": [50, 14000], "usa": [1, 2], "pide": [
+    "Giant stone jaws snapping shut in one hit, crushing crunch of rock teeth, huge and brutal, cinematic, no music, no melody, no voice",
+    "Colossal rock fangs biting down once, deep bone-crushing crack and heavy thud, cinematic, no music, no melody, no voice"
+  ] },
+  "colmillos": {"segundos": 2, "corte": [45, 12000], "usa": [2], "pide": [
+    "Enormous stone fangs rising from the ground in a circle, heavy grinding rock and deep rumble, menacing, cinematic, no music, no melody, no voice",
+    "A crater mouth opening, giant rocks scraping and pushing up, low threatening growl of the earth, cinematic, no music, no melody, no voice"
+  ] },
+  "vida": {"segundos": 2.5, "corte": [70, 14000], "sube": true, "usa": [1, 2], "pide": [
+    "Warm life force rushing inward, glowing embers swirling into the chest, deep powerful swell growing to a peak, magical and epic, no music, no melody, no voice",
+    "Healing fire energy flowing back into a warrior, airy shimmering embers and a warm deep surge rising to a peak, cinematic, no music, no melody, no voice"
+  ] },
+  "latigo": {"segundos": 1.5, "corte": [70, 14000], "usa": [1, 2], "pide": [
+    "Massive heavy rope of ash whipped through the air and catching its target with a brutal snap, cinematic, no music, no melody, no voice",
+    "Giant whip lash, deep tearing whoosh ending in a violent tight grab, cinematic, no music, no melody, no voice"
+  ] },
+  "arrastre": {"segundos": 1.5, "corte": [60, 12000], "usa": [2], "pide": [
+    "Heavy armored body dragged fast across stone ground, violent scraping and gravel, powerful, close, no music, no melody, no voice",
+    "Large heavy mass pulled hard over rough rock, grinding slide speeding up, cinematic, no music, no melody, no voice"
+  ] },
+  "barrida": {"segundos": 1.5, "corte": [45, 13000], "cumbre": 0.15, "usa": [1], "pide": [
+    "Gigantic weapon swing, one monstrous deep whoosh tearing the air, cinematic, no impact, no music, no melody, no voice",
+    "Colossal war hammer swung past the camera, huge low powerful whoosh, cinematic, no impact, no music, no melody, no voice"
+  ] },
+  "mazazo": {"segundos": 2, "corte": [40, 15000], "usa": [1, 3, 2], "pide": [
+    "Devastating war hammer blow, one instant brutal hit crushing armor and stone, enormous punch, short heavy tail, cinematic, no music, no melody, no voice",
+    "Colossal mace smashing down once, instant bone-shaking impact, metal and rock breaking, deep body, cinematic, no music, no melody, no voice",
+    "One savage finishing strike with a giant iron mace, instant explosive crunch, huge low thump, cinematic, no music, no melody, no voice"
+  ] },
+  "ceniza": {"segundos": 2.5, "corte": [70, 14000], "usa": [1], "pide": [
+    "Enemy body disintegrating into ash and embers, crumbling burst then a dark airy whoosh blowing the ashes away, cinematic, no music, no melody, no voice",
+    "Stone figure collapsing into dust, instant dry crumble and swirling ash carried off by wind, dark, cinematic, no music, no melody, no voice"
+  ] },
+  "furia": {"segundos": 1.5, "corte": [50, 14000], "sube": true, "usa": [1, 2], "pide": [
+    "Burning rage absorbed into armor, fire rushing inward fast to a fierce peak, powerful, cinematic, no music, no melody, no voice",
+    "Flaming energy sucked violently into a chest, short roaring surge rising to a peak, cinematic, no music, no melody, no voice"
+  ] },
+  "latido": {"segundos": 1.5, "corte": [30, 4000], "usa": [2], "pide": [
+    "One single colossal heartbeat made of magma, deep heavy double thump, powerful, cinematic, no music, no melody, no voice",
+    "Giant heart of molten rock beating once, massive low thud-thud, close and intense, no music, no melody, no voice"
+  ] },
+  "alud": {"segundos": 3, "corte": [40, 14000], "usa": [1, 2], "pide": [
+    "Avalanche of giant boulders crashing down at once, instant heavy impacts, rocks smashing and tumbling, enormous weight, cinematic, no music, no melody, no voice",
+    "Rockslide slamming onto stone ground, instant barrage of massive boulders, deep crashes, debris settling, cinematic, no music, no melody, no voice"
+  ] },
+  "pisada": {"segundos": 1, "corte": [40, 10000], "usa": [2], "pide": [
+    "One single heavy armored footstep of a giant on stone, deep thud with grit and metal, close, no music, no melody, no voice",
+    "One colossal boot stomping on rock, low heavy thump and gravel crunch, close, no music, no melody, no voice"
+  ] },
+  "dagas": {"segundos": 2, "corte": [90, 16000], "usa": [1], "pide": [
+    "Ring of fiery blades igniting at once around a warrior, sharp metallic slash and fierce flames, powerful, cinematic, no music, no melody, no voice",
+    "Many burning swords unsheathed together in one motion, bright deadly metal ring with roaring fire, cinematic, no music, no melody, no voice"
+  ] },
+  "obsidiana": {"segundos": 2, "corte": [50, 16000], "usa": [1], "pide": [
+    "Giant obsidian spikes bursting from the ground and impaling, instant violent stab, sharp glassy cracking and deep thud, cinematic, no music, no melody, no voice",
+    "Huge black crystal spears erupting out of rock at once, brutal piercing impact, razor sharp shards, cinematic, no music, no melody, no voice"
+  ] },
+  "esquirlas": {"segundos": 1.5, "corte": [120, 16000], "usa": [1], "pide": [
+    "Volley of heavy stone spears launched together, fierce slicing whooshes flying past, cinematic, no impact, no music, no melody, no voice",
+    "Sharp obsidian shards shot through the air at great speed, deadly hissing and slicing, cinematic, no impact, no music, no melody, no voice"
+  ] },
+  "cristal": {"segundos": 2, "corte": [70, 16000], "usa": [1, 2], "pide": [
+    "Massive obsidian block exploding into hundreds of shards, instant heavy glass and stone shatter, pieces raining, cinematic, no music, no melody, no voice",
+    "Thick volcanic glass smashed in one brutal hit, deep crack and sharp fragments flying everywhere, cinematic, no music, no melody, no voice"
+  ] },
+  "carbones": {"segundos": 1.5, "corte": [80, 15000], "usa": [2], "pide": [
+    "Shower of burning coals hurled in a wide arc, fierce crackling whooshes, cinematic, no impact, no music, no melody, no voice",
+    "Dozens of flaming rocks thrown at once, roaring fiery rush through the air, cinematic, no impact, no music, no melody, no voice"
+  ] },
+  "madera": {"segundos": 1.5, "corte": [60, 14000], "usa": [2], "pide": [
+    "Thick wooden round shield smashed to pieces in one brutal hit, splintering planks and iron rim, cinematic, no music, no melody, no voice",
+    "Heavy oak shield exploding into splinters, instant powerful crack, wood fragments falling, cinematic, no music, no melody, no voice"
+  ] },
+  "bloqueo": {"segundos": 1, "corte": [70, 12000], "usa": [1, 2], "pide": [
+    "One powerful blow stopped by a thick wooden shield, deep solid knock with iron rim rattle, close, no music, no melody, no voice",
+    "Heavy weapon hitting a sturdy oak shield once, dense thud, wood creaking, close, no music, no melody, no voice"
+  ] },
+  "humo": {"segundos": 2.5, "corte": [60, 12000], "usa": [2], "pide": [
+    "Thick black volcanic smoke engulfing someone, dense heavy rush of soot and hot air, suffocating, dark, cinematic, no music, no melody, no voice",
+    "Huge cloud of ash slamming in and swirling, deep choking whoosh, dark and heavy, cinematic, no music, no melody, no voice"
+  ] },
+  "cadenas": {"segundos": 2, "corte": [60, 15000], "usa": [2], "pide": [
+    "Massive red hot iron chains wrapping fast and locking tight with one brutal clank, heavy and powerful, cinematic, no music, no melody, no voice",
+    "Giant chains whipping around a target and tightening violently, deep metal slam, cinematic, no music, no melody, no voice"
+  ] },
+  "crisol": {"segundos": 3, "corte": [45, 14000], "usa": [2, 1], "pide": [
+    "Huge crucible tipping over, torrent of molten metal pouring down, heavy roaring flow, violent sizzling and steam, cinematic, no music, no melody, no voice",
+    "Waterfall of lava crashing onto stone, thick deep roar, bubbling and hissing, enormous heat, cinematic, no music, no melody, no voice"
+  ] },
+  "carta": {"segundos": 1.5, "corte": [90, 15000], "usa": [2], "pide": [
+    "Magical ember whoosh, something ancient pulled out of bronze and drawn back into a hand, short mystical fiery sweep, cinematic, no music, no melody, no voice",
+    "Quick arcane flare, sparks and hot air spinning around a parchment, ending in a soft deep pulse, cinematic, no music, no melody, no voice"
+  ] },
+  "sello": {"segundos": 1, "corte": [70, 13000], "usa": [2], "pide": [
+    "Heavy iron seal stamped once on stone, deep solid metallic hit with ember hiss, powerful, close, no music, no melody, no voice",
+    "Ancient rune branded into rock in one hit, dense thud and short burning sizzle, close, no music, no melody, no voice"
+  ] },
+  "abismo": {"segundos": 0, "codigo": "abismo", "usa": [1] }
+}

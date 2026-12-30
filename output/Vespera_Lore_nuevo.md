@@ -98,7 +98,7 @@ Es un pueblo de cordeleros a la orilla del lago. Cosecha junco y con él hace la
 
 **La campana de la capilla** mantiene la niebla al otro lado del puente.
 
-**La Barcaza** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa.
+**La Barcaza** es la taberna, una barcaza amarrada al muelle. Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa. Se le da la vuelta cuando regresa. En la puerta de su casa se queda encendido un farol.
 
 **Mencía** es la tabernera. Su hermano Lope y otros ocho vecinos trabajan en la mina de la capital. Es lo que paga el pueblo por conservar su campana. Hace unos días salieron al amanecer con la escolta, como siempre. Al atardecer no volvió nadie, ni ellos ni los soldados.
 
@@ -143,17 +143,15 @@ Había una quinta luz en la cocina. Mencía le echó un trapo encima.
 
 —La mía alcanza para cuidar la taberna —dijo—. Las de ustedes, para llegar a la capital.
 
-Alguien tocó a la puerta.
+Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle.
 
-—Mencía, ábreme. Ya volví.
+—Desde el puente se ven cuatro luces —dijo alguien—. También me llevo ese acero. Déjenlo en la plazoleta. Si no, corto las amarras.
 
-Era la voz de su hermano. Mencía ya tenía la mano en el cerrojo cuando la Ballestera la detuvo.
+—Sin amarras, el lago nos lleva —dijo Mencía—. Y aquí está medio pueblo.
 
-—¿Su hermano tiene acero?
+—Entonces iremos a la plazoleta —dijo la Ballestera.
 
-—No.
-
-—Entonces no pudo llegar hasta aquí.
+—Pero no a dejarle nada —dijo el Baluarte.
 
 ---
 
@@ -163,13 +161,13 @@ Son cuatro misiones. La primera es la de los bandidos; las otras tres ya estaban
 
 ### Misión 1. Los bandidos · La Junquera
 
-El carro se va con el acero, pero el jefe regresa con parte de la banda. Ha visto brillar cuatro luces en la taberna y también quiere ese acero. Los héroes salen a cerrarle el paso en la plazoleta.
+El carro se va con el acero, pero el jefe regresa con parte de la banda. Desde el puente ha visto brillar cuatro luces en la taberna y también quiere ese acero. Va hasta la puerta y exige que se lo dejen en la plazoleta; si no, cortará las amarras y el lago se llevará la taberna con medio pueblo adentro. Los héroes salen a enfrentarlo.
 
 Cuando cae el jefe, los demás huyen. En la bolsa del jefe hay un pago por adelantado: alguien les encargó la campana. Nada dice quién. Las huellas del carro siguen el camino que los héroes ya iban a tomar.
 
 ### Misión 2. Los Ecos · La Junquera
 
-El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder volver a sus casas.
+El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Uno tiene la voz de Lope y toca a la puerta de la taberna para que Mencía le abra. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder volver a sus casas.
 
 ### Misión 3. El altar · El Camino de las tumbas
 
@@ -211,7 +209,7 @@ Mencía mira las hogueras un rato y manda sacar más cuencos.
 ### Qué cambia en lo ya construido
 
 - **La campana de la capilla** se ve siempre. Los héroes la ven al llegar, antes de que la rompan.
-- **La casa de Alda** ya es la de Lope. La trenza de su puerta señala que está fuera.
+- **La casa de Alda** ya es la de Lope. Un farol encendido en su puerta señala que está fuera, como en las casas de los otros ocho.
 - **Los textos** de los ocho lugares ya cuentan esta historia.
 - **La taberna** ya se ve por fuera, al final del muelle. Falta su interior.
 - **El plan** todavía habla de un maestro y de una lengua olvidada que ya no hacen falta.

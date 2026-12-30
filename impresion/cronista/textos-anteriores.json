@@ -1,0 +1,297 @@
+{
+  "Cerco de llamas": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            ""
+          ]
+        ]
+      ],
+      [
+        "Golpear 4 Alcance 2",
+        "A exactamente 2 casillas. | [fuego] y [aire] se combinan bajo cada enemigo.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Tierra quemada": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            ""
+          ]
+        ]
+      ],
+      [
+        "Golpear 1 Alcance 4",
+        "A cada enemigo. | [fuego] y [tierra] se combinan bajo cada uno.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Crecida": {
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "Atraer 2. El elemento cae donde terminen.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Ignora 2 de escudo"
+          ],
+          [
+            3,
+            "+ Ignora 2 de escudo\n+ A 2 enemigos"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Ignora 2 de escudo\n+ A 2 enemigos"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Fuego fatuo": {
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "Queda inmovilizado. | El elemento cae bajo él.",
+        [
+          [
+            5,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            5,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Herir"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Página en blanco": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            3,
+            "+ Un elemento a elegir"
+          ],
+          [
+            4,
+            "+ Una combinación a elegir"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            3,
+            "+1 de alcance\n+ Un elemento a elegir"
+          ],
+          [
+            4,
+            "+2 de alcance\n+ Una combinación"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Vendaval": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Empujar 1"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Granizo": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Aturdir"
+          ]
+        ]
+      ]
+    ]
+  },
+  "Rosa de los vientos": {
+    "inferior": [
+      [
+        "",
+        "Toda la misión, al terminar tu turno puedes dejar un elemento a 2 casillas o menos. | −1 a todos tus ataques.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "[fuego] +2 de daño · [aire] Empujar 3\n[agua] Aturdir · [tierra] A 2 enemigos | Lo elegido cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            "+ Elige 1"
+          ],
+          [
+            1,
+            "+ Elige 2"
+          ]
+        ]
+      ]
+    ]
+  }
+}

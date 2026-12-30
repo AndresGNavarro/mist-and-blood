@@ -62,7 +62,7 @@
             <h2>{{SIMBOLO}} Mazo</h2>
             <span id="cuenta"></span>
           </div>
-          <nav id="lista" aria-label="Cartas del Baluarte"></nav>
+          <nav id="lista" aria-label="Cartas {{DE}}"></nav>
           <p id="leyenda" hidden>Por completar</p>
           <button id="nueva" class="borde">
             <svg
@@ -253,7 +253,7 @@
                   </label>
                   <label>
                     Objetivo o alcance
-                    <input data-campo="superior.objetivo" placeholder="Opcional" />
+                    <input data-campo="superior.objetivo" placeholder="Ej. Un enemigo · Alcance 3" />
                   </label>
                 </div>
                 <div class="arco etiquetas">
@@ -298,7 +298,7 @@
                     placeholder="Efecto opcional"
                   ></textarea>
                 </div>
-                <div class="arco">
+                <div class="arco" data-tercero>
                   <span class="puntos" aria-label="Arco 3">
                     <i></i>
                     <i></i>
@@ -329,16 +329,20 @@
                     <span class="puntos"><i></i><i></i></span>
                     <select data-campo="superior.niveles.1.elemento" aria-label="Elemento que deja el arco 2"></select>
                   </label>
-                  <label>
+                  <label data-tercero>
                     <span class="puntos"><i></i><i></i><i></i></span>
                     <select data-campo="superior.niveles.2.elemento" aria-label="Elemento que deja el arco 3"></select>
                   </label>
                 </div>
                 <label>
                   Condición común
-                  <input data-campo="superior.comun" placeholder="Opcional" />
+                  <textarea rows="1" data-campo="superior.comun" placeholder="Opcional"></textarea>
                 </label>
                 <label class="check">
+                  <input type="checkbox" data-campo="superior.dosVersos" />
+                  Solo dos versos: base y resonante
+                </label>
+                <label class="check" data-tercero>
                   <input type="checkbox" data-campo="superior.soloDos" />
                   Solo para los dos primeros arcos
                 </label>
@@ -356,10 +360,18 @@
                   Nota o coste
                   <input data-campo="superior.nota" placeholder="Opcional" />
                 </label>
+                <label>
+                  Elemento que deja
+                  <select data-campo="superior.elemento"></select>
+                </label>
               </section>
               <details class="casillas" data-area="superior">
                 <summary>Casillas afectadas</summary>
                 <div></div>
+                <label class="check">
+                  <input type="checkbox" data-campo="superior.areaLejos" />
+                  Cae a distancia: el dibujo no incluye tu casilla
+                </label>
               </details>
               <label class="check">
                 <input type="checkbox" data-campo="superior.olvida" />
@@ -375,6 +387,7 @@
                   <select data-campo="superior.experiencia.tipo" aria-label="Experiencia de la acción superior">
                     <option value="">No da</option>
                     <option value="fija">Al usarla</option>
+                    <option value="resonante">Desde el resonante</option>
                     <option value="enemigo">Por enemigo</option>
                     <option value="usos">En cada uso</option>
                   </select>
@@ -433,11 +446,12 @@
                     <option value="recoger">Recoger</option>
                     <option value="cambio">Intercambio</option>
                     <option value="atraer">Atraer</option>
+                    <option value="empujar">Empujar</option>
                     <option value="reaccion">Reacción</option>
                     <option value="escudo">Escudo</option>
                     <option value="ventaja">Ventaja</option>
                     <option value="golpe">Golpe cuerpo a cuerpo</option>
-                    <option value="distancia">Golpe a distancia</option>
+                    <option value="distancia">Alcance</option>
                     <option value="cura">Curación</option>
                     <option value="ninguno">Sin icono</option>
                   </select>
@@ -451,10 +465,18 @@
                 Descripción
                 <textarea rows="2" data-campo="inferior.texto" placeholder="Opcional"></textarea>
               </label>
+              <label>
+                Elemento que deja
+                <select data-campo="inferior.elemento"></select>
+              </label>
               </section>
               <details class="casillas" data-area="inferior">
                 <summary>Casillas afectadas</summary>
                 <div></div>
+                <label class="check">
+                  <input type="checkbox" data-campo="inferior.areaLejos" />
+                  Cae a distancia: el dibujo no incluye tu casilla
+                </label>
               </details>
               <label class="check">
                 <input type="checkbox" data-campo="inferior.olvida" />
@@ -470,6 +492,7 @@
                   <select data-campo="inferior.experiencia.tipo" aria-label="Experiencia de la acción inferior">
                     <option value="">No da</option>
                     <option value="fija">Al usarla</option>
+                    <option value="resonante">Desde el resonante</option>
                     <option value="enemigo">Por enemigo</option>
                     <option value="usos">En cada uso</option>
                   </select>
@@ -556,7 +579,7 @@
             </section>
             <section id="recitar" hidden>
               <p class="texto">
-                Cada verso y su pronunciación van en una guía independiente del mismo tamaño que la carta.
+                Cada verso, su pronunciación y su significado van en una guía independiente del mismo tamaño que la carta.
               </p>
               <div class="letra">
                 <label>
@@ -569,6 +592,10 @@
                 <label>
                   Pronunciación
                   <input data-campo="superior.niveles.0.lectura" placeholder="Opcional" />
+                </label>
+                <label>
+                  Significado
+                  <textarea rows="2" data-campo="superior.niveles.0.significado" placeholder="Opcional"></textarea>
                 </label>
               </div>
               <div class="letra">
@@ -586,8 +613,12 @@
                   Pronunciación
                   <input data-campo="superior.niveles.1.lectura" placeholder="Opcional" />
                 </label>
+                <label>
+                  Significado
+                  <textarea rows="2" data-campo="superior.niveles.1.significado" placeholder="Opcional"></textarea>
+                </label>
               </div>
-              <div class="letra">
+              <div class="letra" data-tercero>
                 <label>
                   <span>
                     <span class="puntos" aria-label="Arco 3">
@@ -603,6 +634,10 @@
                   Pronunciación
                   <input data-campo="superior.niveles.2.lectura" placeholder="Opcional" />
                 </label>
+                <label>
+                  Significado
+                  <textarea rows="2" data-campo="superior.niveles.2.significado" placeholder="Opcional"></textarea>
+                </label>
               </div>
             </section>
           </form>
@@ -611,7 +646,7 @@
         </section>
       </main>
       <footer>
-        <span>La brecha · Datos de trabajo del Baluarte</span>
+        <span>La brecha · Datos de trabajo {{DE}}</span>
         <details>
           <summary>Cómo guardar y reutilizar las cartas</summary>
           <p>

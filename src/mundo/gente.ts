@@ -16,7 +16,7 @@ const ESPERA: Record<string, string> = { andar: 'escuchar', andar_cesto: 'cesto'
 const giroHacia = (de: number, a: number) => { const d = (a - de) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
 
 /** Lo que trae un archivo de gente: los cuerpos, lo que hacen y con qué. */
-type Elenco = { base: THREE.Object3D; clips: THREE.AnimationClip[]; utiles: Map<string, string>; zancada: number };
+export type Elenco = { base: THREE.Object3D; clips: THREE.AnimationClip[]; utiles: Map<string, string>; zancada: number };
 
 export async function cargarElenco(archivo: string): Promise<Elenco> {
   const { scene, animations } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}heroes/${archivo}.glb`), e: Elenco = { base: scene, clips: animations, utiles: new Map(), zancada: 1.1 };
@@ -177,13 +177,15 @@ class Gallinas {
 export class Gente {
   readonly grupo = new THREE.Group();
   private vecinos: Vecino[] = [];
+  /** Los cuerpos y movimientos del pueblo, para quien sale solo en la presentación. */
+  elenco?: Elenco;
   private gallinas: Gallinas;
   private vista = new THREE.Frustum();
   private m = new THREE.Matrix4();
   constructor(obra: Obra, mats: Record<Material, THREE.Material>) { this.gallinas = new Gallinas(obra, mats); this.grupo.add(...this.gallinas.mallas); }
 
   async cargar(): Promise<void> {
-    const elenco = await cargarElenco('gente');
+    const elenco = this.elenco = await cargarElenco('gente');
     this.vecinos = gente.map((g, i) => new Vecino(g, elenco, i));
     this.grupo.add(...this.vecinos.map((v) => v.modelo));
   }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cerco de llamas · Cronista</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4ebdc;background:#13101d;font:15px system-ui;--oro:#e6be82;--gris:#c7bfce;--linea:#ffffff24}
+main{max-width:1650px;margin:auto;padding:0 clamp(14px,3vw,58px)}
+header,nav,footer,.linea,.panel{display:flex;align-items:center;gap:12px}
+header{padding:24px 0 20px;justify-content:space-between}
+svg{fill:var(--oro);width:38px}small{display:block;color:var(--oro);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+h1,h2,p{margin:0}h1{font:normal clamp(27px,3vw,39px) Georgia;margin-top:4px}h2{font:normal 24px Georgia}
+button{border:1px solid var(--linea);border-radius:6px;color:inherit;font:inherit;background:#ffffff04;cursor:pointer;padding:10px 15px}
+button:hover{background:#ffffff0e}button[aria-pressed=true]{color:#ffe1ae;border-color:#d6ac76;background:#c4985319}
+section{display:grid;grid-template-columns:minmax(0,1fr) 288px;border:1px solid #564758;border-radius:12px;overflow:hidden;background:#201929}
+#escena{position:relative;min-height:450px;height:clamp(450px,calc(100dvh - 205px),860px);overflow:hidden;background:#100e19}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.etiqueta,#vista{position:absolute;top:16px;padding:8px 13px;background:#120e1dd9;border-radius:5px;font-size:13px;letter-spacing:.03em}
+.etiqueta{left:16px;pointer-events:none}#vista{right:16px}#carga{position:absolute;inset:0;background:#16131e;display:grid;place-content:center;padding:20px}#carga[hidden]{display:none}
+aside{display:flex;flex-direction:column;gap:12px;padding:23px 19px;border-left:1px solid var(--linea)}
+aside button{text-align:left;padding:12px 13px}strong{font:normal 21px Georgia}aside button small{font-size:10px;margin-bottom:6px}
+p{font-size:14px;line-height:1.5;color:var(--gris);margin-top:6px}aside button p{font-size:13px}hr{border:none;border-bottom:1px solid var(--linea);width:100%;margin:5px 0}
+#accion{font:normal 21px Georgia;color:#f7e0b9}
+footer{padding:16px 0}input{accent-color:var(--oro);flex:1;min-width:42px;cursor:pointer}#reloj{font:14px monospace;color:var(--gris)}#play{min-width:105px}
+#ayuda{color:#a69daf;font-size:13px;text-align:center;margin:0 0 12px}
+@media(max-width:970px){section{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(3,1fr);border:0;padding:12px}aside>small,hr,aside button p{display:none}#regla{grid-column:1/-1}#escena{height:55vh;min-height:320px}strong{font-size:18px}header{flex-wrap:wrap}aside button{padding:8px}#accion{font-size:18px}}
+@media(max-width:610px){header{padding:12px 0}button{padding:8px;font-size:13px}aside,footer,nav{gap:6px}aside button small{letter-spacing:.04em}strong{font-size:16px}#play{min-width:68px}#reloj{font-size:11px}#escena{height:46vh}nav,nav button{flex:1}nav{flex-basis:100%}aside{padding:8px}#ayuda{display:none}}
+aside{gap:9px;padding:18px}aside button{display:flex;align-items:center;gap:12px;padding:10px 12px}
+aside button small{margin:0;min-width:14px;font-size:12px}aside button p{display:none}
+#idea{min-height:60px}#cine:disabled{opacity:.48;cursor:default}
+#escena{height:auto;min-height:clamp(505px,calc(100dvh - 203px),860px)}
+canvas{position:absolute;inset:0}footer{gap:7px}footer button{padding:9px 12px;font-size:14px}
+#impacto{border-color:#957751;color:var(--oro)}
+#prev,#next{font-size:20px;line-height:19px}
+@media(max-width:970px){#escena{min-height:0;height:54vh}aside{grid-template-columns:repeat(5,1fr);padding:10px}
+aside button{gap:4px;justify-content:center;padding:10px 4px}aside button small{display:none}#idea{grid-column:1/-1;min-height:0;margin:0}footer{flex-wrap:wrap}#regla p{margin:0}#accion{display:none}}
+@media(max-width:720px){#escena{height:44vh;min-height:260px}aside{grid-template-columns:repeat(6,1fr);gap:5px}aside button{grid-column:span 2}#corte,#sol{grid-column:span 3}aside button:nth-of-type(n+3) strong{font-size:15px}
+footer{gap:5px;padding:10px 0}footer button{font-size:13px;padding:8px}input{order:2;flex-basis:65%}#reloj{order:3}#prev{order:1}#next{order:4}#ayuda{display:none}}
+@media(max-width:720px){
+ footer{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:5px}
+ footer button{justify-self:stretch;padding:8px 5px;font-size:12px}
+ #prev,#next,#reloj,input{grid-row:2;order:0}#prev{grid-column:1}#next{grid-column:5}#reloj{grid-column:4}
+ input{grid-column:2/4;width:100%;margin:0}#play{min-width:62px}
+}
+</style>
+<main>
+<header><div class="linea"><svg viewBox="0 0 100 100"><path d="MARCA" fill-rule="evenodd"/></svg><div><small>Cronista · Iniciativa 17</small><h1>Cerco de llamas</h1></div></div>
+<nav aria-label="Mitad de la carta"><button id="sup" aria-pressed="true">Superior · Incendio</button><button id="inf" aria-pressed="false">Inferior · Agua</button></nav></header>
+<section>
+<div id="escena"><canvas aria-label="Prueba tridimensional de la carta"></canvas><span class="etiqueta" id="paso"></span><button id="vista">Centrar vista</button><div id="carga">Abriendo el grimorio…</div></div>
+<aside><small>Estilo de campo</small>
+<button id="corte" aria-pressed="true"><small>C</small><strong>Corte de tinta</strong><p>El golpe se congela en tinta y diagonales de luz. Ambas mitades son acciones y conservan el encuadre.</p></button>
+<button id="sol" aria-pressed="false"><small>D</small><strong>Sol negro</strong><p>Una corona oscurece el patio. Columnas de luz abren una onda que deforma el aire.</p></button>
+<button id="rubrica" aria-pressed="false"><small>A</small><strong>Rúbrica</strong><p>Dos trazos rodean la casilla y dejan la firma del Cronista.</p></button>
+<button id="materia" aria-pressed="false"><small>B</small><strong>Materia viva</strong><p>La piedra se abre en brasas o se cubre de agua en movimiento.</p></button>
+<button id="estampa" aria-pressed="false"><small>◆</small><strong>Estampa</strong><p>La loseta grabada y las figuras del módulo del Baluarte.</p></button>
+<p id="idea"></p>
+<hr><div id="regla"><h2 id="accion"></h2><p id="texto"></p></div>
+</aside>
+</section>
+<footer><button id="play">Pausar</button><button id="otra">Repetir</button><button id="impacto">Ver impacto</button><button id="prev" aria-label="Retroceder un fotograma" title="Retroceder 1/30 s">‹</button><input type="range" aria-label="Tiempo de la acción" min="0" max="5.8" value="0" step=".01"><button id="next" aria-label="Avanzar un fotograma" title="Avanzar 1/30 s">›</button><span id="reloj"></span><button id="lenta" aria-pressed="false">0.5×</button><button id="cine" aria-pressed="true">Cine activado</button></footer>
+<div id="ayuda">Pausa para comparar el mismo instante. Usa ‹ y › para avanzar cuadro a cuadro o apaga Cine para ver solo el efecto de campo.</div>
+</main><script>PROGRAMA</script></html>

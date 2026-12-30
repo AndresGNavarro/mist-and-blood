@@ -234,7 +234,16 @@ def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, 
     ob = unir([o for o in c.piezas if o not in brillan], 'cuerpo')
     for o in brillan:
         o.hide_render = True
+    lejos = ob.data.attributes.get('aparta')  # lo que se hornea lejos del cuerpo, para que no deje su sombra pintada en él
+    if lejos:
+        sitio = [Vector(q.vector) for q in lejos.data]
+        ob.data.attributes.remove(lejos)
+        for v, d in zip(ob.data.vertices, sitio):
+            v.co += d
     imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre, detalle=detalle)
+    if lejos:
+        for v, d in zip(ob.data.vertices, sitio):
+            v.co -= d
     guardar_zonas(ob, nombre)
     ob.data.materials.clear()
     ob.data.materials.append(material_final(nombre, *imagenes))

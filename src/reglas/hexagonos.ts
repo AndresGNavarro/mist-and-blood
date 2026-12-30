@@ -28,6 +28,19 @@ export function vecinas({ x, y }: Celda): Celda[] {
   return [[x + 1, y], [x - 1, y], [x + d, y - 1], [x + d - 1, y - 1], [x + d, y + 1], [x + d - 1, y + 1]].map(([a, b]) => ({ x: a, y: b }));
 }
 
+/** Las casillas que dibuja una carta, como «1,-1», puestas alrededor de `yo`. */
+export const casillasDe = (area: string[], yo: Celda): Celda[] => area.map((par) => {
+  const [q, r] = par.split(',').map(Number), y = yo.y + r;
+  return { x: cubo(yo)[0] + q + (y - (y & 1)) / 2, y };
+});
+
+/** El mismo dibujo girado en pasos de 60 grados: quien lo usa elige hacia dónde. */
+export const girar = (area: string[], pasos: number): string[] => area.map((par) => {
+  let [q, r] = par.split(',').map(Number);
+  for (let i = 0; i < ((pasos % 6) + 6) % 6; i++) [q, r] = [-r, q + r];
+  return `${q},${r}`.replaceAll('-0', '0');
+});
+
 /** El camino más corto, sin la casilla de salida. Devuelve null si no se puede llegar. */
 export function camino(desde: Celda, hasta: Celda, libre: (c: Celda) => boolean): Celda[] | null {
   if (!libre(hasta)) return null;

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import mazo from '../impresion/baluarte/mazo.json';
+import cronista from '../impresion/cronista/mazo.json';
 import actuales from '../src/datos/estados.json';
 import botin from '../src/datos/vigente/botin.json';
 import { combinaciones, solos } from '../src/datos/vigente/combinaciones.json';
@@ -46,9 +47,23 @@ test('Maldición y Bendición ponen los límites que dice el GDD', () => {
   expect(gdd).toContain(`no puede sacar menos de ${estados.bendicion.minimo};`);
 });
 
-test('las cartas del Baluarte solo dejan terreno que existe', () => {
-  const terreno = new Set(['', ...combinaciones.flatMap((c) => [c.id, ...c.de])]);
-  for (const c of mazo.cartas) for (const m of [c.superior, c.inferior]) for (const n of m.niveles ?? []) expect(terreno.has(n.elemento), c.nombre).toBe(true);
+test('las cartas de los héroes solo dejan terreno que existe', () => {
+  const terreno = new Set(['', 'eleccion', ...combinaciones.flatMap((c) => [c.id, ...c.de])]);
+  type Mitad = { elemento?: string; niveles?: { elemento: string }[] };
+  for (const c of [...mazo.cartas, ...cronista.cartas]) for (const m of [c.superior, c.inferior] as Mitad[])
+    for (const e of [m.elemento ?? '', ...(m.niveles ?? []).map((n) => n.elemento)]) expect(terreno.has(e), c.nombre).toBe(true);
+});
+
+test('cada verso de los héroes lleva su pronunciación y su significado', () => {
+  type Mitad = { tipo?: string; niveles?: { verso: string; lectura: string; significado: string }[] };
+  for (const c of [...mazo.cartas, ...cronista.cartas]) for (const m of [c.superior, c.inferior] as Mitad[])
+    if (m.tipo === 'conjuro') for (const n of m.niveles!) for (const k of ['verso', 'lectura', 'significado'] as const) expect(n[k], `${c.nombre}: ${n.verso}`).toMatch(/\S/);
+});
+
+test('una mitad solo se recita si los versos la mejoran', () => {
+  type Mitad = { tipo?: string; niveles?: { valor: number; texto: string }[] };
+  for (const c of [...mazo.cartas, ...cronista.cartas]) for (const m of [c.superior, c.inferior] as Mitad[])
+    if (m.tipo === 'conjuro') expect([m.niveles!.at(-1)!.valor, m.niveles!.at(-1)!.texto], c.nombre).not.toEqual([m.niveles![0].valor, m.niveles![0].texto]);
 });
 
 test('una moneda pide terminar el turno; un cofre se abre con entrar', () => {

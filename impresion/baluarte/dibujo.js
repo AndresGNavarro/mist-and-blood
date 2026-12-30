@@ -1,7 +1,41 @@
 // Plantilla La brecha. Una unidad del viewBox equivale a 0,1 mm.
-const night = '#0c1a24',
-  cream = '#fff3dc',
-  brass = '#e4be80';
+// Los colores de La brecha. Cada héroe puede cambiarlos con su `paleta`; lo que no traiga sale de aquí.
+const laBrecha = {
+  // Tablero: el fondo, su luz de arriba y de abajo, y lo que se recorta sobre una figura clara.
+  fondo: '#0d1c27',
+  alto: '#142c37',
+  bajo: '#112833',
+  hueco: '#0c1a24',
+  dentro: '#0c1923',
+  pozo: '#0a151e',
+  velo: '#08151f',
+  // Letra del texto principal y del secundario. El marfil va sobre telas y fichas de color.
+  letra: '#fff3dc',
+  suave: '#dce7e7',
+  marfil: '#fff3dc',
+  // Metal de iconos, cifras, marcos y líneas.
+  metal: '#e4be80',
+  borde: ['#c5924e', '#fff0b6', '#f9d890', '#b7803b'],
+  oro: ['#ffdc9b', '#fff1c3', '#cc9351'],
+  linea: '#deb676',
+  marco: '#dab674',
+  flanco: '#d5b87d',
+  hilo: '#fbd593',
+  rombo: '#ffda97',
+  canto: '#c5a36d',
+  filo: '#f7d397',
+  relieve: '#57391c',
+  naipe: '#a98a5c',
+  campana: '#f6d491',
+  badajo: '#dd5942',
+};
+let color, night, cream, brass, suave;
+function usaPaleta(paleta) {
+  const { tonos, orilla, sombra, runa } = heroe;
+  color = { ...laBrecha, tonos, orilla, sombra, runa, ...paleta };
+  ({ hueco: night, letra: cream, metal: brass, suave } = color);
+}
+usaPaleta(heroe.paleta);
 const txt = (x, y, sz, fill, s, weight = 500, anchor = 'middle', track = 0, opt = '') =>
   `<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}"${track ? ` letter-spacing="${track}"` : ''} ${opt}>${s}</text>`;
 const fell = (x, y, sz, fill, s, anchor = 'middle', opt = '') =>
@@ -38,17 +72,20 @@ const swap = (x, y, w, color, crest, inside = false) => {
   el += P('M-26 -9H11V-18L27 -7 11 4V-4H-26ZM26 9H-11V18L-27 7 -11 -4V4H26Z', color);
   return group(x, y, el, w / 180);
 };
-// Atraer: la figura del enemigo avanza hacia ti.
-const atrae = (x, y, w, color, crest) =>
+// Empujar y atraer: un rombo con una flecha que deja estela. A la derecha se aleja de ti; a la izquierda, se acerca.
+const rombo = (x, y, w, c, sentido) =>
   group(
     x,
     y,
-    P('M-59 -34L-30 -17V17L-59 34L-88 17V-17ZM59 -34L88 -17V17L59 34L30 17V-17Z', 'none', color, 3.4) +
-      mark(-59, 0, 33, color, crest) +
-      P('M59 -19L72 0 59 19 46 0Z', color) +
-      P('M27 -6H-6V-17L-26 0L-6 17V6H27Z', color),
-    w / 180,
+    P('M0 -31L29 0L0 31L-29 0Z', color.dentro, c, 2.6) +
+      `<g transform="scale(${sentido * 1.2} 1.2)">` +
+      P('M2 -11L19 0L2 11V4.600H-6V-4.600H2Z', c) +
+      P('M-12 -4.600H-8.600V4.600H-12ZM-17.400 -4H-14.600V4H-17.400Z', c) +
+      '</g>',
+    w / 62,
   );
+const empuja = (x, y, w, c) => rombo(x, y, w, c, 1);
+const atrae = (x, y, w, c) => rombo(x, y, w, c, -1);
 const boot = (x, y, w, c) =>
   group(
     x,
@@ -71,7 +108,7 @@ const botin = (x, y, w, c) =>
       P('M0 -26L15 -10H6V9.500H-6V-10H-15Z', c),
     w / 50,
   );
-// Golpear cuerpo a cuerpo: una espada y su tajo.
+// Golpear: una espada y su tajo.
 const espada = (x, y, w, c) =>
   group(
     x,
@@ -82,7 +119,6 @@ const espada = (x, y, w, c) =>
       P('M-25 5C-25 -13 -13 -25 5 -25C-7 -20 -20 -7 -25 5ZM25 -3C24 13 13 24 -3 25C8 20 20 8 25 -3Z', c),
     w / 54,
   );
-// Golpear a distancia: un arco con la flecha puesta.
 // Represalia: un puño cerrado.
 const puno = (x, y, w, c) =>
   group(
@@ -100,6 +136,12 @@ const puno = (x, y, w, c) =>
       P('M10 1H17.800V10Q17.800 16 13 20V29H-11V20L-18 12.800H4Q12 12.500 10 1Z', c),
     w / 58,
   );
+// Alcance: un arco con la flecha puesta.
+// Reacción: un rayo. La mira de antes se confundía con la diana de los objetivos.
+const rayo = (x, y, w, c) => group(x, y, P('M14 -48L-28 8H-3L-14 48L28 -10H3Z', c), w / 100);
+// A cuántos enemigos distintos alcanza el ataque: una diana, como en Gloomhaven.
+const diana = (x, y, w, c) =>
+  group(x, y, `<circle r="42" fill="none" stroke="${c}" stroke-width="10"/><circle r="18" fill="none" stroke="${c}" stroke-width="10"/>`, w / 100);
 const arco = (x, y, w, c) =>
   group(
     x,
@@ -117,9 +159,9 @@ const perdida = (x, y, w, cuando) =>
     x,
     y,
     `<title>La carta se olvida ${cuando}</title>` +
-      '<g transform="rotate(-7)"><rect x="-19" y="-25" width="31" height="44" rx="4" fill="#fff3dc" stroke="#0d1c27" stroke-width="2"/>' +
-      '<rect x="-14.500" y="-20.500" width="22" height="35" rx="2" fill="none" stroke="#a98a5c" stroke-width="1.6"/></g>' +
-      P('M-6 -4L20 24M20 -4L-6 24', 'none', '#0d1c27', 13) +
+      `<g transform="rotate(-7)"><rect x="-19" y="-25" width="31" height="44" rx="4" fill="${cream}" stroke="${color.fondo}" stroke-width="2"/>` +
+      `<rect x="-14.500" y="-20.500" width="22" height="35" rx="2" fill="none" stroke="${color.naipe}" stroke-width="1.6"/></g>` +
+      P('M-6 -4L20 24M20 -4L-6 24', 'none', color.fondo, 13) +
       P('M-6 -4L20 24M20 -4L-6 24', 'none', '#e2473a', 7.5),
     w / 50,
     'class="olvida"',
@@ -134,8 +176,8 @@ const estrella = (x, y, w, n, vacia = false) => {
   return group(
     x,
     y,
-    P(p, vacia ? '#0d1c27' : cream, vacia ? brass : '#0d1c27', vacia ? 5 : 4) +
-      (vacia ? '' : txt(0, n > 9 ? 17 : 21, n > 9 ? 50 : 62, '#0c1923', n, 800)),
+    P(p, vacia ? color.fondo : cream, vacia ? brass : color.fondo, vacia ? 5 : 4) +
+      (vacia ? '' : txt(0, n > 9 ? 17 : 21, n > 9 ? 50 : 62, color.dentro, n, 800)),
     w / 100,
   );
 };
@@ -144,8 +186,8 @@ const persistente = (x, y, w) =>
   group(
     x,
     y,
-    '<title>Persistente</title><rect x="-17" y="-24" width="34" height="48" rx="4" fill="#fff3dc" stroke="#0d1c27" stroke-width="2"/>' +
-      P('M0 0C-4 -7 -12 -7 -12 0S-4 7 0 0S12 -7 12 0S4 7 0 0Z', 'none', '#0d1c27', 4),
+    `<title>Persistente</title><rect x="-17" y="-24" width="34" height="48" rx="4" fill="${cream}" stroke="${color.fondo}" stroke-width="2"/>` +
+      P('M0 0C-4 -7 -12 -7 -12 0S-4 7 0 0S12 -7 12 0S4 7 0 0Z', 'none', color.fondo, 4),
     w / 50,
   );
 // Dura esta ronda: la carta y una vuelta.
@@ -153,9 +195,9 @@ const vuelta = (x, y, w) =>
   group(
     x,
     y,
-    '<rect x="-17" y="-24" width="34" height="48" rx="4" fill="#fff3dc" stroke="#0d1c27" stroke-width="2"/>' +
-      P('M7.500 -5.500A9.300 9.300 0 1 0 9 3', 'none', '#0d1c27', 4) +
-      P('M12.500 -12V0.500H0.500Z', '#0d1c27'),
+    `<rect x="-17" y="-24" width="34" height="48" rx="4" fill="${cream}" stroke="${color.fondo}" stroke-width="2"/>` +
+      P('M7.500 -5.500A9.300 9.300 0 1 0 9 3', 'none', color.fondo, 4) +
+      P('M12.500 -12V0.500H0.500Z', color.fondo),
     w / 50,
   );
 // Casillas de un ataque: tú al centro, en rojo las afectadas y en hueco las vecinas que no lo están.
@@ -170,8 +212,9 @@ const hexagono = (x, y, r) =>
     const a = (i * Math.PI) / 3;
     return (i ? 'L' : 'M') + (x + r * Math.sin(a)).toFixed(2) + ' ' + (y - r * Math.cos(a)).toFixed(2);
   }).join('') + 'Z';
-function medidaArea(area, r) {
-  const c = [...vecinas, ...area].map((k) => centro(k, r)),
+// Un área a distancia no incluye tu casilla: solo se dibujan las rojas.
+function medidaArea(area, r, lejos) {
+  const c = [...(lejos ? [] : vecinas), ...area].map((k) => centro(k, r)),
     lado = (Math.sqrt(3) / 2) * r;
   const x0 = Math.min(...c.map((p) => p[0])) - lado,
     x1 = Math.max(...c.map((p) => p[0])) + lado,
@@ -179,20 +222,20 @@ function medidaArea(area, r) {
     y1 = Math.max(...c.map((p) => p[1])) + r;
   return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
 }
-function casillas(x, y, r, area) {
-  const m = medidaArea(area, r),
+function casillas(x, y, r, area, lejos) {
+  const m = medidaArea(area, r, lejos),
     k = r * 0.3;
   let a = '';
-  for (const c of vecinas)
+  for (const c of lejos ? [] : vecinas)
     if (!area.includes(c)) a += P(hexagono(...centro(c, r), r * 0.9), 'none', brass, r * 0.075, 0.5);
   for (const c of area) {
     const [px, py] = centro(c, r);
     a +=
       P(hexagono(px, py, r * 0.9), '#a3281c', '#f0b99a', r * 0.075) +
-      P(`M${px - k} ${py - k}L${px + k} ${py + k}M${px + k} ${py - k}L${px - k} ${py + k}`, 'none', cream, r * 0.16);
+      P(`M${px - k} ${py - k}L${px + k} ${py + k}M${px + k} ${py - k}L${px - k} ${py + k}`, 'none', color.marfil, r * 0.16);
   }
-  a += P(hexagono(0, 0, r * 0.9), brass, brass, r * 0.075) + (r > 11 ? mark(0, 0, r * 1.05, night, emblema) : diamond(0, 0, r * 0.35, night));
-  const afectadas = area.length === 6 && vecinas.every((v) => area.includes(v)) ? 'las 6 casillas adyacentes' : area.length + ' casillas';
+  if (!lejos) a += P(hexagono(0, 0, r * 0.9), brass, brass, r * 0.075) + (r > 11 ? mark(0, 0, r * 1.05, night, emblema) : diamond(0, 0, r * 0.35, night));
+  const afectadas = area.length === 6 && vecinas.every((v) => area.includes(v)) ? 'las 6 casillas adyacentes' : area.length + ' casillas' + (lejos ? ' juntas, a distancia' : '');
   return group(x - m.cx, y - m.cy, `<title>Área: ${afectadas}</title>` + a, 1, 'class="area"');
 }
 // Separa dos efectos de la misma mitad.
@@ -206,12 +249,27 @@ function bloque(cadena, w, s, paso, peso = 500) {
     alto = filas.reduce((a, t) => a + (t === null ? HUECO : paso), 0);
   return { filas, alto, textos: filas.filter((t) => t !== null) };
 }
+// Unas opciones con su ficha, como «[fuego] +2 · [aire] Empujar 3», se alinean en columnas.
+const celdas = (t) => t?.split(/ · (?=[\uE020-\uE02F])/) ?? [];
 // `y` es el borde de arriba del bloque.
 function pintaBloque(b, x, y, s, paso, fill, c) {
+  const tabla = b.filas.map(celdas).filter((f) => f.length > 1),
+    anchos = (tabla[0] ?? []).map((_, i) => Math.max(...tabla.map((f) => anchoTexto(f[i] ?? '', s)))),
+    separa = 26,
+    izq = x - (anchos.reduce((a, w) => a + w + separa, 0) - separa) / 2;
   return b.filas
     .map((t) => {
       const alto = t === null ? HUECO : paso,
-        el = t === null ? divisor(x, y + HUECO / 2) : renglon(x, y + paso / 2 + s * 0.32, s, fill, t, c);
+        base = y + paso / 2 + s * 0.32,
+        fila = celdas(t),
+        el =
+          t === null
+            ? divisor(x, y + HUECO / 2)
+            : fila.length > 1
+              ? fila
+                  .map((v, i) => renglon(izq + anchos.slice(0, i).reduce((a, w) => a + w + separa, 0), base, s, fill, v, c, 500, 'Alegreya', 'start'))
+                  .join('')
+              : renglon(x, base, s, fill, t, c);
       y += alto;
       return el;
     })
@@ -222,15 +280,15 @@ const flanks = (x, y, r, g, c) =>
   line(x + g, y, x + r, y, c, 1.5, 0.67) +
   diamond(x - g, y, 3.3, c) +
   diamond(x + g, y, 3.3, c);
-const banner = (x, w, y, num, color, thread, crest) =>
+const banner = (x, w, y, num, tela, thread, crest) =>
   group(
     x,
     0,
-    P(`M50 0V${y - 24}L0 ${y} -50 ${y - 24}V0`, color, '#291116', 3) +
+    P(`M50 0V${y - 24}L0 ${y} -50 ${y - 24}V0`, tela, color.orilla, 3) +
       P(`M-44 0V${y - 28}L0 ${y - 7} 44 ${y - 28}V0`, 'none', thread, 1.9) +
       P(`M-40 0V${y - 31}L0 ${y - 12} 40 ${y - 31}V0`, 'none', thread, 0.8, 0.8) +
       (crest ? mark(0, 40, 33, thread, crest) : '') +
-      txt(0, y - 41, 72, cream, num, 800, 'middle', -1, shade('#3f111b', 2)),
+      txt(0, y - 41, 72, color.marfil, num, 800, 'middle', -1, shade(color.sombra, 2)),
     w / 100,
   );
 const medir = document.createElement('canvas').getContext('2d');
@@ -239,26 +297,72 @@ function ancho(t, s, peso = 500, font = 'Alegreya') {
   return medir.measureText(t).width;
 }
 // En los textos, «Golpear 2», «Mover 2» y «Recoger 1» se escriben con palabras y se dibujan con su icono.
-// Golpear es cuerpo a cuerpo, salvo que el mismo texto lleve un Alcance. El arco ya significa alcance: su cifra vale para el daño y el alcance, y «Alcance» solo se escribe si es otro número.
+// La espada es siempre el ataque y su cifra, el daño. El arco es siempre el alcance. Sin arco, el ataque es a un enemigo adyacente.
 const glifos = {
-  '\uE001': [espada, 'Golpear cuerpo a cuerpo'],
-  '\uE002': [arco, 'Golpear a distancia'],
+  '\uE001': [espada, 'Golpear'],
+  '\uE002': [arco, 'Alcance'],
   '\uE003': [(x, y, w, c) => boot(x, y, w * 0.92, c), 'Mover'],
   '\uE004': [botin, ''],
   '\uE007': [(x, y, w) => vuelta(x, y, w * 1.05), 'Esta ronda', 0.98],
   '\uE008': [puno, 'Represalia', 1.05],
+  '\uE009': [(x, y, w, c) => empuja(x, y, w * 1.12, c), '', 1.34],
+  '\uE00A': [(x, y, w, c) => atrae(x, y, w * 1.12, c), '', 1.34],
+  '\uE01D': [(x, y, w, c) => diana(x, y, w * 0.86, c), '', 1.12],
   '\uE006': [(x, y, w, c) => shield(x, y, w * 0.92, c, null, 'none'), 'de escudo', 1.1],
   '\uE005': [(x, y, w) => casillas(x + w * 0.1, y, w * 0.25, vecinas), '', 1.7],
 };
 // La experiencia escrita «experiencia 1» lleva la cifra dentro de la estrella.
 for (let n = 0; n < 10; n++)
   glifos[String.fromCharCode(0xe010 + n)] = [(x, y, w) => estrella(x, y, w * 1.12, n), 'Experiencia ' + n, 1.3];
-// En un título, «Mover 3» ya lleva la bota delante.
+// «[fuego]» escribe la ficha de ese elemento.
+const fichas = ['fuego', 'agua', 'tierra', 'aire', 'eleccion'];
+fichas.forEach((k, i) => (glifos[String.fromCharCode(0xe020 + i)] = [(x, y, w) => fichaElemento(x, y, w * 0.45, k, elementos[k].nombre), '', 1.45]));
+// Un estado lleva su nombre y, detrás, su hexágono del manual. Vale también conjugado: «queda herido».
+const fichaEstado = (x, y, r, clave, tono) =>
+  group(
+    x,
+    y,
+    P(`M0 ${-r}L${r * 0.87} ${-r / 2}V${r / 2}L0 ${r}L${-r * 0.87} ${r / 2}V${-r / 2}Z`, tono, brass, r * 0.09) +
+      group(
+        -r * 0.62,
+        -r * 0.62,
+        `<path d="${recursos.trazos[clave]}" fill="none" stroke="${color.marfil}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+        (r * 1.24) / 24,
+      ),
+    1,
+    `class="estado" data-estado="${clave}"`,
+  );
+const estados = [
+  ['aturdido', '#7a4c8c', 'Aturdir|aturdid[oa]s?'],
+  ['inmovil', '#6d5a3a', 'Inmovilizar|inmovilizad[oa]s?'],
+  ['silencio', '#33386b', 'Silenciar|silenciad[oa]s?'],
+  ['herido', '#9c1f2a', 'Herir|herid[oa]s?'],
+  ['veneno', '#4c6b1f', 'Envenenar|envenenad[oa]s?'],
+  ['sigilo', '#4b4a63', 'Sigilo'],
+  ['ventaja', '#a8780f', 'Ventaja'],
+  ['desventaja', '#5a5f66', 'Desventaja'],
+].map(([clave, tono, voces], i) => {
+  const signo = String.fromCharCode(i < 5 ? 0xe00b + i : 0xe01a + i - 5);
+  glifos[signo] = [(x, y, w) => fichaEstado(x, y, w * 0.5, clave, tono), '', 1.1];
+  return [new RegExp(`(\\+ )?\\b(${voces})\\b`, 'gi'), (_, mas, voz) => (mas ? '+\u2009' : '') + voz + '\u2009' + signo];
+});
+const conEstados = (t) => estados.reduce((a, [voz, con]) => a.replace(voz, con), t);
+// En un título, «Mover 3» ya lleva la bota delante. Lo mismo pasa con Empujar y Atraer.
+// En los textos, esas dos llevan la palabra y el rombo: la flecha sola no dice quién se mueve.
 const simbolos = (t, titulo) =>
-  (titulo ? t : t.replace(/\bMover (?=\d)/g, '\uE003'))
-    .replace(/\bGolpear (?=\+?\d)/g, /\bAlcance \d/.test(t) ? '\uE002' : '\uE001')
-    .replace(/(\uE002(\d+)),? Alcance \2(?!\d)/g, '$1')
-    .replace(/(\uE002\+?\d+),? Alcance (?=\d)/g, '$1\u2003Alcance ')
+  (titulo
+    ? t
+    : conEstados(t)
+        .replace(/\bMover (?=\d)/g, '\uE003')
+        .replace(/\bEmpujar (?=\d)/g, 'Empujar\u00A0\uE009')
+        .replace(/\b(Objetivos?) (?=\d)/g, '$1\u00A0\uE01D')
+        .replace(/\bAtraer (?=\d)/g, 'Atraer\u00A0\uE00A')
+        .replace(/\[(\w+)\]/g, (m, k) => (fichas.includes(k) ? String.fromCharCode(0xe020 + fichas.indexOf(k)) : m)))
+    .replace(/\bGolpear (?=\+?\d)/g, '\uE001')
+    .replace(/(\uE001\+?\d+),? Alcance (?=\d)/g, '$1\u2003\uE002')
+    .replace(/\bAlcance (?=\d)/g, '\uE002')
+    .replace(/(\+\d+) de daño\b/g, '$1 \uE001')
+    .replace(/(\+\d+) de alcance\b/g, '$1 \uE002')
     .replace(/\bRecoger (?=\d)/g, '\uE004Recoger ')
     .replace(/\ben área\b/gi, '\uE005')
     .replace(/(^|\n|\+ )\s*Esta ronda, (\p{L})/gu, (_, antes, l) => antes + '\uE007 ' + l.toUpperCase())
@@ -267,7 +371,7 @@ const simbolos = (t, titulo) =>
     .replace(/\bexperiencia (\d)(?!\d)/gi, (_, n) => String.fromCharCode(0xe010 + Number(n)));
 const hueco = 1.22;
 const anchoTexto = (t, s, peso = 500, fuente = 'Alegreya') =>
-  t.split(/([\uE001-\uE01F]|\+?\d+)/).reduce((a, v) => {
+  t.split(/([\uE001-\uE02F]|[+−]?\d+)/).reduce((a, v) => {
     if (!v) return a;
     if (glifos[v]) return a + s * (glifos[v][2] ?? hueco);
     const num = /\d/.test(v);
@@ -310,16 +414,16 @@ const ascua = '#ffab6e';
 // La Furia va en su propio color para reconocerla en cualquier carta.
 const cifra = (s, c) =>
   texto(s)
-    .replace(/(?<!\p{L})([+]?\d+)/gu, (m) => span(m, c, 800))
+    .replace(/(?<!\p{L})([+−]?\d+)/gu, (m) => span(m, c, 800))
     .replace(/furia/gi, (m) => span(m, ascua));
 // Un renglón centrado, o desde `x` si `ancla` es start. Cada icono ocupa su sitio entre las palabras.
 function renglon(x, y, s, fill, t, c, peso = 500, fuente = 'Alegreya', ancla = 'middle', tono = brass) {
   const pinta = (u) => (fuente === 'Fell' ? tituloConCifras(u) : cifra(u, c)),
     clase = fuente === 'Fell' ? 'class="fell" ' : '';
-  if (!/[\uE001-\uE01F]/.test(t)) return txt(x, y, s, fill, pinta(t), peso, ancla, 0, clase);
+  if (!/[\uE001-\uE02F]/.test(t)) return txt(x, y, s, fill, pinta(t), peso, ancla, 0, clase);
   let px = ancla === 'middle' ? x - anchoTexto(t, s, peso, fuente) / 2 : x,
     a = '';
-  for (const v of t.split(/([\uE001-\uE01F])/)) {
+  for (const v of t.split(/([\uE001-\uE02F])/)) {
     if (!v) continue;
     if (glifos[v]) {
       const [dibuja, nombre, sitio = hueco] = glifos[v];
@@ -333,7 +437,7 @@ function renglon(x, y, s, fill, t, c, peso = 500, fuente = 'Alegreya', ancla = '
   return a;
 }
 // Atacar y mover con un conjuro usan el mismo dibujo que en las acciones, con la cifra al lado:
-// espada de cerca, arco si tiene alcance y bota para mover.
+// espada para atacar y bota para mover. El alcance va encima de los tres niveles, con el arco.
 const conCifra = (dibujo, x, y, w, tono, num) =>
   group(
     x,
@@ -348,20 +452,41 @@ const cruz = (x, y, w, relleno, borde, num, c) =>
     x,
     y,
     P('M-25 -52H25V-25H52V25H25V52H-25V25H-52V-25H-25Z', relleno, borde, 3) +
-      P('M-20 -47H20V-20H47V20H20V47H-20V20H-47V-20H-20Z', 'none', '#57391c', 1.8, 0.6) +
+      P('M-20 -47H20V-20H47V20H20V47H-20V20H-47V-20H-20Z', 'none', color.relieve, 1.8, 0.6) +
       txt(0, num > 9 ? 17 : 23, num > 9 ? 52 : 71, c, num, 800),
     w / 100,
   );
-const fichaElemento = (x, y, r, clave) => {
-  const e = elementos[clave];
+const fichaElemento = (x, y, r, clave, nombre) => {
+  const e = elementos[clave],
+    titulo = `<title>${nombre ?? (clave === 'eleccion' ? 'Deja lo que elijas' : 'Deja ' + e.nombre)}</title>`;
+  // A elegir: los colores de los cuatro elementos en un solo círculo.
+  if (clave === 'eleccion') {
+    const k = r * Math.SQRT1_2;
+    return group(
+      x,
+      y,
+      titulo +
+        [
+          ['fuego', -k, -k, k, -k],
+          ['aire', k, -k, k, k],
+          ['tierra', k, k, -k, k],
+          ['agua', -k, k, -k, -k],
+        ]
+          .map(([el, a, b, c, d]) => P(`M0 0L${a} ${b}A${r} ${r} 0 0 1 ${c} ${d}Z`, elementos[el].color, color.marfil, r * 0.06))
+          .join('') +
+        `<circle r="${r}" fill="none" stroke="${brass}" stroke-width="2.2"/>`,
+      1,
+      'class="elemento" data-elemento="eleccion"',
+    );
+  }
   return group(
     x,
     y,
-    `<title>Deja ${e.nombre}</title><circle r="${r}" fill="${e.color}" stroke="${brass}" stroke-width="2.2"/>` +
+    `${titulo}<circle r="${r}" fill="${e.color}" stroke="${brass}" stroke-width="2.2"/>` +
       group(
         -r * 0.7,
         -r * 0.7,
-        `<path d="${recursos.trazos[clave]}" fill="none" stroke="${cream}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+        `<path d="${recursos.trazos[clave]}" fill="none" stroke="${color.marfil}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
         (r * 1.4) / 24,
       ),
     1,
@@ -376,7 +501,7 @@ const sello = (x, y, r, opacidad = 1) =>
       group(
         0,
         0,
-        P('M0 -17L4 -7L12 -12L9 -3L18 0L9 4L12 13L4 8L0 17L-4 8L-12 13L-9 4L-18 0L-9 -3L-12 -12L-4 -7Z', cream) +
+        P('M0 -17L4 -7L12 -12L9 -3L18 0L9 4L12 13L4 8L0 17L-4 8L-12 13L-9 4L-18 0L-9 -3L-12 -12L-4 -7Z', color.marfil) +
           diamond(0, 0, 4.4, '#a3281c'),
         r / 25,
       ),
@@ -388,7 +513,9 @@ function esquina(s, y) {
   const e = s.experiencia,
     escrita = /experiencia \d/i.test((s.comun || '') + (s.texto || ''));
   if (e?.tipo === 'usos') return { izq: 630, svg: '' };
-  const puntos = e?.tipo && !(e.tipo === 'enemigo' && escrita) ? (e.valores[0] ?? 0) : null;
+  // Desde el resonante, la estrella va bajo los arcos que la dan.
+  const enArcos = e?.tipo === 'resonante' && s.tipo === 'conjuro';
+  const puntos = e?.tipo && !enArcos && !(e.tipo === 'enemigo' && escrita) ? (e.valores[0] ?? 0) : null;
   // Si la carta se queda en la mesa y al final se olvida, los dos dibujos van en ese orden.
   const queda = s.persistente ? (s.olvida ? 76 : 56) : 0;
   let svg = s.olvida ? perdida(584, y, 50, 'al usar esta acción') : '',
@@ -430,28 +557,29 @@ function columna(x, y, i, d, id, fallos) {
     oro = 'url(#' + id + 'oro)';
   let a = P('M-88 110V52Q-88 17 -23 3L-5 0H5L23 3Q88 17 88 52V110', 'none', brass, 1.55, 0.56);
   a += P('M-82 87V54Q-82 22 -26 10L-5 6H5L26 10Q82 22 82 54V87', 'none', brass, 1, 0.35);
-  a += rect(-9 - i * 9, -5, 18 + i * 18, 18, '#0d1c27');
-  for (let j = 0; j < i + 1; j++) a += diamond((j - i / 2) * 17, 3, 5.9, '#ffda97');
+  a += rect(-9 - i * 9, -5, 18 + i * 18, 18, color.fondo);
+  for (let j = 0; j < i + 1; j++) a += diamond((j - i / 2) * 17, 3, 5.9, color.rombo);
   // El emblema cede sitio a la ficha para que ambos queden centrados bajo el arco.
   const elemento = d.elementos[i],
     ex = elemento ? -21 : 0;
   a +=
     d.tipo === 'Escudo'
-      ? shield(ex, 64, 65, borde, d.valores[i], oro, '#0c1923')
+      ? shield(ex, 64, 65, borde, d.valores[i], oro, color.dentro)
       : d.tipo === 'Curar'
-        ? cruz(ex, 64, 62, oro, borde, d.valores[i], '#0c1923')
-        : conCifra(d.tipo === 'Mover' ? boot : d.lejos ? arco : espada, elemento ? -24 : 0, 64, elemento ? 66 : 78, oro, d.valores[i]);
+        ? cruz(ex, 64, 62, oro, borde, d.valores[i], color.dentro)
+        : conCifra(d.tipo === 'Mover' ? boot : espada, elemento ? -24 : 0, 64, elemento ? 66 : 78, oro, d.valores[i]);
   if (elemento) a += fichaElemento(44, 64, 22, elemento);
-  const lista = lineas(d.efectos[i]?.replaceAll('|', '\n'), 184, 29, 500);
+  const lista = lineas(d.efectos[i]?.replaceAll('|', '\n'), d.sitio, 29, 500);
   // Los efectos empiezan a la misma altura bajo los tres arcos.
   const posicion = d.enDos && i < 2 ? 132 : (d.apretado ? 122 : 128) + (Math.max(1, lista.length) - 1) * 15.5;
   if (
     lista.length > (d.enDos && i < 2 ? 1 : d.comun ? 4 : 5) ||
-    lista.some((t) => anchoTexto(t, d.enDos && i < 2 ? 32 : 29, d.enDos && i < 2 ? 700 : 500) > 186)
+    lista.some((t) => anchoTexto(t, d.enDos && i < 2 ? 32 : 29, d.enDos && i < 2 ? 700 : 500) > d.sitio + 2)
   )
     fallos.push('efecto ' + (i + 1));
   lista.forEach((t, j) => {
-    const yy = posicion + (j - (lista.length - 1) / 2) * 31 + 9;
+    // La estrella es más alta que las letras: baja un poco para no tocar el renglón de arriba.
+    const yy = posicion + (j - (lista.length - 1) / 2) * 31 + 9 + (j && /[\uE010-\uE019]/.test(t) ? 4 : 0);
     a += renglon(0, yy, d.enDos && i < 2 ? 32 : 29, cream, t, cream, d.enDos && i < 2 ? 700 : 500);
   });
   return group(x, y, a, 1, `class="columna" data-n="${i}"`);
@@ -464,10 +592,10 @@ function basica(y, arriba, fondo) {
     0,
     y,
     `<title>${etiqueta}</title>` +
-      P(`M12 0V${alto * p}H76Q83 ${alto * p} 87 ${p * 41}L113 0Z`, fondo, '#c5a36d', 1.65) +
-      P(`M16 ${4 * p}V${p * 43}H75L82 ${p * 39} 104 ${p * 4}Z`, 'none', '#f7d397', 0.9, 0.4) +
-      (arriba ? espada(42, -24, 34, cream) : boot(42, 23, 35, cream)) +
-      txt(75, p * 24 + 11, 36, cream, '2', 800),
+      P(`M12 0V${alto * p}H76Q83 ${alto * p} 87 ${p * 41}L113 0Z`, fondo, color.canto, 1.65) +
+      P(`M16 ${4 * p}V${p * 43}H75L82 ${p * 39} 104 ${p * 4}Z`, 'none', color.filo, 0.9, 0.4) +
+      (arriba ? espada(42, -24, 34, color.marfil) : boot(42, 23, 35, color.marfil)) +
+      txt(75, p * 24 + 11, 36, color.marfil, '2', 800),
     1,
     `aria-label="${etiqueta}" class="alternativa"`,
   );
@@ -479,18 +607,13 @@ function simboloAccion(d, x, y) {
   if (d.icono === 'distancia') return arco(x, y, 52, brass);
   if (d.icono === 'ninguno') return '';
   if (d.icono === 'cambio') return swap(x, y, 93, brass, d.simbolo);
-  if (d.icono === 'atraer') return atrae(x, y, 93, brass, d.simbolo);
+  if (d.icono === 'atraer') return atrae(x, y, 60, brass);
+  if (d.icono === 'empujar') return empuja(x, y, 60, brass);
   if (d.icono === 'andar') return boot(x, y, 58, brass);
   if (d.icono === 'recoger') return botin(x, y, 54, brass);
   if (d.icono === 'cura')
     return group(x, y, P('M-9 -23H9V-9H23V9H9V23H-9V9H-23V-9H-9Z', brass) + diamond(0, 0, 5, night));
-  return group(
-    x,
-    y,
-    `<circle r="22" fill="none" stroke="${brass}" stroke-width="3.5"/>` +
-      P('M0 -30V-14M0 14V30M-30 0H-14M14 0H30', 'none', brass, 4) +
-      diamond(0, 0, 6, brass),
-  );
+  return rayo(x, y, 60, brass);
 }
 function tituloConCifras(s) {
   return texto(s).replace(
@@ -499,7 +622,6 @@ function tituloConCifras(s) {
   );
 }
 // Cada mitad se mide primero y se dibuja después, entre las alturas `a` y `b` que le toquen.
-const suave = '#dce7e7';
 function mitadAccion(s, arriba, d, fallos) {
   const cual = arriba ? 'superior' : 'inferior',
     usos = s.experiencia?.tipo === 'usos',
@@ -510,11 +632,14 @@ function mitadAccion(s, arriba, d, fallos) {
     titulo = simbolos(s.titulo?.trim() || 'Acción ' + cual, true),
     sola = !arriba && titulo.toLowerCase() === 'mover 2' && !s.texto?.trim(),
     cuerpo = arriba ? (/[\uE001\uE002]/.test(titulo) ? 56 : 49) : sola ? 56 : 45,
-    icono = arriba || s.icono === 'ninguno' ? 0 : ['cambio', 'atraer'].includes(s.icono) ? 64 : 42,
-    largo = anchoTexto(titulo, cuerpo, 400, 'Fell') + icono * 2;
+    icono = arriba || s.icono === 'ninguno' ? 0 : s.icono === 'cambio' ? 64 : 42,
+    // El elemento que deja la acción va al final del título, con la misma ficha que en los conjuros.
+    deja = s.elemento && !sinTitulo ? 62 : 0,
+    escrito = anchoTexto(titulo, cuerpo, 400, 'Fell'),
+    largo = escrito + icono * 2 + deja;
   if (!sinTitulo && largo > (arriba ? 467 : 495)) fallos.push('acción ' + cual);
   const r = arriba ? 27 : 20,
-    m = area.length ? medidaArea(area, r) : null,
+    m = area.length ? medidaArea(area, r, s.areaLejos) : null,
     w = (m ? 500 - m.w : arriba ? 532 : 548) - (!arriba && s.olvida && !usos ? 48 : 0),
     grande = arriba && !sinTitulo && bloque(s.texto, w, 34, 39).textos.length <= 3,
     letra = grande ? 34 : 31,
@@ -524,11 +649,16 @@ function mitadAccion(s, arriba, d, fallos) {
     anchos = b.textos.map((t) => anchoTexto(t, letra));
   if (anchos.some((l) => l > w)) fallos.push('descripción ' + cual);
   if (notas.length > 2 || notas.some((t) => ancho(t, 28.5, 700) > 478)) fallos.push('nota ' + cual);
-  const cabecera = sinTitulo ? (arriba ? 18 : 21) : arriba ? 92 : 60,
+  // Abajo, la espada y el arco son más altos que las letras y piden más aire bajo el separador.
+  const cabecera = sinTitulo ? (arriba ? 18 : 21) : arriba ? 92 : /[\uE001\uE002]/.test(titulo) ? 74 : 60,
     contenido = Math.max(b.alto, m?.h ?? 0),
     pie = (usos ? FILA : 0) + (notas.length ? 14 + 31 * notas.length : 0),
     // El texto ancho no puede bajar hasta la esquina donde van la experiencia y la carta tachada.
-    choca = !m && 315 + Math.max(0, ...anchos) / 2 > esquina(s, 0).izq - 6 ? 42 : 0;
+    // Solo cuentan los renglones que quedarían a su altura.
+    ultimos = b.filas.filter((_, i) => b.filas.slice(i + 1).reduce((a, t) => a + (t === null ? HUECO : paso), 0) < 48 && b.filas[i] !== null),
+    // Con casillas, lo que llega más a la derecha es su dibujo.
+    derecha = m ? (b.filas.length ? 328 + (Math.max(0, ...anchos) + m.w) / 2 : 315 + m.w / 2) : 315 + Math.max(0, ...ultimos.map((t) => anchoTexto(t, letra))) / 2,
+    choca = derecha > esquina(s, 0).izq - 6 ? 42 : 0;
   return {
     min: sola ? 170 : cabecera + contenido + pie + choca + 14,
     pinta(a, z) {
@@ -537,50 +667,75 @@ function mitadAccion(s, arriba, d, fallos) {
       let y = a + cabecera + (arriba && !sinTitulo ? 0 : libre / 2);
       if (!sinTitulo) {
         if (arriba) {
-          h += flanks(315, a + 57, 266, largo / 2 + 25, brass) + renglon(315, a + 57 + cuerpo * 0.31, cuerpo, brass, titulo, brass, 400, 'Fell');
+          h += flanks(315, a + 57, 266, largo / 2 + 25, brass) + renglon(315 - deja / 2, a + 57 + cuerpo * 0.31, cuerpo, brass, titulo, brass, 400, 'Fell') +
+            (deja ? fichaElemento(315 + escrito / 2 + 9, a + 57, 24, s.elemento) : '');
         } else {
           const yt = sola ? a + 125 : y - 14,
             izq = 315 - largo / 2 + icono * 0.34;
           h +=
             simboloAccion({ icono: s.icono, simbolo: d.simbolo }, izq + icono * 0.68, yt - 15) +
-            renglon(izq + icono * 1.74, yt, cuerpo, cream, titulo, cream, 400, 'Fell', 'start');
+            renglon(izq + icono * 1.74, yt, cuerpo, cream, titulo, cream, 400, 'Fell', 'start') +
+            (deja ? fichaElemento(izq + icono * 1.74 + escrito + 40, yt - 14, 23, s.elemento) : '');
         }
       }
       if (arriba && !sinTitulo) y += libre / 2;
       const xt = m ? 315 - (m.w + 26) / 2 : 315;
       h += pintaBloque(b, b.filas.length ? xt : 315, y + (contenido - b.alto) / 2, letra, paso, arriba ? cream : suave, cream);
-      if (m) h += casillas(b.filas.length ? xt + Math.max(0, ...anchos) / 2 + 26 + m.w / 2 : 315, y + contenido / 2, r, area);
+      if (m) h += casillas(b.filas.length ? xt + Math.max(0, ...anchos) / 2 + 26 + m.w / 2 : 315, y + contenido / 2, r, area, s.areaLejos);
       if (usos) h += filaUsos(s, z - 14 - FILA / 2 + (libre > 20 ? -6 : 4) - (notas.length ? 14 + 31 * notas.length : 0));
       notas.forEach((t, i) => (h += txt(359, z - 29 - 31 * (notas.length - i - 1), 28.5, brass, texto(t), 700)));
       return h + esquina(s, z - 36).svg;
     },
   };
 }
+// El rótulo de los tres niveles va en mayúsculas espaciadas; el arco del alcance ocupa su sitio entre ellas.
+const partesRotulo = (t) =>
+  t.split(/([\uE001-\uE02F]\d*)/).filter(Boolean).map((v) => {
+    const [g, n] = glifos[v[0]] ? [v[0], v.slice(1)] : ['', v],
+      icono = g ? 25.5 * ((glifos[g][2] ?? hueco) + 0.2) : 0,
+      cuerpo = g ? 30 : 25.5;
+    return { g, n, icono, cuerpo, w: icono + ancho(n, cuerpo, 800) + (g ? 0 : 2.4 * n.length) };
+  });
+const anchoRotulo = (t) => partesRotulo(t).reduce((a, p) => a + p.w, 0);
+function pintaRotulo(x, y, t) {
+  let px = x - anchoRotulo(t) / 2,
+    a = '';
+  for (const p of partesRotulo(t)) {
+    if (p.g) a += `<g><title>${glifos[p.g][1]}</title>${glifos[p.g][0](px + p.icono / 2 - 2, y - 9, 33, brass)}</g>`;
+    if (p.n) a += txt(px + p.icono, y + (p.g ? 1 : 0), p.cuerpo, brass, texto(p.n), 800, 'start', p.g ? 0 : 2.4, 'xml:space="preserve"');
+    px += p.w;
+  }
+  return a;
+}
 function mitadConjuro(s, arriba, d, id, fallos) {
   const cual = arriba ? 'superior' : 'inferior',
+    puntos = s.experiencia?.tipo === 'resonante' ? s.experiencia.valores[0] : 0,
+    niveles = nivelesDe(s),
+    // Con dos versos, los arcos se reparten el ancho de los tres y sus efectos tienen más sitio.
+    columnas = niveles.length === 2 ? [195, 435] : [120, 315, 510],
     v = {
       tipo: s.efecto,
-      valores: s.niveles.map((n) => n.valor ?? '–'),
-      efectos: s.niveles.map((n) => n.texto),
-      elementos: s.niveles.map((n) => n.elemento),
+      sitio: niveles.length === 2 ? 230 : 184,
+      valores: niveles.map((n) => n.valor ?? '–'),
+      efectos: niveles.map((n, i) => [n.texto, i && puntos ? '+ experiencia ' + puntos : ''].filter(Boolean).join('\n')),
+      elementos: niveles.map((n) => n.elemento),
       comun: s.comun || '',
-      enDos: !!s.soloDos,
+      enDos: !!s.soloDos && niveles.length === 3,
       apretado: d.apretada,
-      lejos: /\balcance \d/i.test([s.objetivo, s.comun, ...s.niveles.map((n) => n.texto)].join(' ')),
     },
-    r = d.apretada ? 15 : 18,
+    r = (d.apretada ? 15 : 18) + (s.areaLejos ? 5 : 0),
     area = s.area ?? [],
     usos = s.experiencia?.tipo === 'usos',
     // El icono de cada nivel ya dice qué hace el conjuro: encima solo va a quién afecta.
-    cabecera = (s.objetivo ?? '').trim().toUpperCase(),
+    cabecera = simbolos((s.objetivo ?? '').trim()).toUpperCase(),
     rotulo = cabecera ? 49 : 22,
-    espacio = ancho(cabecera, 25.5, 800) + 2.4 * cabecera.length;
+    espacio = anchoRotulo(cabecera);
   if (espacio > (arriba ? 492 : 380)) fallos.push('alcance');
   // «Mover 2.» o «Recoger 1.» al principio es otra acción de los tres niveles, con su propia línea.
   // Mover va antes del conjuro; Recoger, después.
   const accion = v.enDos ? null : v.comun.match(/^(Recoger|Mover) (\d+)\.\s*/),
     antes = accion?.[1] === 'Mover',
-    m = area.length ? medidaArea(area, r) : null,
+    m = area.length ? medidaArea(area, r, s.areaLejos) : null,
     corta = esquina(s, 0).svg ? 420 : 484,
     w = m ? corta - m.w - 24 : corta,
     b = bloque(v.enDos ? '' : accion ? v.comun.slice(accion[0].length) : v.comun, w, 29, 31),
@@ -591,15 +746,17 @@ function mitadConjuro(s, arriba, d, id, fallos) {
   }
   const largos = b.textos.map((t) => anchoTexto(t, 29)),
     mayor = Math.max(0, ...largos),
-    renglones = Math.max(0, ...v.efectos.map((t) => lineas(t?.replaceAll('|', '\n'), 184, 29).length));
+    renglones = Math.max(0, ...v.efectos.map((t) => lineas(t?.replaceAll('|', '\n'), v.sitio, 29).length));
   if (mayor > w || (v.enDos && ancho(v.comun, 28.5) > 367)) fallos.push('condición común');
   const alRas = arriba ? (antes ? 9 : 0) : 24,
     previa = antes ? 60 : 0,
     arcos = rotulo + previa + alRas,
-    finArcos = arcos + (v.enDos ? 214 : renglones ? (d.apretada ? 136 : 142) + (renglones - 1) * 31 : 118),
+    finArcos = arcos + (v.enDos ? 214 : renglones ? (d.apretada ? 136 : 142) + (renglones - 1) * 31 : 118) + (puntos ? 9 : 0),
     despues = accion && !antes ? HUECO + 37 : 0,
     resto = Math.max(b.alto, m?.h ?? 0) + (raya ? HUECO : 0),
-    alto = despues + resto,
+    // Si el último arco llena sus renglones, la esquina de abajo necesita más sitio.
+    roza = lineas(v.efectos.at(-1)?.replaceAll('|', '\n'), v.sitio, 29).length === renglones && renglones > 0 && esquina(s, 0).svg ? 47 : 0,
+    alto = Math.max(despues + resto, roza),
     fila = usos ? FILA : 0;
   const rotula = (x, y) => {
     const rotulo = accion[1] + ' ' + accion[2],
@@ -619,9 +776,9 @@ function mitadConjuro(s, arriba, d, id, fallos) {
         ala = arriba ? 270 : 190;
       let h = antes ? rotula(315, a + alRas + 34 + baja / 2) + divisor(315, a + alRas + 52 + baja / 2) : '';
       if (cabecera)
-        h += flanks(315, y0 + 18, ala, espacio / 2 + 20, '#d5b87d') + txt(315, y0 + 27, 25.5, brass, texto(cabecera), 800, 'middle', 2.4);
+        h += flanks(315, y0 + 18, ala, espacio / 2 + 20, color.flanco) + pintaRotulo(315, y0 + 27, cabecera);
       const ya = y0 + rotulo;
-      [120, 315, 510].forEach((x, i) => (h += columna(x, ya, i, v, id, fallos)));
+      columnas.forEach((x, i) => (h += columna(x, ya, i, v, id, fallos)));
       if (v.enDos)
         h +=
           P(`M43 ${ya + 159}v8h350v-8`, 'none', brass, 1.7, 0.8) +
@@ -641,8 +798,8 @@ function mitadConjuro(s, arriba, d, id, fallos) {
         h += divisor(x, y + HUECO / 2 - 3);
         y += HUECO;
       }
-      const altoResto = resto - (raya ? HUECO : 0);
-      if (m) h += casillas(x - total / 2 + m.w / 2, y + altoResto / 2, r, area);
+      const altoResto = alto - despues - (raya ? HUECO : 0);
+      if (m) h += casillas(x - total / 2 + m.w / 2, y + altoResto / 2, r, area, s.areaLejos);
       h += pintaBloque(b, m ? x + total / 2 - mayor / 2 : x, y + (altoResto - b.alto) / 2, 29, 31, suave, suave);
       if (usos) h += filaUsos(s, z - 14 - FILA / 2);
       return h + esquina(s, z - 36).svg;
@@ -651,7 +808,7 @@ function mitadConjuro(s, arriba, d, id, fallos) {
 }
 // Fondo, ilustración, estandarte y nombre. Los comparten las cartas y la Furia.
 function cabeza(d, id, f, fallos) {
-  const fondo = '#0d1c27',
+  const { fondo } = color,
     corte = d.cambio ?? cambio;
   let c =
     '<defs>' +
@@ -663,50 +820,44 @@ function cabeza(d, id, f, fallos) {
       [100, fondo, 1],
     ]) +
     grad(id + 'liso', [
-      [0, '#142c37'],
+      [0, color.alto],
       [56, fondo],
-      [100, '#112833'],
+      [100, color.bajo],
     ]) +
     grad(
       id + 'seda',
-      d.tonos.map((v, i) => [[0, 28, 70, 100][i], v]),
+      color.tonos.map((v, i) => [[0, 28, 70, 100][i], v]),
       true,
     ) +
     grad(
       id + 'borde',
-      [
-        [0, '#c5924e'],
-        [44, '#fff0b6'],
-        [72, '#f9d890'],
-        [100, '#b7803b'],
-      ],
+      color.borde.map((v, i) => [[0, 44, 72, 100][i], v]),
       true,
     ) +
-    grad(id + 'oro', [
-      [0, '#ffdc9b'],
-      [36, '#fff1c3'],
-      [100, '#cc9351'],
-    ]) +
+    grad(
+      id + 'oro',
+      color.oro.map((v, i) => [[0, 36, 100][i], v]),
+    ) +
     '</defs>';
   c +=
     rect(0, 0, 630, 875, f('liso')) +
-    // La lámina del Baluarte se acerca al casco y al torso. Una imagen propia llena el ancho.
-    `<image ${d.arte === recursos.arte ? 'x="-44" y="-9" width="704" height="397"' : 'x="0" y="0" width="630" height="355"'} preserveAspectRatio="xMidYMid slice" href="${d.arte}"/>` +
+    // Cada héroe encuadra su lámina. Una imagen propia llena el ancho.
+    `<image ${d.arte === recursos.arte ? heroe.encuadre : 'x="0" y="0" width="630" height="355"'} preserveAspectRatio="xMidYMid slice" href="${d.arte}"/>` +
     rect(0, tope - 104, 630, 141, f('niebla')) +
     rect(0, tope + 36, 630, corte - tope - 36, fondo);
-  c += banner(77, 104, 154, d.ini, f('seda'), '#fbd593', d.simbolo);
-  c += P('M25 14H12V863H618V14H130', 'none', '#dab674', 1.6, 0.64);
+  c += banner(77, 104, 154, d.ini, f('seda'), color.hilo, d.simbolo);
+  c += P('M25 14H12V863H618V14H130', 'none', color.marco, 1.6, 0.64);
   let fsTitle = 66;
   while (ancho(d.nombre, fsTitle, 400, 'Fell') > 558 && fsTitle > 51) fsTitle--;
   if (ancho(d.nombre, fsTitle, 400, 'Fell') > 560) fallos.push('nombre');
-  return c + fell(315, tope, fsTitle, cream, texto(d.nombre), 'middle', shade('#08151f', 3.1));
+  return c + fell(315, tope, fsTitle, cream, texto(d.nombre), 'middle', shade(color.velo, 3.1));
 }
 const separador = (cambio) =>
-  line(13, cambio, 285, cambio, '#deb676', 2.4) +
-  line(345, cambio, 617, cambio, '#deb676', 2.4) +
-  diamond(285, cambio, 3.5, '#deb676') +
-  diamond(345, cambio, 3.5, '#deb676') +
-  group(298, cambio - 17, campana, 0.34);
+  line(13, cambio, 285, cambio, color.linea, 2.4) +
+  line(345, cambio, 617, cambio, color.linea, 2.4) +
+  diamond(285, cambio, 3.5, color.linea) +
+  diamond(345, cambio, 3.5, color.linea) +
+  group(298, cambio - 17, campana.replace(laBrecha.campana, color.campana).replace(laBrecha.badajo, color.badajo), 0.34);
 function carta(ficha, prefijo = 'editor', arte = true) {
   if (!ficha.superior) return cartaFuria(ficha, prefijo, arte);
   const d = presentar(ficha);
@@ -749,7 +900,6 @@ function cartaFuria(ficha, prefijo, arte) {
     ini: '',
     arte: arte ? recursos.arte : '',
     simbolo: emblema,
-    tonos,
   };
   const id = prefijo + 'furia-',
     f = (tipo) => 'url(#' + id + tipo + ')',
@@ -759,21 +909,21 @@ function cartaFuria(ficha, prefijo, arte) {
   let c = cabeza(d, id, f, fallos) + sello(77, 95, 29);
   const rotulo = 'MÁXIMO ' + maximo,
     medio = (ancho(rotulo, 25.5, 800) + 2.4 * rotulo.length) / 2;
-  c += flanks(315, tope + 34, 270, medio + 20, '#d5b87d') + txt(315, tope + 43, 25.5, brass, rotulo, 800, 'middle', 2.4);
+  c += flanks(315, tope + 34, 270, medio + 20, color.flanco) + txt(315, tope + 43, 25.5, brass, rotulo, 800, 'middle', 2.4);
   const paso = Math.min(150, 540 / maximo),
     r = Math.min(56, paso / 2 - 8),
     fila = tope + 136;
   for (let i = 0; i < maximo; i++) {
     const x = 315 + (i - (maximo - 1) / 2) * paso;
     c +=
-      `<circle cx="${x}" cy="${fila}" r="${r}" fill="#0a151e" stroke="${brass}" stroke-width="2.4"/>` +
+      `<circle cx="${x}" cy="${fila}" r="${r}" fill="${color.pozo}" stroke="${brass}" stroke-width="2.4"/>` +
       `<circle cx="${x}" cy="${fila}" r="${r - 6}" fill="none" stroke="${brass}" stroke-width="1" opacity=".45"/>` +
       sello(x, fila, r * 0.56, 0.38);
   }
   // El rasgo es del héroe, no de la Furia: va aparte, bajo la línea de puntos.
   const regla = bloque([ficha.regla, ficha.rasgo].filter(Boolean).join('|'), 540, 29, 31);
   if (regla.alto > 146 || regla.textos.some((t) => anchoTexto(t, 29) > 540)) fallos.push('regla');
-  c += pintaBloque(regla, 315, tope + 279 - regla.alto / 2, 29, 31, '#dce7e7', cream);
+  c += pintaBloque(regla, 315, tope + 279 - regla.alto / 2, 29, 31, suave, cream);
   c += separador(cambio);
   const titulo = ficha.habilidad || 'Habilidad',
     costo = 'GASTA ' + gasto,
@@ -788,8 +938,8 @@ function cartaFuria(ficha, prefijo, arte) {
   if (texto2.length > 4 || texto2.some((t) => ancho(t, 27) > 410)) fallos.push('descripción');
   // La habilidad de la Furia siempre golpea alrededor.
   c += casillas(94, cambio + 158, 19, vecinas);
-  texto2.forEach((t, j) => (c += txt(376, cambio + 135 + j * 30 + (texto2.length > 3 ? -10 : 8), 27, '#dce7e7', cifra(t, cream))));
-  const desc = texto(d.nombre + ' · Baluarte');
+  texto2.forEach((t, j) => (c += txt(376, cambio + 135 + j * 30 + (texto2.length > 3 ? -10 : 8), 27, suave, cifra(t, cream))));
+  const desc = texto(d.nombre + ' · ' + heroe.nombre);
   return {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" class="carta" viewBox="0 0 630 875" role="img" aria-label="${desc}"><title>${desc}</title>${c}</svg>`,
     fallos,
@@ -805,7 +955,7 @@ function guiaDeLectura(ficha, cual) {
   let cuerpo = 42;
   while (ancho(ficha.nombre, cuerpo, 400, 'Fell') > sitio && cuerpo > 30) cuerpo--;
   const d = presentar(ficha),
-    guia = conjuro.niveles.map((n) => [n.verso, n.lectura]);
+    guia = nivelesDe(conjuro).map((n) => [n.verso, n.lectura, n.significado]);
   const renglones = (oracion, w, s, peso, fuente) => {
     const r = [];
     let f = '';
@@ -838,31 +988,36 @@ function guiaDeLectura(ficha, cual) {
     return r;
   };
   const tinta = '#192831',
-    vino = '#762333',
+    vino = color.runa,
     laton = '#9c7136';
   let x =
-    rect(0, 0, 630, 875, '#fbf3e3') + P('M1 1H629V874H1Z', 'none', '#ab9b7b', 2) + rect(0, 0, 630, 9, d.tonos[1]);
+    rect(0, 0, 630, 875, '#fbf3e3') + P('M1 1H629V874H1Z', 'none', '#ab9b7b', 2) + rect(0, 0, 630, 9, color.tonos[1]);
   x +=
-    mark(66, 65, 54, d.tonos[2], d.simbolo) +
+    mark(66, 65, 54, color.tonos[2], d.simbolo) +
     fell(122, 80, cuerpo, tinta, texto(d.nombre), 'start') +
     (rotulo ? txt(602, 78, 25, vino, rotulo, 700, 'end') : '') +
     line(28, 115, 602, 115, laton, 1.6);
-  const filas = guia.map(([a, b]) => {
+  // El significado va entre comillas, como en el manual, y más pequeño: se consulta, no se recita.
+  const filas = guia.map(([a, b, c]) => {
     const texto = renglones(a, 513, 33, 400, 'Fell'),
-      fono = renglones(b, 513, 28.8, 500, 'Alegreya');
-    return { texto, fono, alto: texto.length * 35 + fono.length * 31 + 8 };
+      fono = renglones(b, 513, 28.8, 500, 'Alegreya'),
+      sentido = c?.trim() ? renglones('«' + c.trim().replace(/\.$/, '') + '»', 513, 24, 500, 'Alegreya') : [];
+    return { texto, fono, sentido, alto: texto.length * 35 + fono.length * 31 + (sentido.length && sentido.length * 27 + 5) + 8 };
   });
-  const espacios = (728 - filas.reduce((a, b) => a + b.alto, 0)) / 3;
+  const espacios = (728 - filas.reduce((a, b) => a + b.alto, 0)) / filas.length;
   if (
     espacios < 16 ||
     ancho(d.nombre, cuerpo, 400, 'Fell') > sitio ||
     filas.some(
-      (f) => f.texto.some((t) => ancho(t, 33, 400, 'Fell') > 513) || f.fono.some((t) => ancho(t, 28.8) > 513),
+      (f) =>
+        f.texto.some((t) => ancho(t, 33, 400, 'Fell') > 513) ||
+        f.fono.some((t) => ancho(t, 28.8) > 513) ||
+        f.sentido.some((t) => ancho(t, 24) > 513),
     )
   )
     return null;
   let y = 119;
-  filas.forEach(({ texto: latinas, fono, alto }, i) => {
+  filas.forEach(({ texto: latinas, fono, sentido, alto }, i) => {
     const superior = y + espacios / 2;
     for (let k = 0; k <= i; k++) x += diamond(49 + (k - i / 2) * 16, superior + 16, 5.6, vino);
     // Múrem es el nombre anterior de Múrox. Se conserva para los mazos ya guardados.
@@ -876,8 +1031,10 @@ function guiaDeLectura(ficha, cual) {
       (t, j) =>
         (x += txt(88, superior + latinas.length * 35 + 29 + j * 31, 28.8, '#605242', texto(t), 500, 'start')),
     );
+    const bajo = superior + latinas.length * 35 + fono.length * 31 + 28;
+    sentido.forEach((t, j) => (x += txt(88, bajo + j * 27, 24, '#3d525e', texto(t), 500, 'start')));
     y += alto + espacios;
-    if (i < 2) x += line(88, y, 600, y, laton, 1, 0.65);
+    if (i < filas.length - 1) x += line(88, y, 600, y, laton, 1, 0.65);
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" class="carta" viewBox="0 0 630 875">${x}</svg>`;
 }

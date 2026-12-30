@@ -1,4 +1,5 @@
-// Empaqueta el editor, la ficha del héroe y los datos para abrirlos sin servidor.
+// Empaqueta el editor, la ficha de cada héroe y sus datos para abrirlos sin servidor.
+// La plantilla es común: los archivos de esta carpeta sirven también para los mazos de los demás héroes.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +24,7 @@ const fuentes =
     .map((p) => leer('../../node_modules/@fontsource/' + p + '/LICENSE'))
     .join('\n') +
   '*/';
-const emblema = JSON.parse(leer('../../src/datos/simbolos.json')).baluarte;
+const simbolos = JSON.parse(leer('../../src/datos/simbolos.json'));
 const campana = leer('../../public/logo.svg')
   .replace(/^.*?<path /, '<path ')
   .replace(/<\/svg>\s*$/, '')
@@ -31,35 +32,59 @@ const campana = leer('../../public/logo.svg')
   .replace('#d8342c', '#dd5942');
 // Remolino es el nombre vigente de la ficha que los iconos del manual guardan como polvo.
 const elementos = ['fuego', 'agua', 'tierra', 'aire', 'luz', 'oscuridad', 'vapor', 'lodo', 'incendio', 'lava', 'escarcha'];
+// Los que tienen icono en la página «Los estados» del manual.
+const estados = ['aturdido', 'inmovil', 'silencio', 'herido', 'veneno', 'sigilo', 'ventaja', 'desventaja'];
 const comunes = {
-  trazos: { ...Object.fromEntries(elementos.map((e) => [e, TRAZOS[e]])), remolino: TRAZOS.polvo },
-  emblema,
+  trazos: { ...Object.fromEntries([...elementos, ...estados].map((e) => [e, TRAZOS[e]])), remolino: TRAZOS.polvo },
   campana,
-  arte: archivo('impresion/baluarte/baluarte.jpg', 'image/jpeg'),
 };
 const partes = {
   JUEGO: leer('../../public/titulo.svg').replace('<svg ', '<svg class="juego" '),
-  SIMBOLO:
-    '<svg class="simbolo" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' +
-    emblema +
-    '"/></svg>',
   FUENTES: fuentes + leer('carta.css'),
   ESTILO: leer('editor.css'),
   CODIGO: ['datos.js', 'dibujo.js', 'editor.js'].map(leer).join('\n'),
 };
-const salida = join(raiz, 'output/Baluarte');
-mkdirSync(salida, { recursive: true });
+// Lo que distingue a cada héroe: colores del estandarte, encuadre de su lámina y de dónde salen sus cartas de referencia.
+const heroes = {
+  baluarte: {
+    nombre: 'Baluarte',
+    de: 'del Baluarte',
+    tonos: ['#41111d', '#842b37', '#732131', '#4a131c'],
+    orilla: '#291116',
+    sombra: '#3f111b',
+    runa: '#762333',
+    // Se acerca al casco y al torso.
+    encuadre: 'x="-44" y="-9" width="704" height="397"',
+    arte: 'impresion/baluarte/baluarte.jpg',
+    salida: 'output/Baluarte',
+    referencias: 'trail-of-ashes/vq/toa-',
+  },
+  cronista: {
+    nombre: 'Cronista',
+    de: 'del Cronista',
+    tonos: ['#1b193b', '#504e92', '#383469', '#191736'],
+    orilla: '#12112a',
+    sombra: '#1b1940',
+    runa: '#45418c',
+    encuadre: 'x="0" y="-6" width="630" height="355"',
+    // Fondo, letra y metal de sus cartas. Las demás propuestas siguen en ese archivo.
+    paleta: JSON.parse(leer('../cronista/paletas.json')).find((p) => p.id === 'visperas').paleta,
+    arte: 'impresion/cronista/cronista.jpg',
+    salida: 'output/Cronista',
+    referencias: 'gloomhaven/el/gh-',
+  },
+};
 // `guardado` nombra la copia local del navegador. Cada mazo conserva la suya aunque cambie de página:
 // el de Furia se abría antes en Prueba-furia.html y el 1.0, en Plantilla.html.
 // Las cartas de referencia se leen de dataGloomGames, junto al proyecto, y van dentro del HTML:
 // el panel de la app abre la página sin acceso a otras carpetas. Con --sin-referencias no se incluyen.
-const carpeta = resolve(raiz, '../dataGloomGames/worldhaven/images/character-ability-cards/trail-of-ashes/vq');
-const referenciasDe = (mazo) => {
+const wiki = resolve(raiz, '../dataGloomGames/worldhaven/images/character-ability-cards');
+const referenciasDe = (mazo, prefijo) => {
   const imagenes = {};
   if (process.argv.includes('--sin-referencias')) return imagenes;
   for (const { original } of mazo.cartas) {
     if (!original) continue;
-    const ruta = join(carpeta, 'toa-' + original + '.png');
+    const ruta = join(wiki, prefijo + original + '.png');
     if (existsSync(ruta)) imagenes[original] = 'data:image/png;base64,' + readFileSync(ruta).toString('base64');
     else console.warn('Falta la carta de referencia', ruta);
   }
@@ -67,6 +92,7 @@ const referenciasDe = (mazo) => {
 };
 const ediciones = [
   {
+    heroe: 'baluarte',
     mazo: 'mazo.json',
     anteriores: 'textos-anteriores.json',
     pagina: 'Plantilla.html',
@@ -74,10 +100,11 @@ const ediciones = [
     archivo: 'Mazo-Baluarte.json',
     titulo: 'Cartas del Baluarte',
     nota:
-      'Nueve cartas de nivel 1 de fuego y tierra, y la Furia, adaptadas al manual 1.26. ' +
+      'Nueve cartas de nivel 1 de fuego y tierra, y la Furia, adaptadas al manual 1.37. ' +
       'El editor trabaja con una copia independiente del juego.',
   },
   {
+    heroe: 'baluarte',
     mazo: 'mazo-1.0.json',
     anteriores: 'textos-anteriores.json',
     pagina: 'Mazo-1.0.html',
@@ -88,14 +115,35 @@ const ediciones = [
       'Mazo anterior, guardado para consulta. Los ocho nombres y las iniciativas proceden del mazo 1.0. ' +
       'Fila de bronce usa el conjuro del manual 1.6. Los cambios se guardan aparte de los del mazo actual.',
   },
+  {
+    heroe: 'cronista',
+    mazo: '../cronista/mazo.json',
+    anteriores: '../cronista/textos-anteriores.json',
+    pagina: 'Plantilla.html',
+    guardado: 'Plantilla.html',
+    archivo: 'Mazo-Cronista.json',
+    titulo: 'Cartas del Cronista',
+    nota:
+      'Diez cartas de nivel 1 de fuego, agua, tierra y aire, adaptadas al manual 1.37. ' +
+      'El editor trabaja con una copia independiente del juego.',
+  },
 ];
 for (const e of ediciones) {
-  const origen = JSON.parse(leer(e.mazo));
-  const recursos = { origen, ...(e.anteriores && { anteriores: JSON.parse(leer(e.anteriores)) }), archivo: e.archivo, pagina: e.pagina, guardado: e.guardado, referencias: referenciasDe(origen), ...comunes };
+  const origen = JSON.parse(leer(e.mazo)),
+    { arte, salida: carpeta, referencias, ...heroe } = heroes[e.heroe],
+    emblema = simbolos[e.heroe],
+    salida = join(raiz, carpeta);
+  mkdirSync(salida, { recursive: true });
+  const recursos = { origen, heroe: { id: e.heroe, ...heroe }, emblema, arte: archivo(arte, 'image/jpeg'), ...(e.anteriores && { anteriores: JSON.parse(leer(e.anteriores)) }), archivo: e.archivo, pagina: e.pagina, guardado: e.guardado, referencias: referenciasDe(origen, referencias), ...comunes };
   const todo = {
     ...partes,
     RECURSOS: JSON.stringify(recursos).replaceAll('<', '\\u003c'),
     TITULO: e.titulo,
+    DE: heroe.de,
+    SIMBOLO:
+      '<svg class="simbolo" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' +
+      emblema +
+      '"/></svg>',
     ORIGEN: e.nota,
   };
   const html = leer('base.html').replace(/\{\{([A-Z]+)\}\}/g, (_, id) => {

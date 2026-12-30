@@ -1,29 +1,39 @@
 {
   "momentos": [
-    { "texto": "Entre un pueblo y otro solo hay niebla. La gente viaja agarrada a una cuerda, y quien la suelta se pierde.",
-      "tomas": [{ "de": {"mira": [40, 5, -150], "giro": 8, "alza": 2, "lejos": 104}, "a": {"mira": [92, 9, -190], "giro": 0, "alza": 2, "lejos": 116} }] },
-    { "texto": "Y la niebla no está vacía.", "pausa": 1.6,
-      "tomas": [{ "de": {"mira": [52, 4, -148], "giro": 13, "alza": 0, "lejos": 50}, "a": {"mira": [64, 4, -160], "giro": 21, "alza": -1, "lejos": 26} }] },
-    { "texto": "Sin cuerda solo viaja quien tiene acero, y el acero es de las ciudades.",
-      "tomas": [{ "de": {"mira": [170, 33, -331], "giro": -28, "alza": 1, "lejos": 385}, "a": {"mira": [170, 36, -331], "giro": -28, "alza": 1, "lejos": 345} }] },
-    { "texto": "A los pueblos llega muy poco: lo justo para una campana. Mientras siga colgada, la niebla no cruza el puente.", "corte": 0.52,
+    { "texto": "Entre un pueblo y otro solo hay niebla. La gente viaja agarrada a una cuerda, y quien la suelta se pierde.", "corte": [0.337, 0.643], "ambiente": "viento",
       "tomas": [
-        { "de": {"mira": [15, 7.2, -5.4], "giro": -13, "alza": -4, "lejos": 13.5}, "a": {"mira": [15, 7.1, -5.4], "giro": -21, "alza": -6, "lejos": 10.5} },
-        { "de": {"mira": [-2, 1.4, 9.8], "giro": 24, "alza": 8, "lejos": 21}, "a": {"mira": [-2, 1.4, 8.8], "giro": 14, "alza": 8, "lejos": 17}, "tope": 1.05 }
+        { "puesta": "marcha", "de": {"mira": [-1, 2.9, 0], "giro": 36, "alza": 2, "lejos": 33}, "a": {"mira": [1.4, 2.0, 0], "giro": 28, "alza": 2, "lejos": 20}, "tope": 1.1 },
+        { "puesta": "manos", "pareja": true, "de": {"mira": [2.0, 1.12, 0.3], "giro": 42, "alza": 5, "lejos": 4.4}, "a": {"mira": [4.6, 1.12, 0.3], "giro": 34, "alza": 4, "lejos": 3.9}, "tope": 1.1 },
+        { "puesta": "suelta", "de": {"mira": [0.9, 1.15, -0.2], "giro": 26, "alza": 4, "lejos": 8.4}, "a": {"mira": [0.7, 1.05, -0.9], "giro": 17, "alza": 3, "lejos": 7}, "tope": 1.1 }
       ] },
-    { "texto": "La Junquera es uno de esos pueblos. Vive del lago y del junco.", "corte": 0.56, "musica": "pueblo",
+    { "texto": "Y la niebla no está vacía.", "pausa": 1.6,
+      "tomas": [{ "puesta": "silueta", "de": {"mira": [3, 2.95, 0], "giro": 7, "alza": -3, "lejos": 17}, "a": {"mira": [2.6, 3.3, 0], "giro": 3, "alza": -4, "lejos": 15.5}, "tope": 1.1 }] },
+    { "texto": "Sin cuerda solo viaja quien tiene acero, y el acero es de las ciudades.", "corte": 0.473,
+      "tomas": [
+        { "puesta": "acero", "de": {"mira": [-3.8, 1.3, -5], "giro": 14, "alza": 2, "lejos": 9.5}, "a": {"mira": [-3.6, 1.5, -6.4], "giro": 7, "alza": 1, "lejos": 9}, "tope": 1.1 },
+        { "puesta": "ciudad", "de": {"mira": [170, 33, -331], "giro": -28, "alza": 1, "lejos": 385}, "a": {"mira": [170, 36, -331], "giro": -28, "alza": 1, "lejos": 350} }
+      ] },
+    { "texto": "A los pueblos llega muy poco: lo justo para una campana. Mientras siga colgada, la niebla no cruza el puente.", "corte": 0.49,
+      "tomas": [
+        { "puesta": "campana", "de": {"mira": [15, 7.2, -5.4], "giro": -13, "alza": -4, "lejos": 13.5}, "a": {"mira": [15, 7.1, -5.4], "giro": -21, "alza": -6, "lejos": 10.5} },
+        { "puesta": "puente", "de": {"mira": [-2, 1.9, 9], "giro": 196, "alza": 9, "lejos": 17}, "a": {"mira": [-2, 1.9, 9.6], "giro": 188, "alza": 8, "lejos": 15}, "tope": 1.05 }
+      ] },
+    { "texto": "La Junquera es uno de esos pueblos. Vive del lago y del junco.", "corte": 0.479, "musica": "pueblo", "ambiente": "aldea",
       "tomas": [
         { "de": {"mira": [7, 1, -4], "giro": -26, "alza": 27, "lejos": 56}, "a": {"mira": [3, 1, -5], "giro": -12, "alza": 24, "lejos": 46} },
-        { "de": {"mira": [-5.6, 1, -8], "giro": 53, "alza": 18, "lejos": 18}, "a": {"mira": [-6, 1, -8.4], "giro": 58, "alza": 17, "lejos": 16.6}, "tope": 1 }
+        { "puesta": "lago", "de": {"mira": [32.4, 0.8, -15.8], "giro": -40, "alza": 7, "lejos": 15}, "a": {"mira": [31.6, 0.8, -16.4], "giro": -32, "alza": 6, "lejos": 13}, "tope": 1.1 }
       ] },
-    { "texto": "Lo corta en la orilla, y con él hace la cuerda que la une a otros pueblos.", "corte": 0.36,
+    { "texto": "Lo corta en la orilla, y con él hace la cuerda que la une a otros pueblos.", "corte": 0.3,
       "tomas": [
-        { "de": {"mira": [22.4, 0.8, 4], "giro": 8, "alza": 8, "lejos": 27}, "a": {"mira": [21.4, 0.8, 3.6], "giro": 20, "alza": 9, "lejos": 24} },
+        { "puesta": "siega", "de": {"mira": [14.2, 1.05, 11.3], "giro": -86, "alza": 5, "lejos": 7.8}, "a": {"mira": [14.2, 1.05, 11.2], "giro": -91, "alza": 4, "lejos": 7}, "tope": 1.1 },
         { "de": {"mira": [-30.4, 1.5, -27.4], "giro": 72, "alza": 11, "lejos": 14.5}, "a": {"mira": [-28.8, 1.5, -26.8], "giro": 64, "alza": 9, "lejos": 12.5}, "tope": 1 }
       ] },
-    { "texto": "En una puerta cuelga una trenza. Ahí seguirá hasta que vuelva el que falta.", "despeja": 5.5,
-      "tomas": [{ "de": {"mira": [3.6, 1.5, 0.6], "giro": 160, "alza": 4, "lejos": 6.8}, "a": {"mira": [2.7, 1.55, 0.9], "giro": 167, "alza": 2, "lejos": 4.4} }] },
+    { "texto": "Nueve vecinos salieron a la mina y no han vuelto. En sus puertas sigue encendido un farol.", "corte": 0.42, "despeja": 5.5,
+      "tomas": [
+        { "puesta": "faroles", "de": {"mira": [2.45, 1.55, 0.7], "giro": 160, "alza": 4, "lejos": 5.8}, "a": {"mira": [2.2, 1.6, 0.66], "giro": 166, "alza": 2, "lejos": 4.2} },
+        { "puesta": "faroles", "de": {"mira": [-19, 1, -14], "giro": -11, "alza": 25, "lejos": 52}, "a": {"mira": [-18, 1, -16], "giro": -16, "alza": 31, "lejos": 73}, "tope": 1.5 }
+      ] },
     { "texto": "Y cuando cae la noche, casi todos acaban en la taberna.",
-      "tomas": [{ "de": {"mira": [27, 2, -1.7], "giro": -66, "alza": 10, "lejos": 22}, "a": {"mira": [30, 2.1, -2.1], "giro": -76, "alza": 6, "lejos": 10.5} }] }
+      "tomas": [{ "puesta": "muelle", "de": {"mira": [27, 2, -1.7], "giro": -66, "alza": 10, "lejos": 22}, "a": {"mira": [30, 2.1, -2.1], "giro": -76, "alza": 6, "lejos": 10.5} }] }
   ]
 }

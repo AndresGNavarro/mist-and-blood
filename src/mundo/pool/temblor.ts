@@ -1,7 +1,7 @@
 import type { Arco } from '../../reglas/cosecha.ts';
 import { topeFuria } from '../../reglas/furia.ts';
 import { clave, type Celda } from '../../reglas/hexagonos.ts';
-import { compartirDolor, pasosTemblor, resolverTemblor } from '../../reglas/temblor.ts';
+import { compartirDolor, pasosTemblor, resolverTemblor, topeTemblor } from '../../reglas/temblor.ts';
 import { vidaMaxima } from '../../reglas/magma.ts';
 import type { Campo } from '../campo.ts';
 import { andar, CENTRO, pares, punto } from './guion.ts';
@@ -34,7 +34,8 @@ export function temblorArriba(c: Campo, pool: Pool, puntos: number, narrar: Narr
 /** Cada nivel tiene su gesto: pisotón, los dos hierros contra el suelo y un salto. `carga` es el segundo en que se detiene a tomar fuerza. */
 const GESTOS = [{ gesto: 'temblor_debil', carga: .4, espera: 0, toca: .60 }, { gesto: 'temblor', carga: .6, espera: .22, toca: .92 }, { gesto: 'temblor_potente', carga: .5, espera: .5, toca: 1.12 }];
 
-export function temblorAbajo(c: Campo, pool: Pool, nivel: Arco, narrar: Narrar): number {
+export function temblorAbajo(c: Campo, pool: Pool, pedido: Arco, narrar: Narrar): number {
+  const nivel = Math.min(pedido, topeTemblor) as Arco;
   const g = andar(c, pasosTemblor, CERCA), r = resolverTemblor(nivel, CENTRO, CERCA), { yo, efectos: e } = c, { gesto, carga, espera, toca } = GESTOS[nivel - 1];
   const golpe = g + toca + espera, propio = golpe + .62, cae = golpe + 1.0, gana = cae + .75, total = r.ventaja ? gana + 2.1 : r.elemento ? cae + 2 : propio + 1.7;
   narrar(`Mover ${pasosTemblor}`);

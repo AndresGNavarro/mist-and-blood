@@ -1,0 +1,22 @@
+{
+  "ambientes": {
+    "viento": { "segundos": 12, "fuerza": 0.8, "pide": "Low hollow wind drifting through thick fog over an open moor at night, faint moaning gusts, distant damp air, eerie and empty, no music, no voices, seamless ambience" },
+    "aldea": { "segundos": 10, "fuerza": 0.8, "pide": "Quiet medieval lakeside fishing village at dusk, gentle lake water lapping on wooden posts, soft breeze in reeds, a distant hen, faint far away wooden creaks, no music, no voices, seamless ambience" }
+  },
+  "sonidos": {
+    "pasos": { "segundos": 6, "pide": "A small group of tired travelers walking slowly in line on soft wet mud, heavy cloth and lantern handles creaking softly, close, night, no voices" },
+    "cuerda": { "segundos": 3, "pide": "Gloved hand sliding along a thick taut hemp rope, rope fibers creaking under tension, close up" },
+    "suelta": { "segundos": 3, "desde": 0.5, "pide": "A thick taut rope suddenly released, one deep twang and the rope vibrating between wooden posts, fading out" },
+    "apaga": { "segundos": 2, "pide": "A small lantern flame flickers and is snuffed out by a cold breath of wind, soft whoosh, then silence" },
+    "pisada": { "segundos": 4, "pide": "One single gigantic slow footstep far away in the fog, deep low sub boom on wet earth, long distant rumble, ominous, cinematic" },
+    "aliento": { "segundos": 5, "pide": "Huge unseen creature exhaling slowly far away in thick fog, very low airy breath, no growl, no roar, ominous" },
+    "filo": { "segundos": 4, "pide": "Enchanted steel humming softly, warm shimmering metallic resonance slowly swelling as fog is pushed aside, heroic but quiet" },
+    "trueno": { "segundos": 5, "pide": "Distant thunder rolling over a mountain city, one deep crack far away followed by a long low rumble, no rain" },
+    "campana": { "segundos": 6, "pide": "One single toll of an old bronze village chapel bell, warm deep tone, long natural decay, outdoors at night" },
+    "niebla": { "segundos": 4, "pide": "A heavy wall of fog rushing forward like a low dark whoosh of air, then abruptly held back and hissing away" },
+    "orilla": { "segundos": 5, "pide": "Small wooden rowing boat gliding on a calm lake, soft oar dip, water dripping and gentle ripples" },
+    "siega": { "segundos": 3, "pide": "Sickle cutting a bundle of dry reeds by the water, two crisp swishing cuts, reeds rustling" },
+    "botas": { "segundos": 4, "pide": "Heavy boots walking slowly on a wooden pier heard from inside behind a thick closed door, four slow menacing steps, planks creaking, then they stop, muffled, no voices, no music" },
+    "taberna": { "segundos": 4, "pide": "Muffled warm tavern heard from outside on a wooden pier, low murmur of a few people, a mug on a table, footsteps on planks, no music, no clear words" }
+  }
+}

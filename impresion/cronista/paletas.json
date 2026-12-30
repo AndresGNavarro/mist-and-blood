@@ -1,0 +1,50 @@
+[
+  {
+    "id": "anil",
+    "nombre": "Añil",
+    "idea": "El violeta de su estandarte llena toda la carta. Conserva el oro.",
+    "paleta": {
+      "fondo": "#17154a", "alto": "#2d2a78", "bajo": "#211e5e", "hueco": "#17154a", "dentro": "#17154a", "pozo": "#100e36", "velo": "#0e0c30",
+      "suave": "#dedff5",
+      "tonos": ["#3f3a99", "#736cd6", "#5a53b8", "#39348c"], "orilla": "#0e0c30", "sombra": "#2b2770"
+    }
+  },
+  {
+    "id": "plata",
+    "nombre": "Tinta y plata",
+    "idea": "Negro de tinta y metal frío: plata en lugar de oro.",
+    "paleta": {
+      "fondo": "#121319", "alto": "#262833", "bajo": "#1b1d26", "hueco": "#121319", "dentro": "#121319", "pozo": "#0c0d12", "velo": "#0a0b10",
+      "letra": "#f5f7fb", "suave": "#d5dae5", "marfil": "#f7f9fd",
+      "metal": "#c2cbdc", "borde": ["#77839b", "#ffffff", "#dde5f1", "#7b88a1"], "oro": ["#d9e2ef", "#ffffff", "#97a4bb"],
+      "linea": "#aab5c9", "marco": "#aab5c9", "flanco": "#aab5c9", "hilo": "#dfe6f2", "rombo": "#eef3fa", "canto": "#94a0b7", "filo": "#dfe6f2",
+      "relieve": "#5b657a", "naipe": "#7f8aa0", "campana": "#d3dbe8", "badajo": "#8d86e6",
+      "tonos": ["#2a2768", "#6d67c4", "#4d479b", "#262360"]
+    }
+  },
+  {
+    "id": "pergamino",
+    "nombre": "Pergamino",
+    "idea": "Papel claro con tinta añil, como los mapas que dibuja.",
+    "paleta": {
+      "fondo": "#efe4cb", "alto": "#f8f0de", "bajo": "#e5d7b8", "hueco": "#efe4cb", "dentro": "#fbf5e6", "pozo": "#e0d1ae", "velo": "#f8f0de",
+      "letra": "#211b42", "suave": "#35305a", "marfil": "#fff8ea",
+      "metal": "#3f3980", "borde": ["#4b4594", "#2c2760", "#3a3478", "#544e9f"], "oro": ["#46408c", "#2f2968", "#554fa3"],
+      "linea": "#8f6a37", "marco": "#8f6a37", "flanco": "#8f6a37", "hilo": "#fbd593", "rombo": "#9a6420", "canto": "#8f6a37", "filo": "#f7d397",
+      "relieve": "#cfc9ee", "naipe": "#a9a3d6", "campana": "#7a5526", "badajo": "#b8402c"
+    }
+  },
+  {
+    "id": "visperas",
+    "nombre": "Vísperas",
+    "idea": "Ciruela y cobre: el cielo al anochecer y el metal de sus brazaletes.",
+    "paleta": {
+      "fondo": "#2a1236", "alto": "#472257", "bajo": "#331842", "hueco": "#2a1236", "dentro": "#2a1236", "pozo": "#1d0b26", "velo": "#1b0a24",
+      "letra": "#fff1e8", "suave": "#eedfee", "marfil": "#fff4ec",
+      "metal": "#eda37d", "borde": ["#b4623f", "#ffdcc8", "#f3b08c", "#a65732"], "oro": ["#ffc6a6", "#ffe6d8", "#d27d55"],
+      "linea": "#e09a74", "marco": "#e09a74", "flanco": "#dc9873", "hilo": "#ffc9a8", "rombo": "#ffc6a6", "canto": "#c98360", "filo": "#ffc9a8",
+      "relieve": "#6b2f1b", "naipe": "#b0705a", "campana": "#f5b18d", "badajo": "#c77be0",
+      "tonos": ["#54256f", "#9451b4", "#743d94", "#4c2066"], "orilla": "#1b0a24", "sombra": "#4a2064", "runa": "#74389a"
+    }
+  }
+]

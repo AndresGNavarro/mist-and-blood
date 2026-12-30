@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.26](impresion/manual-de-reglas-1.26.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.37](impresion/manual-de-reglas-1.37.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,7 +52,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.26](impresion/manual-de-reglas-1.26.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.37](impresion/manual-de-reglas-1.37.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
@@ -88,6 +88,31 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | Oscuridad + aire | Silencio | Ahí no se recita |
 | Luz + oscuridad | Eclipse | Da Maldición al formarse o al entrar |
 
+**Si cae otro elemento donde ya hay uno** (manual, página 10): el mismo elemento renueva su duración; uno distinto forma el compuesto de los dos.
+
+**Varios compuestos en una casilla** (decidido el 29 de diciembre de 2026). Caben **seis**, que es lo que se puede dibujar. Con seis, la casilla está **llena** y no recibe nada más.
+
+1. Un compuesto ya no se mezcla. El elemento que le cae encima **espera a su lado**, aunque sea uno de los que lo formaron.
+2. Si después cae otro distinto, los dos sueltos forman un compuesto más.
+3. Todos cuentan a la vez, y cada ficha lleva su propia duración.
+4. Si se repite un compuesto que ya está ahí, solo se renueva: no vuelve a hacer su efecto de «al formarse».
+5. Al formarse uno, solo actúa el nuevo. Al entrar o al terminar el turno ahí, actúan todos en este orden: **daño, estados, curación y, al final, el Remolino**.
+6. Si una carta deja dos elementos a la vez, se combinan entre sí. Un compuesto que ya viene hecho, como la Lava de un conjuro, entra aparte: el elemento en espera sigue esperando.
+7. Al gastar, se elige una sola ficha; las demás se quedan.
+8. **Casilla llena.** Con seis compuestos, el elemento o compuesto que caiga ahí se pierde. Vuelve a recibir cuando baja a cinco, porque alguien gasta uno o porque se acaba. Si ya había un elemento en espera, se queda esperando.
+
+| Si coinciden | Qué pasa |
+| --- | --- |
+| Varios que dan desventaja | Sigue siendo una sola |
+| Escudo o segundos de brecha | Se suman |
+| Silencio y Claridad | Gana el Silencio: ahí no se recita |
+| Fulgor y Eclipse | Valen los dos: la siguiente tirada queda entre 5 y 16 |
+| Brasa oculta con otros | Al entrar alguien, se apaga ella; los demás siguen |
+| Lava, Incendio o Ponzoña con otros | Los enemigos rodean la casilla |
+| Lava con otros y entra el Baluarte | No le afecta la Lava; los demás, sí |
+
+**En prueba:** en una casilla llena tampoco se renueva un compuesto repetido, para que no se quede llena para siempre. También hay que vigilar dos parejas fuertes: Fosa con Ponzoña, y Cristal con Manantial.
+
 **Eclipse** (luz + oscuridad): da **Maldición** a quien esté ahí al formarse o entre después, sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar más de 16; del 17 al 20 cuentan como 16. Ya no borra los elementos ni hace daño.
 
 **Fulgor** (luz + fuego): es lo contrario. Da **Bendición** a quien esté ahí al formarse o entre después, también sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar menos de 5; del 1 al 4 cuentan como 5. Ya no quita el sigilo ni da ventaja contra quien esté ahí.
@@ -100,27 +125,30 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 
 ### Iconos de las cartas
 
-**Decidido.** En los niveles y en los textos, el icono sustituye a la palabra. Los títulos de mover, recoger y atraer llevan el icono y la palabra, como «Mover 3»; empujar los llevará cuando se use.
+**Decidido.** En los niveles y en los textos, el icono sustituye a la palabra. Los títulos de mover, recoger, atraer y empujar llevan el icono y la palabra, como «Mover 3». Atraer, Empujar y Objetivos la llevan también en los textos, como en Gloomhaven.
 
 - **Un símbolo por idea.** El mismo dibujo sirve para acciones físicas y conjuros.
 - **La cifra es su valor,** junto al icono o dentro de él.
-- **Encima de los tres niveles** solo va a quién afecta, como «Para ti». Lo común a los tres se escribe una vez, debajo.
-- **Los estados se escriben con palabras:** Herir, Inmovilizar, Ventaja y los demás.
+- **Encima de los niveles** solo va a quién afecta, como «Para ti», y el alcance, con su arco. Lo común a todos se escribe una vez, debajo.
+- **Los estados llevan su nombre y, detrás, su icono,** el mismo hexágono de la página 13 del manual. Vale también conjugados, como «queda herido».
 
 **Acciones**
 
 | Icono | Nombre | Significado |
 | --- | --- | --- |
-| <img src="impresion/iconos-cartas/espada.png" width="60" alt="Golpear"> | Golpear | Ataque a un enemigo adyacente |
-| <img src="impresion/iconos-cartas/arco.png" width="60" alt="Golpear a distancia"> | Golpear a distancia | La cifra es el daño y el alcance. Si son distintos, la carta escribe el alcance |
+| <img src="impresion/iconos-cartas/espada.png" width="60" alt="Golpear"> | Golpear | Ataque. La cifra es el daño. Sin alcance, solo a un enemigo adyacente |
+| <img src="impresion/iconos-cartas/arco.png" width="60" alt="Alcance"> | Alcance | Hasta cuántas casillas llega. Va junto a Golpear o encima de los niveles |
+| <img src="impresion/iconos-cartas/objetivo.png" width="60" alt="Objetivos"> | Objetivos | A cuántos enemigos distintos ataca, siempre dentro del alcance. Sin este icono, a uno solo |
 | <img src="impresion/iconos-cartas/mover.png" width="60" alt="Mover"> | Mover | Hasta esas casillas |
 | <img src="impresion/iconos-cartas/recoger.png" width="60" alt="Recoger"> | Recoger | Las monedas a esas casillas o menos |
 | <img src="impresion/iconos-cartas/escudo.png" width="60" alt="Escudo"> | Escudo | Resta ese número a cada ataque de la ronda |
 | <img src="impresion/iconos-cartas/cura.png" width="60" alt="Curar"> | Curar | Da vida |
 | <img src="impresion/iconos-cartas/ventaja.png" width="60" alt="Dar ventaja"> | Dar ventaja | Dos d20 y cuenta el mejor |
+| <img src="impresion/iconos-cartas/estado.png" width="60" alt="Aturdir"> | Estado | Aquí, Aturdir. Cada uno tiene su dibujo y su color, y va detrás de su nombre |
 | <img src="impresion/iconos-cartas/reaccion.png" width="60" alt="Reacción"> | Reacción | Ocurre en el turno de otro |
 | <img src="impresion/iconos-cartas/cambio.png" width="60" alt="Cambiar de lugar"> | Cambiar de lugar | Con otra figura |
 | <img src="impresion/iconos-cartas/atraer.png" width="60" alt="Atraer"> | Atraer | Acerca a un enemigo hasta esas casillas |
+| <img src="impresion/iconos-cartas/empujar.png" width="60" alt="Empujar"> | Empujar | Aleja a un enemigo hasta esas casillas |
 
 **Conjuros**
 
@@ -131,7 +159,8 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/vescudo.png" width="60" alt="Escudo del conjuro"> | Escudo del conjuro | La cifra va dentro |
 | <img src="impresion/iconos-cartas/vcurar.png" width="60" alt="Vida que cura"> | Vida que cura | La cifra va dentro |
 | <img src="impresion/iconos-cartas/vmover.png" width="60" alt="Casillas que mueve"> | Casillas que mueve | La misma bota que Mover |
-| <img src="impresion/iconos-cartas/elemento.png" width="60" alt="Elemento"> | Elemento | El que deja en el mapa ese nivel. Hay una ficha por elemento y por combinación |
+| <img src="impresion/iconos-cartas/elemento.png" width="60" alt="Elemento"> | Elemento | El que deja en el mapa ese nivel, o esa acción física. Hay una ficha por elemento y por combinación, y caben varias en una casilla |
+| <img src="impresion/iconos-cartas/elegir.png" width="60" alt="Elemento a elegir"> | Elemento a elegir | Lo decide quien lanza el conjuro: fuego, agua, tierra o aire |
 | <img src="impresion/iconos-cartas/mas.png" width="60" alt="Bono"> | Bono | Lo que ese nivel suma al hechizo base |
 | <img src="impresion/iconos-cartas/ignora.png" width="60" alt="Ignora escudo"> | Ignora escudo | Esos puntos de escudo no frenan el ataque |
 | <img src="impresion/iconos-cartas/represalia.png" width="60" alt="Represalia"> | Represalia | Quien ataque desde una casilla adyacente recibe ese daño |
@@ -144,7 +173,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/persistente.png" width="60" alt="Persistente"> | Persistente | La carta se queda en la mesa |
 | <img src="impresion/iconos-cartas/usos.png" width="60" alt="Usos de una persistente"> | Usos de una persistente | En orden. Al completar el último, la carta se olvida |
 | <img src="impresion/iconos-cartas/usoel.png" width="60" alt="Uso con elemento"> | Uso con elemento | Deja ese elemento en lugar de dar experiencia |
-| <img src="impresion/iconos-cartas/exp.png" width="60" alt="Experiencia"> | Experiencia | La que se gana al usar esa mitad |
+| <img src="impresion/iconos-cartas/exp.png" width="60" alt="Experiencia"> | Experiencia | La que se gana al usar esa mitad. Bajo un arco, pide llegar a ese verso |
 | <img src="impresion/iconos-cartas/olvida.png" width="60" alt="La carta se olvida"> | La carta se olvida | Al usar esa mitad |
 
 **En toda la carta**
@@ -154,14 +183,15 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/ini.png" width="60" alt="Iniciativa"> | Iniciativa | El número más bajo actúa primero |
 | <img src="impresion/iconos-cartas/basicas.png" width="60" alt="Acciones básicas"> | Acciones básicas | Golpear 2 arriba y Mover 2 abajo |
 | <img src="impresion/iconos-cartas/area.png" width="60" alt="Casillas afectadas"> | Casillas afectadas | En rojo. Tú eres el centro y el dibujo se puede girar |
+| <img src="impresion/iconos-cartas/lejos.png" width="60" alt="Casillas a distancia"> | Casillas a distancia | En rojo y sin ti en el dibujo. Basta con que una esté dentro del alcance |
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.26](impresion/manual-de-reglas-1.26.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.37](impresion/manual-de-reglas-1.37.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
-**Decidido.** Cada conjuro tiene tres versos en latín con runas intercaladas. Se empieza por el primero y se decide en cuál parar.
+**Decidido.** Cada conjuro tiene dos o tres versos en latín con runas intercaladas. Se empieza por el primero y se decide en cuál parar. Lleva dos, base y resonante, cuando su carta de referencia tiene un solo bono: así son *Vendaval*, *Granizo*, *Crecida*, *Fuego fatuo* y, del Baluarte, *Temblor*.
 
 | Nivel | Se recita | Proyectil | Escudo | Área |
 | --- | --- | --- | --- | --- |
@@ -193,14 +223,15 @@ La tabla es la guía general. En una carta con referencia mandan [los números d
 | Héroe | Vida | Papel | Por qué va a la capital | Mazo con las reglas actuales |
 | --- | --- | --- | --- | --- |
 | **Baluarte** | 10 | Aguanta y controla el espacio, con tierra y fuego | Fue soldado de la Corona, rompió campanas y desertó | En prueba |
-| **Cronista** | 12 | Hace daño con la voz y deja elementos | Dibuja mapas de los pueblos perdidos | Pendiente |
+| **Cronista** | 6 | Hace daño con la voz y deja elementos | Dibuja mapas de los pueblos perdidos | En prueba |
 | **Ballestera** | 11 | Marca, frena y remata de lejos | Rompieron la campana de su pueblo y no sabe volver | Pendiente |
 | **Velada** | 13 | Mueve, esconde y levanta a los demás | Busca a quienes se pierden en la niebla | Pendiente |
 
 - Los cuatro tienen modelo, animaciones y un mazo de 8 cartas hecho con las reglas 1.0. Ese mazo debe rehacerse. **Regla de diseño:** ninguna carta se parece a otra.
 - El manual ya trae un conjuro de ejemplo por héroe: Dardo de fuego, Fila de bronce, Lluvia de virotes y Traer de vuelta.
-- **Baluarte con Furia (en prueba).** Nueve cartas que acumulan hasta 3 de Furia, que se conserva entre rondas. La Erupción gasta los 3, hace 2 de daño a cada enemigo adyacente y deja fuego en su casilla, no Lava. Ver la [propuesta](output/Baluarte/Propuesta-furia.md). **Decidido:** una carta puede llevar conjuro en las dos mitades; todo bono se gana recitando. Su identidad es la de un volcán y gastar la Furia es su erupción; los nombres de las cartas ya siguen esa idea y la [personalidad](output/Baluarte/Propuesta-personaje.md) está propuesta, sin aprobar.
+- **Baluarte con Furia (en prueba).** Nueve cartas que acumulan hasta 3 de Furia, que se conserva entre rondas. La Erupción gasta los 3, hace 2 de daño a cada enemigo adyacente y deja fuego en su casilla, no Lava. Ver la [propuesta](output/Baluarte/Propuesta-furia.md). **Decidido:** lleva sus 9 cartas a la misión, como su referencia; una carta puede llevar conjuro en las dos mitades; todo bono se gana recitando. Su identidad es la de un volcán y gastar la Furia es su erupción; los nombres de las cartas ya siguen esa idea y la [personalidad](output/Baluarte/Propuesta-personaje.md) está propuesta, sin aprobar.
 - **Baluarte, inmune a la Lava (decidido el 29 de diciembre de 2026).** Es su segundo rasgo, junto a la Furia. No recibe daño al formarse Lava en su casilla, al entrar en ella ni si lo empujan, sea suya o de otro. Como no es daño recibido, tampoco le da Furia. El fuego, el Incendio y las heridas sí le afectan. Está escrito en su carta de Furia, y sobre las cartas el manual dice que mandan ellas.
+- **Cronista de los cuatro elementos (en prueba).** Diez cartas de nivel 1 a partir del Elementalist, con agua en lugar de hielo y tierra en lugar de planta. Diez de sus veinte mitades son conjuros. Otras cuatro son ataques sin versos que dejan una combinación entera, lista para que otra persona la aproveche. **Decidido el 29 de diciembre de 2026:** tiene la vida de su referencia, 6, y lleva 10 cartas a la misión. Las cartas y los puntos que lista la [propuesta](output/Cronista/Propuesta-mazo.md) siguen por confirmar. Sus veinte mitades ya se ven en el [patio](http://localhost:5173/habilidades.html#cronista), en Corte de tinta y pendientes de revisión; el combate todavía usa el mazo anterior.
 - **Quinto y sexto héroe (por decidir).** Nara e Ilyas solo tienen un símbolo guardado. Con un máximo de 4 jugadores no hacen falta; servirían para dar más de dónde elegir.
 
 > **Origen del mazo de prueba.** Se adaptó de un personaje de Gloomhaven. Los nombres, textos y versos son nuevos, pero la estructura de las cartas sigue de cerca al original. Conviene alejarla antes de publicar o vender.
@@ -218,6 +249,7 @@ Más detalle: [mazos de la Ballestera y la Velada](output/Mazos_Ballestera_y_Vel
 | **Eco** | 3 | Evitar que te rodeen | Reglas |
 | **Guardián** | 10 y Escudo 1; élite, 11 y Escudo 2 | Esperar el momento y romper su escudo | Reglas |
 | **Silenciador** | — | Jugar cuando la magia falla | Solo la idea |
+| **El Farolero** | — | Por decidir | Modelo y animaciones, por aprobar; sin reglas |
 
 **Decidido:** todos sueltan oro al morir. La regla está en [Progresión](#9-progresión).
 
@@ -244,7 +276,9 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 **Por decidir:** el jefe de referencia no puede ser aturdido ni inmovilizado. El nuestro sí.
 
-**Ideas sin aprobar:** la Bestia rastreadora, el Farolero de la niebla, el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
+**El Farolero (en diseño desde el 29 de diciembre de 2026).** Es el primer monstruo de la niebla: un depredador de emboscada de 2.8 metros que atrae a los viajeros con su luz. Ya se puede ver en el patio de habilidades. Faltan sus reglas, su tabla por nivel y en qué misión aparece. Ver la [ficha](output/El_Farolero.md).
+
+**Ideas sin aprobar:** la Bestia rastreadora, el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
 
 ## 7. Mundo e historia
 
@@ -293,7 +327,8 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 - **Final:** la campana vuelve a su sitio y, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos.
 - **Camino del bosque** es un mapa 3D que ya se recorre, pero no pertenece a ninguna misión. Ver su [ficha](arte3d/escenarios/bosque.md).
-- **En prueba:** que el jefe vuelva por el acero de los héroes y lleve un pago sin nombre.
+- **Por qué empieza la primera pelea:** el jefe ve brillar el acero de los héroes, lo exige en la plazoleta y amenaza con cortar las amarras de la taberna. Ya se cuenta en la escena de apertura.
+- **En prueba:** que el jefe lleve un pago sin nombre.
 - **Por decidir:** cuántos libros habrá, si un capítulo equivale a una misión, si hay rutas opcionales y qué pasa al perder.
 
 Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus valores de vida son anteriores al manual.
@@ -309,7 +344,7 @@ Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus va
 - **Es de cada héroe.** No se reparte.
 - **Se conserva siempre,** aunque el héroe quede fuera o el grupo pierda. Al ganar, cada quien recibe además el bono de la misión.
 
-**Al recitar.** Un conjuro da la experiencia que marque su carta, sin importar en qué verso te plantes. Si se quiebra, la acción no ocurre, no da nada y rebota 1 de daño.
+**Al recitar.** Si la estrella está bajo un arco, el conjuro da esa experiencia solo al llegar a ese verso. Si está en la esquina, la da en cualquiera. Si se quiebra, la acción no ocurre, no da nada y rebota 1 de daño.
 
 ### Niveles
 
@@ -323,7 +358,7 @@ Solo se sube de nivel en el pueblo. La experiencia no se gasta ni vuelve a cero.
 
 - **Más vida,** según la tabla del héroe.
 - **Una carta nueva a elegir,** de su nivel o de uno menor. Se suma a las que ya tiene.
-- **La mano no crece.** Antes de cada misión se eligen las cartas que se llevan, siempre la misma cantidad.
+- **La mano no crece.** Antes de cada misión se eligen las cartas que se llevan, siempre la misma cantidad: el Baluarte, 9; el Cronista, 10. La Ballestera y la Velada llevan 8 mientras no tengan referencia.
 - **Por decidir: una mejora.** En Gloomhaven cambia el mazo de modificadores. Aquí se usa el d20, así que necesita un reemplazo.
 
 **Vida por nivel**
@@ -331,11 +366,16 @@ Solo se sube de nivel en el pueblo. La experiencia no se gasta ni vuelve a cero.
 | Nivel | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baluarte | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 |
-| Cronista, Ballestera y Velada | 12, 11 y 13 | – | – | – | – | – | – | – | – |
+| Cronista | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+| Ballestera y Velada | 11 y 13 | – | – | – | – | – | – | – | – |
 
-El Baluarte usa la vida de su personaje de referencia. Los otros tres conservan la de antes, que ya no guarda proporción: tienen más que él, aunque él es quien aguanta. Tendrán su tabla cuando se elija su referencia.
+El Baluarte y el Cronista usan la vida de su personaje de referencia. La Ballestera y la Velada conservan la de antes, que ya no guarda proporción: tienen más que el Baluarte, aunque él es quien aguanta. Tendrán su tabla cuando se elija su referencia.
 
-**Cartas del Baluarte por nivel.** Su referencia lleva 9 cartas a la misión. Tiene 9 de nivel 1, que ya están adaptadas, 3 de nivel X, disponibles desde el principio, y 2 por cada nivel del 2 al 9. Faltan por adaptar las 3 de nivel X y esas 16.
+**Por probar:** un conjuro quebrado cuesta 1 de vida y el Cronista tiene 6. Es quien más recita, así que equivocarse le pesa más que a nadie.
+
+**Cartas del Baluarte por nivel.** Lleva 9 cartas a la misión, como su referencia. Tiene 9 de nivel 1, que ya están adaptadas, 3 de nivel X, disponibles desde el principio, y 2 por cada nivel del 2 al 9. Faltan por adaptar las 3 de nivel X y esas 16.
+
+**Cartas del Cronista por nivel.** Lleva 10 cartas a la misión, como su referencia. Están adaptadas las 10 de nivel 1; faltan las 3 de nivel X y las 16 de los niveles 2 a 9.
 
 > **Ojo con el ritmo.** Con 10 a 20 de experiencia por misión, el nivel 2 llega entre la tercera y la quinta, y el 9 pide de 25 a 50 misiones. El Libro I tiene cuatro. O la campaña crece, o hay misiones opcionales, o se acelera la tabla.
 
@@ -425,26 +465,31 @@ La carpeta `vigente` guarda reglas de este documento que el juego todavía no us
 
 ### En las cartas
 
-Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). Los demás héroes seguirán el mismo criterio.
+Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). La Ballestera y la Velada seguirán el mismo criterio.
 
-*Cosecha de ceniza* es la primera carta con Recoger: toma monedas a 1 casilla y da escudo 1, 2 o 3, según el verso. **Decidido:** el elemento, tierra en resonante y Lava en arcano, queda en cada casilla que pisa al moverse.
+Las del Cronista dan 1 en cada uno de sus 10 conjuros y de sus 4 ataques sin versos, y *Página en blanco* da 2 al quedarse en la mesa. **Decidido:** nueve de los conjuros la dan solo desde el resonante, porque en la original pide gastar un elemento. *Rosa de los vientos* la da en cualquier verso, como la suya. Ningún conjuro olvida la carta, así que puede cobrarlos cada vez que la recupere: conviene medirlo en la mesa. Ver la [propuesta](output/Cronista/Propuesta-mazo.md#experiencia).
+
+*Cosecha de ceniza* recoge monedas a 1 casilla y da escudo 1, 2 o 3 según el verso. En Resonante deja Tierra en cada casilla que pisa. En Arcano deja Lava en el recorrido y en las seis casillas adyacentes al destino donde inflige 1 de daño.
 
 ### Wiki de cartas y números de referencia
 
 **Decidido:** nuestros hechizos se basan en los de los personajes de Gloomhaven, adaptados a este mundo, y conservan sus números. Así parten de un sistema ya probado.
+
+**Decidido:** solo se recita la mitad cuya referencia gasta un elemento (el icono con X), y ese bono pasa a los versos. Si la referencia genera el elemento (el icono sin X), la mitad no lleva versos y lo deja al usarse.
 
 La fuente es nuestra [wiki de cartas](../dataGloomGames/viewer/index.html), que está en `dataGloomGames`, junto a la carpeta de este proyecto. `npm run cartas` la abre con su servidor. Tiene personajes, enemigos, escenarios, objetos y eventos. Se enlaza y no se copia, porque las cartas son de Gloomhaven y pesan 1,7 GB.
 
 | Lo nuestro | Referencia en la wiki |
 | --- | --- |
 | Baluarte | [Vanquisher](../dataGloomGames/viewer/index.html#/personaje/toa-vq) |
-| Cronista, Ballestera y Velada | Por elegir, al rediseñar a cada uno |
+| Cronista | [Elementalist](../dataGloomGames/viewer/index.html#/personaje/gh-el) |
+| Ballestera y Velada | Por elegir, al rediseñar a cada una |
 | Bandido | [Bandit Guard](../dataGloomGames/viewer/index.html#/enemigo/gh-e-bandit-guard) |
 | Jefe de los bandidos | [Bandit Commander](../dataGloomGames/viewer/index.html#/enemigo/gh-e-bandit-commander) |
 | Guardián | [Stone Golem](../dataGloomGames/viewer/index.html#/enemigo/gh-e-stone-golem) |
 | Eco | [Vermling Scout](../dataGloomGames/viewer/index.html#/enemigo/gh-e-vermling-scout) |
 
-**Para una carta nueva:** elegir la original, copiar sus números, repartir sus bonos entre resonante y arcano y anotar aquí lo que se aparte de ella.
+**Para una carta nueva:** elegir la original, copiar sus números, repartir sus bonos entre resonante y arcano, o dejar solo el resonante si tiene uno, y anotar aquí lo que se aparte de ella.
 
 **Lo que hoy se aparta de las cartas originales del Baluarte**
 
@@ -456,9 +501,19 @@ La fuente es nuestra [wiki de cartas](../dataGloomGames/viewer/index.html), que 
 | Paso de brasas, abajo | El ataque sustituye al segundo movimiento | Se suman |
 | Erupción de Furia | No existe | 2 de daño alrededor |
 
-*Temblor* y *Roca fundida* ya tienen el daño de su original en los tres niveles: 1 y 3.
+*Temblor* y *Roca fundida* ya tienen el daño de su original en todos sus niveles: 1 y 3.
 
-**Decidido:** el resonante de *Temblor* solo deja tierra, y la Ventaja, su único bono en la original, pasa al arcano.
+**Decidido:** *Temblor* tiene dos versos. Su original da un solo bono, la Ventaja, así que el resonante la da y deja tierra.
+
+**Lo que hoy se aparta de las cartas originales del Cronista**
+
+| Carta | Original | Nuestra |
+| --- | --- | --- |
+| Todas | Hielo y planta | Agua y tierra |
+| Todos los conjuros, salvo la experiencia de Rosa de los vientos | El bono y la experiencia piden gastar un elemento | El bono se gana recitando, y la experiencia, desde el resonante |
+| Cerco de llamas, Tierra quemada, y las mitades de abajo de Crecida y Fuego fatuo | Generan dos elementos | Los dos caen bajo cada enemigo y se combinan |
+| Rosa de los vientos | Cada elemento gastado suma su efecto | El resonante elige uno y el arcano, dos |
+| Rosa de los vientos, abajo | Genera un elemento, sin lugar en el mapa | Lo deja a 6 casillas o menos |
 
 ### Qué se ha tomado del reglamento de Gloomhaven
 
@@ -496,7 +551,9 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 - Personajes modelados en 3D, con su propio símbolo y fieles a su lámina.
 - Imagen nítida: ningún filtro que borre el detalle.
 - Cámara que se aleja hasta 28 m, para distinguir siempre a los personajes.
-- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte. *Temblor* y *Boca del cráter* ya lo tienen y están por aprobar; las demás siguen su [guía](arte3d/efectos/LEEME.md).
+- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte. Las otras siete y la Erupción ya lo tienen y están por aprobar. Los demás héroes seguirán su [guía](arte3d/efectos/LEEME.md).
+- **Decidido:** cada elemento y cada compuesto tiene su propia loseta, con colores, suelo y figura distintos. De un compuesto se ve solo el compuesto, sin los colores de los dos elementos que lo formaron. En su última ronda se ve más bajo, oscuro y con el marco roto. Si hay varios, se reparten la casilla en partes iguales, con los altos atrás y el elemento en espera al frente: [de uno a seis](arte3d/efectos/pilas.jpg). Los dibujos de Lodo, Luz, Fulgor, Eclipse y Remolino están **en prueba**.
+- **Decidido:** las cartas de cada héroe tienen sus propios colores, y comparten plantilla, iconos y acomodo. Baluarte: noche, oro y estandarte vino. Cronista: ciruela y cobre («Vísperas»). Faltan la Ballestera y la Velada.
 - Belforte se ve a lo lejos, entre niebla.
 
 El modelo esbelto del Baluarte está **en prueba**. Guías: [escenarios](arte3d/escenarios/LEEME.md), [La Junquera](arte3d/escenarios/la-junquera.md) y [producción](arte3d/escenarios/produccion.md).
@@ -547,13 +604,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.26.
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.37.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.26 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.37 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |
@@ -577,9 +634,8 @@ Orden sugerido, por confirmar:
 
 | Tema | Una fuente dice | Otra dice | Sugerencia |
 | --- | --- | --- | --- |
-| Cartas por héroe | Manual: 8 | Baluarte con Furia y su referencia: 9 | Llevar 8 a la misión y elegirlas entre todas las que tenga |
 | Mapa de El altar | Lore: Camino de las tumbas | Manual: el mismo mapa que las dos primeras | Un mapa propio en el juego; el compartido, en papel |
-| Vida de los héroes | Baluarte: 10, como su referencia | Los otros tres: 11 a 13, de la escala anterior | Elegir la referencia de cada uno y usar su tabla |
+| Vida de los héroes | Baluarte, 10, y Cronista, 6: como sus referencias | Ballestera, 11, y Velada, 13: de la escala anterior | Elegir la referencia de las dos y usar su tabla |
 | Vida de los bandidos | Ficha: 5, y 9 por héroe el jefe | Manual y datos: 6, y 10 por héroe | Lo del manual |
 | «Olvidar» una carta | Manual: olvidar | Lore: propone «agotar», para que no suene a recuerdos | «Agotar» |
 | Silenciador | Lore: anula una raíz | Manual: ya no hay raíces, hay runas | Rediseñarlo con runas o con la casilla de Silencio |
@@ -590,7 +646,7 @@ En orden de cuánto detienen lo demás:
 
 1. **Voz en línea:** ¿los demás te oyen recitar, o solo ven el resultado?
 2. **Sin voz:** ¿cómo juega quien no puede o no quiere hablar?
-3. **Mazo del Baluarte:** ¿se queda la Furia? ¿Con 8 o 9 cartas?
+3. **Mazo del Baluarte:** ¿se queda la Furia?
 4. **Progresión:** ¿qué mejora da cada nivel además de vida y carta, y qué se compra con el oro?
 5. **Primera versión:** ¿basta con la misión 1 jugable en línea?
 6. **Público y venta:** ¿para quién es, y será gratis o de pago?

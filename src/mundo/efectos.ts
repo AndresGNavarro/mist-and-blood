@@ -143,6 +143,8 @@ export function fogata(en: THREE.Vector3, radio: number, alto: number, t: THREE.
 
 /** Chispas, polvo, ondas, fuego, agua, escudos y arcos de voz. Todo se borra solo al terminar. */
 export class Efectos {
+  /** Solo para el terreno elemental. No cambia las reglas ni los gestos del héroe. */
+  corteDeTinta = false;
   readonly grupo = new THREE.Group();
   readonly luz = new THREE.PointLight(ORO, 0, 9, 1.6); // siempre encendida en 0: agregar luces a medio juego traba el dibujo
   private vivos: Vivo[] = [];
@@ -230,6 +232,8 @@ export class Efectos {
     this.soltar({ n, en: () => en.clone().add(new THREE.Vector3((Math.random() - 0.5) * ancho * 2, 0.06, (Math.random() - 0.5) * ancho * 2)), hacia: new THREE.Vector3(0, 0.35, 0), abre: 1, rapidez: [0.3, 1.3], color: POLVO.clone().multiplyScalar(0.7), tam: 0.27, dura: [0.5, 1.1], cae: 0.3, tapa: 0.9 });
   }
 
+  /** Quita algo antes de tiempo. Sale en el siguiente cuadro. */
+  retirar(objeto: THREE.Object3D): void { for (const v of this.vivos) if (v.objeto === objeto) v.dura = 0; }
   /** Cada efecto es dueño de sus mallas. Se retiran tanto al expirar como al cambiar de carta. */
   agregar(objeto: THREE.Object3D, dura: number, paso: Vivo['paso']): void {
     this.grupo.add(objeto); paso(0, 0); this.vivos.push({ objeto, edad: 0, dura, paso });
@@ -238,11 +242,11 @@ export class Efectos {
     this.luz.position.copy(en); this.luz.color.copy(color); this.luces = { edad: 0, dura, fuerza };
   }
   /** Una luz que acompaña a algo mientras dura. Un destello puede taparla un momento. */
-  arder(sigue: () => THREE.Vector3, color: THREE.Color, fuerza: number, dura: number, sube = .2, baja = .4): void {
+  arder(sigue: () => THREE.Vector3, color: THREE.Color, fuerza: number | (() => number), dura: number, sube = .2, baja = .4): void {
     this.agregar(new THREE.Object3D(), dura, (_, s) => {
-      if (this.luces) return;
+      const f = typeof fuerza === 'number' ? fuerza : fuerza(); if (this.luces || !f) return;
       this.luz.position.copy(sigue()); this.luz.color.copy(color);
-      this.luz.intensity = fuerza * suave(0, sube, s) * suave(0, baja, dura - s) * (1 + .09 * Math.sin(s * 23) + .07 * Math.sin(s * 37));
+      this.luz.intensity = f * suave(0, sube, s) * suave(0, baja, dura - s) * (1 + .09 * Math.sin(s * 23) + .07 * Math.sin(s * 37));
     });
   }
   /** Anillo que se abre sobre el suelo. */

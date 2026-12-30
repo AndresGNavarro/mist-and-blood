@@ -14,7 +14,7 @@ import cronista  # noqa: E402
 import taller  # noqa: E402
 import velada  # noqa: E402
 from comun import TAU  # noqa: E402
-from sentarse import BAJA, telas_de_persona, tender  # noqa: E402
+from sentarse import BAJA, tender  # noqa: E402
 
 PIES = dict(pie_i=((.165, -.340, .087), 0.0, 15.0), pie_d=((-.160, -.385, .087), 0.0, 11.0))
 TELAS_B = [([f'tela{i}a', f'tela{i}b'], [baluarte.cuelga(g, 0), baluarte.cuelga(g, 1)], Vector((math.sin(g), -math.cos(g), 0))) for i, g in enumerate(baluarte.TELAS)]
@@ -52,9 +52,8 @@ def de_la_velada(k):
 
 def exportar():
     t, hechos = time.time(), []
-    persona = telas_de_persona()
-    for nombre, huesos, pose, fn, telas, dura in (('baluarte', baluarte.huesos(), baluarte.pose, del_baluarte, TELAS_B, 6.0), ('ballestera', ballestera.P.huesos(), ballestera.P.pose, de_la_ballestera, persona, 6.6),
-                                                  ('cronista', cronista.P.huesos(), cronista.P.pose, del_cronista, persona, 7.0), ('velada', velada.P.huesos(), velada.P.pose, de_la_velada, persona, 6.2)):
+    for nombre, huesos, pose, fn, telas, dura in (('baluarte', baluarte.huesos(), baluarte.pose, del_baluarte, TELAS_B, 6.0), ('ballestera', ballestera.P.huesos(), ballestera.sentada, de_la_ballestera, (), 6.6),
+                                                  ('cronista', cronista.P.huesos(), cronista.sentado, del_cronista, (), 7.0), ('velada', velada.P.huesos(), velada.sentada, de_la_velada, (), 6.2)):
         bpy.ops.wm.read_factory_settings(use_empty=True)
 
         def sentada(p, pose=pose, telas=telas):

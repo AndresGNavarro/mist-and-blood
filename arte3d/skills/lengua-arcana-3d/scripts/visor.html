@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NOMBRE__ · Lengua Arcana</title><style>
+@font-face{font-family:Fell;src:url(data:font/woff2;base64,__FELL__)}
+@font-face{font-family:Alegreya;src:url(data:font/woff2;base64,__SANS__)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--oro:#ebc28a;--tinta:#13131b;--linea:#d2b6884a;--hueso:#f2e6d4}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:clamp(290px,26vw,425px) 1fr;background:var(--tinta);color:var(--hueso);font:18px/1.25 Alegreya,system-ui,sans-serif}
+main{position:relative;min-height:0;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 45% 34%,#787174 0,#4c4951 28%,#302f3b 56%,#20212b 72%,#101017 100%)}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(126deg,#ecd4a125,transparent 43%,#14192c17);mix-blend-mode:screen}
+canvas{width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+aside{display:flex;flex-direction:column;justify-content:center;gap:clamp(15px,3.6vh,42px);padding:clamp(22px,2.9vw,68px);border-right:1px solid var(--linea);background:linear-gradient(145deg,#24212a,#13131b 55%);overflow:auto}
+header,.controles,.vistas{display:grid;gap:12px}
+header{justify-items:start}
+h1{font:clamp(36px,3.6vw,68px)/1.08 Fell,Georgia,serif;letter-spacing:-.03em;margin:0;color:#f4ebdc}
+.sello{height:65px;fill:var(--oro);margin-bottom:10px}
+small,label{color:var(--oro);font:14px/1.3 Alegreya,sans-serif;text-transform:uppercase;letter-spacing:.18em}
+small{white-space:nowrap;display:flex;align-items:center;gap:10px}small:after{content:"";height:1px;width:38px;background:var(--linea)}
+button,select{color:inherit;font:inherit;border-radius:4px;background:#ffffff04;cursor:pointer;border:1px solid var(--linea);padding:10px 12px}
+select{background:#25232d;width:100%;min-width:0;min-height:43px}
+button:hover,select:hover{background:#413643;border-color:var(--oro)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--oro);color:var(--tinta)}#play:hover{background:#ffd69b}
+.fila{display:flex;align-items:center;gap:12px}#play{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0}
+#play svg{fill:currentColor;width:17px;height:17px}
+input{accent-color:var(--oro);cursor:pointer;width:100%;min-width:0}
+#tiempo{color:#cdbfaa;font:15px/1.2 Alegreya,sans-serif;min-width:39px;white-space:nowrap;text-align:right}
+.vistas{grid-template-columns:1fr 1fr;gap:7px}.vistas button{font-size:16px;padding:9px 4px}
+#ref{position:absolute;right:22px;top:22px;z-index:1;background:#14141adc;border-color:#d2b68885;font-size:16px;color:var(--hueso)}
+#ref[aria-pressed=true]{background:var(--oro);color:var(--tinta)}
+#lamina{position:absolute;inset:0 0 0 50%;width:50%;height:100%;object-fit:contain;background:#191922;border-left:1px solid var(--linea)}
+#modelo{position:absolute;inset:0}main.comparando #modelo{right:50%}
+p{font-size:16px;margin:0;color:#c9bfbd;max-width:265px}
+#estado{position:absolute;top:46%;left:15%;right:15%;text-align:center;color:white}
+@media(max-width:790px),(max-height:590px) and (orientation:portrait){
+body{grid-template-columns:100%;grid-template-rows:1fr auto}main{grid-row:1}aside{grid-row:2;padding:14px 20px;gap:12px;max-height:44dvh;justify-content:flex-start;border-top:1px solid var(--linea)}
+header{display:flex;align-items:center}.sello{height:29px;margin:0}small,p,label{display:none}h1{font-size:27px}
+.controles{gap:9px}.vistas{grid-template-columns:repeat(4,1fr)}.vistas button{font-size:14px;padding:7px 3px}#ref{top:9px;right:9px;font-size:14px;padding:5px 9px}
+}
+@media(max-height:690px){aside{justify-content:flex-start;gap:16px}p{display:none}.sello{height:37px;margin-bottom:0}}
+</style></head>
+<body><aside>
+<header><svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="__SIMBOLO__"/></svg><small>Lengua Arcana</small><h1>__NOMBRE__</h1></header>
+<section class="controles"><label for="clip">Animación</label><select id="clip" aria-label="Animación"></select>
+<div class="fila"><button id="play" aria-label="Reproducir"></button><input type="range" aria-label="Fotograma" id="progreso" min="0" max="1000" value="430"><span id="tiempo"></span></div></section>
+<section class="vistas" aria-label="Cámara"><button id="frente">Frente</button><button id="espalda">Espalda</button><button id="detalle">Detalle</button><button id="giro" aria-pressed="false">Girar 360°</button></section>
+<p>Arrastra para girar. Acerca con la rueda o con dos dedos. Haz clic derecho y arrastra para desplazar la vista.</p>
+</aside><main><div id="modelo"></div><div id="estado">Preparando el modelo…</div><img id="lamina" hidden alt="Ilustración de referencia" src="data:image/webp;base64,__LAMINA__"><button aria-pressed="false" id="ref">Comparar con la lámina</button></main>
+<script type="application/json" id="datos">__DATOS__</script>
+<script>__SCRIPT__</script></body></html>

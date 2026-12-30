@@ -1,14 +1,16 @@
 # Cartas del Baluarte
 
+El [Cronista](../cronista/LEEME.md) usa este mismo editor. Un héroe puede cambiar además el fondo, la letra y el metal con una `paleta`: los nombres de cada color están en `laBrecha`, al principio de [dibujo.js](dibujo.js), y los que no traiga se quedan como aquí. Para sumar otro héroe, agrega sus colores y su ilustración en `heroes` y su mazo en `ediciones`, dentro de [generar.mjs](generar.mjs).
+
 Abre [Plantilla.html](../../output/Baluarte/Plantilla.html) en Chrome o Edge. El archivo incluye la ilustración, el mazo, los iconos y las fuentes. Funciona sin conexión.
 
 1. Elige una carta en **Mazo**. Para conservar el original, pulsa **Duplicar**. **Nueva carta** abre una ficha en blanco.
-2. Rellena el nombre y la iniciativa. En **Acción superior** y **Acción inferior** elige **Acción física** o **Conjuro**. Una carta puede llevar conjuro en una mitad, en las dos o en ninguna. Los conjuros tienen tres arcos. Puedes limitar la condición común a los dos primeros. En cada arco escribe solo lo que ese nivel suma al hechizo base, un bono por renglón («+ Mover 3»). Lo que ocurre en los tres va en la **condición común**; si empieza con «Mover 2.», ese movimiento sale antes del conjuro, y si empieza con «Recoger 1.», después. **Elemento que deja cada arco** añade la ficha del elemento o de su combinación. Al elegirlo cambian también los arcos siguientes que tenían el mismo valor. **Versos** abre la guía de recitación. Si la carta lleva dos conjuros, hay una guía por mitad: **Versos de arriba** y **Versos de abajo**.
-3. En una acción física escribe la acción y su descripción; abajo, elige también su icono. **Casillas afectadas** abre un mapa: marca en rojo las que alcanza el ataque. Cada acción tiene su **Experiencia**: no da, al usarla, por enemigo o en cada uso. En la carta sale como una estrella de ocho puntas con la cantidad. **Cambiar ilustración** acepta PNG, JPG o WebP. La plantilla centra la imagen en un marco horizontal de aproximadamente 16:9, y el nombre tapa su tercio inferior: deja ahí lo menos importante.
+2. Rellena el nombre y la iniciativa. En **Acción superior** y **Acción inferior** elige **Acción física** o **Conjuro**. Una carta puede llevar conjuro en una mitad, en las dos o en ninguna. Los conjuros tienen tres arcos. Si la carta de referencia tiene un solo bono, activa **Solo dos versos: base y resonante**; lo escrito en el tercero se oculta, no se borra. Puedes limitar la condición común a los dos primeros. En cada arco escribe solo lo que ese nivel suma al hechizo base, un bono por renglón («+ Mover 3»). Lo que ocurre en los tres va en la **condición común**; si empieza con «Mover 2.», ese movimiento sale antes del conjuro, y si empieza con «Recoger 1.», después. **Elemento que deja cada arco** añade la ficha del elemento o de su combinación. Al elegirlo cambian también los arcos siguientes que tenían el mismo valor. **Versos** abre la guía de recitación, con cada verso, su pronunciación y su significado en español. Si la carta lleva dos conjuros, hay una guía por mitad: **Versos de arriba** y **Versos de abajo**.
+3. En una acción física escribe la acción y su descripción; abajo, elige también su icono. **Casillas afectadas** abre un mapa: marca en rojo las que alcanza el ataque. Si el área cae lejos de ti, activa **Cae a distancia** y el dibujo no incluirá tu casilla. **Elemento que deja** pone la ficha junto al título de una acción física. Cada acción tiene su **Experiencia**: no da, al usarla, desde el resonante, por enemigo o en cada uso. En la carta sale como una estrella de ocho puntas con la cantidad. **Desde el resonante** es solo para conjuros y pone la estrella bajo los arcos segundo y tercero. **Cambiar ilustración** acepta PNG, JPG o WebP. La plantilla centra la imagen en un marco horizontal de aproximadamente 16:9, y el nombre tapa su tercio inferior: deja ahí lo menos importante.
 4. Pulsa **Guardar mazo** para descargar el JSON con tus cambios, incluidos los borradores y las ilustraciones personalizadas. Recupera ese archivo con **Abrir mazo**. El guardado automático depende del navegador y de la ruta del HTML.
 5. **PNG** y **SVG** exportan la vista actual. **Imprimir** permite elegir una pieza, todas las cartas listas o sus guías completas. Para obtener cartas de 63 × 87,5 mm usa papel carta a escala del 100 %.
 
-Un punto dorado junto al nombre indica que falta un dato de la carta o que el texto desborda el espacio. El editor señala el campo que debes revisar. Los versos se validan por separado y la pronunciación es opcional.
+Un punto dorado junto al nombre indica que falta un dato de la carta o que el texto desborda el espacio. El editor señala el campo que debes revisar. Los versos se validan por separado; la pronunciación y el significado son opcionales. Si cambias un verso, cambia también los dos: no se traducen solos.
 
 ## Comparar con la carta de referencia
 
@@ -20,13 +22,17 @@ Un punto dorado junto al nombre indica que falta un dato de la carta o que el te
 
 Escribe las palabras y la carta dibuja el icono:
 
-- «Golpear 2» muestra la espada: cuerpo a cuerpo, a un enemigo adyacente.
-- «Golpear 2 Alcance 2» muestra solo el arco con el 2: esa cifra es el daño y el alcance. Si son distintos, como en «Golpear 2 Alcance 3», el alcance se escribe al lado.
-- «Mover 2» muestra la bota y el número. Los conjuros de **Mover** usan la misma bota. El efecto del conjuro («Escudo», «Daño», «Curar» o «Mover») no se escribe encima de los niveles, porque el icono ya lo dice; ahí solo va el objetivo, como «Para ti».
+- «Golpear 2» muestra la espada con el daño. Si no hay alcance, es a un enemigo adyacente.
+- «Alcance 3» muestra el arco con el 3, en los títulos, en los textos y encima de los niveles. «Golpear 2 Alcance 3» son la espada con el 2 y el arco con el 3, aunque las dos cifras sean iguales.
+- «+2 de daño» y «+1 de alcance» cambian las palabras por la espada y el arco.
+- «Objetivos 2» muestra la palabra, la diana y el número: el ataque va a 2 enemigos distintos dentro del alcance. Úsalo cuando la original diga «Target»; si el ataque es en área, basta el dibujo de casillas.
+- «Mover 2» muestra la bota y el número. Los conjuros de **Mover** usan la misma bota. El efecto del conjuro («Escudo», «Daño», «Curar» o «Mover») no se escribe encima de los niveles, porque el icono ya lo dice; ahí solo van el objetivo, como «Para ti», y el alcance.
 - «Represalia 1» muestra el puño y el número: quien te ataque desde una casilla adyacente recibe 1 de daño.
-- Un conjuro de **Daño** usa esa misma espada, porque también es un ataque. Si el conjuro menciona un «Alcance», usa el arco.
+- Un conjuro de **Daño** usa esa misma espada, porque también es un ataque. El alcance se escribe en **Objetivo o alcance**.
 - «Recoger 1» muestra la moneda con su flecha, junto a la palabra.
-- Los títulos «Mover 3», «Recoger 1» y «Atraer 2» llevan el icono y la palabra. Empujar los llevará cuando se use.
+- Los títulos «Mover 3», «Recoger 1», «Atraer 2» y «Empujar 2» llevan el icono y la palabra. En los textos, «Atraer 2» y «Empujar 2» también: la palabra, el rombo con la flecha y la cifra.
+- `[fuego]`, `[agua]`, `[tierra]` y `[aire]` dibujan la ficha de ese elemento, y `[eleccion]`, la de cuatro colores. Si un renglón tiene varias opciones, sepáralas con « · »: «[fuego] +2 de daño · [aire] Empujar 3». Se alinean en columnas.
+- Los estados («Aturdir», «Inmovilizar», «Silenciar», «Herir», «Envenenar», «Sigilo», «Ventaja» y «Desventaja») llevan su hexágono detrás, también conjugados: «queda herido». A Maldición y Bendición les falta pasar su dibujo del manual a `impresion/iconos.ts`; ninguna carta las usa todavía.
 - «Ignora 2 de escudo» cambia las dos últimas palabras por el escudo.
 - «Esta ronda, » al principio de un efecto muestra la carta con una vuelta: dura hasta cerrar la ronda.
 - «en área» muestra las seis casillas adyacentes en rojo.
@@ -40,7 +46,7 @@ La casilla **La carta se olvida al usar esta acción** dibuja una carta tachada,
 
 La línea que separa las dos mitades se corre sola cuando una necesita más espacio.
 
-La página 20 del [manual 1.26](../manual-de-reglas-1.26.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
+La página 20 del [manual 1.37](../manual-de-reglas-1.37.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
 
 ## Datos iniciales
 
@@ -54,18 +60,19 @@ El editor trabaja con su propia copia. Para volver al punto de partida, abre **C
 
 ## Edición directa de los datos
 
-También puedes duplicar una entrada de `cartas` en una copia de [mazo.json](mazo.json), editarla y cargar el archivo con **Abrir mazo**. Mantén el identificador `baluarte` y la versión de formato `1`. El orden de la lista determina el orden de impresión.
+También puedes duplicar una entrada de `cartas` en una copia de [mazo.json](mazo.json), editarla y cargar el archivo con **Abrir mazo**. Mantén el identificador del héroe (`baluarte` o `cronista`) y la versión de formato `1`. El orden de la lista determina el orden de impresión.
 
 - `nombre` e `iniciativa` identifican la carta. La iniciativa va de 1 a 99.
-- `original` es opcional: el nombre del archivo de su carta de referencia, sin `toa-` ni extensión.
+- `original` es opcional: el nombre del archivo de su carta de referencia, sin `toa-` o `gh-` ni extensión.
 - `superior` e `inferior` llevan `tipo`. Con `accion`, rellena `titulo`, `texto` y una `nota` opcional; el título puede quedar vacío si hay texto.
-- Con `conjuro`, elige `Escudo`, `Daño`, `Curar` o `Mover` en `efecto`. Cada uno de los tres `niveles` admite `valor` (0 a 99), `texto`, `elemento`, `verso` y `lectura`. `elemento` puede ser `fuego`, `agua`, `tierra`, `aire`, `luz`, `oscuridad`, `vapor`, `lodo`, `incendio`, `lava`, `escarcha` o `remolino`. Déjalo vacío si el arco no genera ninguno. Usa `null` si falta un valor. `objetivo` y `comun` son opcionales. Activa `soloDos` para compartir la condición entre los dos primeros arcos.
-- `area` es la lista de casillas afectadas, como `"1,0"`: columna y fila desde la propia, con hexágonos de punta hacia arriba, hasta dos de distancia.
-- `inferior` admite además `icono`. Los iconos disponibles son `andar`, `cambio`, `atraer`, `reaccion`, `ventaja`, `escudo`, `golpe`, `distancia`, `recoger`, `cura` y `ninguno`.
+- Con `conjuro`, elige `Escudo`, `Daño`, `Curar` o `Mover` en `efecto`. Cada uno de los tres `niveles` admite `valor` (0 a 99), `texto`, `elemento`, `verso`, `lectura` y `significado` (la traducción literal; las runas van con lo que nombran: Ignar es Fuego). `elemento` puede ser `fuego`, `agua`, `tierra`, `aire`, `luz`, `oscuridad`, `vapor`, `lodo`, `incendio`, `lava`, `escarcha`, `remolino` o `eleccion`, que es uno a elegir. Déjalo vacío si el arco no genera ninguno. Usa `null` si falta un valor. `objetivo` y `comun` son opcionales. Con `dosVersos` el conjuro llega hasta el resonante y `niveles` puede llevar solo dos. Activa `soloDos` para compartir la condición entre los dos primeros arcos.
+- `area` es la lista de casillas afectadas, como `"1,0"`: columna y fila desde la propia, con hexágonos de punta hacia arriba, hasta dos de distancia. Con `areaLejos` el dibujo no incluye tu casilla.
+- Una acción física admite `elemento`: la ficha que deja al usarla.
+- `inferior` admite además `icono`. Los iconos disponibles son `andar`, `cambio`, `atraer`, `empujar`, `reaccion`, `ventaja`, `escudo`, `golpe`, `distancia`, `recoger`, `cura` y `ninguno`.
 
-- `superior` e `inferior` admiten `experiencia`, con `tipo` (`fija`, `enemigo`, `usos` o vacío) y tres `valores`. Solo `usos` lee los tres; los otros tipos toman el primero. Usa 0 en el uso que no dé nada. `elementos`, opcional, dice qué deja cada uso.
+- `superior` e `inferior` admiten `experiencia`, con `tipo` (`fija`, `resonante`, `enemigo`, `usos` o vacío) y tres `valores`. Solo `usos` lee los tres; los otros tipos toman el primero. Usa 0 en el uso que no dé nada. `elementos`, opcional, dice qué deja cada uso.
 - `persistente` indica que la carta se queda en la mesa hasta completar su efecto.
 - `furia` es opcional y va junto a `cartas`. Añade al final de la lista una carta marcador con `nombre`, `maximo` (1 a 5), `regla`, `rasgo`, `habilidad`, `gasto`, `valor` (daño), `elemento` y `texto`. `rasgo` es lo que distingue al héroe además de la Furia y se escribe bajo la línea de puntos. No cuenta como carta del mazo.
 
-Para actualizar las dos páginas después de modificar sus fuentes o su mazo inicial, ejecuta `node impresion/baluarte/generar.mjs` desde la raíz del proyecto con sus dependencias instaladas. El navegador seguirá mostrando la copia local si ya había cambios guardados. Si esa copia es anterior a la experiencia, toma la del mazo inicial para las cartas que conserven su nombre. Cada mitad también recibe los textos y las casillas nuevas si conserva los textos de una versión anterior, que se guardan en [textos-anteriores.json](textos-anteriores.json). Usa **Abrir mazo** para cargar los datos nuevos.
+Para actualizar las páginas de los dos héroes después de modificar sus fuentes o su mazo inicial, ejecuta `node impresion/baluarte/generar.mjs` desde la raíz del proyecto con sus dependencias instaladas. El navegador seguirá mostrando la copia local si ya había cambios guardados. Si esa copia es anterior a la experiencia, toma la del mazo inicial para las cartas que conserven su nombre. Cada mitad también recibe los textos y las casillas nuevas si conserva los textos de una versión anterior, que se guardan en [textos-anteriores.json](textos-anteriores.json). Usa **Abrir mazo** para cargar los datos nuevos.
 

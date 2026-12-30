@@ -1,6 +1,6 @@
 {
   "baluarte": { "nombre": "Baluarte", "vida": 10, "vidaPorNivel": [10, 12, 14, 16, 18, 20, 22, 24, 26], "inmune": ["lava"] },
-  "cronista": { "nombre": "Cronista", "vida": 12 },
+  "cronista": { "nombre": "Cronista", "vida": 6, "vidaPorNivel": [6, 7, 8, 9, 10, 11, 12, 13, 14] },
   "ballestera": { "nombre": "Ballestera", "vida": 11 },
   "velada": { "nombre": "Velada", "vida": 13 }
 }

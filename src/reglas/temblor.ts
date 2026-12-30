@@ -12,7 +12,10 @@ export function compartirDolor(puntos: number, vida: number, vidaEnemigo: number
   return { pierde, vida: vida - pierde, vidaEnemigo: Math.max(0, vidaEnemigo - elegido), furia: limitarFuria(furia + pierde), experiencia: temblor.superior.experiencia.valores[0]!, olvidada: temblor.superior.olvida };
 }
 
-export function conjuroTemblor(nivel: Arco) {
+/** Su original tiene un solo bono, así que el conjuro llega hasta el resonante. Un nivel mayor cuenta como ese. */
+export const topeTemblor = temblor.inferior.niveles!.length as Arco;
+export function conjuroTemblor(pedido: Arco) {
+  const nivel = Math.min(pedido, topeTemblor);
   const versos = temblor.inferior.niveles!.slice(0, nivel), { valor, elemento, texto } = versos[nivel - 1];
   return { versos, dano: valor!, elemento, texto, ventaja: texto.includes('Ventaja'), propio: 1 };
 }

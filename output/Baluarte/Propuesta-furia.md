@@ -1,8 +1,10 @@
 # Baluarte con Furia: propuesta
 
-Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.26](../../impresion/manual-de-reglas-1.26.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
+Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.37](../../impresion/manual-de-reglas-1.37.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
 
 [Abrir el mazo en el editor](Plantilla.html) · [Ver las cartas](Cartas-furia.png) · [Ver las guías de recitación](Guias-furia.png) · [Personaje y nombres](Propuesta-personaje.md)
+
+**Decidido el 29 de diciembre de 2026:** el Baluarte lleva las 9 cartas a la misión, como su referencia.
 
 ## Furia
 
@@ -29,11 +31,11 @@ Toda mitad cuya original gastaba elementos es un conjuro, también si son las do
 
 - **Base** es la acción sin consumir elementos, y no deja nada.
 - **Resonante** suma el primer bono y deja fuego o tierra.
-- **Arcano** suma el segundo y deja Lava. «Temblor» solo tenía un bono: lo da el arcano, y tanto resonante como arcano dejan tierra.
+- **Arcano** suma el segundo y deja Lava. *Temblor* no lo tiene: su original da un solo bono, así que lleva dos versos y el resonante lo da completo.
 
-En la carta, cada nivel muestra solo lo que suma al hechizo base. Lo que ocurre en los tres va debajo, una sola vez. Cada efecto está en la misma mitad y en el mismo orden que en la carta de referencia; por eso el conjuro puede ir arriba, abajo o en las dos. Si el hechizo permite mover, el movimiento va antes que lo demás.
+En la carta, cada nivel muestra solo lo que suma al hechizo base. Lo que ocurre en todos va debajo, una sola vez. Cada efecto está en la misma mitad y en el mismo orden que en la carta de referencia; por eso el conjuro puede ir arriba, abajo o en las dos. Si el hechizo permite mover, el movimiento va antes que lo demás.
 
-Los ataques usan iconos: la espada es cuerpo a cuerpo y el arco, a distancia. La cifra del arco es el daño y también el alcance; si fueran distintos, el alcance se escribe al lado. Son los mismos en las acciones físicas y en los conjuros. La bota es mover y el puño, represalia: quien te ataque desde una casilla adyacente recibe ese daño después de su ataque.
+Los ataques usan iconos: la espada es el ataque, con su daño, y el arco es el alcance. Sin arco, el ataque es a un enemigo adyacente. Son los mismos en las acciones físicas y en los conjuros. La bota es mover y el puño, represalia: quien te ataque desde una casilla adyacente recibe ese daño después de su ataque.
 
 El dibujo de casillas marca en rojo las que alcanza un ataque y deja en hueco las vecinas que no. Tú eres el centro y puedes girarlo. Lo llevan *Temblor*, *Alud de piedra*, *Carbón y piedra*, el nivel arcano de *Cosecha de ceniza* y la carta de Furia.
 
@@ -65,7 +67,7 @@ Cada acción da la misma cantidad que en la carta original. Se marca con una est
 | --- | --- | --- | --- | --- |
 | 41 | Gravedigger | Cosecha de ceniza | Acumula si recoges 2 monedas o más | Recoger 1 en los tres niveles, como la original, con escudo 1, 2 y 3. Resonante agrega Mover 3; arcano, además, daño 1 en área. El elemento queda en cada casilla que recorres. |
 | 46 | Fiendish Power | Corazón de magma | +1 de daño por punto. Acumula al recibir daño, 3 veces | Igual que el original. |
-| 52 | Unending Misery | Temblor | Acumula por cada punto de vida que pierdas | Mismas mitades que el original. El daño es 1 en los tres niveles, como en la original, pero no alcanza a los aliados. El resonante solo deja tierra; el arcano, además, da Ventaja. |
+| 52 | Unending Misery | Temblor | Acumula por cada punto de vida que pierdas | Mismas mitades que el original. El daño es 1 en sus dos niveles, como en la original, pero no alcanza a los aliados. El resonante da Ventaja y deja tierra. |
 | 53 | Siphoning Life | Boca del cráter | — | Cura 4, 5 o 6 y daña a 0, 1 o 2 enemigos. |
 | 56 | Slaughter the Weak | Alud de piedra | Acumula al vencer a un enemigo, 3 veces | El +2 se activa con 3 de vida, no con 4. Con 4, vencería de un golpe a casi cualquier Eco sano. |
 | 60 | Blazing Torment | Paso de brasas | Acumula al moverte, 3 veces | Mismas mitades y valores que el original: base, Mover 2; resonante, Mover 2 con represalia 1 esta ronda; arcano, Mover 3 y Golpear 2. Los bonos se suman al movimiento en lugar de sustituirlo. El elemento queda en cada casilla que recorres. |
@@ -80,17 +82,18 @@ Tiempos sugeridos: 2,5, 5 y 8 segundos. Falta probarlos con la voz.
 | Carta | Base | Resonante | Arcano |
 | --- | --- | --- | --- |
 | Cosecha de ceniza | Múrox, toma la ceniza, haz un escudo. | Térrum, llévame por el polvo, por los prados, por las piedras. | Ignar, alza la ceniza; que la ceniza caiga, que el campo arda; Klángor, truena. |
-| Temblor | Klángor, mi dolor es dolor de todos. | Térrum, afirma los pies, afirma las manos, afirma el hierro. | La tierra brama, la tierra hiere, la tierra enloquece; nadie queda en pie, nadie. |
+| Temblor | Klángor, mi dolor es dolor de todos. | Térrum, afirma los pies, afirma las manos, afirma el hierro. | No tiene |
 | Boca del cráter | Vida, vuelve; herida, adiós. | Ignar, quema al enemigo; arrebata la vida, devuelve la vida. | Térrum, sujeta el cuerpo; Lúpar, el lobo muerde, el lobo bebe. |
 | Paso de brasas | Ve, pie, ve por la niebla. | Ignar, arde en mis armas; que arda el enemigo. | Térrum, tiembla; que la tierra tiemble, que truene, que golpee. |
 | Carbón y piedra, arriba | Carbón, cruje; cae, carbón, cae. | Ignar, funde el hierro, parte los escudos, lleva las llamas. | Térrum, golpea; que caigan las rocas, que se quiebren los escudos, que nadie quede. |
 | Carbón y piedra, abajo | Humo, vuela; cubre el camino. | Térrum, sujeta los pies; quieto el enemigo, quieta la lanza. | Ignar, muerde la carne; que arda el enemigo, que arda el suelo. |
 | Roca fundida | Hierro, hiere; hiere con fuerza. | Ignar, quema la herida, quema las venas, quema las fuerzas. | Térrum, elévame sobre los enemigos; cae, escudo, como una roca. |
 
+El verso arcano que tenía *Temblor* queda libre para otra carta: «Terra fremit, terra ferit, terra furit; nemo stat, nemo!», «La tierra brama, la tierra golpea, la tierra se enfurece; nadie queda en pie, nadie».
+
 La runa del muro pasa de Múrem a **Múrox** (se lee *múroks*), porque *murem* significa «ratón» en latín. El manual 1.11 ya usa el nombre nuevo.
 
 ## Por decidir
 
-1. **Nueve cartas u ocho.** El manual da 8 por héroe y el original usa 9.
-2. **Ritmo de la Furia.** Tres cartas pueden llenarla de golpe: Temblor, Púas de obsidiana y Carbón y piedra. Las tres se olvidan al hacerlo. Con el máximo en 3, lo que sobra se pierde.
-3. **Protección.** Solo una carta da escudo y ninguna cubre a los aliados.
+1. **Ritmo de la Furia.** Tres cartas pueden llenarla de golpe: Temblor, Púas de obsidiana y Carbón y piedra. Las tres se olvidan al hacerlo. Con el máximo en 3, lo que sobra se pierde.
+2. **Protección.** Solo una carta da escudo y ninguna cubre a los aliados.

@@ -40,10 +40,15 @@ export function dibujarConTinta(): void {
       vec3 contraluz = normalize((viewMatrix * vec4(-.55, .55, -.62, 0.)).xyz);
       float canto = 1. - saturate(dot(normal, normalize(vViewPosition)));
       float orientacion = dot(normal, contraluz);
-      #ifdef TELA_BALUARTE
-        // El atlas comparte acero y paño. La tela mate refleja luz difusa en los pliegues.
+      #if defined(TELA_BALUARTE) || defined(TELA_CRONISTA) || defined(TELA_BALLESTERA) || defined(TELA_VELADA)
+        // El paño comparte el atlas con los metales. Solo recibe luz difusa en los pliegues.
         float tela = smoothstep(.75, .86, roughnessFactor) * (1. - smoothstep(.01, .05, metalnessFactor));
         vec3 mate = pintado + propio * (.15 + .70 * smoothstep(.46, .96, canto));
+        #if defined(TELA_CRONISTA) || defined(TELA_BALLESTERA) || defined(TELA_VELADA)
+          // Luz rasante para leer los pliegues de las telas desde el tablero.
+          float pliegue = dot(normal, normalize((viewMatrix * vec4(-.9, .32, .24, 0.)).xyz));
+          mate *= .67 + .68 * smoothstep(-.58, .82, pliegue);
+        #endif
       #endif
       #ifdef HEROE
         // Luz de recorte en dos tintas. La cara frontal conserva el color propio de cada héroe.
@@ -55,7 +60,7 @@ export function dibujarConTinta(): void {
       #else
         pintado += vec3(.22, .70, .78) * smoothstep(.54, .60, canto) * smoothstep(.15, .30, orientacion) * .5;
       #endif
-      #ifdef TELA_BALUARTE
+      #if defined(TELA_BALUARTE) || defined(TELA_CRONISTA) || defined(TELA_BALLESTERA) || defined(TELA_VELADA)
         pintado = mix(pintado, mate, tela);
       #endif
     #endif
@@ -89,11 +94,11 @@ export function abrirHuecos(camara: THREE.PerspectiveCamera, pies: THREE.Vector3
   vistos.value.forEach((w, i) => { if (pies[i]) { v.copy(pies[i]).applyMatrix4(camara.matrixWorldInverse); w.set(v.x, v.y, v.z, cuanto); } else w.w = 0; });
 }
 
-let contorno: THREE.MeshBasicMaterial | undefined;
+const contornos: Partial<Record<'lisa' | 'niebla', THREE.MeshBasicMaterial>> = {};
 /** El contorno: el mismo cuerpo visto por dentro y un poco más ancho. Mide lo mismo en pantalla a cualquier distancia. */
-function linea(): THREE.MeshBasicMaterial {
-  if (contorno) return contorno;
-  contorno = new THREE.MeshBasicMaterial({ color: TINTA, side: THREE.BackSide, fog: false });
+function linea(niebla: boolean): THREE.MeshBasicMaterial {
+  const cual = niebla ? 'niebla' : 'lisa', hecha = contornos[cual]; if (hecha) return hecha;
+  const contorno = contornos[cual] = new THREE.MeshBasicMaterial({ color: TINTA, side: THREE.BackSide, fog: niebla });
   contorno.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )', '#if 1')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvec2 fuera = normalize(normalize(normalMatrix * objectNormal).xy + 1e-5); gl_Position.xy += fuera * vec2(projectionMatrix[0][0] / projectionMatrix[1][1], 1.) * .0032 * gl_Position.w;');
@@ -101,16 +106,19 @@ function linea(): THREE.MeshBasicMaterial {
   return contorno;
 }
 
-/** Viste a un personaje para este estilo: luz propia de personaje y una línea de tinta alrededor. Con `pintura`, cambia su textura por la ilustrada. */
-export function entintar(modelo: THREE.Object3D, pintura?: THREE.Texture, heroe = false): void {
+/** Viste a un personaje para este estilo: luz propia de personaje y una línea de tinta alrededor. Con `pintura`, cambia su textura por la ilustrada. Con `niebla`, la línea también se pierde a lo lejos. */
+export function entintar(modelo: THREE.Object3D, pintura?: THREE.Texture, heroe = false, niebla = false): void {
   const mallas: THREE.Mesh[] = []; modelo.traverse((o) => { if (o instanceof THREE.Mesh) mallas.push(o); });
   for (const o of mallas) {
     const m = o.material as THREE.MeshStandardMaterial; m.defines = { ...m.defines, PERSONAJE: '', ...(heroe ? { HEROE: '' } : {}), ...(pintura && m.map ? { PINTADO: '' } : {}) };
     if (m.name === 'baluarte' && m.roughnessMap) m.defines.TELA_BALUARTE = '';
+    if (m.name === 'ballestera' && m.roughnessMap) m.defines.TELA_BALLESTERA = '';
+    if (m.name === 'cronista' && m.roughnessMap) m.defines.TELA_CRONISTA = '';
+    if (m.name === 'velada' && m.roughnessMap) m.defines.TELA_VELADA = '';
     if (pintura && m.map) { pintura.channel = m.map.channel; m.map = pintura; m.normalScale.setScalar(0.45); }
     m.needsUpdate = true;
     if (m.name === 'luz') { m.transparent = true; m.depthWrite = false; m.emissiveIntensity = 1.6; continue; } // lo que es pura luz no lleva línea
-    const c = o instanceof THREE.SkinnedMesh ? new THREE.SkinnedMesh(o.geometry, linea()) : new THREE.Mesh(o.geometry, linea());
+    const c = o instanceof THREE.SkinnedMesh ? new THREE.SkinnedMesh(o.geometry, linea(niebla)) : new THREE.Mesh(o.geometry, linea(niebla));
     if (c instanceof THREE.SkinnedMesh && o instanceof THREE.SkinnedMesh) c.bind(o.skeleton, o.bindMatrix);
     c.frustumCulled = o.frustumCulled; if (o instanceof THREE.SkinnedMesh && c instanceof THREE.SkinnedMesh) c.boundingSphere = o.boundingSphere;
     c.name = o.name; c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); o.parent!.add(c);

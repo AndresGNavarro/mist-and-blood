@@ -1,6 +1,7 @@
-import type { Musica } from './musica.ts';
+import type { Ambiente, Efecto, Musica } from './musica.ts';
 import type { Pueblo } from './mundo/pueblo.ts';
 import { paradas } from './mundo/recorrido.ts';
+import efectos from './datos/efectos.json';
 import { avanzaSola, Narrador } from './narrador.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,12 +23,13 @@ export async function abrirPortada(pueblo: Pueblo, musica: Musica, llegar: () =>
   /** Oscurece la pantalla, cambia lo que hay detrás y la vuelve a abrir. */
   const pasar = async (cambio: () => void) => { cuerpo.add('pasando'); await espera(calma.matches ? 0 : FUNDIDO); cambio(); cuerpo.remove('pasando'); };
 
-  const mostrarMenu = () => { narrador.alistar(paradas.map((p) => p.texto)); entrar.hidden = true; menu.hidden = false; jugar.focus({ preventScroll: true }); };
-  const componer = () => { escena.hidden = seguir.hidden = true; cuerpo.remove('en-escena'); pueblo.portada(); juego.inert = true; cuerpo.add('en-portada'); document.title = 'Mist & Blood'; };
+  const mostrarMenu = () => { narrador.alistar(paradas.map((p) => p.texto)); for (const s of [...Object.keys(efectos.ambientes), ...Object.keys(efectos.sonidos)] as (Ambiente | Efecto)[]) musica.traer(s).catch(() => {}); entrar.hidden = true; menu.hidden = false; jugar.focus({ preventScroll: true }); };
+  const componer = () => { void musica.rodear(null); escena.hidden = seguir.hidden = true; cuerpo.remove('en-escena'); pueblo.portada(); juego.inert = true; cuerpo.add('en-portada'); document.title = 'Mist & Blood'; };
 
   // La aventura empieza con un recorrido por el pueblo, que termina en la puerta de la taberna.
+  pueblo.puestas.sonar = (s, fuerza, rapidez) => void musica.sonar(s, fuerza, rapidez);
   recorrido.tarda = (p) => narrador.tarda(p.texto) + (p.pausa ?? 0);
-  recorrido.alCambiar = (p) => { if (!p) { narrador.callar(); irA('./taberna.html'); return; } if (p.musica) void musica.tocar(p.musica); narrador.decir(p.texto); };
+  recorrido.alCambiar = (p) => { if (!p) { narrador.callar(); void musica.rodear(null); irA('./taberna.html'); return; } if (p.musica) void musica.tocar(p.musica); if (p.ambiente) void musica.rodear(p.ambiente); narrador.decir(p.texto); };
   jugar.addEventListener('click', () => { if (!cuerpo.contains('pasando')) void pasar(() => { cuerpo.remove('en-portada'); cuerpo.add('en-escena'); escena.setAttribute('aria-label', 'La presentación'); escena.hidden = seguir.hidden = false; recorrido.sola = avanzaSola(); pueblo.presentar(); seguir.focus({ preventScroll: true }); }); });
   let ultimo = 0;
   escena.addEventListener('click', (e) => { const ya = performance.now(); if (!recorrido.activo || (e.target as Element).closest('#saltar') || ya - ultimo < 350) return; ultimo = ya; recorrido.seguir(); }); // sin saltarse un texto por un doble clic

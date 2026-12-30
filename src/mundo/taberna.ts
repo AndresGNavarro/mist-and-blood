@@ -168,7 +168,7 @@ export class Taberna {
     // Lo de la escena se trae después, para no hacer esperar a quien entra.
     const carpeta = `${import.meta.env.BASE_URL}heroes/apertura_`;
     this.cargada = Promise.all([new GLTFLoader().loadAsync(`${carpeta}gente.glb`).then(({ animations }) => elenco.clips.push(...animations)), ...this.comensales.map(({ heroe, quien }) => heroe.aprender('alerta', `${carpeta}${quien.marca}.glb`)), this.comensales[1].heroe.aprender('detener', `${carpeta}ballestera.glb`)]);
-    for (const s of ['golpe', 'quiebre', 'ventana', 'soplo', 'acero', 'toquidos'] as const) this.musica.traer(s).catch(() => {}); // si falta un sonido, la escena sigue
+    for (const s of ['golpe', 'quiebre', 'ventana', 'soplo', 'acero', 'botas', 'cuerda'] as const) this.musica.traer(s).catch(() => {}); // si falta un sonido, la escena sigue
   }
   /** Lo que se lee al poner el puntero sobre cada quien, antes o después de que entre la niebla. */
   private platicar(tras: boolean): void {

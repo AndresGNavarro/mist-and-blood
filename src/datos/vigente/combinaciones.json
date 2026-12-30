@@ -1,5 +1,6 @@
 {
   "duracion": "Hasta el final de la ronda siguiente.",
+  "pila": { "compuestos": 6, "sueltos": 1, "orden": ["dano", "quita", "estado", "actua", "extiende", "cura", "lanza"] },
   "solos": [
     { "id": "luz", "efecto": "Quien entre en una casilla con luz pierde el sigilo.", "alEntrar": { "quita": "sigilo" }, "despues": true },
     { "id": "oscuridad", "efecto": "Quien termine su turno en una casilla con oscuridad gana sigilo.", "alTerminar": { "estado": "sigilo" }, "despues": true }

@@ -22,7 +22,8 @@ const primera = (mazo) =>
     0,
     mazo.cartas.findIndex((c) => c.nombre === 'Fila de bronce'),
   );
-const estado = { mazo: inicial(), pos: primera(recursos.origen), guia: '', comparar: false };
+// `alDia` dice que la copia ya pasó por los cambios de experiencia: lo que se elija después se respeta.
+const estado = { mazo: inicial(), pos: primera(recursos.origen), guia: '', comparar: false, alDia: 1 };
 // La Furia ocupa la posición -1: aparece al final de la lista, fuera de la cuenta de cartas.
 const enFuria = () => estado.pos === -1;
 const actual = () => (enFuria() ? estado.mazo.furia : estado.mazo.cartas[estado.pos]);
@@ -52,7 +53,7 @@ const clave = location.pathname.endsWith('/' + recursos.pagina)
   : location.pathname;
 function abrirBase() {
   return new Promise((ok, no) => {
-    const op = indexedDB.open('MistBlood-cartas-baluarte', 1);
+    const op = indexedDB.open('MistBlood-cartas-' + heroe.id, 1);
     op.onupgradeneeded = () => op.result.createObjectStore('mazos');
     op.onsuccess = () => ok(op.result);
     op.onerror = () => no(op.error);
@@ -99,7 +100,7 @@ function validar(ficha) {
   return { faltan, errores: dibujo.fallos, lista: !faltan.length && !dibujo.fallos.length };
 }
 const guiaCompleta = (f, mitad) =>
-  f.nombre.trim() && f[mitad]?.niveles?.every((n) => n.verso.trim()) && guiaDeLectura(f, mitad);
+  f.nombre.trim() && f[mitad]?.niveles && nivelesDe(f[mitad]).every((n) => n.verso.trim()) && guiaDeLectura(f, mitad);
 const guiasDe = (f) => mitadesConjuro(f).map((m) => guiaCompleta(f, m)).filter(Boolean);
 function item(b, ficha, i) {
   const { lista } = validar(ficha);
@@ -201,6 +202,8 @@ function camposExperiencia() {
     caja.querySelector('.valores').hidden = !tipo;
     caja.nextElementSibling.hidden = tipo !== 'usos';
     caja.querySelectorAll('input').forEach((e, i) => (e.hidden = i > 0 && tipo !== 'usos'));
+    // Sin versos no hay resonante.
+    caja.querySelector('[value="resonante"]').disabled = actual()[caja.dataset.mitad]?.tipo !== 'conjuro';
   }
 }
 // La carta de referencia solo se consulta: no entra al mazo ni a lo que se exporta.
@@ -232,8 +235,10 @@ function secciones() {
     const lleva = actual()[mitad].tipo === 'conjuro';
     buscar(`[data-conjuro="${mitad}"]`).hidden = !lleva;
     buscar(`[data-fisica="${mitad}"]`).hidden = lleva;
+    document.querySelectorAll(`[data-conjuro="${mitad}"] [data-tercero]`).forEach((e) => (e.hidden = !!actual()[mitad].dosVersos));
   }
   buscar('#recitar').hidden = !estado.guia;
+  buscar('#recitar [data-tercero]').hidden = !!s.dosVersos;
   buscar('#anverso').hidden = !!estado.guia;
   // La referencia ocupa el lugar del formulario y sigue abierta al pasar de una carta a otra.
   const { original } = actual(),
@@ -265,17 +270,17 @@ function dibujar() {
     conjuro = f[guia || mitadesConjuro(f)[0]];
   const plantilla = guia ? guiaDeLectura(f, guia) : carta(f, 'ed');
   const svg = guia ? plantilla : plantilla.svg;
-  const errores = guia ? (svg ? [] : ['versos o pronunciación']) : plantilla.fallos;
+  const errores = guia ? (svg ? [] : ['versos, pronunciación o significado']) : plantilla.fallos;
   const faltas = guia
     ? [
         ...(!f.nombre.trim() ? ['nombre'] : []),
-        ...(!conjuro?.niveles.every((n) => n.verso.trim()) ? ['versos'] : []),
+        ...(!(conjuro && nivelesDe(conjuro)).every((n) => n.verso.trim()) ? ['versos'] : []),
       ]
     : pendientes(f);
   const listo = !errores.length && !faltas.length;
   if (conjuro)
     buscar('#referencia').hidden =
-      !conjuro.referencia || conjuro.niveles.every((n) => n.valor !== null && n.verso.trim());
+      !conjuro.referencia || nivelesDe(conjuro).every((n) => n.valor !== null && n.verso.trim());
   const aviso = buscar('#validacion');
   if (!errores.length) ultimaVista = svg;
   if (!errores.length || !ultimaVista) {
@@ -331,7 +336,7 @@ editar.oninput = ({ target: e }) => {
     e.type === 'checkbox' ? e.checked : e.type === 'number' ? (e.value === '' ? null : e.valueAsNumber) : e.value;
   if (tipo || elemento) cargarCampos();
   if (e.dataset.campo.endsWith('experiencia.tipo')) camposExperiencia();
-  if (tipo) secciones();
+  if (tipo || fin === 'dosVersos') secciones();
   dibujar();
   cambios();
 };
@@ -436,7 +441,7 @@ buscar('#archivo').onchange = async (e) => {
   e.target.value = '';
   if (!archivo) return;
   try {
-    const datos = comprobarMazo(JSON.parse((await archivo.text()).replace(/^\uFEFF/, '')));
+    const datos = comprobarMazo(completarSignificados(JSON.parse((await archivo.text()).replace(/^\uFEFF/, ''))));
     for (const url of new Set(datos.cartas.map((c) => c.ilustracion).filter(Boolean))) await imagenValida(url);
     await reemplazar(datos, false);
   } catch (error) {
@@ -602,14 +607,32 @@ function completarExperiencia(mazo) {
   return mazo;
 }
 // Una copia guardada recibe los textos nuevos solo si conserva los de una versión anterior del mazo inicial.
-const firma = (s) =>
-  JSON.stringify([s.titulo || '', s.texto || '', s.nota || '', s.comun || '', (s.niveles ?? []).map((n) => [n.valor, n.texto || ''])]);
+// En una acción física, lo que quede escrito del conjuro está oculto y no cuenta.
+const firma = (s) => {
+  const { comun } = s.tipo === 'accion' ? {} : s,
+    niveles = s.tipo === 'accion' ? [] : nivelesDe(s);
+  return JSON.stringify([s.titulo || '', s.texto || '', s.nota || '', comun || '', niveles.map((n) => [n.valor, n.texto || ''])]);
+};
 // En algunas cartas el conjuro pasó de la mitad superior a la inferior, como en la carta de referencia.
 function acomodarMitades(c, base) {
   if (base.superior.tipo === 'conjuro' || base.inferior.tipo !== 'conjuro' || c.superior?.tipo !== 'conjuro' || !c.inferior || c.inferior.tipo !== undefined) return;
   const { icono, ...fisica } = c.inferior;
   c.inferior = { ...c.superior, icono: icono ?? 'ninguno', titulo: '', texto: '' };
   c.superior = { ...fisica, tipo: 'accion', nota: '' };
+}
+// Una carta a la que se le cambió el nombre se reconoce por su referencia, si no es una copia de otra.
+const cartaInicial = (c, mazo) =>
+  recursos.origen.cartas.find((o) => o.nombre === c?.nombre) ??
+  recursos.origen.cartas.find((o) => o.original && o.original === c?.original && !mazo.cartas.some((x) => x?.nombre === o.nombre));
+// Los conjuros que daban experiencia en cualquier verso y ahora la piden desde el resonante, si nadie cambió la cantidad.
+function actualizarExperiencia(mazo) {
+  for (const c of mazo?.cartas ?? [])
+    for (const mitad of ['superior', 'inferior']) {
+      const nueva = cartaInicial(c, mazo)?.[mitad].experiencia,
+        e = c?.[mitad]?.tipo === 'conjuro' ? c[mitad].experiencia : null;
+      if (nueva?.tipo === 'resonante' && e?.tipo === 'fija' && String(e.valores) === String(nueva.valores)) e.tipo = 'resonante';
+    }
+  return mazo;
 }
 function actualizarTextos(mazo) {
   // El rasgo del héroe llegó después que la Furia.
@@ -619,7 +642,7 @@ function actualizarTextos(mazo) {
     if (mazo.furia.elemento === recursos.anteriores.Furia.elemento) mazo.furia.elemento = recursos.origen.furia.elemento;
   }
   for (const c of mazo?.cartas ?? []) {
-    const base = recursos.origen.cartas.find((o) => o.nombre === c?.nombre);
+    const base = cartaInicial(c, mazo);
     if (!base) continue;
     acomodarMitades(c, base);
     for (const mitad of ['superior', 'inferior']) {
@@ -627,7 +650,7 @@ function actualizarTextos(mazo) {
         s = c[mitad];
       if (!s) continue;
       const vigente = firma(s) === firma(nueva),
-        viejas = (recursos.anteriores?.[c.nombre]?.[mitad] ?? []).map((v) => JSON.stringify(v));
+        viejas = (recursos.anteriores?.[base.nombre]?.[mitad] ?? []).map((v) => JSON.stringify(v));
       if (!vigente && !viejas.includes(firma(s))) continue;
       if (s.persistente === undefined && nueva.persistente) s.persistente = true;
       if (s.icono && s.icono === recursos.anteriores?.iconos?.[c.nombre]) s.icono = nueva.icono;
@@ -638,7 +661,13 @@ function actualizarTextos(mazo) {
         c[mitad] = clonar(nueva);
         continue;
       }
-      for (const k of ['titulo', 'texto', 'nota', 'comun', 'objetivo', 'olvida', 'area'])
+      // Y al revés: un conjuro que ahora es una acción física. Sus versos quedan ocultos, por si se quiere volver.
+      if (nueva.tipo === 'accion' && s.tipo === 'conjuro') {
+        const { experiencia, olvida, area } = s;
+        c[mitad] = { ...s, ...clonar(nueva), ...(experiencia && { experiencia }), ...(olvida !== undefined && { olvida }), ...(area && { area }) };
+        continue;
+      }
+      for (const k of ['titulo', 'texto', 'nota', 'comun', 'objetivo', 'dosVersos', 'olvida', 'area'])
         if (nueva[k] !== undefined) s[k] = clonar(nueva[k]);
       nueva.niveles?.forEach((n, i) => {
         const mia = s.niveles[i],
@@ -650,6 +679,14 @@ function actualizarTextos(mazo) {
   }
   return mazo;
 }
+// Los mazos guardados antes de que existiera el significado lo toman del mazo inicial, verso por verso.
+// Un verso propio se queda sin él hasta que la persona lo escriba.
+function completarSignificados(mazo) {
+  const niveles = (m) => (m?.cartas ?? []).flatMap((c) => [...(c?.superior?.niveles ?? []), ...(c?.inferior?.niveles ?? [])]);
+  const conocidos = new Map(niveles(recursos.origen).map((n) => [n.verso, n.significado]));
+  for (const n of niveles(mazo)) if (n && n.significado === undefined && n.verso) n.significado = conocidos.get(n.verso) ?? '';
+  return mazo;
+}
 async function iniciar() {
   await Promise.all([
     document.fonts.load('400 50px Fell'),
@@ -659,7 +696,8 @@ async function iniciar() {
     almacenamiento = await abrirBase();
     const datos = await local();
     if (datos) {
-      estado.mazo = comprobarMazo(actualizarTextos(completarExperiencia(renombrar(datos.mazo))));
+      if (!datos.alDia) actualizarExperiencia(datos.mazo);
+      estado.mazo = comprobarMazo(completarSignificados(actualizarTextos(completarExperiencia(renombrar(datos.mazo)))));
       estado.pos =
         datos.pos === -1 && estado.mazo.furia
           ? -1

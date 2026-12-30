@@ -7,7 +7,7 @@ import { parroquianos } from '../src/reglas/taberna.ts';
 
 const momentos = guion.momentos as Momento[];
 const clips = (archivo: string): string[] => { const b = readFileSync(`public/heroes/${archivo}.glb`); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).animations.map((a: { name: string }) => a.name); };
-const SUCESOS: Record<Suceso, true> = { cena: true, pregunta: true, golpe: true, ventana: true, niebla: true, soplo: true, acero: true, miradas: true, quinta: true, cuida: true, toquidos: true, cerrojo: true };
+const SUCESOS: Record<Suceso, true> = { cena: true, pregunta: true, golpe: true, ventana: true, niebla: true, soplo: true, acero: true, miradas: true, quinta: true, cuida: true, atranca: true, amarras: true, acude: true, planta: true };
 
 test('cada momento tiene un texto que se lee de un vistazo y lo dice alguien que está en la escena', () => {
   for (const { texto, quien } of momentos) {
@@ -20,7 +20,7 @@ test('todo lo que pasa se sabe hacer, pasa una vez y en su orden', () => {
   const pasa = momentos.flatMap((m) => m.pasa ?? []);
   for (const s of pasa) expect(Object.keys(SUCESOS)).toContain(s);
   for (const s of Object.keys(SUCESOS)) expect(pasa.filter((p) => p === s).length, s).toBeGreaterThanOrEqual(1);
-  const orden = (['golpe', 'niebla', 'soplo', 'acero', 'quinta', 'toquidos', 'cerrojo'] as Suceso[]).map((s) => pasa.indexOf(s));
+  const orden = (['golpe', 'niebla', 'soplo', 'acero', 'quinta', 'atranca', 'amarras', 'acude', 'planta'] as Suceso[]).map((s) => pasa.indexOf(s));
   expect(orden).toEqual([...orden].sort((a, b) => a - b));
 });
 
@@ -37,7 +37,7 @@ test('están todos los gestos y sonidos de la escena', () => {
   for (const c of ['susto', 'encoger', 'callar', 'helarse', 'poner', 'asomarse', 'tapar', 'cerrojo']) expect(clips('apertura_gente')).toContain(c);
   for (const h of ['baluarte', 'ballestera', 'cronista', 'velada']) expect(clips(`apertura_${h}`)).toContain('alerta');
   expect(clips('apertura_ballestera')).toContain('detener');
-  for (const s of ['golpe', 'quiebre', 'ventana', 'soplo', 'acero', 'toquidos']) expect(existsSync(`public/sonidos/${s}.mp3`), s).toBe(true);
+  for (const s of ['golpe', 'quiebre', 'ventana', 'soplo', 'acero', 'botas', 'cuerda']) expect(existsSync(`public/sonidos/${s}.mp3`), s).toBe(true);
 });
 
 test('después de la escena todos tienen algo nuevo que decir, y cabe en su ventanita', () => {

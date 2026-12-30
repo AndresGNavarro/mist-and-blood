@@ -1,7 +1,6 @@
-// El mazo solo aporta contenido. El emblema, los colores y la maquetación pertenecen a la plantilla.
+// El mazo solo aporta contenido. La maquetación es de la plantilla; el emblema, los colores y la lámina, de cada héroe.
 const recursos = JSON.parse(document.querySelector('#recursos').textContent);
-const { campana, emblema } = recursos;
-const tonos = ['#41111d', '#842b37', '#732131', '#4a131c'];
+const { campana, emblema, heroe } = recursos;
 const efectos = ['Escudo', 'Daño', 'Curar', 'Mover'];
 // Los trazos salen de los iconos del manual. El nombre es el que se lee en la ficha del mapa.
 const elementos = {
@@ -17,16 +16,20 @@ const elementos = {
   lava: { nombre: 'Lava', color: '#8e1f12', de: 'fuego y tierra' },
   escarcha: { nombre: 'Escarcha', color: '#3f7fae', de: 'agua y aire' },
   remolino: { nombre: 'Remolino', color: '#85724d', de: 'tierra y aire' },
+  // Lo decide quien lanza el hechizo: uno de los cuatro o, si la carta lo dice, una combinación.
+  eleccion: { nombre: 'A elegir', color: '#14252f' },
 };
 // Las 18 casillas a una o dos de distancia, en columnas y filas de hexágonos.
 const casillasPosibles = [];
 for (let f = -2; f <= 2; f++)
   for (let q = -2; q <= 2; q++) if ((q || f) && Math.abs(q + f) <= 2) casillasPosibles.push(q + ',' + f);
-const nivelVacio = () => ({ valor: null, texto: '', elemento: '', verso: '', lectura: '' });
-// La experiencia se da al usar la acción, por cada enemigo elegido o en cada uso de una persistente.
-const modosExperiencia = ['', 'fija', 'enemigo', 'usos'];
+const nivelVacio = () => ({ valor: null, texto: '', elemento: '', verso: '', lectura: '', significado: '' });
+// La experiencia se da al usar la acción, desde el segundo verso, por cada enemigo elegido o en cada uso de una persistente.
+const modosExperiencia = ['', 'fija', 'resonante', 'enemigo', 'usos'];
 // En una persistente, cada uso puede dejar además un elemento.
 const experienciaVacia = () => ({ tipo: '', valores: [null, null, null], elementos: ['', '', ''] });
+// Un conjuro con un solo bono llega hasta el resonante: `dosVersos` oculta el tercer nivel sin borrarlo.
+const nivelesDe = (s) => (s.niveles ?? []).slice(0, s.dosVersos ? 2 : 3);
 const superiorVacia = () => ({
   tipo: 'conjuro',
   efecto: 'Escudo',
@@ -34,6 +37,7 @@ const superiorVacia = () => ({
   niveles: Array.from({ length: 3 }, nivelVacio),
   comun: '',
   soloDos: false,
+  dosVersos: false,
 });
 const cartaVacia = () => ({
   nombre: '',
@@ -41,7 +45,7 @@ const cartaVacia = () => ({
   superior: { ...superiorVacia(), experiencia: experienciaVacia(), olvida: false, area: [] },
   inferior: { tipo: 'accion', icono: 'andar', titulo: '', texto: '', experiencia: experienciaVacia(), olvida: false, area: [] },
 });
-const iconos = ['andar', 'recoger', 'cambio', 'atraer', 'reaccion', 'ventaja', 'escudo', 'golpe', 'distancia', 'cura', 'ninguno'];
+const iconos = ['andar', 'recoger', 'cambio', 'atraer', 'empujar', 'reaccion', 'ventaja', 'escudo', 'golpe', 'distancia', 'cura', 'ninguno'];
 const esImagen = (s) => typeof s === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(s);
 
 // La Furia pertenece al héroe, no a una carta. Un mazo sin ella sigue siendo válido.
@@ -68,12 +72,12 @@ function comprobarFuria(f) {
 // Reconstruir solo las claves de la plantilla evita interpretar datos importados como HTML o rutas.
 function comprobarMazo(entrada) {
   if (
-    entrada?.heroe !== 'baluarte' ||
+    entrada?.heroe !== heroe.id ||
     entrada.version !== 1 ||
     !Array.isArray(entrada.cartas) ||
     !entrada.cartas.length
   )
-    throw Error('Elige un mazo JSON del Baluarte generado con esta plantilla.');
+    throw Error(`Elige un mazo JSON ${heroe.de} generado con esta plantilla.`);
   const cartas = entrada.cartas.map((c, i) => {
     const falla = (campo) => {
       throw Error('Revisa ' + campo + ' de la carta ' + (i + 1) + '.');
@@ -101,7 +105,7 @@ function comprobarMazo(entrada) {
         elementos: deja.map((k) => k || ''),
       };
     };
-    const marca = (v) => (v == null || typeof v === 'boolean' ? !!v : falla('si la carta se olvida o se queda,'));
+    const marca = (v) => (v == null || typeof v === 'boolean' ? !!v : falla('las casillas de verificación'));
     // Casillas afectadas, como «columna,fila» desde la propia: hasta dos de distancia y sin repetir.
     const area = (v) => {
       if (v == null) return [];
@@ -114,18 +118,22 @@ function comprobarMazo(entrada) {
       const arriba = cual === 'superior',
         tipo = s?.tipo ?? (arriba ? undefined : 'accion');
       if (!['conjuro', 'accion'].includes(tipo) || (!arriba && !iconos.includes(s.icono))) falla('las acciones');
-      const h = { tipo, experiencia: experiencia(s.experiencia), olvida: marca(s.olvida), persistente: marca(s.persistente), area: area(s.area) };
+      const h = { tipo, experiencia: experiencia(s.experiencia), olvida: marca(s.olvida), persistente: marca(s.persistente), area: area(s.area), areaLejos: marca(s.areaLejos) };
       if (!arriba) h.icono = s.icono;
+      // Una acción física también puede dejar un elemento.
+      if (s.elemento && !Object.hasOwn(elementos, s.elemento)) falla('el elemento de la acción ' + cual);
+      h.elemento = s.elemento || '';
       if (tipo === 'conjuro' || s.niveles !== undefined) {
-        if (!efectos.includes(s.efecto) || !Array.isArray(s.niveles) || s.niveles.length !== 3)
-          falla('los tres arcos');
+        if (!efectos.includes(s.efecto) || !Array.isArray(s.niveles) || s.niveles.length !== 3 && !(s.dosVersos && s.niveles.length === 2))
+          falla('los arcos');
         if (s.soloDos != null && typeof s.soloDos !== 'boolean') falla('la condición');
         Object.assign(h, {
           efecto: s.efecto,
           objetivo: letra(s.objetivo, 'el alcance'),
           comun: letra(s.comun, 'la condición'),
           soloDos: !!s.soloDos,
-          niveles: s.niveles.map((n, j) => {
+          dosVersos: marca(s.dosVersos),
+          niveles: [...s.niveles, nivelVacio()].slice(0, 3).map((n, j) => {
             const k = 'el arco ' + (j + 1);
             if (!n || typeof n !== 'object') falla(k);
             if (n.elemento && !Object.hasOwn(elementos, n.elemento)) falla('el elemento, en ' + k + ',');
@@ -135,6 +143,7 @@ function comprobarMazo(entrada) {
               elemento: n.elemento || '',
               verso: letra(n.verso, k),
               lectura: letra(n.lectura, k),
+              significado: letra(n.significado, k),
             };
           }),
         });
@@ -164,19 +173,18 @@ function comprobarMazo(entrada) {
     return resultado;
   });
   const furia = comprobarFuria(entrada.furia);
-  return { heroe: 'baluarte', version: 1, cartas, ...(furia && { furia }) };
+  return { heroe: heroe.id, version: 1, cartas, ...(furia && { furia }) };
 }
 // Las mitades que llevan conjuro: ninguna, una o las dos.
 const mitadesConjuro = (ficha) => ['superior', 'inferior'].filter((m) => ficha[m]?.tipo === 'conjuro');
 function presentar(ficha) {
   return {
-    id: 'baluarte',
-    hero: 'Baluarte',
+    id: heroe.id,
+    hero: heroe.nombre,
     nombre: ficha.nombre || 'Nombre de carta',
     ini: ficha.iniciativa ?? '–',
     arte: ficha.ilustracion || recursos.arte,
     simbolo: emblema,
-    tonos,
     superior: ficha.superior,
     inferior: ficha.inferior,
   };
@@ -202,8 +210,8 @@ function pendientes(ficha) {
     ['inferior', ficha.inferior],
   ]) {
     if (h.tipo === 'conjuro') {
-      if (h.niveles.some((n) => n.valor == null)) campos.push('valores de los arcos de la mitad ' + cual);
-      else if (h.niveles.some((n) => !Number.isInteger(n.valor) || n.valor > 99 || n.valor < 0))
+      if (nivelesDe(h).some((n) => n.valor == null)) campos.push('valores de los arcos de la mitad ' + cual);
+      else if (nivelesDe(h).some((n) => !Number.isInteger(n.valor) || n.valor > 99 || n.valor < 0))
         campos.push('valores de 0 a 99 en la mitad ' + cual);
     } else if (!h.titulo?.trim() && !h.texto?.trim()) campos.push('acción ' + cual);
     const e = h.experiencia;

@@ -84,7 +84,7 @@ def habilidades(P, reposo):
     voces(A, 'velo', [(0, inicio, PAREJO), (.45, corona, VAIVEN), (.95, corona, PAREJO), (1.10, cubre, ENTRA), (1.60, {**cubre, 'inclina': 19}, SALE), (2.4, inicio, VAIVEN)], 1, base, .6, adorna=aspas)
 
     # ---------- Ocultarse: se encoge y se cierra el velo ----------
-    encoge = R(pie_i=((.130, -.130, .087), 0.0, 16.0), pie_d=((-.140, .150, .110), 14.0, 22.0), cadera=(0, .02, -.270), yaw=16, torso=20, inclina=25, cabeza=8, mira=14, mano_d=((-.200, -.180, 1.080), (-.10, -.55, -.83), (.90, -.30, .05)), mano_i=((-.030, -.260, 1.590), (-.90, -.25, .35), (.20, .95, .15)), codo_L=(.55, -.55, -.60), cuelga=(.0, .10, -1.0))
+    encoge = R(pie_i=((.130, -.130, .087), 0.0, 16.0), pie_d=((-.140, .150, .110), 14.0, 22.0), cadera=(0, .02, -.270), yaw=16, torso=20, inclina=25, cabeza=8, mira=14, mano_d=((-.330, -.330, 1.110), (-.10, -.55, -.83), (.90, -.30, .05)), mano_i=((-.030, -.260, 1.590), (-.90, -.25, .35), (.20, .95, .15)), codo_L=(.55, -.55, -.60), cuelga=(.0, .10, -1.0))
     A['ocultar'] = secuencia([(0, inicio, PAREJO), (.35, R(mano_i=((.220, -.200, 1.640), (-.10, -.20, .97), (-.20, .95, .20)), codo_L=(.95, .10, -.20), torso=-8, mira=2), VAIVEN), (.80, encoge, VAIVEN), (2.00, {**encoge, 'respira': 2, 'inclina': 27}, PAREJO), (2.7, inicio, VAIVEN)])
 
     # ---------- Amarre: lanza la cadena a los pies y jala ----------

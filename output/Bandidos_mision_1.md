@@ -6,7 +6,7 @@ Aprobado el 2026-12-26 como primera misión, antes de *Los Ecos*. Ya está en lo
 
 ## Su papel en la historia
 
-Irrumpen en La Junquera, rompen la campana y se llevan el acero en un carro. Alguien se lo compra, y al principio no se sabe quién. El jefe regresa por el acero de los cuatro héroes, que ha visto brillar en la taberna. Está contado en `Vespera_Lore_nuevo.md`.
+Irrumpen en La Junquera, rompen la campana y se llevan el acero en un carro. Alguien se lo compra, y al principio no se sabe quién. El jefe regresa por el acero de los cuatro héroes, que ha visto brillar desde el puente: exige que se lo dejen en la plazoleta o cortará las amarras de la taberna. Está contado en `Vespera_Lore_nuevo.md`.
 
 ## La idea
 

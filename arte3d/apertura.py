@@ -15,7 +15,7 @@ import taller  # noqa: E402
 import velada  # noqa: E402
 from aldeanos import BASE, MOSTRADOR, P, claves, izq, vaiven  # noqa: E402
 from comun import TAU  # noqa: E402
-from sentarse import telas_de_persona, tender  # noqa: E402
+from sentarse import tender  # noqa: E402
 
 PECHO = ((.050, -.225, 1.315), (-.80, -.25, .50), (-.10, .97, .05))  # la mano izquierda en el pecho
 PECHO_D = izq(((.085, -.235, 1.225), (-.85, -.20, .40), (-.10, .97, .05)))
@@ -94,17 +94,16 @@ def detener(k):
 PIEZAS = {
     'gente': (P.huesos, gente.pose, None, {'susto': (susto, 4.2), 'encoger': (encoger, 4.2), 'callar': (callar, 4.2), 'helarse': (helarse, 4.2), 'poner': (poner, 5.6), 'asomarse': (asomarse, 5.0), 'tapar': (tapar, 5.0), 'cerrojo': (cerrojo, 5.0)}),
     'baluarte': (baluarte.huesos, baluarte.pose, mesa.TELAS_B, {'alerta': (alerta(mesa.del_baluarte), 6.4)}),
-    'ballestera': (ballestera.P.huesos, ballestera.P.pose, 'persona', {'alerta': (alerta(mesa.de_la_ballestera), 6.4), 'detener': (detener, 5.0)}),
-    'cronista': (cronista.P.huesos, cronista.P.pose, 'persona', {'alerta': (alerta(mesa.del_cronista), 6.4)}),
-    'velada': (velada.P.huesos, velada.P.pose, 'persona', {'alerta': (alerta(mesa.de_la_velada), 6.4)}),
+    'ballestera': (ballestera.P.huesos, ballestera.sentada, None, {'alerta': (alerta(mesa.de_la_ballestera), 6.4), 'detener': (detener, 5.0)}),
+    'cronista': (cronista.P.huesos, cronista.sentado, None, {'alerta': (alerta(mesa.del_cronista), 6.4)}),
+    'velada': (velada.P.huesos, velada.sentada, None, {'alerta': (alerta(mesa.de_la_velada), 6.4)}),
 }
 
 
 def exportar():
-    t, hechos, persona = time.time(), [], telas_de_persona()
+    t, hechos = time.time(), []
     for nombre, (huesos, pose, telas, clips) in PIEZAS.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        telas = persona if telas == 'persona' else telas
 
         def puesta(p, pose=pose, telas=telas):
             M = pose(p)

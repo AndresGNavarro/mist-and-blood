@@ -30,9 +30,10 @@ def volteado(p, s):
 # ---------- medidas ----------
 CADERA, CINTURA, NUCA, CRANEO = Vector((0, .12, 1.72)), Vector((0, .06, 1.92)), Vector((0, -.16, 2.42)), Vector((0, -.34, 2.52))
 INGLE, RODILLA, CORVA, PIE, DEDOS = Vector((.17, .10, 1.72)), Vector((.25, -.17, 1.28)), Vector((.25, .17, .93)), Vector((.25, 0, .13)), Vector((.25, -.17, .07))
+PUNTA = (0, .268, -.530)  # la punta del pico, en medidas de cara()
 CARA, GACHA, TAM = Vector((0, -.50, 2.49)), math.radians(26), 1.26  # centro del cráneo, cuánto agacha la cabeza y su tamaño
 FRENTE, ALTO = Vector((0, -math.cos(GACHA), -math.sin(GACHA))), Vector((0, -math.sin(GACHA), math.cos(GACHA)))
-QUIJADA = CARA + (FRENTE * .05 - ALTO * .04) * TAM
+QUIJADA = CARA + (FRENTE * .05 - ALTO * .13) * TAM
 ANTENA = [CARA + (FRENTE * .13 + ALTO * .175) * TAM, *(Vector(p) for p in ((.030, -.89, 2.765), (.095, -1.09, 2.760), (.185, -1.24, 2.57), (.240, -1.29, 2.25), (.255, -1.30, 1.84)))]
 CUELGA = (0, .12, .35, .72, .96)  # qué tanto obedece cada tramo a su propio peso y no a la cabeza
 ALA_R = [Vector(p) for p in ((.24, .12, 2.44), (.36, .34, 2.04), (.40, -.08, 2.24), (.34, -.24, 2.08))]  # hombro, codo, muñeca y punta, plegada
@@ -139,11 +140,12 @@ def hueso(M):
     torcida = n.nodo('ShaderNodeVectorMath', {0: n.pos, 1: n.escala(n.nodo('ShaderNodeTexNoise', {'Vector': n.pos, 'Scale': 9.0}, sale=1), (.07, .07, .07))}, operation='ADD')
     red = lambda k: n.nodo('ShaderNodeTexVoronoi', {'Vector': n.escala(torcida, (1, .8, .42)), 'Scale': k}, feature='DISTANCE_TO_EDGE')
     suelta = n.ruido(n.pos, 8, 4, .6)
-    grieta = n.mat('MAXIMUM', n.mat('MULTIPLY', n.rampa(red(11.0), .030, .006), n.rampa(suelta, .44, .54)), n.mat('MULTIPLY', n.rampa(red(27.0), .040, .008), n.mat('MULTIPLY', n.rampa(suelta, .58, .46), .75)))
+    grieta = n.mat('MAXIMUM', n.mat('MULTIPLY', n.rampa(red(11.0), .044, .015), n.rampa(suelta, .44, .54)), n.mat('MULTIPLY', n.rampa(red(24.0), .048, .016), n.mat('MULTIPLY', n.rampa(suelta, .58, .46), .75)))
     c = n.color((.130, .098, .072), (.370, .300, .215), n.rampa(manchas, .32, .68))
     c = n.color(c, (.56, .48, .36), n.mat('MULTIPLY', n.orilla(.012), .7))
     c = n.color(c, (.020, .013, .010), n.mat('MULTIPLY', grieta, .9))
     c = n.color(c, (.012, .009, .009), n.mat('MULTIPLY', n.hueco(.09), .85))
+    c = n.color(c, (.008, .005, .006), n.mat('MULTIPLY', n.rampa(n.hueco(.13), .55, .95), .9))  # la sombra bajo los arcos
     M.agrega('hueso', n, c, .62, 0.0, n.mat('SUBTRACT', n.mat('MULTIPLY', manchas, .5), grieta), .004)
 
 
@@ -253,26 +255,49 @@ def peso_cadena(puntos, huesos, liga=.10):
 
 # ---------- piezas ----------
 def cabeza(c, M):
+    """No tiene ojos ni cuencas. La frente es un escudo que baja en cuña y se abre en dos arcos, como una capucha de hueso; debajo de cada arco asoma el bulto donde nace el pico."""
     G = Matrix((X, FRENTE, ALTO)).transposed()
-    H = Masa((-.32, -1.16, 1.80), (.32, -.22, 2.82), .009)
+    H = Masa((-.32, -1.16, 1.56), (.32, -.22, 2.82), .0085)
     huevo, cordon = (lambda p, r: H.huevo(cara(*p), [x * TAM for x in r], G)), (lambda P, r, **k: H.cordon([cara(*p) for p in P], [x * TAM for x in r], **k))
-    H.pon(huevo((0, 0, 0), (.160, .185, .160)), 0)
+    # El escudo: la frente, que se estrecha en cuña, y los costados que bajan
+    H.pon(huevo((0, -.010, .020), (.188, .195, .165)), 0)
+    H.pon(cordon([(0, .130, .080), (0, .172, .020), (0, .200, -.045), (0, .212, -.105)], [.085, .058, .029, .011], liso=4), .050)
     for s in (-1, 1):
-        H.pon(huevo((s * .098, .065, -.075), (.068, .080, .100)), .04)
-        H.pon(cordon([(0, .178, .095), (s * .058, .200, .138), (s * .126, .176, .122), (s * .182, .108, .036), (s * .186, .066, -.080), (s * .150, .058, -.195)], [.036, .038, .035, .029, .023, .006], liso=4), .030)
-    H.pon(cordon([(0, .12, .055), (0, .24, .060), (0, .35, .022), (0, .44, -.070), (0, .487, -.19), (0, .472, -.315)], [.092, .076, .058, .042, .024, .002], aplasta=(X, .74), liso=5), .035)
-    H.pon(cordon([(0, .16, .145), (0, .25, .125), (0, .37, .078), (0, .472, -.035), (0, .512, -.17)], [.024, .018, .014, .011, .006], liso=5), .020)
+        H.pon(cordon([(s * .130, .080, .045), (s * .165, .080, -.050), (s * .168, .080, -.140), (s * .156, .068, -.225), (s * .136, .050, -.305)], [.062, .040, .031, .021, .004], liso=4), .045)
+    # Los dos arcos se ahuecan de golpe: así la orilla queda como un alero
     for s in (-1, 1):
-        H.quita(huevo((s * .108, .172, -.006), (.060, .100, .096)), .016)
-        H.pon(huevo((s * .102, .080, -.004), (.054, .040, .078)), .010)  # el ojo ciego, bajo un párpado cerrado
-        H.quita(cordon([(s * .064, .110, -.004), (s * .100, .121, -.022), (s * .138, .104, -.004)], [.0045, .0060, .0045]), .004)
-        H.quita(cordon([(s * .050, .225, .066), (s * .040, .285, .048)], [.010, .006]), .010)  # nariz
-    H.pon(huevo((0, .128, .168), (.050, .046, .040)), .035)  # de aquí sale la antena
-    modela(c, 'craneo', H, 5800, M['hueso'], 'cabeza')
-    J = Masa((-.12, -1.08, 1.94), (.12, -.46, 2.56), .008)
-    J.pon(J.cordon([cara(*p) for p in ((0, .05, -.030), (0, .19, -.022), (0, .295, -.056), (0, .372, -.122), (0, .420, -.205), (0, .432, -.262))], [x * TAM for x in (.056, .044, .033, .022, .011, .002)], aplasta=(X, .74), liso=5), 0)
+        H.quita(huevo((s * .095, .170, -.092), (.076, .130, .180)), .010)
+        H.pon(cordon([(s * .015, .220, -.110), (s * .034, .212, .005), (s * .086, .180, .080), (s * .143, .130, .050), (s * .174, .106, -.045), (s * .177, .098, -.140), (s * .163, .082, -.230), (s * .138, .058, -.310)], [.008, .013, .016, .016, .015, .014, .011, .003], liso=5), .014)
+    # El pico nace abultado bajo los arcos y se va afilando hasta la punta
+    for s in (-1, 1):
+        H.pon(huevo((s * .060, .116, -.090), (.062, .094, .108)), .022)
+    H.pon(cordon([(0, .112, -.115), (0, .172, -.185), (0, .227, -.262), (0, .265, -.345), (0, .283, -.435), PUNTA], [.092, .070, .043, .026, .014, .001], aplasta=(X, .95), liso=6), .040)
+    H.pon(cordon([(0, .206, -.055), (0, .236, -.130), (0, .271, -.220), (0, .295, -.320), (0, .299, -.425), (0, .272, -.530)], [.014, .013, .011, .009, .006, .001], liso=5), .022)  # el lomo del pico, que sigue la cuña de la frente
+    for s in (-1, 1):  # la cuña de la frente monta sobre el bulto y se pierde en el pico
+        H.quita(cordon([(s * .046, .196, .020), (s * .046, .202, -.040), (s * .036, .216, -.090), (s * .024, .236, -.135)], [.012, .012, .007, .001], liso=4), .008)
+    for s in (-1, 1):  # la boca es una sola raya: empieza en el bulto y baja por el costado del pico
+        raya = [asienta(H, cara(0, f - .055, u + .035), cara(s * x, f, u)) for x, f, u in ((.112, .150, -.080), (.098, .182, -.130), (.075, .210, -.190), (.051, .241, -.255), (.034, .268, -.325), (.021, .286, -.400))]
+        H.quita(H.cordon(raya, [x * TAM for x in (.004, .010, .011, .009, .006, .002)], liso=4), .004)
+        c.tubo('raya', [cara(0, .150, -.200).lerp(p, .985) for p in raya], [x * TAM for x in (.001, .0055, .0065, .0055, .0035, .001)], M['garra'], 'cabeza', 5)
+    H.pon(huevo((0, .128, .168), (.054, .048, .040)), .035)  # de aquí sale la antena
+    modela(c, 'craneo', H, 7200, M['hueso'], 'cabeza')
+    # La quijada va pegada por detrás: solo se nota cuando abre el pico
+    J = Masa((-.14, -1.06, 1.60), (.14, -.44, 2.40), .008)
+    J.pon(J.cordon([cara(*p) for p in ((0, .080, -.150), (0, .140, -.205), (0, .194, -.270), (0, .234, -.345), (0, .254, -.420))], [x * TAM for x in (.066, .058, .038, .022, .003)], aplasta=(X, .86), liso=5), 0)
     modela(c, 'quijada', J, 900, M['hueso'], 'mandibula')
-    c.tubo('lengua', [cara(*p) for p in ((0, .10, .002), (0, .20, .006), (0, .30, -.026), (0, .365, -.095))], [.020, .024, .016, .002], M['boca'], 'mandibula', 6)
+    c.tubo('lengua', [cara(*p) for p in ((0, .110, -.150), (0, .165, -.195), (0, .212, -.255), (0, .240, -.320))], [.020, .024, .016, .002], M['boca'], 'mandibula', 6)
+
+
+def asienta(H, desde, hacia):
+    """Dónde sale a la piel la línea que va de un punto a otro."""
+    ultimo = desde
+    for i in range(120):
+        p = desde + (hacia - desde) * (i / 80)
+        n = tuple(max(0, min(m - 1, round((p[k] - float(H.lo[k])) / H.paso))) for k, m in enumerate(H.d.shape))
+        if H.d[n] > 0:
+            return ultimo
+        ultimo = p
+    return ultimo
 
 
 def farol(c, M):
@@ -280,7 +305,7 @@ def farol(c, M):
     P = [ANTENA[0] * 2 - ANTENA[1]] + ANTENA + [ANTENA[-1] * 2 - ANTENA[-2]]
     pts = [P[i] * .5 * (-t ** 3 + 2 * t * t - t) + P[i + 1] * .5 * (3 * t ** 3 - 5 * t * t + 2) + P[i + 2] * .5 * (-3 * t ** 3 + 4 * t * t + t) + P[i + 3] * .5 * (t ** 3 - t * t) for i in range(len(P) - 3) for t in rango(0, 1, 15)[:-1]] + [ANTENA[-1]]
     n = len(pts) - 1
-    grueso = [tramos(i / n, [(0, .040), (.05, .029), (.35, .0205), (.80, .0135), (1, .022)]) * (1 + (.045 if i % 2 else -.03)) for i in range(n + 1)]
+    grueso = [tramos(i / n, [(0, .058), (.030, .046), (.065, .030), (.35, .0205), (.80, .0135), (1, .022)]) * (1 + (.045 if i % 2 else -.03)) for i in range(n + 1)]
     pesos = peso_cadena(ANTENA, [f'antena{i}' for i in range(5)])
     c.tubo('antena', pts, grueso, M['tallo'], pesos, 9, angulo=80)
     # El bulbo: una brasa blanda dentro de una red de venas
@@ -359,6 +384,7 @@ def cuerpo(c, M, d):
     T.pon(T.huevo((0, -.26, 2.28), (.245, .245, .32)), .12)
     T.pon(T.huevo(cara(0, -.115, .010), (.262, .250, .265)), .10)
     T.pon(T.huevo((0, .12, 1.72), (.28, .24, .20)), .10)
+    T.pon(T.huevo((0, .02, 2.52), (.25, .25, .15)), .08)  # el lomo tapa la boca del manto, que se ve desde arriba
     ob = modela(c, 'tronco', T, 1800, M['pelo'], peso_tronco)
     caras_ = [(p.center.copy(), p.normal.copy(), p.area) for p in ob.data.polygons]
     hasta_ = list(accumulate(a for *_, a in caras_))
@@ -368,9 +394,10 @@ def cuerpo(c, M, d):
         g = abs(math.degrees(math.atan2(p.x, -(p.y - .05))))
         arriba = suave(.10, .75, (p - NUCA).dot(eje) / eje.length_squared) * suave(2.2, 2.4, p.z)  # 1 en la cabeza
         f = (p - CARA).dot(FRENTE)
-        if g > 58 and p.z < 2.42 and p.y > -.22 or p.z < 1.62 or f > .02 and (p - CARA).dot(ALTO) > -.13 and (p - CARA - FRENTE * f).length < .262:  # lo tapa el manto o es la cara
+        tapado = g > 58 and p.z < 2.42 and p.y > -.22  # va bajo el manto: solo se ve con las alas abiertas
+        if tapado and (g > 125 or p.z > 2.3) or p.z < 1.62 or f > .02 and (p - CARA).dot(ALTO) > -.13 and (p - CARA - FRENTE * f).length < .262:  # la cola o la cara
             continue
-        if any((p - o).length < mezcla(.046, .036, arriba) for o in puntos):
+        if any((p - o).length < (.068 if tapado else mezcla(.046, .036, arriba)) for o in puntos):
             continue
         puntos.append(p)
         radial = p - CARA
@@ -379,16 +406,41 @@ def cuerpo(c, M, d):
         va = (peina - n * peina.dot(n)).normalized() + n * mezcla(.36, .22, arriba)
         largo = mezcla(d.uniform(.20, .36), d.uniform(.13, .23), arriba)
         mechon(pelos, p, va, n, largo, d.uniform(.012, .023), peso_tronco(p), dobla=mezcla(1.0, .75, arriba), tramos=4 if arriba < .5 else 3)
-    for vuelta, (radio, atras, largo) in enumerate(((.198, .055, .13), (.225, .020, .17), (.250, -.035, .22), (.268, -.100, .25))):  # la orilla de la capucha
+    for vuelta, (radio, atras, largo) in enumerate(((.225, .020, .17), (.250, -.035, .22), (.268, -.100, .25)), 1):  # la orilla de la capucha
         for i in range(46):
             a = (i + vuelta * .37) / 46 * TAU + d.uniform(-.05, .05)
-            if vuelta == 0 and math.sin(a) < .25:  # la primera solo cubre donde empieza la frente
-                continue
             hacia, abajo = X * math.cos(a) + ALTO * math.sin(a), max(0, -math.sin(a))
             p = CARA + hacia * radio * (1 + .06 * d.random()) + FRENTE * (atras - .040 * abajo) - ALTO * .01
             corona = max(0, math.sin(a)) ** 1.5
             va = hacia * mezcla(.42, .55, corona) + FRENTE * mezcla(.16, -.75, corona) - Z * mezcla(.85, .10, corona)
             mechon(pelos, p, va, hacia.lerp(FRENTE, .5), largo * d.uniform(.75, 1.3) * mezcla(1 + .6 * abajo, .72, corona), d.uniform(.012, .021), {'cabeza': 1.0}, dobla=mezcla(.8, .35, corona), tramos=3 if corona > .3 else 4)
+    centro, radios = cara(0, -.010, .020), (.188 * TAM, .195 * TAM, .165 * TAM)  # los del escudo de la frente
+    for fila, (alto, n) in enumerate(((57, 36), (66, 40), (76, 44))):  # el nacimiento del pelo: sale del hueso y se peina hacia atrás
+        for i in range(n):
+            a, b = math.radians(mezcla(-22, 202, (i + d.random()) / n)), math.radians(alto + d.uniform(-5, 5))
+            e = Vector((math.cos(a) * math.sin(b), math.cos(b), math.sin(a) * math.sin(b)))
+            e *= 1 / math.sqrt(sum((q / r) ** 2 for q, r in zip(e, radios)))
+            nor = Vector([q / r ** 2 for q, r in zip(e, radios)]).normalized()
+            p, nor = centro + X * e.x + FRENTE * e.y + ALTO * e.z, X * nor.x + FRENTE * nor.y + ALTO * nor.z
+            atras = -FRENTE + X * .5 * math.cos(a)
+            atras = (atras - nor * atras.dot(nor)).normalized()
+            mechon(pelos, p, atras + nor * d.uniform(.30, .55), nor, d.uniform(.10, .17), d.uniform(.011, .018), {'cabeza': 1.0}, cae=-FRENTE * .7 - Z * .25, dobla=.45, tramos=3)
+    orilla = [cara(*q) for q in ((.146, .128, .045), (.172, .110, -.030), (.180, .098, -.110), (.172, .090, -.190), (.155, .078, -.260), (.140, .062, -.310))]
+    for s in (-1, 1):  # el pelo cuelga de la orilla de los arcos: así el hueso se pierde en la melena y no acaba en punta de cuerno
+        for i in range(46):
+            v = (i + d.random()) / 46 * 4.999
+            q = orilla[int(v)].lerp(orilla[int(v) + 1], v % 1)
+            fuera = X * s
+            p = volteado(q, s) + fuera * d.uniform(-.014, .006) + FRENTE * d.uniform(-.018, .012 if v < 2.6 else .026)
+            va = fuera * d.uniform(.16, .50) + FRENTE * d.uniform(-.10, .22) - Z
+            mechon(pelos, p, va, fuera.lerp(FRENTE, .45), d.uniform(.15, .27), d.uniform(.011, .018), {'cabeza': 1.0}, dobla=.35, tramos=3)
+    for vuelta, (radio, z, largo) in enumerate(((.05, 2.70, .34), (.10, 2.69, .38), (.15, 2.67, .40))):  # la melena cae de la nuca sobre las plumas
+        for i in range(16 + 8 * vuelta):
+            a = math.radians(mezcla(48, 312, (i + d.random()) / (16 + 8 * vuelta)))
+            hacia = Vector((math.sin(a), -math.cos(a), 0))
+            p = Vector((0, .03, z)) + hacia * radio
+            hacia = (hacia + Vector((d.uniform(-.35, .35), mezcla(1.5, .25, vuelta / 2), 0))).normalized()  # peinada hacia atrás, para que no haga remolino
+            mechon(pelos, p, hacia + Z * .22, Z, largo * d.uniform(.75, 1.2), d.uniform(.015, .026), {'pecho': 1.0}, dobla=d.uniform(.8, 1.1), tramos=4)
     pelos.cierra(c, 'pelo', M['pelo'])
 
 
@@ -413,11 +465,11 @@ def alas(c, M, d):
                 return fn
             for k in range(filas):
                 t = k / (filas - 1)
-                largo = mezcla(.46, .74, t) * d.uniform(.92, 1.10)
-                raiz = mezcla(ARRANCA - .03, Q.fin - .66, t) + d.uniform(-.03, .03)
+                largo = mezcla(.54, .84, t) * d.uniform(.86, 1.16)
+                raiz = mezcla(ARRANCA - .03, Q.fin - .74, t) + d.uniform(-.05, .05)
                 baja = .08 * (i % 2)
-                poner_pluma(s, g + paso * (.5 * (k % 2) + d.uniform(-.16, .16)), raiz + baja, largo, d.uniform(.074, .106) * mezcla(.92, 1.08, t), .020 + .013 * (filas - k) - baja * .05, pesos(raiz + baja, largo), 4 if k < 2 else 5, vuela=d.uniform(.015, .055) + .075 * d.random() ** 3, tuerce=d.uniform(-.09, .09))
-            for _ in range(2 + i % 2):  # jirones que cuelgan de la orilla
+                poner_pluma(s, g + paso * (.5 * (k % 2) + d.uniform(-.16, .16)), raiz + baja, largo, d.uniform(.064, .094) * mezcla(.95, 1.08, t), .020 + .013 * (filas - k) - baja * .05, pesos(raiz + baja, largo), 4 if k < 2 else 5, vuela=d.uniform(.015, .060) + .11 * d.random() ** 3, tuerce=d.uniform(-.09, .09))
+            for _ in range(3 + i % 2):  # jirones que cuelgan de la orilla
                 largo = d.uniform(.38, .70)
                 raiz = Q.fin - largo * d.uniform(.50, .80)
                 poner_pluma(s, g + paso * d.uniform(-.6, .6), raiz, largo, d.uniform(.020, .040), .006, pesos(raiz, largo), 3, vuela=d.uniform(0, .05), tuerce=d.uniform(-.08, .08))
@@ -429,9 +481,9 @@ def alas(c, M, d):
                 poner_pluma(s, g, raiz + d.uniform(-.02, .02), largo * d.uniform(.9, 1.12), a * d.uniform(.92, 1.1), .085 + .016 * k, lambda v: fijo, 4, vuela=d.uniform(.02, .06) + .07 * d.random() ** 2, tuerce=d.uniform(-.10, .10))
     # La cola: con el manto cerrado va debajo; con las alas abiertas cubre la espalda
     for k in range(8):
-        for j in range(4 - k % 2):
+        for j in range(6 - k % 2):
             raiz = mezcla(.30, 1.72, k / 7)
-            poner_pluma(1, math.radians(180 + (j - (3 - k % 2) / 2) * mezcla(15, 9, k / 7) + d.uniform(-2, 2)), raiz, mezcla(.44, .72, k / 7), d.uniform(.085, .105), -.065 + .010 * (8 - k), lambda v: {'pecho': 1.0}, 5, vuela=d.uniform(0, .03))
+            poner_pluma(1, math.radians(180 + (j - (5 - k % 2) / 2) * mezcla(14, 9, k / 7) + d.uniform(-2, 2)), raiz, mezcla(.44, .72, k / 7), d.uniform(.085, .105), -.065 + .010 * (8 - k), lambda v: {'pecho': 1.0}, 5, vuela=d.uniform(0, .03))
     haz.cierra(c, 'plumas', M['pluma'])
     enves.cierra(c, 'plumas.enves', M['enves'])
     # El brazo, que solo se ve con el ala abierta
@@ -560,6 +612,8 @@ VISTAS = {
     'lado': ('ACECHA', (8.8, -1.6, 1.5), (0, -.10, 1.38), 70, 1100, 1300),
     'espalda': ('ACECHA', (-3.4, 8.4, 2.6), (0, .05, 1.36), 70, 1100, 1300),
     'cara': ('ACECHA', (1.35, -3.6, 2.30), (.02, -.62, 2.28), 75, 1100, 1100),
+    'cara_d': ('ACECHA', (-.95, -3.5, 2.15), (0, -.66, 2.26), 95, 1100, 1100),
+    'perfil': ('ACECHA', (3.6, -.7, 2.30), (0, -.70, 2.24), 75, 1100, 1100),
     'pies': ('ACECHA', (1.6, -3.6, 1.1), (0, 0, .55), 70, 1100, 1100),
     'alas': ('ABIERTA', (1.8, -11.5, 1.7), (0, 0, 1.90), 62, 1500, 1200),
     'alas_atras': ('ABIERTA', (-2.6, 11.2, 3.2), (0, 0, 1.90), 62, 1500, 1200),
@@ -593,4 +647,4 @@ if __name__ == '__main__':
     if pide:
         laminas([v for v in pide if v in VISTAS] or list(VISTAS))
     else:
-        exportar('farolero', lambda: (lambda M: (M, M.mats))(materiales()), farolero, huesos(), pose, hf.animaciones(tronco, ANTENA), hf.RITMO, detalle={'enves': .55, 'hueso': 1.5, 'vena': 1.6, 'tallo': 1.3, 'garra': 1.2})
+        exportar('farolero', lambda: (lambda M: (M, M.mats))(materiales()), farolero, huesos(), pose, hf.animaciones(tronco, ANTENA), hf.RITMO, detalle={'enves': .55, 'hueso': 5.0, 'vena': 1.6, 'tallo': 2.2, 'garra': 1.2})

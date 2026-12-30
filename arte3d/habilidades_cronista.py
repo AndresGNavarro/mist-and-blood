@@ -55,6 +55,32 @@ def habilidades(P, reposo):
     dice = R(**zancada_i, cadera=(.0, -.15, -.060), torso=6, inclina=13, cabeza=-4, mira=-12, libro=((.150, -.330, 1.180), 14.0, -16.0, 8.0), mano=((-.330, -.400, 1.555), (-.35, -.55, .75), (.55, -.80, .10)), codo_R=(-.90, .20, -.45))
     recita('palabra', [(0, inicio, PAREJO), (.40, toca, VAIVEN), (.62, toca, PAREJO), (.96, toma, VAIVEN), (1.12, dice, ENTRA), (1.65, {**dice, 'inclina': 15}, SALE), (2.4, inicio, VAIVEN)], 3, .55, 1.12, .5)
 
+    # ---------- Página en blanco: tres trazos en el aire y empuja la hoja ----------
+    trazo = lambda x, z, torso, **k: R(cadera=(-.005, .01, -.020), torso=torso, inclina=-2, cabeza=-torso * .7, mira=-6, libro=((.215, -.230, 1.140), 22.0, -6.0, 12.0), mano=((x, -.430, z), (.05, -.70, .71), (.10, -.72, -.69)), codo_R=(-.90, .20, -.40), **k)
+    retira = R(cadera=(-.01, .06, -.050), yaw=-10, torso=-22, inclina=-5, cabeza=26, mira=-4, mano=((-.360, -.020, 1.400), (-.05, -.35, .93), (.10, -.94, .30)), codo_R=(-.80, .55, -.35), libro=((.205, -.240, 1.160), 16.0, -6.0, 8.0))
+    empuja_hoja = R(**zancada_d, cadera=(.02, -.19, -.085), yaw=14, torso=22, inclina=11, cabeza=-28, mira=-3, mano=((-.110, -.530, 1.440), (.0, -.35, .94), (.0, -.95, -.30)), codo_R=(-.80, .20, -.60), libro=((.245, -.110, 1.120), 36.0, -6.0, 18.0))
+    recita('escribe', [(0, inicio, PAREJO), (.30, trazo(-.420, 1.700, -14), VAIVEN), (.46, trazo(-.060, 1.560, 8), SALE), (.62, trazo(-.380, 1.420, -10), VAIVEN), (.76, trazo(-.040, 1.300, 8), SALE), (1.0, retira, VAIVEN), (1.15, empuja_hoja, ENTRA), (1.62, {**empuja_hoja, 'inclina': 13}, SALE), (2.4, inicio, VAIVEN)], 5, .10, 1.15)
+
+    # ---------- Rosa de los vientos: la mano da la vuelta a los cuatro rumbos y señala uno ----------
+    rumbo = lambda x, y, z, torso, dx, dy, **k: R(cadera=(-.01, .01, -.015), torso=torso, inclina=-4, cabeza=-torso * .5, mira=-10, libro=((.220, -.210, 1.150), 24.0, -4.0, 12.0), mano=((x, y, z), (dx, dy, .55), (dy * .4, -dx * .4, -.90)), codo_R=(-.85, .30, -.35), **k)
+    apunta = R(**zancada_d, cadera=(.02, -.16, -.070), yaw=12, torso=20, inclina=9, cabeza=-24, mira=-3, mano=((-.120, -.540, 1.440), (.0, -1.0, .04), (.10, .0, -.99)), codo_R=(-.80, .20, -.60), libro=((.245, -.120, 1.120), 34.0, -6.0, 18.0))
+    recita('rosa', [(0, inicio, PAREJO), (.28, rumbo(-.560, -.080, 1.560, -20, -.83, -.10), VAIVEN), (.50, rumbo(-.260, -.470, 1.640, 0, -.05, -.83), VAIVEN), (.70, rumbo(.040, -.380, 1.660, 16, .60, -.55), VAIVEN), (.98, rumbo(-.440, .060, 1.700, -24, -.30, -.50), VAIVEN), (1.15, apunta, ENTRA), (1.65, {**apunta, 'inclina': 11}, SALE), (2.4, inicio, VAIVEN)], 4, .10, 1.15)
+
+    # ---------- Cerco de llamas: junta el libro y la mano, y los abre de golpe a los dos lados ----------
+    encierra = R(cadera=(0, .02, -.160), torso=0, inclina=17, cabeza=0, mira=12, libro=((.150, -.290, 1.120), 6.0, -14.0, 4.0), mano=((-.110, -.350, 1.180), (.55, -.55, .62), (.55, .60, -.55)), codo_R=(-.90, .30, -.30), pie_i=((.180, -.060, .087), 0.0, 22.0), pie_d=((-.190, .090, .087), 0.0, 24.0))
+    desata = R(cadera=(0, -.02, -.060), torso=-6, inclina=-9, cabeza=4, mira=-10, libro=((.480, -.140, 1.330), 58.0, 0.0, 22.0), mano=((-.610, -.150, 1.420), (-.90, -.25, .35), (.25, -.92, -.28)), codo_R=(-.80, .40, -.45), pie_i=((.215, -.110, .087), 0.0, 24.0), pie_d=((-.215, .110, .087), 0.0, 26.0), viento=2.6)
+    A['desata'] = secuencia([(0, inicio, PAREJO), (.42, encierra, VAIVEN), (.86, {**encierra, 'inclina': 21, 'viento': 2.0}, PAREJO), (1.02, desata, ENTRA), (1.60, {**desata, 'inclina': -7}, SALE), (2.3, inicio, VAIVEN)])
+
+    # ---------- Crecida: alcanza la corriente y tira de ella hacia atrás ----------
+    alcanza = R(**zancada_d, cadera=(.02, -.20, -.110), yaw=16, torso=26, inclina=14, cabeza=-32, mira=-2, mano=((-.120, -.560, 1.260), (.0, -.98, -.10), (.0, .10, -.99)), codo_R=(-.75, .20, -.65), libro=((.245, -.100, 1.120), 34.0, -6.0, 16.0))
+    jala = R(cadera=(-.03, .13, -.130), yaw=-22, torso=-34, inclina=-8, cabeza=46, mira=-2, mano=((-.440, .060, 1.080), (-.10, -.92, .35), (.80, .10, .50)), codo_R=(-.60, .80, -.10), libro=((.180, -.290, 1.180), 8.0, -6.0, 6.0), pie_i=((.175, -.240, .087), 0.0, 18.0), pie_d=((-.200, .200, .087), 0.0, 30.0), viento=2.2)
+    A['tira'] = secuencia([(0, inicio, PAREJO), (.40, alcanza, SALE), (.72, {**alcanza, 'inclina': 16}, PAREJO), (1.10, jala, VAIVEN), (1.55, {**jala, 'inclina': -6}, PAREJO), (2.2, inicio, VAIVEN)])
+
+    # ---------- Fuego fatuo: hunde la palma en el suelo y alza el puño ----------
+    palma = R(cadera=(0, -.03, -.250), inclina=27, torso=8, cabeza=-4, mira=4, mano=((-.240, -.400, .860), (-.05, -.90, -.35), (.05, .35, -.93)), codo_R=(-.95, .20, .05), libro=((.300, -.120, 1.120), 40.0, -4.0, 16.0), pie_i=((.205, -.130, .087), 0.0, 26.0), pie_d=((-.200, .130, .087), 0.0, 24.0))
+    puno = R(cadera=(0, .02, -.040), inclina=-6, torso=-10, cabeza=8, mira=-4, mano=((-.330, -.360, 1.560), (.20, -.25, .95), (.70, .65, .10)), codo_R=(-.95, .10, -.40), libro=((.230, -.200, 1.150), 24.0, -4.0, 12.0), viento=2.0)
+    A['aferra'] = secuencia([(0, inicio, PAREJO), (.44, palma, VAIVEN), (.74, {**palma, 'inclina': 30}, PAREJO), (.96, puno, SALE), (1.55, {**puno, 'inclina': -4}, PAREJO), (2.2, inicio, VAIVEN)])
+
     # ---------- Golpe de grimorio: levanta el libro con las dos manos y lo deja caer ----------
     con_dos = lambda x, y, z, cae, **k: dict(libro=((x, y, z), 0.0, float(cae), 0.0), mano=((x - .125, y - .010, z - .030), (.12, -.30, .94), (.97, -.10, -.10)), codo_R=(-.85, .25, -.45), **k)
     pesa = R(cadera=(-.01, .02, -.060), torso=0, inclina=8, cabeza=0, mira=2, **con_dos(.050, -.330, 1.120, 0))

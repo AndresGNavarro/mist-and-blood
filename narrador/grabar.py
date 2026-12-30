@@ -1,8 +1,8 @@
-"""Graba al narrador con Qwen3-TTS, en esta computadora y sin internet.
+"""La voz anterior del narrador, el anciano: graba con Qwen3-TTS, en esta computadora y sin internet.
 
-Uso: npm run narrador                       graba en public/voces los textos que aún no tienen voz
-     npm run narrador -- otra "parte del texto"   repite una frase, si no convence cómo quedó
-     npm run narrador -- muestras          tres voces para comparar, en output/narrador
+Uso: npm run narrador -- local                       graba en public/voces los textos que aún no tienen voz
+     npm run narrador -- local otra "parte del texto"   repite una frase, si no convence cómo quedó
+     npm run narrador -- local muestras          tres voces para comparar, en output/narrador
 """
 import json
 import os
@@ -14,6 +14,7 @@ os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_T
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 import torch  # noqa: E402
+from acabar import acabar  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -46,16 +47,6 @@ def sesear(texto):
     """El modelo a veces pronuncia la «z» como en España. Se le escribe como suena en Latinoamérica; el subtítulo no cambia."""
     s = re.sub(r's?c(?=[eiéí])', 's', re.sub(r'S?C(?=[eiéí])', 'S', texto))
     return s.replace('z', 's').replace('Z', 'S')
-
-
-def acabar(y, sr, fuerza=-23.0):
-    """Quita el silencio de las orillas y deja todas las grabaciones al mismo volumen."""
-    n = sr // 40
-    db = 10 * np.log10(np.maximum((y[:len(y) // n * n].reshape(-1, n) ** 2).mean(1), 1e-12))
-    suena = np.flatnonzero(db > db.max() - 40)
-    y = y[max(0, suena[0] * n - sr // 8):(suena[-1] + 1) * n + sr // 5]
-    y = y * 10 ** ((fuerza - np.median(db[suena])) / 20)
-    return y * min(1, .95 / np.abs(y).max())
 
 
 def decir(modelo, texto, voz, semilla):

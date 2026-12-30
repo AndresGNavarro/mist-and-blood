@@ -50,6 +50,20 @@ test('solo el arco final alcanza a los enemigos adyacentes', () => {
   expect(afectados(3)).toEqual(alrededor);
 });
 
+test('la Lava del Arcano cubre el área de daño completa y conserva las pisadas sin superponerlas', () => {
+  const ruta = [lejos, alrededor[0], destino];
+  for (const nivel of [1, 2] as const) {
+    expect(resolverCosecha(nivel, destino, [], [], 0, ruta).lavaAdicional).toEqual([]);
+  }
+  const r = resolverCosecha(3, destino, [], alrededor, 0, ruta);
+  expect(r.lavaAdicional).toEqual(alrededor.slice(1));
+  const lava = [...r.rastro, ...r.lavaAdicional];
+  expect(lava).toHaveLength(8);
+  for (const c of [lejos, destino, ...r.area]) expect(lava).toContainEqual(c);
+  expect(r.alcanzados).toHaveLength(6);
+  expect(resolverCosecha(3, destino, [], [], 0).lavaAdicional).toEqual(alrededor);
+});
+
 test('la acción inferior cura por cada baja adyacente de esa ronda sin exceder la vida máxima', () => {
   let vida = 14;
   for (const [i, esperada] of [15, 16, 16].entries()) {

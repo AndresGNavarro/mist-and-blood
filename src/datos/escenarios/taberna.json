@@ -29,7 +29,7 @@
     {
       "quien": "mencia", "nombre": "Mencía", "hace": "andar", "ruta": [[-7.0, -3.3], [-7.0, -1.3], [-7.0, 0.7]], "espera": "limpiar", "frente": 90,
       "frases": [["dice", "¿Caldo o caldo? Hoy hay de los dos."], ["piensa", "Nueve cuencos. Los mismos que ayer."], ["piensa", "Cuatro forasteros, y ninguno se quita la capa."]],
-      "tras": [["dice", "Aquí adentro caben todos. Nadie sale solo."], ["piensa", "Era su voz. Era su misma voz."], ["piensa", "Nueve cuencos. Ahí se quedan."]]
+      "tras": [["dice", "Aquí adentro caben todos. Nadie sale solo."], ["piensa", "Que vuelvan los cuatro. No quiero sacar más cuencos."], ["piensa", "Nueve cuencos. Ahí se quedan."]]
     },
     {
       "quien": "tejedora", "nombre": "La moza", "hace": "andar_bandeja", "espera": "esperar_bandeja", "ruta": [[-7.5, 3.6], [-5.4, 3.0], [-3.6, 1.8], [0.4, 1.8], [4.6, 1.8], [5.0, 3.6]],
@@ -59,7 +59,7 @@
     {
       "quien": "marinero", "nombre": "Cordelero viejo", "hace": "trenzar", "x": 3.2, "z": -2.75, "giro": 118, "asiento": "taburete",
       "frases": [["dice", "La cuerda buena es la que nadie nota."], ["piensa", "Esta es para Lope. Que la encuentre hecha cuando vuelva."]],
-      "tras": [["dice", "Toda la vida oí esa campana. Mañana no va a sonar."], ["piensa", "Si Lope toca a esa puerta, tampoco podré abrirle."]]
+      "tras": [["dice", "Toda la vida oí esa campana. Mañana no va a sonar."], ["piensa", "Esas amarras las hice yo. Aguantan todo, menos un cuchillo."]]
     },
     {
       "quien": "mozo", "nombre": "Jugador", "hace": "dados", "x": 2.05, "z": 3.02, "giro": 35, "asiento": "taburete",

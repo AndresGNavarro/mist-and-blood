@@ -11,14 +11,17 @@ import { armarGolpe, type Ataque, type Golpe } from './ataques.ts';
 import { Captura } from './captura.ts';
 import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
 import { Efectos } from './efectos.ts';
-import { BANDA, GRUPO, type Modelado } from './grupo.ts';
+import { Farol } from './farol.ts';
+import { BANDA, GRUPO, NIEBLA, type Criatura, type Modelado } from './grupo.ts';
 import { BALUARTE } from './habilidades.ts';
 import { BALLESTERA, VELADA } from './guiones.ts';
 import { ASALTOS } from './guiones_bandidos.ts';
+import { FAROLERO, type Gesto } from './guion_farolero.ts';
 import { CRONISTA } from './habilidades_cronista.ts';
 import { Heroe } from './heroe.ts';
 import { armarMuneco, Muneco } from './muneco.ts';
 import { acabadoTinta } from './pintura.ts';
+import { crearCorte } from './pool/planoCorte.ts';
 import { Piloto } from './piloto.ts';
 import { limitar, mezcla, sembrar } from './ruido.ts';
 import { Ardor } from './pool/ardor.ts';
@@ -39,7 +42,9 @@ const EXPOSICION = 1.45;
 const LADO = 7; // casillas que se dibujan alrededor del centro
 const LIBRO = new THREE.Vector3(0, 1.15, 0.5), BRONCE = new THREE.Vector3(0.43, 1.12, 0.52), PECHO = new THREE.Vector3(0, 1.3, 0.1);
 /** Los golpes de las cartas que dejan trazo, además del ataque de cada quien. */
-const TRAZOS: Record<Practicante | Rival, Record<string, Partial<Ataque>>> = {
+/** A quién se puede poner al centro del patio. */
+export type Elegible = Practicante | Rival | Criatura;
+const TRAZOS: Record<Elegible, Record<string, Partial<Ataque>>> = {
   baluarte: {
     campanada: {}, devolver: { desde: 1.02, hasta: 1.3 },
     magma: { desde: 1.02, hasta: 1.31, pega: 1.25, rompe: false, color: '#fa6422' },
@@ -49,6 +54,7 @@ const TRAZOS: Record<Practicante | Rival, Record<string, Partial<Ataque>>> = {
   velada: { cadena: { desde: 0.78, hasta: 1.02 }, amarre: { desde: 0.4, hasta: 0.62 }, nadie: { desde: 0.76, hasta: 0.98, rompe: true, pega: 0.9 } },
   bandido: { traicion: { desde: 1.02, hasta: 1.18, pega: 1.14 } },
   jefe: {},
+  farolero: {},
 };
 const GUIONES: Record<Practicante, Record<string, Guion>> = { baluarte: BALUARTE, cronista: CRONISTA, ballestera: BALLESTERA, velada: VELADA };
 
@@ -64,7 +70,7 @@ export class Actor {
   poner(p: THREE.Vector3, rumbo = FRENTE): void { this.raiz.position.copy(p); this.raiz.rotation.set(0, 0, 0); this.raiz.visible = true; this.heroe.reposar(true); this.heroe.mirar(rumbo, true); }
   /** La cabeza de la maza del Baluarte. */
   get maza(): THREE.Vector3 { return this.mano; }
-  get marca() { return this.quien.marca; }
+  get marca() { return this.quien.marca!; } // solo la piden los conjuros, y las criaturas no recitan
   get izquierda(): THREE.Vector3 { return this.heroe.modelo.getObjectByName('manoL')!.getWorldPosition(new THREE.Vector3()); }
   /** El extremo del arma o, si no lleva, la palma con la que recita. */
   get mano(): THREE.Vector3 { return this.heroe.punto(this.quien.ataque.hueso, this.punta); }
@@ -86,6 +92,8 @@ export class Campo {
   private control: OrbitControls;
   private compositor: EffectComposer;
   private acabado = acabadoTinta(this.camara);
+  readonly corte = crearCorte();
+  private fondoCorte: THREE.Object3D[] = [];
   private sol = new THREE.DirectionalLight('#8fcfe0', 1.9);
   readonly efectos = new Efectos();
   readonly captura = new Captura();
@@ -97,7 +105,8 @@ export class Campo {
     this.particulas ??= await Piloto.cargar(this.render, this.escena);
   }
   private actores = new Map<string, Actor>();
-  private quien: Practicante | Rival = 'baluarte';
+  private quien: Elegible = 'baluarte';
+  private farol!: Farol;
   yo!: Actor;
   /** Los demás héroes. Si prueba un rival, son los cuatro, y a ellos ataca. */
   aliados: Actor[] = [];
@@ -109,6 +118,7 @@ export class Campo {
   private fin = 0;
   private lejos = 1;
   private mira = 1; // metros por delante de quien prueba que quedan al centro
+  private seguir = true;
   private temblor = 0;
   private tensa = { desde: 0, dura: 0 }; // cuándo carga una voz potente
   private apagon = 0;
@@ -124,6 +134,8 @@ export class Campo {
   private quieto = matchMedia('(prefers-reduced-motion: reduce)');
   /** Los trazos de arma de siempre. Un pool con los suyos los apaga. */
   trazos = true;
+  /** El seguimiento y la órbita manual son independientes del zoom y de las sacudidas. */
+  camaraDramatica = true;
   /** 1 es la velocidad normal. */
   ritmo = 1;
   alTerminar: () => void = () => {};
@@ -152,7 +164,7 @@ export class Campo {
     // El ángulo de entrada deja ver el sello completo, sin renunciar a la órbita libre.
     this.control.target.set(1, 0.95, 0); this.camara.position.set(3.1, 4.05, 5.45);
     this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
-    for (const p of [new RenderPass(escena, this.camara), new UnrealBloomPass(new THREE.Vector2(1, 1), 0.19, 0.34, 1.06), new OutputPass(), this.acabado]) this.compositor.addPass(p);
+    for (const p of [new RenderPass(escena, this.camara), new UnrealBloomPass(new THREE.Vector2(1, 1), 0.19, 0.34, 1.06), new OutputPass(), this.acabado, this.corte.paso]) this.compositor.addPass(p);
     new ResizeObserver(() => this.ajustar()).observe(lienzo);
   }
 
@@ -163,28 +175,40 @@ export class Campo {
       const [map, normalMap, roughnessMap] = await Promise.all([foto(`tinta/${n}`, true), foto(`tinta/${n}_relieve`), brillo ? foto(`${n}_brillo`) : null]);
       return new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughnessMap, vertexColors: true, roughness: brillo ? 1 : 0.86 });
     };
-    const alta = (id: Practicante | Rival, h: Heroe, m: Modelado, clave: string = id) => {
+    const alta = (id: Elegible, h: Heroe, m: Modelado, clave: string = id) => {
       const a = new Actor(h, m); a.golpes.set('golpe', armarGolpe(h, this.efectos, m.ataque));
       for (const [n, t] of Object.entries(TRAZOS[id])) a.golpes.set(n, armarGolpe(h, this.efectos, { ...m.ataque, ...t } as Ataque, n));
       this.actores.set(clave, a); this.escena.add(a.raiz, ...[...a.golpes.values()].map((g) => g.grupo));
     };
-    const personaje = async (id: Practicante | Rival, m: Modelado) => {
+    const personaje = async (id: Elegible, m: Modelado) => {
       const [h, pintura] = await Promise.all([Heroe.cargar(m.modelo, m.proporcion), cargador.loadAsync(m.pintura)]);
       pintura.flipY = false; pintura.colorSpace = THREE.SRGBColorSpace; pintura.anisotropy = 8; entintar(h.modelo, pintura); h.modelo.scale.setScalar(m.tam ?? 1);
       if (id === 'bandido') alta(id, h.copia(), m, 'otro'); // para que la banda sean dos
       alta(id, h, m);
     };
-    const [madera, lona, roca, empedrado, pasto] = await Promise.all([material('madera'), material('lona'), material('roca'), material('empedrado', false), material('pasto', false), ...GRUPO.map((m) => personaje(m.marca as Practicante, m)), personaje('bandido', BANDA.bandido), personaje('jefe', BANDA.jefe)]);
-    this.actores = new Map([...GRUPO.map((m) => m.marca as string), 'bandido', 'otro', 'jefe'].map((n) => [n, this.actores.get(n)!])); // en el orden del grupo, no en el que terminaron de cargar
+    const [madera, lona, roca, empedrado, pasto] = await Promise.all([material('madera'), material('lona'), material('roca'), material('empedrado', false), material('pasto', false), ...GRUPO.map((m) => personaje(m.marca as Practicante, m)), personaje('bandido', BANDA.bandido), personaje('jefe', BANDA.jefe), personaje('farolero', NIEBLA.farolero)]);
+    this.actores = new Map([...GRUPO.map((m) => m.marca as string), 'bandido', 'otro', 'jefe', 'farolero'].map((n) => [n, this.actores.get(n)!])); // en el orden del grupo, no en el que terminaron de cargar
+    this.farol = new Farol(this.actores.get('farolero')!.heroe, this.efectos);
     this.repartir();
     const liso = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, ...o });
     const mallas = armarMuneco({ madera, lona, hierro: liso({ color: '#2b2d30', metalness: 0.6, roughness: 0.55 }), junco: liso({}), rojo: liso({}) });
-    this.munecos = [0, 1, 2].map(() => new Muneco(mallas));
-    this.escena.add(...this.munecos.map((m) => m.raiz), ...this.suelo(empedrado, pasto, roca));
+    this.munecos = [0, 1, 2, 3].map(() => new Muneco(mallas));
+    const suelo = this.suelo(empedrado, pasto, roca);
+    this.escena.add(...this.munecos.map((m) => m.raiz), ...suelo);
+    this.fondoCorte = [...suelo, this.efectos.grupo];
     this.situar({}); this.ajustar(); this.efectos.calentar();
     prepararSellos(this.render, GRUPO.map((h) => h.marca), this.efectos);
     for (const a of this.actores.values()) a.raiz.visible = true; // para que todos queden listos antes de salir
-    await this.render.compileAsync(this.escena, this.camara);
+    // Los muñecos y los héroes se pintan en el búfer lineal del compositor.
+    // Compilar en pantalla generaría otra variante al entrar el primer enemigo.
+    this.munecos.forEach((m) => { m.raiz.visible = true; });
+    this.render.setRenderTarget(this.compositor.readBuffer);
+    const actores = this.render.compileAsync(this.escena, this.camara);
+    this.render.setRenderTarget(null); await actores;
+    // Algunos controladores aplazan la preparación hasta el primer dibujo.
+    this.render.setRenderTarget(this.compositor.readBuffer);
+    this.render.render(this.escena, this.camara);
+    this.render.setRenderTarget(null);
     this.situar({});
     this.render.setAnimationLoop((t) => this.cuadro(t));
   }
@@ -194,7 +218,7 @@ export class Campo {
     this.aliados = GRUPO.map((m) => actores.get(m.marca)!).filter((a) => a !== this.yo);
   }
   /** Cambia a quien prueba sus cartas. Los demás quedan de compañeros. */
-  elegir(quien: Practicante | Rival): void { this.quien = quien; this.detener(); this.repartir(); this.situar({}); }
+  elegir(quien: Elegible): void { this.quien = quien; this.detener(); this.repartir(); this.situar({}); }
 
   /** Patio de piedra con hexágonos, hierba alrededor y rocas en la orilla. */
   private suelo(empedrado: THREE.Material, pasto: THREE.Material, roca: THREE.Material): THREE.Object3D[] {
@@ -216,13 +240,14 @@ export class Campo {
   }
   // ---------- lo que usan las habilidades ----------
   /** Coloca a todos en sus casillas; quien no se menciona o lleva `[]`, sale del campo. Los muñecos miran a quien prueba, y los héroes también si es un rival. */
-  situar({ yo = [0, 0], munecos = [], aliados = [], banda = [], lejos = 1, mira = 1 }: { yo?: [number, number]; munecos?: [number, number][]; aliados?: ([number, number] | [])[]; banda?: [number, number][]; lejos?: number; mira?: number }): void {
-    const p = lugar(...yo), rival = this.quien in BANDA; for (const a of this.actores.values()) a.raiz.visible = false; this.yo.poner(p);
+  situar({ yo = [0, 0], munecos = [], aliados = [], banda = [], lejos = 1, mira = 1, alto = .95, seguir = true }: { yo?: [number, number]; munecos?: [number, number][]; aliados?: ([number, number] | [])[]; banda?: [number, number][]; lejos?: number; mira?: number; alto?: number; seguir?: boolean }): void {
+    this.seguir = seguir;
+    const p = lugar(...yo), rival = this.quien in BANDA || this.quien in NIEBLA; for (const a of this.actores.values()) a.raiz.visible = false; this.yo.poner(p);
     this.munecos.forEach((m, i) => { m.raiz.visible = false; if (munecos[i]) { const q = lugar(...munecos[i]); m.poner(q, hacia(q, p)); } });
     this.aliados.forEach((a, i) => { const [x, y] = aliados[i] ?? []; if (x === undefined || y === undefined) return; const q = lugar(x, y); a.poner(q, rival ? hacia(q, p) : FRENTE); });
     banda.forEach((b, i) => this.banda[i].poner(lugar(...b)));
     const d = this.camara.position.clone().sub(this.control.target); // conserva el ángulo y el acercamiento que eligió la persona
-    this.mira = mira; this.foco.set(p.x + mira, 0.95, p.z * 0.5); this.control.target.copy(this.foco); this.camara.position.copy(this.foco).add(d.multiplyScalar(lejos / this.lejos)); this.lejos = lejos;
+    this.mira = mira; this.foco.set(p.x + mira, alto, p.z * 0.5); this.control.target.copy(this.foco); this.camara.position.copy(this.foco).add(d.multiplyScalar(lejos / this.lejos)); this.lejos = lejos;
   }
   /** Hace algo en el segundo `t` de la habilidad. */
   en(t: number, hace: () => void): void { this.tramo(t, 0, hace); }
@@ -249,13 +274,13 @@ export class Campo {
     this.tramo(t - 0.18, 0.18, (k) => o.copy(de).addScaledVector(d, metros * k), entra); this.en(t, () => m.sacudir(d, 4)); this.tramo(t + 0.04, 0.4, (k) => o.copy(de).addScaledVector(d, metros * (1 - k)), vaiven);
   }
   /** Mueve la cámara de golpe, un instante. */
-  temblar(fuerza: number): void { if (!this.quieto.matches) this.temblor = fuerza; }
+  temblar(fuerza: number): void { if (this.camaraDramatica && !this.quieto.matches) this.temblor = fuerza; }
   /** Mientras carga una voz potente, la escena se apaga y la cámara se acerca. */
   tension(desde: number, dura: number): void { this.tensa = { desde, dura }; }
   /** Baja las luces del patio para que el elemento sea lo que más brilla. Héroes y efectos se siguen viendo. */
   penumbra(desde: number, dura: number, cuanta = .85): void { Object.assign(this.sombra, { desde, hasta: desde + dura, cuanta }); }
   /** Mueve la cámara un momento: `cerca` acerca o aleja y `baja` son los radianes que se agacha. Conserva el ángulo de quien mira. */
-  plano(desde: number, dura: number, cerca: number, baja = 0): void { Object.assign(this.toma, { desde, hasta: desde + dura, cerca, baja }); }
+  plano(desde: number, dura: number, cerca: number, baja = 0): void { if (this.camaraDramatica) Object.assign(this.toma, { desde, hasta: desde + dura, cerca, baja }); }
   /** Un golpe de luz, al soltar una voz potente. */
   destello(): void { if (!this.quieto.matches) this.luz = 1; }
   /** Todo se detiene un instante, para que el golpe pese. */
@@ -275,20 +300,27 @@ export class Campo {
   }
   private reten: THREE.Object3D[] = []; // una copia de cada dibujo, para que su programa siga compilado
   /** Ensaya a escondidas unos guiones y deja compilado lo que pintan. Sin esto, el primer conjuro se traba a la mitad. */
-  async calentar(guiones: ((c: Campo) => number)[]): Promise<void> {
+  async calentar(guiones: ((c: Campo) => number)[], quien: Elegible = 'baluarte'): Promise<void> {
     const vistos = new Set<string>(), subidas = new Set<THREE.Texture>(), nuevos = new THREE.Group();
-    this.elegir('baluarte');
+    this.elegir(quien);
     for (const g of guiones) {
       this.ensayar(g);
       while (this.fin) {
         this.avanzar(1 / 15);
         this.efectos.grupo.traverse((o) => {
-          if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.ShaderMaterial)) return;
-          for (const { value } of Object.values(o.material.uniforms)) if (value instanceof THREE.Texture && !subidas.has(value)) { subidas.add(value); this.render.initTexture(value); }
-          const clave = `${o.type}${o.material.transparent}${o.material.side}${o.material.vertexShader}${o.material.fragmentShader}`;
+          if (!(o instanceof THREE.Mesh)) return;
+          const m = o.material;
+          let clave: string;
+          if (m instanceof THREE.ShaderMaterial) {
+            for (const { value } of Object.values(m.uniforms)) if (value instanceof THREE.Texture && !subidas.has(value)) { subidas.add(value); this.render.initTexture(value); }
+            clave = `${o.type}${m.transparent}${m.side}${m.vertexShader}${m.fragmentShader}`;
+          } else if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshBasicMaterial) {
+            // Monedas, arcos de voz y aros del suelo también producen programas propios.
+            clave = `${o.type}:${m.type}:${m.transparent}:${m.side}:${m.vertexColors}:${!!m.map}`;
+          } else return;
           if (vistos.has(clave)) return;
           vistos.add(clave);
-          const copia = o.clone(false); copia.material = o.material.clone(); nuevos.add(copia);
+          const copia = o.clone(false); copia.material = m.clone(); nuevos.add(copia);
         });
       }
     }
@@ -296,6 +328,22 @@ export class Campo {
     this.render.setRenderTarget(this.compositor.readBuffer); // en pantalla se compilaría con otro color
     const lista = this.render.compileAsync(nuevos, this.camara, this.escena);
     this.render.setRenderTarget(null); await lista;
+    // Forzar el primer dibujo de cada material durante la carga, fuera de la pantalla.
+    // Así el controlador también prepara los trazos que solo aparecen al empujar.
+    this.escena.add(nuevos);
+    this.render.setRenderTarget(this.compositor.readBuffer);
+    try {
+      this.render.render(this.escena, this.camara);
+    } finally {
+      this.render.setRenderTarget(null);
+      this.escena.remove(nuevos);
+      for (const o of nuevos.children) if (o instanceof THREE.Mesh) {
+        o.geometry.dispose();
+        if (o instanceof THREE.InstancedMesh) o.dispose();
+      }
+    }
+    // El fotograma de siluetas se dibuja una vez aquí: si no, el primer golpe se traba medio segundo.
+    this.corte.golpear(this.yo.raiz.position.clone().setY(1)); this.corte.paso.enabled = true; this.corte.pintar(this.camara, this.escena, this.fondoCorte, () => this.compositor.render()); this.corte.cancelar();
   }
   probar(nombre: string, a: Accion, voz: Voz): void {
     this.ensayar((c) => GUIONES[this.quien as Practicante][nombre](c, a, voz));
@@ -305,7 +353,11 @@ export class Campo {
     const quien = this.quien as Rival; this.detener();
     this.fin = ASALTOS[quien][ANIMACIONES[quien][a.nombre]](this, a);
   }
+  /** Un movimiento de El Farolero. */
+  gesto(g: Gesto): void { this.ensayar(FAROLERO[g]); }
   detener(): void {
+    this.corte.cancelar();
+    this.toma.va = 0;
     this.tensa.dura = this.luz = this.congela = this.temblor = this.apagon = 0; this.sombra.hasta = this.toma.hasta = 0; this.trazos = true;
     for (const a of this.actores.values()) a.ardor?.apagar();
     this.tramos = []; this.reloj = this.fin = 0; this.efectos.limpiar();
@@ -324,17 +376,26 @@ export class Campo {
     o.va += (dentro(o) * o.cuanta - o.va) * (1 - Math.exp(-paso * (dentro(o) ? 6 : 3))); q.va += (dentro(q) - q.va) * (1 - Math.exp(-paso * 3.4));
     for (const [l, fuerza] of this.lamparas) l.intensity = fuerza * (1 - .93 * o.va);
     this.escena.environmentIntensity = .22 * (1 - .8 * o.va); this.escena.backgroundIntensity = 1 - .85 * o.va;
-    const cerca = (1 + 0.12 * this.apagon - 0.03 * this.luz) * mezcla(1, q.cerca, q.va); if (Math.abs(this.camara.zoom - cerca) > 1e-4) { this.camara.zoom = cerca; this.camara.updateProjectionMatrix(); }
+    const dramatica = this.camaraDramatica && !this.quieto.matches && !!this.fin;
+    const cerca = dramatica ? (1 + 0.12 * this.apagon - 0.03 * this.luz) * mezcla(1, q.cerca, q.va) : 1;
+    // Al cerrar o interrumpir el conjuro, restituir el zoom exacto aunque quede menos de una diezmilésima.
+    if (this.camara.zoom !== cerca && (cerca === 1 || Math.abs(this.camara.zoom - cerca) > 1e-4)) { this.camara.zoom = cerca; this.camara.updateProjectionMatrix(); }
     // La cámara acompaña a quien prueba sin perder el ángulo que eligió la persona.
-    const p = this.yo.raiz.position, d = new THREE.Vector3(p.x + this.mira, 0.95, p.z * 0.5).sub(this.foco).multiplyScalar(1 - Math.exp(-real * 4));
-    this.foco.add(d); this.control.target.add(d); this.camara.position.add(d);
+    const p = this.yo.raiz.position;
+    if (this.seguir) {
+      const d = new THREE.Vector3(p.x + this.mira, this.foco.y, p.z * 0.5).sub(this.foco).multiplyScalar(1 - Math.exp(-real * 4));
+      this.foco.add(d); this.control.target.add(d); this.camara.position.add(d);
+    }
     this.control.update();
     this.sol.position.set(this.foco.x - 6, 11, 9); this.sol.target.position.set(this.foco.x, 0, 0); this.foco2.position.set(p.x - 2, 15, p.z + 4); this.foco2.target.position.copy(p);
     const c = this.camara.position.clone();
-    if (Math.abs(q.baja * q.va) > .001) { const w = new THREE.Spherical().setFromVector3(c.clone().sub(this.control.target)); w.phi = limitar(w.phi + q.baja * q.va, .2, 1.5); this.camara.position.setFromSpherical(w).add(this.control.target); this.camara.lookAt(this.control.target); }
-    if (this.temblor > 0.001) { this.camara.position.add(new THREE.Vector3().randomDirection().multiplyScalar(this.temblor)); this.temblor *= Math.exp(-real * 11); }
+    if (dramatica && Math.abs(q.baja * q.va) > .001) { const w = new THREE.Spherical().setFromVector3(c.clone().sub(this.control.target)); w.phi = limitar(w.phi + q.baja * q.va, .2, 1.5); this.camara.position.setFromSpherical(w).add(this.control.target); this.camara.lookAt(this.control.target); }
+    if (!dramatica) this.temblor = 0;
+    if (this.temblor > 0.001 && !this.corte.enPausa()) { this.camara.position.add(new THREE.Vector3().randomDirection().multiplyScalar(this.temblor)); this.temblor *= Math.exp(-real * 11); }
     this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture; // los dos lienzos se turnan
-    this.compositor.render();
+    if (this.quieto.matches) this.corte.cancelar();
+    if (this.corte.paso.enabled) this.corte.pintar(this.camara, this.escena, this.fondoCorte, () => this.compositor.render());
+    else this.compositor.render();
     this.captura.tomar(this.lienzo);
     this.rotular(real * this.ritmo);
     this.camara.position.copy(c);
@@ -344,12 +405,13 @@ export class Campo {
     if (dt <= 0) return;
     if (this.fin) {
       this.reloj += dt;
+      this.corte.avanzar(dt);
       for (const t of this.tramos) if (!t.hecho && this.reloj >= t.desde) { const k = t.dura ? limitar((this.reloj - t.desde) / t.dura) : 1; t.hecho = k === 1; t.hace(k); }
       if (this.reloj >= this.fin) { this.fin = 0; this.alTerminar(); }
     }
     for (const a of this.actores.values()) { a.ardor?.actualizar(dt); a.heroe.actualizar(dt, !this.quieto.matches); for (const [n, g] of a.golpes) g.actualizar(dt, a.raiz.visible && this.trazos ? a.heroe.va(n) : -1, () => 0); }
     for (const m of this.munecos) m.actualizar(dt);
-    this.efectos.actualizar(dt);
+    this.efectos.actualizar(dt); this.farol.actualizar(dt, this.actores.get('farolero')!.raiz.visible);
     this.particulas?.actualizar(dt);
   }
   private rotular(dt: number): void {

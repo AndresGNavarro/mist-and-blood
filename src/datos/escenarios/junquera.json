@@ -356,7 +356,7 @@
     {
       "id": "lope",
       "nombre": "La casa de Lope",
-      "texto": "Lope, el cordelero, salió a la mina un amanecer, con otros ocho vecinos y la escolta. Tenían que volver al atardecer. La trenza sigue en su puerta.",
+      "texto": "Lope, el cordelero, salió a la mina un amanecer, con otros ocho vecinos y la escolta. Tenían que volver al atardecer. Su farol sigue en la puerta.",
       "desde": [-1.4, 1.75, 0.2],
       "mira": [5.45, 1.9, -1.2]
     },

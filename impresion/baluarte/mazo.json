@@ -16,21 +16,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Múrox, sume cinerem, fac scutum!",
-            "lectura": "múroks, súme kínerem, fak skútum"
+            "lectura": "múroks, súme kínerem, fak skútum",
+            "significado": "Muro, toma la ceniza, haz un escudo."
           },
           {
             "valor": 2,
             "texto": "+ Mover 3",
             "elemento": "tierra",
             "verso": "Térrum, porta me per pulverem, per prata, per petras!",
-            "lectura": "térrum, pórta me per púlberem, per práta, per pétras"
+            "lectura": "térrum, pórta me per púlberem, per práta, per pétras",
+            "significado": "Tierra, llévame por el polvo, por los prados, por las piedras."
           },
           {
             "valor": 3,
             "texto": "+ Mover 3\n+ Daño 1 en área",
             "elemento": "lava",
             "verso": "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
-            "lectura": "ígnar, tóle kínerem; kínis kádat, kámpus árdeat; klángor, tóna"
+            "lectura": "ígnar, tóle kínerem; kínis kádat, kámpus árdeat; klángor, tóna",
+            "significado": "Fuego, alza la ceniza; que caiga la ceniza, que arda el campo; Campana, truena."
           }
         ],
         "comun": "Recoger 1. Con 2 monedas o más, acumula furia. | El elemento queda en tu recorrido.",
@@ -130,25 +133,21 @@
             "texto": "",
             "elemento": "",
             "verso": "Klángor, dolor meus, dolor omnium!",
-            "lectura": "klángor, dólor méus, dólor ómnium"
-          },
-          {
-            "valor": 1,
-            "texto": "",
-            "elemento": "tierra",
-            "verso": "Térrum, firma pedes, firma manus, firma ferrum!",
-            "lectura": "térrum, fírma pédes, fírma mánus, fírma férrum"
+            "lectura": "klángor, dólor méus, dólor ómnium",
+            "significado": "Campana, mi dolor, dolor de todos."
           },
           {
             "valor": 1,
             "texto": "+ Ventaja",
             "elemento": "tierra",
-            "verso": "Terra fremit, terra ferit, terra furit; nemo stat, nemo!",
-            "lectura": "térra frémit, térra férit, térra fúrit; némo stat, némo"
+            "verso": "Térrum, firma pedes, firma manus, firma ferrum!",
+            "lectura": "térrum, fírma pédes, fírma mánus, fírma férrum",
+            "significado": "Tierra, afirma los pies, afirma las manos, afirma el hierro."
           }
         ],
         "comun": "Mover 2. Tú también recibes 1 de daño.",
         "soloDos": false,
+        "dosVersos": true,
         "experiencia": {
           "tipo": "",
           "valores": [
@@ -185,21 +184,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Vita, redi; vulnus, vale!",
-            "lectura": "bíta, rédi; búlnus, bále"
+            "lectura": "bíta, rédi; búlnus, bále",
+            "significado": "Vida, vuelve; herida, adiós."
           },
           {
             "valor": 5,
             "texto": "+ Daño 1 a un enemigo adyacente",
             "elemento": "fuego",
             "verso": "Ignar, hostem ure; vitam rape, vitam redde!",
-            "lectura": "ígnar, óstem úre; bítam rápe, bítam réde"
+            "lectura": "ígnar, óstem úre; bítam rápe, bítam réde",
+            "significado": "Fuego, quema al enemigo; arrebata la vida, devuelve la vida."
           },
           {
             "valor": 6,
             "texto": "+ Daño 1 a 2 enemigos adyacentes",
             "elemento": "lava",
             "verso": "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
-            "lectura": "térrum, kórpus téne; lúpar, lúpus mórdet, lúpus bíbit"
+            "lectura": "térrum, kórpus téne; lúpar, lúpus mórdet, lúpus bíbit",
+            "significado": "Tierra, sujeta el cuerpo; Lobo, el lobo muerde, el lobo bebe."
           }
         ],
         "comun": "El elemento cae bajo un enemigo dañado.",
@@ -302,21 +304,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Vade, pes, vade per nebulam!",
-            "lectura": "báde, pes, báde per nébulam"
+            "lectura": "báde, pes, báde per nébulam",
+            "significado": "Anda, pie, anda por la niebla."
           },
           {
             "valor": 2,
             "texto": "+ Esta ronda, represalia 1",
             "elemento": "fuego",
             "verso": "Ignar, arde in armis; ardeat hostis!",
-            "lectura": "ígnar, árde in ármis; árdeat óstis"
+            "lectura": "ígnar, árde in ármis; árdeat óstis",
+            "significado": "Fuego, arde en las armas; que arda el enemigo."
           },
           {
             "valor": 3,
             "texto": "+ Golpear 2",
             "elemento": "lava",
             "verso": "Térrum, treme; terra tremat, terra tonet, terra tundat!",
-            "lectura": "térrum, tréme; térra trémat, térra tónet, térra túndat"
+            "lectura": "térrum, tréme; térra trémat, térra tónet, térra túndat",
+            "significado": "Tierra, tiembla; que la tierra tiemble, que la tierra truene, que la tierra golpee."
           }
         ],
         "comun": "El elemento queda en tu recorrido.",
@@ -388,21 +393,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Carbo, crepa; cade, carbo, cade!",
-            "lectura": "kárbo, krépa; káde, kárbo, káde"
+            "lectura": "kárbo, krépa; káde, kárbo, káde",
+            "significado": "Carbón, cruje; cae, carbón, cae."
           },
           {
             "valor": 4,
             "texto": "+ Ignora 2 de escudo",
             "elemento": "fuego",
             "verso": "Ignar, funde ferrum, finde scuta, fer flammas!",
-            "lectura": "ígnar, fúnde férrum, fínde skúta, fer flámas"
+            "lectura": "ígnar, fúnde férrum, fínde skúta, fer flámas",
+            "significado": "Fuego, funde el hierro, parte los escudos, trae las llamas."
           },
           {
             "valor": 4,
             "texto": "+ Ignora 4 de escudo",
             "elemento": "lava",
             "verso": "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
-            "lectura": "térrum, túnde; sáksa kádant, skúta krépent, némo máneat"
+            "lectura": "térrum, túnde; sáksa kádant, skúta krépent, némo máneat",
+            "significado": "Tierra, golpea; que caigan las rocas, que crujan los escudos, que nadie quede."
           }
         ],
         "comun": "| Por enemigo: furia y experiencia 1",
@@ -435,21 +443,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Fumus, vola; vela viam!",
-            "lectura": "fúmus, bóla; béla bíam"
+            "lectura": "fúmus, bóla; béla bíam",
+            "significado": "Humo, vuela; cubre el camino."
           },
           {
             "valor": 3,
             "texto": "+ Inmovilizar",
             "elemento": "tierra",
             "verso": "Térrum, tene pedes; stet hostis, stet hasta!",
-            "lectura": "térrum, téne pédes; stet óstis, stet ásta"
+            "lectura": "térrum, téne pédes; stet óstis, stet ásta",
+            "significado": "Tierra, sujeta los pies; que se detenga el enemigo, que se detenga la lanza."
           },
           {
             "valor": 3,
             "texto": "+ Inmovilizar\n+ Herir",
             "elemento": "lava",
             "verso": "Ignar, morde carnem; hostis ardeat, humus ardeat!",
-            "lectura": "ígnar, mórde kárnem; óstis árdeat, úmus árdeat"
+            "lectura": "ígnar, mórde kárnem; óstis árdeat, úmus árdeat",
+            "significado": "Fuego, muerde la carne; que arda el enemigo, que arda el suelo."
           }
         ],
         "comun": "El elemento queda en tu recorrido. | Desventaja a un enemigo. Alcance 2.",
@@ -480,21 +491,24 @@
             "texto": "",
             "elemento": "",
             "verso": "Ferrum, feri; fortiter feri!",
-            "lectura": "férrum, féri; fórtiter féri"
+            "lectura": "férrum, féri; fórtiter féri",
+            "significado": "Hierro, golpea; golpea con fuerza."
           },
           {
             "valor": 3,
             "texto": "+ Herir",
             "elemento": "fuego",
             "verso": "Ignar, ure vulnus, ure venas, ure vires!",
-            "lectura": "ígnar, úre búlnus, úre bénas, úre bíres"
+            "lectura": "ígnar, úre búlnus, úre bénas, úre bíres",
+            "significado": "Fuego, quema la herida, quema las venas, quema las fuerzas."
           },
           {
             "valor": 3,
             "texto": "+ Herir\n+1 a Mover\n+ Saltar",
             "elemento": "lava",
             "verso": "Térrum, leva me super hostes; cade, scutum, sicut saxum!",
-            "lectura": "térrum, léba me súper óstes; káde, skútum, síkut sáksum"
+            "lectura": "térrum, léba me súper óstes; káde, skútum, síkut sáksum",
+            "significado": "Tierra, álzame sobre los enemigos; cae, escudo, como una roca."
           }
         ],
         "comun": "Mover 1. El elemento queda bajo el enemigo.",

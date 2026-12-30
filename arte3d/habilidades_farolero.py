@@ -2,7 +2,7 @@
 `abre` es cuánto abre las alas: 0 es el manto cerrado y 1, extendidas. `barre` las lleva hacia atrás y `aletea` las sube, en grados. `estira` alarga el cuello, en metros; `alza` levanta la antena.
 Los momentos en que golpea también los usan src/mundo/grupo.ts y src/mundo/guion_farolero.ts: si cambias uno aquí, cámbialo allá."""
 import math
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 from comun import TAU, mezcla, suave
 from posturas import ENTRA, PAREJO, SALE, VAIVEN, secuencia
 
@@ -16,8 +16,8 @@ BASE = dict(t=0.0, cadera=(0, 0, 0), yaw=0.0, torso=0.0, inclina=0.0, ladea=0.0,
 ACECHA = {**BASE, 'cadera': (-.015, .02, -.035), 'yaw': 5.0, 'torso': 4.0, 'inclina': 13.0, 'ladea': -2.5, 'cuello': -3.0, 'cabeza': 7.0, 'tuerce': 7.0, 'mira': -2.0, 'pie_i': ((.285, .20, PISO), 0.0, 20.0), 'pie_d': ((-.285, -.19, PISO), 0.0, 13.0), 'tarso_i': 10.0, 'tarso_d': 15.0}
 # Las alas abiertas y el pico en alto
 ABIERTA = {**ACECHA, 'cadera': (0, .06, .035), 'yaw': 0.0, 'torso': 0.0, 'inclina': -13.0, 'ladea': 0.0, 'cabeza': 0.0, 'tuerce': 0.0, 'cuello': -2.0, 'mira': 6.0, 'estira': (0, .02, .07), 'pico': 30.0, 'alza': 10.0, 'abre': 1.0, 'abre_p': 1.0, 'onda': 3.0}
-# El picotazo, en el momento en que llega
-PICA = {**ACECHA, 'cadera': (0, -.34, -.27), 'yaw': 0.0, 'torso': 0.0, 'inclina': 34.0, 'ladea': 0.0, 'cabeza': 0.0, 'tuerce': 0.0, 'cuello': 6.0, 'mira': -9.0, 'estira': (0, -.27, -.03), 'pico': 5.0, 'alza': 18.0, 'abre': .92, 'abre_p': 1.0, 'barre': 20.0, 'aletea': 22.0, 'onda': 2.0,
+# El picotazo, en el momento en que llega. El pico le cuelga, así que estira el cuello y levanta la cara para clavarlo al frente
+PICA = {**ACECHA, 'cadera': (0, -.34, -.26), 'yaw': 0.0, 'torso': 0.0, 'inclina': 28.0, 'ladea': 0.0, 'cabeza': 0.0, 'tuerce': 0.0, 'cuello': -22.0, 'mira': -40.0, 'estira': (0, -.33, .0), 'pico': 5.0, 'alza': 52.0, 'abre': .92, 'abre_p': 1.0, 'barre': 20.0, 'aletea': 22.0, 'onda': 2.0,
         'pie_i': ((.27, .24, PISO), 0.0, 20.0), 'pie_d': ((-.26, -.66, PISO), 0.0, 6.0), 'tarso_i': 2.0, 'tarso_d': 26.0}
 
 
@@ -25,7 +25,7 @@ def animaciones(tronco, antena):
     """tronco y antena vienen de farolero.py: dan de dónde cuelga el farol en cada momento."""
     R = lambda **k: {**ACECHA, **k}
 
-    def pendulo(fn, dura, ciclo, largo=.85, frena=1.1):
+    def pendulo(fn, dura, ciclo, largo=.85, frena=1.1, tope=None):
         """El farol pesa: se queda atrás y se mece solo con lo que hace la cabeza. En lo que se repite, da varias vueltas antes para que el final empate con el principio."""
         n, vueltas = round(dura * 120), 5 if ciclo else 1
         dt = dura / n
@@ -40,6 +40,11 @@ def animaciones(tronco, antena):
             q = P[j] + (q - P[j]).normalized() * largo
             tabla.append((q - P[j]).normalized())
         tabla = tabla[-n - 1:]
+        if tope:  # en un golpe brusco el farol daría la vuelta entera y quebraría la antena
+            baja = Vector((0, 0, -1))
+            for i, u in enumerate(tabla):
+                a = u.angle(baja)
+                tabla[i] = Quaternion(baja.cross(u).normalized(), tope * math.tanh(a / tope)) @ baja if a > .001 else u
         if ciclo:
             tabla[n] = tabla[0]
 
@@ -90,7 +95,7 @@ def animaciones(tronco, antena):
     desplegar = [(0, R(), PAREJO), (.50, encoge, VAIVEN), (.62, {**encoge, 'cadera': (0, .05, -.215)}, SALE), (.92, salta, SALE), (1.16, {**ABIERTA, 'aletea': -3.0}, VAIVEN), (1.95, tiembla, VAIVEN), (2.20, {**ABIERTA, 'pico': 8.0}, VAIVEN), (3.10, R(), VAIVEN)]
 
     # ---------- Picotazo: abre las alas mientras echa atrás el cuello y cae con el pico ----------
-    carga = {**ABIERTA, 'cadera': (0, .13, -.07), 'inclina': -17.0, 'cuello': -14.0, 'mira': -2.0, 'estira': (0, .09, .05), 'pico': 24.0, 'aletea': 10.0, 'pie_d': ((-.28, -.12, PISO), 0.0, 10.0)}
-    clava = {**PICA, 'cadera': (0, -.36, -.30), 'inclina': 37.0, 'pico': 0.0}
-    golpe = [(0, R(), PAREJO), (.22, {**encoge, 'cadera': (0, .05, -.13), 'abre': .04}, VAIVEN), (.60, {**carga, 'abre': .96}, SALE), (.78, carga, PAREJO), (.94, {**PICA, 'pico': 14.0}, ENTRA), (1.02, clava, SALE), (1.22, clava, PAREJO), (1.52, {**PICA, 'cadera': (0, -.18, -.16), 'inclina': 14.0, 'estira': (0, -.06, 0), 'barre': 8.0, 'aletea': 6.0, 'abre': .85}, VAIVEN), (2.25, R(), VAIVEN)]
-    return {'reposo': pendulo(reposo, 5.0, True), 'caminar': pendulo(caminar, CICLO, True), 'senuelo': pendulo(*secuencia(senuelo), False), 'desplegar': pendulo(*secuencia(desplegar), False), 'golpe': pendulo(*secuencia(golpe), False)}
+    carga = {**ABIERTA, 'cadera': (0, .13, -.07), 'inclina': -17.0, 'cuello': -14.0, 'mira': 10.0, 'estira': (0, .09, .05), 'pico': 24.0, 'alza': 34.0, 'aletea': 10.0, 'pie_d': ((-.28, -.12, PISO), 0.0, 10.0)}
+    clava = {**PICA, 'cadera': (0, -.37, -.32), 'inclina': 32.0, 'pico': 0.0}
+    golpe = [(0, R(), PAREJO), (.22, {**encoge, 'cadera': (0, .05, -.13), 'abre': .04}, VAIVEN), (.60, {**carga, 'abre': .96}, SALE), (.78, carga, PAREJO), (.94, {**PICA, 'pico': 14.0}, ENTRA), (1.02, clava, SALE), (1.22, clava, PAREJO), (1.52, {**PICA, 'cadera': (0, -.18, -.16), 'inclina': 14.0, 'cuello': -8.0, 'mira': -12.0, 'estira': (0, -.06, 0), 'barre': 8.0, 'aletea': 6.0, 'abre': .85}, VAIVEN), (2.25, R(), VAIVEN)]
+    return {'reposo': pendulo(reposo, 5.0, True), 'caminar': pendulo(caminar, CICLO, True), 'senuelo': pendulo(*secuencia(senuelo), False), 'desplegar': pendulo(*secuencia(desplegar), False), 'golpe': pendulo(*secuencia(golpe), False, tope=math.radians(72))}

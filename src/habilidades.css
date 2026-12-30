@@ -22,7 +22,7 @@
 body, h1, h2, p, ol, fieldset { margin: 0; padding: 0; }
 main { display: grid; grid-template-columns: 20rem minmax(0, 1fr); block-size: 100svh; }
 
-.mazo { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1rem 1rem; overflow-y: auto; border-inline-end: 1px solid var(--hierro); }
+.mazo { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1rem 1rem; overflow-y: auto; border-inline-end: 1px solid var(--hierro); }
 h1 { display: flex; align-items: center; gap: 0.6rem; font: 400 2rem/1 var(--titulo); }
 .simbolo { flex: none; inline-size: 1.9rem; color: var(--hilo); }
 .cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; }
@@ -35,6 +35,24 @@ h1 { display: flex; align-items: center; gap: 0.6rem; font: 400 2rem/1 var(--tit
 #propuesta .cabecera button::before { content: none; }
 #idea { color: var(--niebla); font-size: .9rem; }
 :is(#piloto, #propuesta) :is(button, label) { min-block-size: 1.9rem; font-size: .87rem; }
+#losetas { display: grid; gap: .4rem; padding: .55rem; background: #1b2129; border-block: 1px solid #675638; }
+#losetas h2 { font: 400 1.18rem/1.2 var(--titulo); }
+#losetas p { min-block-size: 3.9em; color: var(--niebla); font-size: .9rem; line-height: 1.3; }
+#losetas :is(button, fieldset label, select) { min-block-size: 1.9rem; font-size: .87rem; }
+#losetas .pareja { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .4rem; }
+#losetas .pareja div { display: grid; gap: .15rem; }
+#losetas .pareja label { color: var(--niebla); font-size: .87rem; }
+#losetas .pareja button { grid-column: 1 / -1; border-color: var(--hilo); }
+#losetas select { padding: .2rem .4rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--hierro); color: var(--hueso); font-family: inherit; }
+#losetas .conjuntos { display: flex; flex-wrap: wrap; gap: .3rem; }
+#losetas .conjuntos button { flex: 1 1 auto; }
+#losetas h3 { margin: .3rem 0 0; padding: 0; min-block-size: 0; font: 400 1rem/1.2 var(--titulo); color: var(--niebla); }
+#losetas .caidas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+#losetas ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+#losetas ul:empty { display: none; }
+#losetas li { display: block; }
+#losetas ul button { inline-size: 100%; text-align: start; }
+#losetas p.nota { min-block-size: 0; margin: 0; }
 #version:disabled label { opacity: .6; cursor: default; }
 #atajos { display: flex; gap: .3rem; }
 #atajos button { flex: 1; padding-inline: .25rem; line-height: 1.06; }
@@ -196,3 +214,28 @@ label input { position: absolute; opacity: 0; pointer-events: none; }
 #mitades .bono:empty { display: none; }
 #mitades .premio { color: #e6c698; font-size: .91em; }
 #pools label:has(:disabled) { opacity: .4; pointer-events: none; }
+/* El Cronista: las mismas fichas, con la ciruela y el cobre de sus cartas («Vísperas»). */
+#grimorio { display: grid; gap: .55rem; line-height: 1.24; }
+#grimorio > .cabecera h2 { font: 400 1.18rem/1.2 var(--titulo); }
+#cartas-cronista { display: grid; grid-template-columns: 1fr 1fr; }
+#cartas-cronista label { display: flex; justify-content: center; align-items: center; text-align: center; min-height: 2.1rem; padding: .26rem; font-size: .93rem; background: transparent; border: 0; border-radius: 0; border-bottom: 2px solid #4a3a46; color: var(--niebla); }
+#cartas-cronista label:hover { background: #261d26; }
+#cartas-cronista label:has(:checked) { color: #ffd9b8; border-color: #c98350; background: linear-gradient(transparent, #6b2f5a66); }
+.ficha-cronista { border-color: #a8704a; background: linear-gradient(150deg, #3b2138, #241723 60%, #1f181f); }
+.ficha-cronista header { border-color: #8f5f44; background: linear-gradient(180deg, #1e121e09 24%, #170d17e6 90%), url('/arte/cronista.webp') 50% 12% / cover; }
+.ficha-cronista .iniciativa { align-self: stretch; display: grid; place-items: center; margin-top: -.48rem; padding: .24rem .28rem .6rem; background: #6a2f57; color: #ffe2c6; clip-path: polygon(0 0,100% 0,100% 74%,50% 100%,0 74%); height: 2.35rem; min-width: 1.95rem; font-size: 1.14rem; }
+.ficha-cronista .mitad + .mitad { border-color: #8f5f44; }
+.ficha-cronista .mitad button { background: #472642; border-color: #b57a50; color: #ffdcbc; }
+.ficha-cronista .mitad button:hover:enabled:not([aria-current]) { background: #5f3358; }
+.ficha-cronista .mitad button[aria-current='true'] { background: #f1cda9; color: #2a1426; }
+.ficha-cronista fieldset label { background: #21151f; border-color: #7b5648; }
+.ficha-cronista fieldset label:hover { background: #43263d; }
+.ficha-cronista fieldset label:has(:checked) { background: #e9bd94; border-color: #e9bd94; color: #2a1426; }
+.ficha-cronista .bono { color: #f0c987; }
+.ficha-cronista .premio { color: #dcc0b0; font-size: .91em; }
+.ficha-cronista .elige { display: grid; gap: .3rem; }
+.ficha-cronista select { min-block-size: 2rem; padding: .2rem .4rem; border: 1px solid #b57a50; border-radius: 3px; background: #21151f; color: var(--hueso); font: inherit; }
+#grimorio summary { cursor: pointer; color: var(--hilo); padding: .24rem 0; }
+#grimorio .versos { padding: .44rem .14rem .52rem; font-size: .94rem; }
+#grimorio .versos li { display: block; color: #f2d8a4; }
+#grimorio .versos small { display: block; margin-top: .12rem; color: var(--niebla); font-size: .94em; }

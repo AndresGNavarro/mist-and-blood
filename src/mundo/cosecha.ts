@@ -110,10 +110,7 @@ function superior(c: Campo, nivel: Arco, cantidad: number, narrar: Narrar) {
     if (r.dano) {
       c.destello();
       e.zona(r.area.map(punto), 1.17, BRASA);
-      for (const celda of r.area) {
-        huella(e, punto(celda), 'brasa', .92, 1.12);
-        brote(e, punto(celda), 'brasa', .52, .92, .84);
-      }
+      for (const celda of r.lavaAdicional) terreno(c, r.elemento, celda, fin + 1.84 - golpe);
     }
   });
   c.en(golpe + .32, () => {

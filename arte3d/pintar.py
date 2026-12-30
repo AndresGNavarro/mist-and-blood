@@ -367,13 +367,30 @@ BRONCE = [(66, 44, 50), (118, 80, 58), (164, 120, 76), (216, 178, 122)]
 COMUNES = dict(bordado=ORO_VIEJO, laton=BRONCE, hierro=[(36, 42, 66), (74, 88, 118), (116, 134, 160), (186, 202, 212)], pergamino=[(120, 100, 98), (172, 150, 128), (212, 194, 162), (236, 224, 194)],
                lacre=[(70, 12, 30), (124, 24, 40), (166, 42, 50), (212, 96, 84)], pelo=[(15, 15, 27), (31, 31, 50), (56, 58, 84), (96, 104, 132)], cuero=[(46, 28, 38), (84, 52, 50), (126, 82, 64), (180, 130, 94)])
 ROPA = {
-    'ballestera': dict(capa=[(26, 42, 42), (46, 72, 52), (80, 102, 58), (142, 154, 92)], coraza=[(42, 26, 36), (76, 46, 46), (112, 72, 58), (166, 118, 86)], tunica=[(36, 26, 42), (62, 44, 58), (92, 68, 76), (138, 108, 102)],
-                       madera=[(56, 30, 36), (100, 56, 48), (146, 88, 62), (198, 138, 92)], oro=ORO_VIEJO, piel=[(94, 50, 58), (150, 88, 74), (194, 126, 96), (230, 172, 130)]),
-    'cronista': dict(tunica=[(22, 20, 48), (40, 40, 88), (62, 66, 126), (106, 114, 170)], tunica_b=[(22, 20, 48), (40, 40, 88), (62, 66, 126), (106, 114, 170)], abrigo=[(17, 15, 38), (31, 31, 70), (50, 53, 102), (90, 97, 148)],
-                     paño=[(30, 24, 56), (56, 48, 98), (86, 80, 136), (134, 132, 182)], estola=[(14, 12, 30), (25, 23, 52), (39, 38, 76), (68, 70, 114)], pasta=[(46, 22, 32), (88, 44, 42), (130, 74, 54), (184, 124, 84)],
-                     piel=[(46, 25, 36), (82, 47, 46), (126, 77, 60), (176, 118, 84)]),
-    'velada': dict(lino=[(98, 88, 112), (152, 140, 142), (202, 190, 170), (238, 229, 205)], encaje=[(122, 112, 130), (178, 168, 164), (220, 211, 192), (246, 240, 222)], faja=[(46, 10, 36), (86, 18, 48), (124, 30, 58), (174, 66, 78)],
-                   guante=[(16, 16, 28), (34, 34, 52), (58, 61, 84), (104, 110, 134)], hierro_n=[(28, 24, 36), (54, 46, 54), (86, 74, 70), (150, 124, 94)], piel=[(126, 84, 92), (182, 132, 118), (220, 176, 148), (242, 212, 184)]),
+    'ballestera': dict(capa=[(22,23,21),(41,43,33),(66,67,47),(105,101,72)], musgo=[(19,20,18),(36,39,29),(61,63,40),(96,92,62)],
+                       cuero=[(29,22,24),(52,39,36),(83,61,50),(126,95,72)], coraza=[(26,20,24),(48,32,31),(80,54,43),(126,88,68)],
+                       tunica=[(24,21,28),(45,35,36),(66,49,45),(98,79,69)], hilo=[(68,53,36),(110,81,51),(158,128,82),(191,158,104)],
+                       madera=[(40,25,26),(74,44,33),(118,72,43),(168,112,69)], oro=ORO_VIEJO, bordado=[(120,77,41),(173,120,63),(218,169,93),(250,213,144)],
+                       pelo=[(12,11,15),(23,19,22),(39,32,30),(61,49,44)], piel=[(75,40,29),(132,77,49),(176,113,76),(219,163,113)],
+                       tez=[(88,49,38),(145,88,60),(182,122,88),(221,169,124)], labio=[(56,23,21),(102,48,36),(149,74,51),(193,121,82)],
+                       marfil=[(143,108,77),(204,165,123),(229,199,159),(255,233,202)], iris=[(32,19,13),(66,40,17),(108,77,38),(154,119,66)],
+                       azabache=[(9,7,10),(23,15,17),(37,24,22),(50,33,29)]),
+    'cronista': dict(tunica=[(20, 19, 29), (36, 35, 46), (54, 52, 64), (83, 78, 89)], tunica_b=[(18, 17, 27), (34, 33, 46), (51, 50, 63), (76, 74, 87)],
+                     abrigo=[(15, 15, 24), (28, 28, 39), (44, 44, 57), (69, 67, 80)], paño=[(22, 21, 29), (43, 41, 52), (63, 60, 73), (92, 87, 98)],
+                     estola=[(14, 13, 21), (26, 24, 32), (41, 39, 47), (60, 56, 66)], pasta=[(37, 21, 24), (65, 40, 33), (95, 60, 42), (139, 94, 64)],
+                     piel=[(43, 22, 24), (77, 43, 34), (106, 62, 45), (144, 92, 66)], tez=[(34, 18, 22), (70, 40, 33), (98, 58, 43), (143, 93, 68)],
+                     canas=[(49, 45, 48), (99, 94, 95), (153, 150, 148), (213, 207, 193)], marfil=[(157, 128, 90), (211, 172, 120), (232, 204, 150), (255, 237, 196)],
+                     azabache=[(14, 10, 15), (24, 16, 20), (37, 24, 24), (59, 40, 32)], labio=[(42, 18, 21), (71, 32, 30), (99, 47, 40), (128, 72, 57)],
+                     cuero=[(24, 19, 26), (47, 34, 34), (69, 53, 46), (106, 83, 65)],
+                     bordado=[(123, 79, 51), (181, 128, 72), (219, 170, 106), (242, 208, 147)], hilo_oro=ORO_VIEJO),
+    'velada': dict(lino=[(58, 50, 44), (103, 91, 78), (153, 139, 118), (204, 190, 163)], lino_o=[(46, 39, 36), (82, 71, 62), (124, 110, 93), (172, 157, 133)],
+                   encaje=[(54, 46, 40), (100, 88, 74), (162, 147, 123), (224, 210, 181)], faja=[(30, 8, 20), (56, 13, 28), (88, 23, 36), (126, 42, 48)],
+                   tez=[(108, 66, 56), (172, 121, 99), (212, 167, 141), (241, 209, 184)], labio=[(64, 27, 27), (112, 54, 48), (156, 86, 74), (198, 132, 114)],
+                   marfil=[(140, 114, 92), (196, 168, 140), (226, 206, 178), (252, 238, 214)], iris=[(26, 20, 16), (56, 42, 26), (94, 74, 44), (136, 112, 72)],
+                   azabache=[(9, 7, 10), (20, 14, 16), (33, 23, 22), (48, 34, 31)], pelo=[(11, 9, 13), (22, 18, 21), (38, 31, 32), (64, 53, 50)],
+                   calzado=[(38, 29, 27), (70, 54, 45), (108, 86, 68), (156, 129, 102)],
+                   guante=[(10, 10, 12), (20, 18, 19), (36, 32, 31), (61, 53, 49)], cuero=[(18, 15, 17), (34, 27, 28), (55, 43, 39), (84, 67, 56)],
+                   laton=[(82, 54, 42), (146, 102, 60), (200, 152, 90), (244, 210, 146)], hierro_n=[(24, 20, 28), (46, 39, 43), (76, 64, 58), (134, 109, 82)], piel=[(126, 84, 92), (182, 132, 118), (220, 176, 148), (242, 212, 184)]),
 }
 # La banda: pardos y ocre sucio, sin el oro ni los colores limpios de los héroes.
 BANDA = dict(parda=[(30, 24, 38), (54, 43, 54), (84, 68, 72), (130, 110, 102)], ocre=[(82, 46, 40), (142, 88, 44), (194, 134, 58), (228, 180, 98)], lino=[(82, 78, 102), (130, 122, 130), (174, 164, 154), (212, 202, 180)],
@@ -381,6 +398,10 @@ BANDA = dict(parda=[(30, 24, 38), (54, 43, 54), (84, 68, 72), (130, 110, 102)], 
              filo=[(44, 48, 70), (92, 100, 122), (142, 154, 168), (212, 220, 218)], malla=[(34, 38, 58), (70, 78, 102), (112, 124, 144), (178, 190, 196)], bronce=BRONCE, negro=[(10, 10, 20), (16, 16, 28), (26, 26, 42), (44, 46, 66)],
              hilo=[(126, 78, 46), (178, 118, 54), (216, 156, 74), (238, 196, 118)], soga=[(92, 62, 58), (146, 108, 80), (194, 156, 112), (228, 200, 152)], piel=[(80, 44, 54), (134, 80, 70), (180, 118, 92), (220, 166, 128)])
 ROPA |= {'bandido': BANDA, 'jefe': BANDA}
+# El Farolero: gris y pardo de pantano, apenas verdoso, hueso viejo y una sola cosa viva, su luz.
+ROPA['farolero'] = dict(pluma=[(20, 23, 34), (48, 49, 53), (86, 83, 75), (126, 113, 93)], enves=[(18, 15, 28), (42, 34, 46), (74, 60, 64), (128, 106, 92)], pelo=[(30, 30, 42), (74, 72, 82), (124, 118, 114), (182, 172, 152)],
+                        hueso=[(30, 22, 30), (98, 80, 72), (152, 130, 104), (204, 182, 146)], pata=[(38, 26, 36), (84, 58, 58), (132, 98, 82), (184, 148, 114)], garra=[(10, 10, 18), (24, 24, 36), (50, 50, 64), (128, 130, 140)],
+                        tallo=[(44, 24, 32), (92, 56, 52), (146, 98, 74), (198, 150, 108)], vena=[(16, 8, 16), (36, 16, 20), (66, 32, 26), (116, 62, 38)], boca=[(44, 10, 22), (92, 24, 34), (140, 48, 48), (188, 92, 78)])
 
 
 def vestida(nombre, archivo):
@@ -392,10 +413,34 @@ def vestida(nombre, archivo):
     v = .46 * parejo(g) + .26 * parejo(borroso(g, 5)) + .28 * parejo(borroso(ao, 3))
     p, marca, rostro = np.zeros_like(c), surcos(crudo, 1.4, 9), np.zeros((N, N), np.float32)
 
-    def pinta(donde, paleta, cortes=(.24, .60, .92)):
+    def pinta(zona, donde, paleta):
         dentro = donde > .5
-        q = np.interp(v, np.quantile(v[dentro], np.linspace(0, 1, 500)), np.linspace(0, 1, 500)).astype(np.float32) if dentro.any() else v
-        return tonos(q, paleta, cortes, .03)
+        # Conservar los párpados y los rasgos de los rostros esculpidos sin el filtro grueso de la ropa.
+        fino = nombre in ('cronista', 'ballestera', 'velada') and zona in ('iris', 'tez', 'canas', 'azabache', 'labio', 'marfil')
+        if nombre in ('ballestera', 'velada') and zona == 'tez':
+            # La tez ya lleva luces y sombras esculpidas. Los cuantiles exageran el grano de la mandíbula.
+            tono = borroso(crudo, 1.3)
+            medios = np.quantile(tono[dentro], [.03, .97])
+            nivel = np.clip((tono-medios[0]) / max(.01, medios[1]-medios[0]), 0, 1)
+            return tonos(nivel, paleta, (.01, .35, .89), .36)
+        if zona == 'encaje':
+            # Los hilos son más finos que el filtro de la ropa: se leen del horneado, con los pliegues debajo.
+            h = .62 * parejo(borroso(crudo, .7)) + .20 * parejo(borroso(g, 7)) + .18 * parejo(borroso(ao, 3))
+            q = np.interp(h, np.quantile(h[dentro], np.linspace(0, 1, 500)), np.linspace(0, 1, 500)).astype(np.float32)
+            return tonos(q, paleta, (.12, .46, .80), .16)
+        h = .72 * crudo + .28 * g if fino else v
+        orden = np.linspace(0, 1, 500)
+        if nombre == 'velada' and zona in ('lino', 'lino_o', 'faja'):
+            h = .24 * parejo(g) + .12 * parejo(borroso(g, 5)) + .64 * parejo(borroso(ao, 2))  # mandan los pliegues, no las manchas
+        q = np.interp(h, np.quantile(h[dentro], orden), orden).astype(np.float32) if dentro.any() else h
+        if fino:
+            return tonos(q, paleta, (.15, .48, .88), .16)
+        if ((nombre == 'cronista' and zona in ('tunica', 'tunica_b', 'abrigo', 'paño', 'estola', 'pasta'))
+                or (nombre == 'ballestera' and zona in ('capa', 'musgo', 'cuero', 'coraza', 'tunica'))
+                or (nombre == 'velada' and zona in ('lino', 'lino_o', 'faja', 'guante', 'cuero', 'calzado'))):
+            # Recuperar la trama fina del horneado y el roce en los dobleces.
+            q = np.clip(q + .085 * np.clip((crudo - g) / (g + .01) * 5, -1.5, 1.5), 0, 1)
+        return tonos(q, paleta, (.24, .60, .92), .105 if nombre in ('cronista', 'ballestera', 'velada') else .03)
     for zona, donde in zonas(nombre, N):
         if zona == 'rostro':
             rostro = donde
@@ -403,12 +448,13 @@ def vestida(nombre, archivo):
             h, dentro = fino @ GRIS, donde > .5
             q = np.interp(h, np.quantile(h[dentro], np.linspace(0, 1, 500)), np.linspace(0, 1, 500)).astype(np.float32)
             cara = tonos(q, ROPA[nombre]['piel'], (.13, .34, .74), .03)
-            cano = tramo(.30, .20, (fino.max(-1) - fino.min(-1)) / (fino.max(-1) + .01)) * tramo(.06, .11, h)  # barba y cejas canas
-            p = tinte(p, tinte(cara, tonos(q, [(56, 54, 72), (104, 104, 120), (152, 152, 162), (204, 204, 204)], (.30, .55, .85), .03), cano * (nombre == 'cronista')), donde)
+            p = tinte(p, cara, donde)
             p = entinta(p, donde * tramo(.045, .02, q), .8)
             continue
         paleta = ROPA[nombre].get(zona) or COMUNES[zona]
-        p = tinte(p, pinta(donde, paleta), donde)
+        p = tinte(p, pinta(zona, donde, paleta), donde)
+        if zona == 'hueso':  # las grietas se dibujan con tinta: es lo que da edad al cráneo
+            p = entinta(p, donde * tramo(.90, .66, borroso(crudo, .6) / (borroso(crudo, 7) + 1e-3)), .70)
         if zona in ('tunica_b', 'abrigo'):  # el ribete va dibujado en la misma tela
             p = tinte(p, color(*ORO_VIEJO[2]), donde * tramo(1.5, 2.2, borroso(c[..., 0], .8) / (borroso(c[..., 2], .8) + .01)))
     raya = tramo(1.4, 2.2, marca) * tramo(.015, .04, borroso(crudo, 9))

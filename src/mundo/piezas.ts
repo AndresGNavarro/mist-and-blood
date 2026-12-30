@@ -132,20 +132,24 @@ function guirnalda(t: Taller, p: Pieza): void {
   });
 }
 
-/** La trenza de tres cabos con hilo rojo que cuelga en la puerta de Alda. */
-function trenza(t: Taller, x: number, y: number, z: number): void {
-  t.poner('hierro', new THREE.TorusGeometry(0.11, 0.02, 6, 16), { p: [x, y, z] });
-  for (let k = 0; k < 3; k++) t.rama('junco', Array.from({ length: 19 }, (_, i) => { const s = i / 18, f = s * 16 + (k * 2 * Math.PI) / 3; return V(x + Math.sin(f) * 0.045, y - 0.1 - s * 0.62, z + 0.02 + Math.cos(f) * 0.03); }), 0.034, 0.03, 5, '#e6cf9b');
-  t.poner('rojo', new THREE.CylinderGeometry(0.062, 0.062, 0.09, 8), { p: [x, y - 0.72, z + 0.02], uv: false });
-  for (let i = 0; i < 7; i++) t.viga([x + (i - 3) * 0.014, y - 0.75, z + 0.02], [x + (i - 3) * 0.034, y - 0.95, z + 0.03], 0.018, 'junco', '#e6cf9b');
-  for (const k of [-1, 1]) t.rama('rojo', [V(x + 0.05 * k, y - 0.74, z + 0.05), V(x + 0.08 * k, y - 0.88, z + 0.07), V(x + 0.06 * k, y - 1.04, z + 0.05)], 0.011, 0.008, 4);
+/** Dónde cuelga el farol de una casa, junto a su puerta. La puerta queda donde la pone `casa` en arte3d/edificios.py. */
+const juntoALaPuerta = (p: Pieza) => V((p.alda ? 0.6 : [0.6, -0.4, 0.9][p.semilla! % 3]) + 0.8, 1.5, p.ancho! / 2 + 0.62);
+/** El farol que espera en la puerta de cada casa a quien salió a la mina. Son nueve casas y nueve vecinos. */
+function farolDePuerta(t: Taller, { x, y, z }: THREE.Vector3): void {
+  t.viga([x, y + 0.42, z - 0.56], [x, y + 0.42, z + 0.05], 0.035, 'hierro'); t.viga([x, y + 0.12, z - 0.54], [x, y + 0.42, z - 0.12], 0.028, 'hierro'); t.viga([x, y + 0.42, z], [x, y + 0.22, z], 0.014, 'hierro');
+  t.poner('hierro', new THREE.ConeGeometry(0.17, 0.13, 6), { p: [x, y + 0.2, z] }); t.poner('hierro', new THREE.CylinderGeometry(0.14, 0.155, 0.04, 6), { p: [x, y - 0.17, z] });
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, dx = Math.sin(a) * 0.125, dz = Math.cos(a) * 0.125; t.viga([x + dx, y - 0.16, z + dz], [x + dx, y + 0.15, z + dz], 0.017, 'hierro'); }
+  const g = new THREE.CylinderGeometry(0.095, 0.105, 0.28, 8), uv = g.getAttribute('uv') as THREE.BufferAttribute; for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.3, 0.32); // el vidrio más claro de la ventana
+  t.poner('ventana', g, { p: [x, y, z], uv: false, tono: '#ffe2b4' });
 }
+/** Los faroles de las puertas, ya en su lugar del mapa. */
+export const farolesDePuerta = (piezas: Pieza[]): THREE.Vector3[] => piezas.filter((p) => p.tipo === 'casa').map((p) => juntoALaPuerta(p).applyAxisAngle(new THREE.Vector3(0, 1, 0), (p.giro ?? 0) * grados).add(V(p.x, altura(p.x, p.z), p.z)));
 
 /** Lo que cada familia deja junto a su fachada. */
 function alPie(t: Taller, p: Pieza): void {
-  const a = sembrar(p.semilla ?? 1), A = p.ancho! / 2;
+  const a = sembrar(p.semilla ?? 1), A = p.ancho! / 2; farolDePuerta(t, juntoALaPuerta(p));
   if (!p.alda) { for (let i = 0; i < 2; i++) if (a() > 0.35) haz(t, -p.largo! / 2 + 0.5 + i * 0.55, A + 0.5, a); return; }
-  trenza(t, 0.86, 1.56, A + 0.19); haz(t, -2.5, A + 0.55, sembrar(3)); haz(t, 2.5, A + 0.55, sembrar(4));
+  haz(t, -2.5, A + 0.55, sembrar(3)); haz(t, 2.5, A + 0.55, sembrar(4));
   t.caja('roca', 1.5, 0.42, 0.6, [2.4, 0.1, A + 0.8]);
 }
 

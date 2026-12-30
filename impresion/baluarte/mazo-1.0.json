@@ -44,19 +44,22 @@
             "valor": 2,
             "texto": "Alcance 2",
             "verso": "Múrox, sta mecum, sta firme!",
-            "lectura": "múroks, sta mékum, sta fírme"
+            "lectura": "múroks, sta mékum, sta fírme",
+            "significado": "Muro, mantente conmigo, mantente firme."
           },
           {
             "valor": 4,
             "texto": "Alcance 3",
             "verso": "Néxum, liga scuta, liga manus, liga fratres!",
-            "lectura": "néksum, líga skúta, líga mánus, líga frátres"
+            "lectura": "néksum, líga skúta, líga mánus, líga frátres",
+            "significado": "Cuerda, ata los escudos, ata las manos, ata a los hermanos."
           },
           {
             "valor": 6,
             "texto": "Para ti y cada aliado adyacente.",
             "verso": "Murus stat, murus manet, nemo murum movet; Klángor, tona!",
-            "lectura": "múrus stat, múrus mánet, némo múrum móbet; klángor, tóna"
+            "lectura": "múrus stat, múrus mánet, némo múrum móbet; klángor, tóna",
+            "significado": "El muro está en pie, el muro permanece, nadie mueve el muro; Campana, truena."
           }
         ],
         "comun": "Reparte entre tú y tus aliados.",

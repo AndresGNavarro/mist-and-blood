@@ -14,11 +14,11 @@
     { "pasa": ["miradas"], "toma": {"mira": [6.9, 0.9, -0.6], "giro": 26, "alza": 16, "lejos": 14.5, "entra": -1.5}, "texto": "Los forasteros se miraron. Por mucho menos acero colgaban a la gente." },
     { "pasa": ["quinta"], "toma": {"mira": [-7.4, 1.15, -0.6], "giro": 78, "alza": 20, "lejos": 7.5, "entra": -0.6}, "texto": "Había una quinta luz en la cocina. Mencía le echó un trapo encima." },
     { "pasa": ["cuida"], "toma": {"mira": [-7.3, 1.25, -0.6], "giro": 74, "alza": 14, "lejos": 6.5, "entra": -0.5}, "quien": "Mencía", "texto": "La mía alcanza para cuidar la taberna. Las de ustedes, para llegar a la capital." },
-    { "pasa": ["toquidos"], "toma": {"mira": [-2.1, 1.2, -5.0], "giro": 14, "alza": 9, "lejos": 7.5, "entra": -0.8}, "texto": "Alguien tocó a la puerta." },
-    { "toma": {"mira": [-2.1, 1.25, -5.0], "giro": 14, "alza": 8, "lejos": 6, "entra": -0.6}, "quien": "Alguien", "texto": "Mencía, ábreme. Ya volví." },
-    { "pasa": ["cerrojo"], "toma": {"mira": [-1.9, 1.15, -4.9], "giro": 20, "alza": 13, "lejos": 8, "entra": -0.7}, "texto": "Era la voz de su hermano. Mencía ya tenía la mano en el cerrojo cuando la Ballestera la detuvo." },
-    { "toma": {"mira": [-1.75, 1.3, -4.9], "giro": -20, "alza": 9, "lejos": 6.2}, "quien": "Ballestera", "texto": "¿Su hermano tiene acero?" },
-    { "quien": "Mencía", "texto": "No.", "toma": {"mira": [-1.9, 1.3, -4.9], "giro": 34, "alza": 9, "lejos": 5.6} },
-    { "toma": {"mira": [-1.7, 1.35, -4.9], "giro": -24, "alza": 7, "lejos": 5.4, "entra": -0.5}, "quien": "Ballestera", "texto": "Entonces no pudo llegar hasta aquí." }
+    { "pasa": ["atranca"], "toma": {"mira": [-2.1, 1.2, -5.0], "giro": 14, "alza": 9, "lejos": 7.5, "entra": -0.8}, "texto": "Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle." },
+    { "toma": {"mira": [-2.1, 1.25, -5.0], "giro": 14, "alza": 8, "lejos": 6, "entra": -0.6}, "quien": "Alguien", "texto": "Desde el puente se ven cuatro luces. También me llevo ese acero." },
+    { "pasa": ["amarras"], "toma": {"mira": [-1.9, 1.2, -4.9], "giro": 26, "alza": 8, "lejos": 5.6, "entra": -0.4}, "quien": "Alguien", "texto": "Déjenlo en la plazoleta. Si no, corto las amarras." },
+    { "toma": {"mira": [-1.9, 1.3, -4.9], "giro": 34, "alza": 9, "lejos": 5.6}, "quien": "Mencía", "texto": "Sin amarras, el lago nos lleva. Y aquí está medio pueblo." },
+    { "pasa": ["acude"], "toma": {"mira": [-1.75, 1.3, -4.9], "giro": -20, "alza": 9, "lejos": 6.2}, "quien": "Ballestera", "texto": "Entonces iremos a la plazoleta." },
+    { "pasa": ["planta"], "toma": {"mira": [6.0, 1.5, -3.46], "giro": -64, "alza": 14, "lejos": 5.8, "entra": -0.3}, "quien": "Baluarte", "texto": "Pero no a dejarle nada." }
   ]
 }

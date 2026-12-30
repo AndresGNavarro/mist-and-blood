@@ -25,12 +25,15 @@ describe('Acabado de los escenarios', () => {
     entrada.dispose(); salida.dispose(); pase.dispose();
   });
 
-  it('suaviza el reflejo de la tela del Baluarte solo cuando está disponible el mapa de rugosidad', () => {
-    for (const nombre of ['baluarte', 'cronista']) for (const mapa of [new THREE.Texture(), null]) {
+  it('selecciona el acabado de tela de cada héroe solo si trae mapa de rugosidad', () => {
+    for (const nombre of ['baluarte', 'cronista', 'ballestera', 'velada']) for (const mapa of [new THREE.Texture(), null]) {
       const modelo = new THREE.Group(), material = new THREE.MeshStandardMaterial({ name: nombre, roughnessMap: mapa });
       modelo.add(new THREE.Mesh(new THREE.BoxGeometry(), material));
       entintar(modelo);
       expect(Object.hasOwn(material.defines ?? {}, 'TELA_BALUARTE')).toBe(nombre === 'baluarte' && !!mapa);
+      expect(Object.hasOwn(material.defines ?? {}, 'TELA_BALLESTERA')).toBe(nombre === 'ballestera' && !!mapa);
+      expect(Object.hasOwn(material.defines ?? {}, 'TELA_CRONISTA')).toBe(nombre === 'cronista' && !!mapa);
+      expect(Object.hasOwn(material.defines ?? {}, 'TELA_VELADA')).toBe(nombre === 'velada' && !!mapa);
     }
   });
 

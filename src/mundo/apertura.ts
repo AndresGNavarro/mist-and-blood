@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import guion from '../datos/escenas/apertura.json';
 import type { Musica } from '../musica.ts';
+import { centro } from '../reglas/hexagonos.ts';
+import { cercana } from '../reglas/taberna.ts';
 import type { Animo } from './animo.ts';
 import { encuadrar, type Encuadre } from './encuadre.ts';
 import type { Frases, Hablante } from './frases.ts';
@@ -9,7 +11,7 @@ import type { Comensal } from './taberna.ts';
 
 /** Un momento de la escena. Con `quien`, el texto sale sobre su cabeza; si no, lo cuenta el narrador. */
 export type Momento = { texto: string; quien?: string; toma?: Encuadre; pasa?: Suceso[] };
-export type Suceso = 'cena' | 'pregunta' | 'golpe' | 'ventana' | 'niebla' | 'soplo' | 'acero' | 'miradas' | 'quinta' | 'cuida' | 'toquidos' | 'cerrojo';
+export type Suceso = 'cena' | 'pregunta' | 'golpe' | 'ventana' | 'niebla' | 'soplo' | 'acero' | 'miradas' | 'quinta' | 'cuida' | 'atranca' | 'amarras' | 'acude' | 'planta';
 export const momentos = guion.momentos as Momento[];
 
 /** Todo lo que la escena necesita mover. */
@@ -107,11 +109,10 @@ export class Apertura {
         mencia.actuar('tapar', JUNTO); this.despues(1.6, () => { trapo.visible = true; a.meta = 0.3; });
       },
       cuida: () => animo.cuidar(),
-      toquidos: () => { this.suena('toquidos'); for (const t of [0.05, 0.52, 1]) this.despues(t, () => this.sacudir(0.018)); },
-      cerrojo: () => {
-        mencia.actuar('cerrojo', { x: puerta.x - 0.12, z: puerta.z + 0.55, giro: 180 });
-        ballestera.parar(puerta.x + 0.72, puerta.z + 0.78, puerta.x - 0.1, puerta.z + 0.62); ballestera.heroe.hacer('detener', 'detener');
-      },
+      atranca: () => { mencia.actuar('cerrojo', { x: puerta.x - 0.12, z: puerta.z + 0.55, giro: 180 }); this.despues(2, () => this.suena('botas', 1.5)); },
+      amarras: () => { this.suena('cuerda', 1.4, 0.8); this.sacudir(0.035); this.despues(1.1, () => this.sacudir(0.02)); }, // jala las cuerdas y la barcaza se mueve
+      acude: () => { ballestera.parar(puerta.x + 0.72, puerta.z + 0.78, puerta.x - 0.1, puerta.z + 0.62); ballestera.heroe.hacer('detener', 'detener'); },
+      planta: () => { const [x, z] = centro(cercana(baluarte.pies.x, baluarte.pies.z)!); baluarte.parar(x, z, puerta.x, puerta.z); baluarte.heroe.hacer('reposo'); },
     };
     que[s]();
   }

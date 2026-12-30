@@ -15,6 +15,7 @@ import { Belforte } from './belforte.ts';
 import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
 import { Efectos, fogata } from './efectos.ts';
 import { Encuentro } from './encuentro.ts';
+import { Puestas } from './puestas.ts';
 import { Recorrido } from './recorrido.ts';
 import { campanaDePueblo } from './campanario.ts';
 import { cargarObra, levantar, materiales, type Obra } from './edificios.ts';
@@ -24,7 +25,7 @@ import type { Figura, Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
 import { Niebla } from './niebla.ts';
-import { construir, cuelga, muelle, puente } from './piezas.ts';
+import { construir, cuelga, farolesDePuerta, muelle, puente } from './piezas.ts';
 import { Captura } from './captura.ts';
 import { acabadoTinta } from './pintura.ts';
 import { estandarte } from './estandarte.ts';
@@ -81,6 +82,7 @@ export class Pueblo {
   readonly niebla: Niebla;
   readonly encuentro: Encuentro;
   readonly recorrido: Recorrido;
+  readonly puestas: Puestas;
   private aceros: string[] = []; // el hueso que lleva el acero de cada quien
   private quien = -1; // a quién acompaña la vista; -1 es a nadie
   private fijos: THREE.Object3D[] = []; // lo que puede tapar la vista de cerca
@@ -124,8 +126,8 @@ export class Pueblo {
     Object.assign(sol.shadow.camera, { left: -50, right: 50, top: 46, bottom: -46, near: 5, far: 160 });
     this.escena.add(sol, sol.target, contraluz);
 
-    const t = new Taller(), mats = materiales(obra, tiempo), { fijos, rueda, salidas } = levantar(obra, piezas, mats);
-    this.suelo = suelo(obra, [...salidas.velas, ...salidas.fuego, ...salidas.puertas, ...salidas.faroles, ...piezas.filter((p) => p.tipo === 'guirnalda').flatMap((p) => cuelga(p, 2.6))]);
+    const t = new Taller(), mats = materiales(obra, tiempo), { fijos, rueda, salidas } = levantar(obra, piezas, mats), puertas = farolesDePuerta(piezas);
+    this.suelo = suelo(obra, [...salidas.velas, ...salidas.fuego, ...salidas.puertas, ...salidas.faroles, ...puertas, ...piezas.filter((p) => p.tipo === 'guirnalda').flatMap((p) => cuelga(p, 2.6))]);
     construir(t, piezas); guijarros(t); puente(t, datos.puente); for (const m of muelles) muelle(t, m);
     this.matas = vegetacion(obra.fotos.get('clima'));
     this.fijos = [...fijos, ...t.terminar(mats, envejecer)];
@@ -144,7 +146,7 @@ export class Pueblo {
     this.escena.add(lejos, this.tormenta.malla, this.estandarte);
 
     const lampara = (color: string, fuerza: number, alcance: number) => (en: THREE.Vector3): Lampara => ({ en, color, fuerza, alcance, tiembla: true });
-    const lamparas: Lampara[] = [...salidas.velas.map(lampara('#ff8a3c', 10, 7.5)), ...salidas.fuego.map(lampara('#ff6a2a', 18, 9)), ...salidas.puertas.map(lampara('#ff8a3c', 10, 10)), ...salidas.faroles.map(lampara('#ff9a4a', 20, 10)),
+    const lamparas: Lampara[] = [...salidas.velas.map(lampara('#ff8a3c', 10, 7.5)), ...salidas.fuego.map(lampara('#ff6a2a', 18, 9)), ...salidas.puertas.map(lampara('#ff8a3c', 10, 10)), ...salidas.faroles.map(lampara('#ff9a4a', 20, 10)), ...puertas.map(lampara('#ff9a4a', 6, 6)),
       ...datos.luces.map(({ x, y, z, color, fuerza, alcance }) => ({ en: new THREE.Vector3(x, altura(x, z) + y, z), color, fuerza, alcance }))];
     this.luces = new Luces(lamparas);
     const fogatas = salidas.fuego.map((en) => fogata(en, 0.36, 0.62, tiempo));
@@ -170,6 +172,10 @@ export class Pueblo {
     this.escena.add(this.marcha.marcas); this.marcha.alPisar = (c) => this.alPisar(c);
     this.formar(figuras);
     this.recorrido = new Recorrido(this.camara, this.quieto);
+    this.puestas = new Puestas({
+      escena: this.escena, sol, contraluz, claro: this.acabado.uniforms.uClaro, mats, fotos: obra.fotos, reloj: tiempo, lamparas, puertas, lumbre, tormenta: this.tormenta, ciudad: this.ciudad, lago,
+      campana: this.campana, figuras: this.figuras, heroes: this.heroes, calma: this.quieto, temblar: (f) => { if (!this.quieto.matches) this.sacudida.dar(f); },
+    });
     this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => cuadricula(c, altura, piso), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
     this.aceros = figuras.map((f) => ACERO[(f as Miembro).marca]);
 
@@ -187,7 +193,7 @@ export class Pueblo {
   }
   private async preparar(figuras: Figura[]): Promise<void> {
     await Promise.all([location.hash === '#niebla' ? this.niebla.preparar() : null,
-      ...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
+      ...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().then(() => this.puestas.poblar(this.gente.elenco!)).catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
     this.efectos.calentar(); this.frases.hablantes = this.gente.hablantes;
     await this.compilar();
     this.render.shadowMap.needsUpdate = true;
@@ -219,7 +225,7 @@ export class Pueblo {
   }
   /** Pone al grupo en la loma, de espaldas, mirando hacia la capital. */
   portada(): void {
-    this.recorrido.parar(); this.quien = -1; this.vista.posar(datos.portada); this.alumbrar(true);
+    this.recorrido.parar(); this.puestas.actualizar(undefined, 0, 0, this.camara); this.quien = -1; this.vista.posar(datos.portada); this.alumbrar(true);
     this.figuras.forEach((f, i) => { const { x, z, rumbo } = datos.portada.heroes[i]; f.position.set(x, piso(x, z), z); this.heroes.get(i)?.mirar(rumbo, true); });
     this.render.shadowMap.needsUpdate = true;
   }
@@ -343,6 +349,7 @@ export class Pueblo {
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
     this.vista.actualizar(dt, this.quien >= 0 ? 9 : 3, this.figuras.reduce((v, f) => v.addScaledVector(f.position, 1 / this.figuras.length), new THREE.Vector3()));
     this.encuentro.actualizar(dt, this.vista.mira); this.recorrido.actualizar(dt, this.vista.mira);
+    if (this.recorrido.activo) { const { puesta, segundo, lleva, corta } = this.recorrido; this.luces.corte = corta; this.puestas.actualizar(puesta, segundo, lleva, this.camara); }
     if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => this.heroes.get(i)?.lugar(hueso, this.niebla.aceros[i].en)); this.niebla.actualizar(dt, this.camara, this.quieto.matches); }
     for (const [i, g] of this.golpes) if (g.actualizar(dt, this.heroes.get(i)!.va('golpe'), piso) && !this.quieto.matches) this.sacudida.dar((this.vista.fija ? 0.3 : 0.08) * (i ? 0.45 : 1)); // el mazazo es el que más pesa
     this.efectos.actualizar(dt);
@@ -366,7 +373,7 @@ export class Pueblo {
     this.acabado.uniforms.uPeligro.value = this.niebla.avance;
     this.acabado.uniforms.uAlta.value = this.vista.aire;
     // Cerca de los personajes mantiene la tinta. La bruma separa las casas de la orilla opuesta.
-    this.acabado.uniforms.uTrazo.value.set(0.83, 12 + 18 * this.vista.aire, 59 + 22 * this.vista.aire);
+    if (this.puestas.trazo) this.acabado.uniforms.uTrazo.value.set(0.8, this.puestas.trazo.cerca, this.puestas.trazo.lejos); else this.acabado.uniforms.uTrazo.value.set(0.83, 12 + 18 * this.vista.aire, 59 + 22 * this.vista.aire);
     this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture; // los dos lienzos se turnan
     const alto = (this.lienzo.clientHeight * this.densidad) / (2 * Math.tan((this.camara.fov * Math.PI) / 360)); (this.humo.material as THREE.ShaderMaterial).uniforms.uAlto.value = alto; this.efectos.alto = alto;
     this.compositor.render();

@@ -96,6 +96,9 @@ export class Tormenta {
     this.malla.renderOrder = -5; this.malla.frustumCulled = false;
   }
 
+  /** Deja caer un rayo ahora mismo, a esos grados de la ciudad y a esa altura. */
+  caer(lado: number, alto: number): void { this.falta = 11 + this.azar() * 14; this.edad = 0; this.forma.value = this.azar() * 60; this.donde.value.set(lado, alto); }
+
   /** `calma`: sin rayos, para quien pide menos movimiento. */
   actualizar(dt: number, camara: THREE.Vector3, calma: boolean): void {
     this.malla.position.set(camara.x, 0, camara.z); this.edad += dt;

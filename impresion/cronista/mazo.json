@@ -1,0 +1,660 @@
+{
+  "heroe": "cronista",
+  "version": 1,
+  "cartas": [
+    {
+      "nombre": "Cerco de llamas",
+      "iniciativa": 17,
+      "original": "infernal-vortex",
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 4 Alcance 2",
+        "texto": "A todos los enemigos justo a esa distancia. | [fuego] y [aire] se combinan bajo cada uno.",
+        "elemento": "incendio",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": [
+          "0,-2",
+          "1,-2",
+          "2,-2",
+          "-1,-1",
+          "2,-1",
+          "-2,0",
+          "2,0",
+          "-2,1",
+          "1,1",
+          "-2,2",
+          "-1,2",
+          "0,2"
+        ]
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
+        "elemento": "agua",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Tierra quemada",
+      "iniciativa": 19,
+      "original": "lava-eruption",
+      "superior": {
+        "tipo": "accion",
+        "titulo": "Golpear 1 Alcance 4",
+        "texto": "A todos los enemigos. | [fuego] y [tierra] se combinan bajo cada uno.",
+        "elemento": "lava",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": []
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
+        "elemento": "aire",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Vendaval",
+      "iniciativa": 26,
+      "original": "tremulant-cyclone",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Alcance 3",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, vola; folia verte!",
+            "lectura": "ságor, bóla; fólia bérte",
+            "significado": "Virote, vuela; voltea las hojas."
+          },
+          {
+            "valor": 2,
+            "texto": "+ Empujar 1",
+            "elemento": "aire",
+            "verso": "Áurex, surge; flatu frange, flatu funde!",
+            "lectura": "áureks, súrge; flátu fránge, flátu fúnde",
+            "significado": "Aire, levántate; rompe con tu soplo, dispersa con tu soplo."
+          }
+        ],
+        "comun": "El elemento cae bajo cada enemigo.",
+        "soloDos": false,
+        "dosVersos": true,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": [
+          "1,-2",
+          "0,-1",
+          "1,-1"
+        ],
+        "areaLejos": true
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
+        "elemento": "tierra",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Granizo",
+      "iniciativa": 28,
+      "original": "stoking-hail",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Un enemigo · Alcance 3",
+        "niveles": [
+          {
+            "valor": 2,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, cade; cade de nube!",
+            "lectura": "ságor, káde; káde de núbe",
+            "significado": "Virote, cae; cae de la nube."
+          },
+          {
+            "valor": 2,
+            "texto": "+ Aturdir",
+            "elemento": "agua",
+            "verso": "Undal, gela guttas; gutta fiat grando!",
+            "lectura": "úndal, géla gútas; gúta fíat grándo",
+            "significado": "Agua, congela las gotas; que la gota se haga granizo."
+          }
+        ],
+        "comun": "El elemento cae bajo el enemigo.",
+        "soloDos": false,
+        "dosVersos": true,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "icono": "andar",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
+        "elemento": "fuego",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Crecida",
+      "iniciativa": 35,
+      "original": "frigid-torrent",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Enemigo adyacente",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Flumen, feri; ripam rumpe!",
+            "lectura": "flúmen, féri; rípam rúmpe",
+            "significado": "Río, golpea; rompe la orilla."
+          },
+          {
+            "valor": 3,
+            "texto": "+ Objetivos 2\n+ Ignora 2 de escudo",
+            "elemento": "tierra",
+            "verso": "Térrum, da pondus; lapis scutum findat, lapis loricam findat!",
+            "lectura": "térrum, da póndus; lápis skútum fíndat, lápis loríkam fíndat",
+            "significado": "Tierra, da peso; que la piedra parta el escudo, que la piedra parta la coraza."
+          }
+        ],
+        "comun": "El elemento cae bajo cada enemigo.",
+        "soloDos": false,
+        "dosVersos": true,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "tipo": "accion",
+        "icono": "ninguno",
+        "titulo": "Golpear 3 Alcance 3",
+        "texto": "Atraer 2 | [agua] y [aire] se combinan donde terminen.",
+        "elemento": "escarcha",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": [
+          "1,-2",
+          "0,-1",
+          "1,-1"
+        ],
+        "areaLejos": true
+      }
+    },
+    {
+      "nombre": "Fuego fatuo",
+      "iniciativa": 40,
+      "original": "ice-spikes",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Alcance 3",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, salta; salta, scintilla, salta!",
+            "lectura": "ságor, sálta; sálta, skintíla, sálta",
+            "significado": "Virote, baila; baila, chispa, baila."
+          },
+          {
+            "valor": 2,
+            "texto": "+ Herir",
+            "elemento": "fuego",
+            "verso": "Ignar, duc errantes; ignis ludat, ignis fallat!",
+            "lectura": "ígnar, duk errántes; ígnis lúdat, ígnis fálat",
+            "significado": "Fuego, guía a los errantes; que el fuego juegue, que el fuego engañe."
+          }
+        ],
+        "comun": "El elemento cae bajo cada enemigo.",
+        "soloDos": false,
+        "dosVersos": true,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": [
+          "1,-2",
+          "0,-1",
+          "1,-1"
+        ],
+        "areaLejos": true
+      },
+      "inferior": {
+        "tipo": "accion",
+        "icono": "ninguno",
+        "titulo": "Golpear 5 Alcance 3",
+        "texto": "Queda inmovilizado. | [agua] y [tierra] se combinan bajo él.",
+        "elemento": "lodo",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "area": []
+      }
+    },
+    {
+      "nombre": "Página en blanco",
+      "iniciativa": 45,
+      "original": "formless-power",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Un enemigo · Alcance 2",
+        "niveles": [
+          {
+            "valor": 2,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, scribe; verbum, vola!",
+            "lectura": "ságor, skríbe; bérbum, bóla",
+            "significado": "Virote, escribe; palabra, vuela."
+          },
+          {
+            "valor": 3,
+            "texto": "+1 de alcance\n+ Un elemento a elegir",
+            "elemento": "eleccion",
+            "verso": "Littera nova, veni; nomen tibi dabo!",
+            "lectura": "lítera nóba, béni; nómen tíbi dábo",
+            "significado": "Letra nueva, ven; te daré un nombre."
+          },
+          {
+            "valor": 4,
+            "texto": "+2 de alcance\n+ Un compuesto",
+            "elemento": "eleccion",
+            "verso": "Duo nomina scribo, duo nomina ligo; pagina plena sit, plena!",
+            "lectura": "dúo nómina skríbo, dúo nómina lígo; página pléna sit, pléna",
+            "significado": "Escribo dos nombres, ato dos nombres; que la página esté llena, llena."
+          }
+        ],
+        "comun": "El elemento cae bajo el enemigo.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": "Toda la misión, una vez en cada ataque, puedes gastar un elemento: +1 a todo el ataque.",
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            2,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "persistente": true,
+        "tipo": "accion",
+        "area": []
+      }
+    },
+    {
+      "nombre": "Tablilla de barro",
+      "iniciativa": 48,
+      "original": "pure-augmentation",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Un enemigo · Alcance 3",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, mitte; tabulam mitte!",
+            "lectura": "ságor, míte; tábulam míte",
+            "significado": "Virote, lanza; lanza la tablilla."
+          },
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "tierra",
+            "verso": "Térrum, dura lutum; littera dura, lapis durus!",
+            "lectura": "térrum, dúra lútum; lítera dúra, lápis dúrus",
+            "significado": "Tierra, endurece el lodo; letra dura, piedra dura."
+          },
+          {
+            "valor": 5,
+            "texto": "",
+            "elemento": "lodo",
+            "verso": "Undal, dele nomina; lutum cadat, lutum crescat, lutum claudat!",
+            "lectura": "úndal, déle nómina; lútum kádat, lútum kréskat, lútum kláudat",
+            "significado": "Agua, borra los nombres; que el lodo caiga, que el lodo crezca, que el lodo encierre."
+          }
+        ],
+        "comun": "El elemento cae bajo el enemigo.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "tipo": "conjuro",
+        "efecto": "Mover",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Pedes, properate; properate, pedes!",
+            "lectura": "pédes, properáte; properáte, pédes",
+            "significado": "Pies, apresúrense; apresúrense, pies."
+          },
+          {
+            "valor": 5,
+            "texto": "",
+            "elemento": "aire",
+            "verso": "Áurex, tolle me; leva vestem, leva gressum!",
+            "lectura": "áureks, tóle me; léba béstem, léba grésum",
+            "significado": "Aire, levántame; aligera la ropa, aligera el paso."
+          },
+          {
+            "valor": 7,
+            "texto": "",
+            "elemento": "incendio",
+            "verso": "Ignar, ure vestigia; post me flamma, post me fumus, ante me nemo!",
+            "lectura": "ígnar, úre bestígia; post me fláma, post me fúmus, ánte me némo",
+            "significado": "Fuego, quema las huellas; detrás de mí la llama, detrás de mí el humo, delante de mí nadie."
+          }
+        ],
+        "comun": "El elemento queda en tu recorrido, menos donde terminas.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": [],
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": ""
+      }
+    },
+    {
+      "nombre": "Lengua de fuego",
+      "iniciativa": 48,
+      "original": "raw-enhancement",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Un enemigo · Alcance 3",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, dic verbum; lingua, vola!",
+            "lectura": "ságor, dik bérbum; língua, bóla",
+            "significado": "Virote, di la palabra; lengua, vuela."
+          },
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "fuego",
+            "verso": "Ignar, lambe ferrum, lambe vultum, lambe vocem!",
+            "lectura": "ígnar, lámbe férrum, lámbe búltum, lámbe bókem",
+            "significado": "Fuego, lame el hierro, lame el rostro, lame la voz."
+          },
+          {
+            "valor": 5,
+            "texto": "",
+            "elemento": "incendio",
+            "verso": "Áurex, da flatum; flamma clamat, flamma cantat, flamma regnat!",
+            "lectura": "áureks, da flátum; fláma klámat, fláma kántat, fláma régnat",
+            "significado": "Aire, da tu soplo; la llama grita, la llama canta, la llama reina."
+          }
+        ],
+        "comun": "El elemento cae bajo el enemigo.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "tipo": "conjuro",
+        "efecto": "Mover",
+        "objetivo": "",
+        "niveles": [
+          {
+            "valor": 3,
+            "texto": "",
+            "elemento": "",
+            "verso": "Via, veni; sub pedes veni!",
+            "lectura": "bía, béni; sub pédes béni",
+            "significado": "Camino, ven; ven bajo los pies."
+          },
+          {
+            "valor": 5,
+            "texto": "",
+            "elemento": "agua",
+            "verso": "Undal, fer me; fer sine remis, fer sine mora!",
+            "lectura": "úndal, fer me; fer síne rémis, fer síne móra",
+            "significado": "Agua, llévame; llévame sin remos, llévame sin demora."
+          },
+          {
+            "valor": 7,
+            "texto": "",
+            "elemento": "lodo",
+            "verso": "Térrum, bibe undas; limus crescat, limus teneat, nemo transeat!",
+            "lectura": "térrum, bíbe úndas; límus kréskat, límus téneat, némo tránseat",
+            "significado": "Tierra, bebe las olas; que el lodo crezca, que el lodo sujete, que nadie pase."
+          }
+        ],
+        "comun": "El elemento queda en tu recorrido.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "resonante",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": [],
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": ""
+      }
+    },
+    {
+      "nombre": "Rosa de los vientos",
+      "iniciativa": 54,
+      "original": "shaping-the-ether",
+      "superior": {
+        "tipo": "conjuro",
+        "efecto": "Daño",
+        "objetivo": "Un enemigo · Alcance 3",
+        "niveles": [
+          {
+            "valor": 1,
+            "texto": "",
+            "elemento": "",
+            "verso": "Ságor, vola; viam monstra!",
+            "lectura": "ságor, bóla; bíam mónstra",
+            "significado": "Virote, vuela; muestra el camino."
+          },
+          {
+            "valor": 1,
+            "texto": "+ Elige 1",
+            "elemento": "eleccion",
+            "verso": "Ignar, Undal, Áurex, Térrum: venti, venite!",
+            "lectura": "ígnar, úndal, áureks, térrum: bénti, beníte",
+            "significado": "Fuego, Agua, Aire, Tierra: vientos, vengan."
+          },
+          {
+            "valor": 1,
+            "texto": "+ Elige 2",
+            "elemento": "eleccion",
+            "verso": "Ortus, occasus, astra, ima: rosa, verte te; rosa, sta!",
+            "lectura": "órtus, okásus, ástra, íma: rósa, bérte te; rósa, sta",
+            "significado": "Oriente, occidente, los astros, lo profundo: rosa, gira; rosa, detente."
+          }
+        ],
+        "comun": "[fuego] +2 de daño · [aire] Empujar 3\n[agua] Aturdir · [tierra] Objetivos 2 | Lo elegido cae bajo cada enemigo.",
+        "soloDos": false,
+        "experiencia": {
+          "tipo": "fija",
+          "valores": [
+            1,
+            null,
+            null
+          ]
+        },
+        "olvida": false,
+        "area": []
+      },
+      "inferior": {
+        "icono": "ninguno",
+        "titulo": "",
+        "texto": "Toda la misión, al terminar tu turno puedes dejar un elemento a 6 casillas o menos. | −1 a todos tus ataques.",
+        "experiencia": {
+          "tipo": "",
+          "valores": [
+            null,
+            null,
+            null
+          ]
+        },
+        "olvida": true,
+        "persistente": true,
+        "tipo": "accion",
+        "area": []
+      }
+    }
+  ]
+}

@@ -24,8 +24,10 @@ export function resolverCosecha(nivel: Arco, destino: Celda, monedas: Moneda[], 
   const recogidas = monedas.filter((m) => m.visible && distancia(destino, m) <= 1);
   // El mazo de prueba aún no dibuja una plantilla para el daño de esta carta.
   const area = conjuro.dano ? vecinas(destino) : [];
+  // El anillo también queda imbuido. Una pisada que ya tiene lava se conserva una sola vez.
+  const lavaAdicional = area.filter(c => !rastro.some(p => p.x === c.x && p.y === c.y));
   const alcanzados = enemigos.filter((e) => area.some((c) => c.x === e.x && c.y === e.y));
-  return { ...conjuro, rastro, area, alcanzados, recogidas, furia: limitarFuria(furia + Number(recogidas.length >= 2)) };
+  return { ...conjuro, rastro, area, lavaAdicional, alcanzados, recogidas, furia: limitarFuria(furia + Number(recogidas.length >= 2)) };
 }
 
 /** La mitad inferior escucha cada baja de la ronda, también las que provocan los aliados. */

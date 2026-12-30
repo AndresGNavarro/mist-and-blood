@@ -18,7 +18,7 @@ export function combinar(habia: Terreno | undefined, cae: Elemento): Terreno {
 export const sirve = (t: Terreno, de: string): boolean => t === de || !!mezcla(t)?.de.includes(de);
 
 /** Terrenos que no le hacen daño a alguien. Es parte del personaje, no de una carta. */
-export const esInmune = (quien: string, t: Terreno): boolean => ((heroes as Record<string, { inmune?: string[] }>)[quien]?.inmune ?? []).includes(t);
+export const esInmune = (quien: string, t: string): boolean => ((heroes as Record<string, { inmune?: string[] }>)[quien]?.inmune ?? []).includes(t);
 
 /** Vida que quita el terreno a quien está ahí al formarse o entra después, por su pie o empujado. No la para el escudo. */
 export const danoDeTerreno = (t: Terreno | undefined, quien = ''): number => (t === 'lava' && !esInmune(quien, t) ? 1 : 0);
