@@ -25,10 +25,14 @@ const caras = {
   jefe: ['output/bandidos/par.jpg', 925, 410, 220], bandidos: ['output/bandidos/par.jpg', 245, 545, 200],
 };
 for (const [id, [f, left, top, w]] of Object.entries(caras)) clases.push(`.r-${id}{background-image:url(${await webp(sharp(join(raiz, f)).extract({ left, top, width: w, height: w }).resize(240))})}`);
-const datos = { trazos: TRAZOS, cartas: mazo, puntos: JSON.parse(readFileSync(join(aqui, 'puntos.json'), 'utf8')), enemigos: JSON.parse(readFileSync(join(raiz, 'src/datos/enemigos.json'), 'utf8')) };
+for (const [heroe, capas] of Object.entries({ baluarte: ['metal', 'brasa', 'magma'], cronista: ['metal', 'gemas'] }))
+  for (const capa of capas) clases.push(`.marco.${heroe} .${capa}{background-image:url(${b64(readFileSync(join(aqui, `marco-${heroe}-${capa}.webp`)), 'image/webp')})}`);
+// Qué imágenes lleva cada página, para que no cargue con las que no usa
+const USA = { 'Propuestas.html': (c) => !/^\.marco/.test(c), 'La-cuerda.html': (c) => !/^\.v[23] |^\.marco\.cronista/.test(c), 'Marcos.html': (c) => /^\.v1 |^\.marco|^\.r-(baluarte|cronista)/.test(c) };
+const datos = { trazos: TRAZOS, cartas: mazo, puntos: JSON.parse(readFileSync(join(aqui, 'puntos.json'), 'utf8')), reglas: JSON.parse(readFileSync(join(raiz, 'src/datos/reglas.json'), 'utf8')), enemigos: JSON.parse(readFileSync(join(raiz, 'src/datos/enemigos.json'), 'utf8')) };
 const css = [fuente('Fell', 'im-fell-double-pica', 400), ...[400, 500, 700, 800].map((p) => fuente('Alegreya', 'alegreya-sans', p))].join('');
-for (const [de, a] of [['maqueta.html', 'Propuestas.html'], ['cuerda.html', 'La-cuerda.html']]) {
-  const suyas = clases.filter((c) => a === 'Propuestas.html' || !/^\.v[23] /.test(c));
+for (const [de, a] of [['maqueta.html', 'Propuestas.html'], ['cuerda.html', 'La-cuerda.html'], ['marcos.html', 'Marcos.html']]) {
+  const suyas = clases.filter(USA[a]);
   const pagina = readFileSync(join(aqui, de), 'utf8')
     .replace('/*FUENTES*/', () => css + suyas.join('\n'))
     .replace('/*DATOS*/', () => `const DATOS=${JSON.stringify(datos)};`);

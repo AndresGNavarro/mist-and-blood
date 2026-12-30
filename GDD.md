@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.37](impresion/manual-de-reglas-1.37.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.38](impresion/manual-de-reglas-1.38.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,13 +52,13 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.37](impresion/manual-de-reglas-1.37.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.38](impresion/manual-de-reglas-1.38.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
 - **Escudo.** Resta su número a cada ataque que recibas, sin gastarse, hasta cerrar la ronda. Varios se suman. Solo frena ataques: no detiene heridas, trampas, Lava, represalia ni el rebote de un conjuro. Es la regla de Gloomhaven.
 - **Represalia.** Quien ataque desde una casilla adyacente recibe ese daño después de su ataque, si el atacado sigue en pie. No tira dado. Es la regla de Gloomhaven.
-- **Aguantar.** Se puede anular un golpe olvidando 1 carta de la mano o 2 usadas.
+- **Aguantar.** Se puede anular un golpe perdiendo 1 carta de la mano o 2 usadas.
 - **Descansar.** Recupera las cartas usadas, menos una. En el descanso corto sale al azar; el largo deja elegir y cura 2, pero ocupa un turno.
 - **Quedar fuera.** Al llegar a 0 de vida o al no poder juntar dos cartas. Cada héroe puede ser levantado una sola vez, y solo por una carta que lo diga.
 - **Estados.** Aturdir, Inmovilizar, Silenciar, Herir, Envenenar, Curar, Sigilo, Ventaja, Desventaja, Maldición y Bendición.
@@ -165,16 +165,16 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/ignora.png" width="60" alt="Ignora escudo"> | Ignora escudo | Esos puntos de escudo no frenan el ataque |
 | <img src="impresion/iconos-cartas/represalia.png" width="60" alt="Represalia"> | Represalia | Quien ataque desde una casilla adyacente recibe ese daño |
 
-**Duración, experiencia y olvido**
+**Duración, experiencia y pérdida**
 
 | Icono | Nombre | Significado |
 | --- | --- | --- |
 | <img src="impresion/iconos-cartas/ronda.png" width="60" alt="Esta ronda"> | Esta ronda | El efecto dura hasta cerrarla |
 | <img src="impresion/iconos-cartas/persistente.png" width="60" alt="Persistente"> | Persistente | La carta se queda en la mesa |
-| <img src="impresion/iconos-cartas/usos.png" width="60" alt="Usos de una persistente"> | Usos de una persistente | En orden. Al completar el último, la carta se olvida |
+| <img src="impresion/iconos-cartas/usos.png" width="60" alt="Usos de una persistente"> | Usos de una persistente | En orden. Al completar el último, la carta se pierde |
 | <img src="impresion/iconos-cartas/usoel.png" width="60" alt="Uso con elemento"> | Uso con elemento | Deja ese elemento en lugar de dar experiencia |
 | <img src="impresion/iconos-cartas/exp.png" width="60" alt="Experiencia"> | Experiencia | La que se gana al usar esa mitad. Bajo un arco, pide llegar a ese verso |
-| <img src="impresion/iconos-cartas/olvida.png" width="60" alt="La carta se olvida"> | La carta se olvida | Al usar esa mitad |
+| <img src="impresion/iconos-cartas/olvida.png" width="60" alt="La carta se pierde"> | La carta se pierde | Al usar esa mitad |
 
 **En toda la carta**
 
@@ -187,7 +187,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.37](impresion/manual-de-reglas-1.37.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.38](impresion/manual-de-reglas-1.38.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
@@ -202,7 +202,7 @@ La página 20 del [manual 1.37](impresion/manual-de-reglas-1.37.pdf) los explica
 La tabla es la guía general. En una carta con referencia mandan [los números de esa referencia](#wiki-de-cartas-y-números-de-referencia).
 
 - **Todo o nada.** Una sílaba mal dicha, una pausa a medio verso o quedarse sin tiempo quiebra el conjuro.
-- **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y pierde esa mitad de la carta. El escudo no lo frena, porque no es un ataque; se puede anular con cartas.
+- **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y se queda sin esa mitad; la carta pasa a sus usadas. El escudo no lo frena, porque no es un ataque; se puede anular con cartas.
 - **Las runas dan significado.** No agregan un efecto al recitarlas. El verso debe tener sentido con sus runas, y la carta marca el elemento.
 - **Cada nivel se distingue a simple vista.** El gesto y el efecto cambian, no solo el tamaño.
 - **La voz se califica en el equipo de quien recita.** Hoy el audio no se envía ni se guarda. A los demás les bastaría recibir el resultado.
@@ -420,7 +420,7 @@ También fija los números de los enemigos, que están en [Enemigos por nivel](#
 2. **Oro.** Cada héroe cambia las monedas que recogió por el valor de la tabla. Las que quedan en el suelo se pierden.
 3. **Experiencia.** Suma la que ganó con sus cartas y, solo si ganaron, la de la tabla.
 4. **Si pierden,** conserva el oro y la experiencia de sus cartas, pero no recibe el bono. Vale lo mismo para quien quedó fuera.
-5. **Descanso.** Recupera toda su vida y todas sus cartas, también las olvidadas.
+5. **Descanso.** Recupera toda su vida y todas sus cartas, también las perdidas.
 6. **En el pueblo,** sube de nivel si le alcanza.
 
 **Ejemplo.** Un héroe recoge 3 monedas y gana 5 de experiencia con sus cartas:
@@ -465,9 +465,9 @@ La carpeta `vigente` guarda reglas de este documento que el juego todavía no us
 
 ### En las cartas
 
-Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan olvidando la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). La Ballestera y la Velada seguirán el mismo criterio.
+Cada carta adaptada conserva la cantidad de la original. Las nueve del Baluarte ya la llevan: siete dan experiencia, y siempre en acciones que terminan perdiendo la carta. En todo el mazo hay entre 16 y 18 puntos por misión, si se usa todo. Los valores están en la [propuesta del mazo](output/Baluarte/Propuesta-furia.md#experiencia). La Ballestera y la Velada seguirán el mismo criterio.
 
-Las del Cronista dan 1 en cada uno de sus 10 conjuros y de sus 4 ataques sin versos, y *Página en blanco* da 2 al quedarse en la mesa. **Decidido:** nueve de los conjuros la dan solo desde el resonante, porque en la original pide gastar un elemento. *Rosa de los vientos* la da en cualquier verso, como la suya. Ningún conjuro olvida la carta, así que puede cobrarlos cada vez que la recupere: conviene medirlo en la mesa. Ver la [propuesta](output/Cronista/Propuesta-mazo.md#experiencia).
+Las del Cronista dan 1 en cada uno de sus 10 conjuros y de sus 4 ataques sin versos, y *Página en blanco* da 2 al quedarse en la mesa. **Decidido:** nueve de los conjuros la dan solo desde el resonante, porque en la original pide gastar un elemento. *Rosa de los vientos* la da en cualquier verso, como la suya. Con ningún conjuro se pierde la carta, así que puede cobrarlos cada vez que la recupere: conviene medirlo en la mesa. Ver la [propuesta](output/Cronista/Propuesta-mazo.md#experiencia).
 
 *Cosecha de ceniza* recoge monedas a 1 casilla y da escudo 1, 2 o 3 según el verso. En Resonante deja Tierra en cada casilla que pisa. En Arcano deja Lava en el recorrido y en las seis casillas adyacentes al destino donde inflige 1 de daño.
 
@@ -522,7 +522,7 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 | Tema | Estado |
 | --- | --- |
 | Rondas, dos cartas, iniciativa y acciones básicas | En el manual |
-| Descansos, cartas olvidadas y anular golpes | En el manual |
+| Descansos, cartas perdidas y anular golpes | En el manual |
 | Movimiento, vista, empujar, atraer y trampas | En el manual |
 | Estados, ventaja y desventaja | En el manual, con cambios |
 | Elementos | En el manual, rehechos: caen en el mapa y se combinan |
@@ -604,13 +604,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.37.
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.38.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.37 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.38 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |
@@ -637,7 +637,6 @@ Orden sugerido, por confirmar:
 | Mapa de El altar | Lore: Camino de las tumbas | Manual: el mismo mapa que las dos primeras | Un mapa propio en el juego; el compartido, en papel |
 | Vida de los héroes | Baluarte, 10, y Cronista, 6: como sus referencias | Ballestera, 11, y Velada, 13: de la escala anterior | Elegir la referencia de las dos y usar su tabla |
 | Vida de los bandidos | Ficha: 5, y 9 por héroe el jefe | Manual y datos: 6, y 10 por héroe | Lo del manual |
-| «Olvidar» una carta | Manual: olvidar | Lore: propone «agotar», para que no suene a recuerdos | «Agotar» |
 | Silenciador | Lore: anula una raíz | Manual: ya no hay raíces, hay runas | Rediseñarlo con runas o con la casilla de Silencio |
 
 ## 16. Decisiones pendientes

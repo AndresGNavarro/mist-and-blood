@@ -6,7 +6,7 @@
 - **Pantalla inicial:** http://localhost:5173, con el pueblo en vivo detrás, el menú y la música.
 - **Fase 0, prueba de voz:** http://localhost:5173/voz.html, tres hechizos que se recitan en voz alta, con puntaje de pronunciación y d20.
 - **Documento de diseño:** [GDD](GDD.md), con la visión, el estado de cada parte y las decisiones pendientes. Contiene los secretos de la historia.
-- **Reglas vigentes:** [manual 1.37](impresion/manual-de-reglas-1.37.pdf), con conjuros de dos o tres versos y resolución de todo o nada. El [manual 1.6](impresion/manual-de-reglas-1.6.pdf) se conserva como histórico. **El programa todavía usa la versión 1.0** en sus datos, voz, simulador, cartas y prueba en papel; `npm run manual` genera el manual 1.0.
+- **Reglas vigentes:** [manual 1.38](impresion/manual-de-reglas-1.38.pdf), con conjuros de dos o tres versos y resolución de todo o nada. El [manual 1.6](impresion/manual-de-reglas-1.6.pdf) se conserva como histórico. **El programa todavía usa la versión 1.0** en sus datos, voz, simulador, cartas y prueba en papel; `npm run manual` genera el manual 1.0.
 - **Fase 1, prueba en papel:** `impresion/prueba-en-papel.pdf`, con reglas, mapa, cartas y fichas de la versión 1.0. Imprimir en tamaño carta, al 100%.
 - **La presentación:** al elegir «Jugar», el narrador cuenta dónde estamos mientras la cámara recorre el pueblo, y termina en la puerta de la taberna. Corre sola; con «Seguir» o un clic se pasa al siguiente texto y con «Saltar la escena» se va directo a la taberna.
 - **La Barcaza:** la taberna por dentro, donde empieza la aventura. Se entra al terminar la presentación, o directo en http://localhost:5173/taberna.html. Con «Empezar la historia» se ve la escena de apertura, que dura lo que tardes en leerla y se puede saltar. Con «Salir al muelle» se pasa al pueblo.
@@ -32,7 +32,7 @@
 | `npm run entrar` | Conecta este equipo con tu cuenta de Cloudflare (solo la primera vez) |
 | `npm run publicar` | Compila esa versión y la sube a Cloudflare: **queda a la vista de cualquiera que tenga la dirección** |
 | `npm run imprimir` | Vuelve a crear el PDF con los datos actuales (usa Chrome o Edge) |
-| `npm run manual` | Regenera el [manual legado 1.0](impresion/manual-de-reglas.pdf) con los datos actuales. No genera ni modifica el manual vigente 1.37 |
+| `npm run manual` | Regenera el [manual legado 1.0](impresion/manual-de-reglas.pdf) con los datos actuales. No genera ni modifica el manual vigente 1.38 |
 | `npm run simular` | Juega 300 partidas automáticas por nivel; `npm run simular bandidos 1000` cambia misión y cantidad (`bandidos`, `practica` o `altar`), y `npm run simular altar 300 baluarte,velada`, la pareja |
 | `npm run heroe -- ballestera` | Vuelve a crear a un personaje con Blender, en unos 20 segundos; la Velada tarda poco más de un minuto. Nombres: `baluarte`, `ballestera`, `cronista` y `velada`. Para los enemigos, `npm run heroe -- bandidos bandido` y `npm run heroe -- bandidos jefe`; después corre `npm run pintar -- bandido jefe`. Para El Farolero, `npm run heroe -- farolero`, que tarda unos 45 segundos, y `npm run pintar -- farolero` |
 | `npm run edificios` | Vuelve a crear las casas, el molino, la capilla, la taberna, el mercado y los barrios nuevos con Blender, en unos 30 segundos. `npm run edificios -- texturas` rehace los materiales de todo el pueblo, también los del suelo |
@@ -57,7 +57,7 @@
 
 ## Dónde cambiar cada cosa
 
-El manual vigente es 1.37, pero estos archivos todavía implementan las reglas 1.0. Sincronizarlos requiere adaptar las reglas del juego, la recitación y sus pruebas; cambiar solo los datos o el número de versión no basta.
+El manual vigente es 1.38, pero estos archivos todavía implementan las reglas 1.0. Sincronizarlos requiere adaptar las reglas del juego, la recitación y sus pruebas; cambiar solo los datos o el número de versión no basta.
 
 - `src/datos/reglas.json`: límites de débil, normal y potente, resultados del d20, bono de voz, daño, acciones básicas, descansos, herida, veneno, cartas que cuesta resistir un golpe y alcance para gastar elementos.
 - `src/datos/palabras.json`: palabras, sílabas y sonidos. Al cambiar una, graba ejemplos en `pruebas/recitados` y corre `npm run medir` para ver si el juego la distingue.
@@ -147,7 +147,7 @@ La dirección del juego es https://mist-and-blood.mist-and-blood.workers.dev. Se
 
 ## Referencias de diseño
 
-- **Gloomhaven**, *Rule Book_2P V9* (manual oficial; PDF `Rule Book_2P V9 (1) (1).pdf`, guardado fuera del repositorio). Es una referencia para estudiar y adaptar mecánicas a Mist & Blood; no sustituye al [manual vigente 1.37](impresion/manual-de-reglas-1.37.pdf). Documenta las adaptaciones con reglas y redacción propias; no copies al repositorio el PDF, sus textos, ilustraciones ni diagramas.
+- **Gloomhaven**, *Rule Book_2P V9* (manual oficial; PDF `Rule Book_2P V9 (1) (1).pdf`, guardado fuera del repositorio). Es una referencia para estudiar y adaptar mecánicas a Mist & Blood; no sustituye al [manual vigente 1.38](impresion/manual-de-reglas-1.38.pdf). Documenta las adaptaciones con reglas y redacción propias; no copies al repositorio el PDF, sus textos, ilustraciones ni diagramas.
 
 ## Versiones
 
