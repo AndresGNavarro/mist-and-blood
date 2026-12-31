@@ -1,0 +1,107 @@
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+@import '@fontsource/im-fell-double-pica/latin-400.css';
+
+:root {
+  color-scheme: dark;
+  --noche: #0a1016;
+  --hierro: #262c34;
+  --hierro-claro: #59636e;
+  --niebla: #c3ccd4;
+  --hueso: #ece7da;
+  --sangre: #d8342c;
+  --vino: #6d2030;
+  --lacre: #ff9a8a;
+  --oro: #f3bb58; /* solo para la voz y los hechizos */
+  --titulo: 'IM Fell Double Pica', 'Palatino Linotype', serif;
+  font: 1.0625rem/1.4 'Alegreya Sans', 'Segoe UI', sans-serif;
+  color: var(--hueso);
+  background: var(--noche);
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p, ol { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* El Cronista, a la derecha. La orilla del patio se pierde en la noche. */
+#campo, .letreros { position: fixed; inset: 0 0 0 26rem; inline-size: calc(100% - 26rem); block-size: 100%; }
+#campo { opacity: 0; transition: opacity 900ms ease-out; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 22%); }
+.listo #campo { opacity: 1; }
+.letreros { overflow: hidden; pointer-events: none; }
+.listo::after { content: ''; position: fixed; inset: auto 0 0 26rem; block-size: 38svh; background: linear-gradient(to top, rgb(4 9 13 / 0.82), transparent); mask-image: linear-gradient(to right, transparent, #000 22%); pointer-events: none; opacity: 0; transition: opacity 400ms ease-out; }
+.listo:has(.resultado:not([hidden]))::after { opacity: 1; }
+.letrero { position: absolute; inset: 0 auto auto 0; padding: 0.1rem 0.5rem; border-radius: 3px; background: rgb(12 15 19 / 0.78); font-weight: 700; white-space: nowrap; will-change: transform; }
+
+main { position: relative; z-index: 1; display: flex; flex-direction: column; gap: clamp(0.9rem, 2.4svh, 1.6rem); inline-size: min(100%, 33rem); min-block-size: 100svh; padding: clamp(0.9rem, 3svh, 2.25rem) clamp(1rem, 3vw, 2.75rem); }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+h1 { font: 400 clamp(2rem, 3.4vw, 2.75rem)/1 var(--titulo); }
+h2 { font: 400 1.5rem/1.15 var(--titulo); }
+header a { padding: 0.4rem 0; color: var(--niebla); }
+button, input, select { font: inherit; color: inherit; }
+:where(a, button, input, select, summary):focus-visible { outline: 3px solid var(--hueso); outline-offset: 3px; }
+
+/* Micrófono */
+.micro { display: grid; gap: 0.5rem; }
+.micro p, #regla { color: var(--niebla); }
+.micro select { inline-size: 100%; min-block-size: 2.5rem; padding: 0.35rem 0.6rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--hierro); text-overflow: ellipsis; }
+.nivel { block-size: 0.7rem; background: linear-gradient(to right, var(--oro) calc(var(--va, 0) * 100%), transparent 0), #202831; mask: repeating-linear-gradient(to right, #000 0 0.5rem, transparent 0 0.7rem); }
+.micro.oida p { color: var(--hueso); }
+.micro.falla p { color: var(--lacre); }
+
+/* Versos: cada uno lleva debajo lo que tarda en cerrarse su brecha. */
+.conjuro { display: grid; gap: clamp(0.4rem, 1.2svh, 0.75rem); }
+.versos { display: grid; gap: 0.35rem; list-style: none; }
+.versos li { position: relative; padding: 0.4rem 0 0.6rem; }
+.versos li::before, .versos li::after { content: ''; position: absolute; inset: auto 0 0; block-size: 2px; background: #2b3540; }
+.versos li::after { background: var(--oro); transform: scaleX(var(--corre, 0)); transform-origin: left; }
+.versos .dato { display: flex; justify-content: space-between; color: var(--niebla); font-size: 0.95rem; }
+.versos .verso { display: block; font: 400 1.4rem/1.2 var(--titulo); text-wrap: balance; }
+.versos .lectura { display: block; margin-block-start: 0.15rem; font-size: 1.15rem; color: var(--niebla); }
+.versos .dicho .verso { color: var(--oro); }
+.versos .bien { color: var(--hueso); }
+.versos .mal { color: var(--lacre); text-decoration: underline wavy 1.5px; text-underline-offset: 0.2em; font-weight: 700; }
+
+.recitar { min-block-size: 3.6rem; border: 1px solid #a34355; border-radius: 3px; background: var(--vino); font: 400 1.4rem/1 var(--titulo); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color 150ms ease-out; }
+.recitar:hover { background: #7f293b; }
+.recitar:disabled { border-color: var(--hierro-claro); background: var(--hierro); color: var(--niebla); cursor: default; }
+.recitar.grabando { border-color: var(--oro); background: #2c1a10; color: var(--oro); box-shadow: 0 0 0 4px rgb(243 187 88 / 0.2); }
+progress { inline-size: 100%; block-size: 0.35rem; accent-color: var(--hueso); }
+.aviso { min-block-size: 1.4em; }
+.aviso.error { color: var(--lacre); }
+
+/* Lo que salió, al pie del patio: así se ve junto con el hechizo. */
+.resultado { position: fixed; inset: auto clamp(1.5rem, 5vw, 6rem) clamp(1.5rem, 6svh, 3.5rem) calc(33rem + 2rem); display: grid; gap: 0.35rem; text-shadow: 0 0 0.6rem #04090d, 0 0 0.2rem #04090d; }
+.resultado p { max-inline-size: 38rem; }
+.resultado #efecto { font-size: 1.2rem; }
+.resultado h2 { font-size: 2.2rem; line-height: 1; }
+.resultado[data-sale='si'] h2 { color: var(--oro); }
+.resultado[data-sale='no'] h2 { color: var(--lacre); }
+.resultado .sigue { color: var(--niebla); }
+
+/* Solo al desarrollar, con ?taller. */
+.taller { display: grid; gap: 0.6rem; padding-block-start: 1rem; border-block-start: 1px solid var(--hierro); font-size: 0.95rem; }
+.taller summary { cursor: pointer; }
+.taller > * + * { margin-block-start: 0.6rem; }
+.taller fieldset { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; padding: 0; border: 0; }
+.taller :is(button, input:not([type='radio'])) { min-block-size: 2rem; padding: 0.2rem 0.7rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--hierro); }
+.taller p { overflow-wrap: anywhere; white-space: pre-line; }
+
+@media (width < 58rem) {
+  /* El patio se queda arriba y lo demás corre debajo: así el hechizo se ve al soltar el botón. */
+  #campo, .letreros { inset: 0 0 auto; inline-size: 100%; block-size: 32svh; }
+  .listo::after { content: none; }
+  #campo { mask-image: linear-gradient(to top, transparent, #000 30%); }
+  header { position: fixed; inset: 0.9rem 1rem auto; }
+  main { inline-size: 100%; max-inline-size: 36rem; min-block-size: 0; block-size: 70svh; margin: 30svh auto 0; padding-block: 0.25rem 0; overflow-y: auto; }
+  main > * { flex: none; }
+  .recitar { position: sticky; inset-block-end: 0.75rem; z-index: 1; box-shadow: 0 0.75rem 0 var(--noche); }
+  main > :last-child { padding-block-end: 1rem; }
+  .resultado { position: static; text-shadow: none; }
+}
+@media (width < 58rem) and (height < 34rem) {
+  #campo, .letreros { display: none; }
+  header { position: static; }
+  main { block-size: 100svh; margin-block-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) { #campo { transition: none; } }

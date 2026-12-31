@@ -1,16 +1,19 @@
 import palabras from '../datos/palabras.json' with { type: 'json' };
 import equivalencias from '../datos/sonidos.json' with { type: 'json' };
+import type { Silaba, Sonido } from './latin.ts';
 
 export type IdPalabra = keyof typeof palabras;
-type Sonido = keyof typeof equivalencias;
 
-export interface SilabaCalificada { texto: string; palabra: number; puntaje: number }
+/** `desde` y `hasta` son los cuadros donde se oyó; cada cuadro dura 20 ms. */
+export interface SilabaCalificada { texto: string; palabra: number; puntaje: number; desde: number; hasta: number }
 export interface Calificado {
   oido: boolean;
   puntaje: number;
   silabas: SilabaCalificada[];
   /** Lo que el modelo escuchó, en alfabeto fonético. */
   escuchado: string[];
+  /** Cuántos sonidos seguidos se oyeron donde no iba ninguno. */
+  sobran: number;
 }
 
 const BLANCO = 0;
@@ -49,13 +52,14 @@ function softmaxPorCuadro(logits: Float32Array, cuadros: number, tokens: number)
   return salida;
 }
 
-function decodificar(prob: Float32Array, cuadros: number, tokens: number): number[] {
-  const ids: number[] = [];
+/** Los sonidos que se oyeron, cada uno con el cuadro donde empezó. */
+function decodificar(prob: Float32Array, cuadros: number, tokens: number): [number, number][] {
+  const ids: [number, number][] = [];
   let previo = -1;
   for (let t = 0; t < cuadros; t++) {
     let mejor = 0;
     for (let v = 1; v < tokens; v++) if (prob[t * tokens + v] > prob[t * tokens + mejor]) mejor = v;
-    if (mejor !== previo && mejor >= ESPECIALES) ids.push(mejor);
+    if (mejor !== previo && mejor >= ESPECIALES) ids.push([mejor, t]);
     previo = mejor;
   }
   return ids;
@@ -100,13 +104,16 @@ export function calificarRecitado(
   logits: Float32Array, cuadros: number, tokens: number,
   vocabulario: Record<string, number>, hechizo: IdPalabra[],
 ): Calificado {
-  const silabas = hechizo.flatMap((id, palabra) => palabras[id].silabas.map((s) => ({ ...s, palabra })));
-  const esperados = silabas.flatMap((s) => s.sonidos as Sonido[]);
+  return calificarSilabas(logits, cuadros, tokens, vocabulario, hechizo.flatMap((id, palabra) => palabras[id].silabas.map((s) => ({ texto: s.texto, palabra, sonidos: s.sonidos as Sonido[] }))));
+}
+
+export function calificarSilabas(logits: Float32Array, cuadros: number, tokens: number, vocabulario: Record<string, number>, silabas: Silaba[]): Calificado {
+  const esperados = silabas.flatMap((s) => s.sonidos);
   const prob = softmaxPorCuadro(logits, cuadros, tokens);
   const ids = decodificar(prob, cuadros, tokens);
   const nombres = Object.fromEntries(Object.entries(vocabulario).map(([k, v]) => [v, k]));
-  const escuchado = ids.map((i) => nombres[i]);
-  const nulo = { oido: false, puntaje: 0, escuchado, silabas: silabas.map((s) => ({ texto: s.texto, palabra: s.palabra, puntaje: 0 })) };
+  const escuchado = ids.map(([i]) => nombres[i]);
+  const nulo = { oido: false, puntaje: 0, escuchado, sobran: 0, silabas: silabas.map((s) => ({ texto: s.texto, palabra: s.palabra, puntaje: 0, desde: 0, hasta: 0 })) };
   if (ids.length < 2 || cuadros < esperados.length) return nulo;
 
   const pesos = esperados.map((s) => Object.entries(equivalencias[s])
@@ -116,7 +123,8 @@ export function calificarRecitado(
     grupo.reduce((suma, [v, peso]) => suma + peso * prob[t * tokens + v], 0)));
   const blanco = Float32Array.from({ length: cuadros }, (_, t) => prob[t * tokens + BLANCO]);
 
-  const calidades = alinear(emision, blanco, cuadros).map(([ini, fin], i) => {
+  const tramos = alinear(emision, blanco, cuadros);
+  const calidades = tramos.map(([ini, fin], i) => {
     let mejor = 0;
     for (let t = ini; t <= fin; t++) mejor = Math.max(mejor, calidadEnCuadro(pesos[i], prob, t * tokens));
     return mejor;
@@ -126,10 +134,11 @@ export function calificarRecitado(
   const sobrantes = Math.max(0, ids.length - esperados.length - 1);
   const castigo = esperados.length / (esperados.length + sobrantes);
   const promedio = (lista: number[]) => lista.reduce((a, b) => a + b, 0) / lista.length;
+  const sobran = Math.max(...[...tramos, [cuadros, cuadros]].map(([ini], i) => ids.filter(([, t]) => t > (tramos[i - 1]?.[1] ?? -1) && t < ini).length));
   let pos = 0;
   const calificadas = silabas.map((s) => {
-    const parte = calidades.slice(pos, (pos += s.sonidos.length));
-    return { texto: s.texto, palabra: s.palabra, puntaje: Math.round(promedio(parte) * 100) };
+    const ini = pos, parte = calidades.slice(ini, (pos += s.sonidos.length));
+    return { texto: s.texto, palabra: s.palabra, puntaje: Math.round(promedio(parte) * 100), desde: tramos[ini][0], hasta: tramos[pos - 1][1] };
   });
-  return { oido: true, puntaje: Math.round(promedio(calidades) * castigo * 100), silabas: calificadas, escuchado };
+  return { oido: true, puntaje: Math.round(promedio(calidades) * castigo * 100), silabas: calificadas, escuchado, sobran };
 }

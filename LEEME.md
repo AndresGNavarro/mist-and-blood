@@ -4,7 +4,7 @@
 
 - **[Camino del bosque](http://localhost:5173/bosque.html?vista=mapa)** · Prueba 3D independiente con dos orillas, claros, seis rivales de muestra y un único puente. [Ficha y controles](arte3d/escenarios/bosque.md) · [Cómo traer un dibujo de otro mapa](arte3d/escenarios/referencias.md) · [Plantilla](arte3d/escenarios/plantilla.svg)
 - **Pantalla inicial:** http://localhost:5173, con el pueblo en vivo detrás, el menú y la música.
-- **Fase 0, prueba de voz:** http://localhost:5173/voz.html, tres hechizos que se recitan en voz alta, con puntaje de pronunciación y d20.
+- **Prueba de voz:** http://localhost:5173/voz.html. Se elige el micrófono, se ve que la voz llega y se recita «Lengua de fuego»; el Cronista la lanza o se le quiebra. Con `?taller` suma grabaciones, porcentajes y registro; eso no llega a la versión publicada.
 - **Documento de diseño:** [GDD](GDD.md), con la visión, el estado de cada parte y las decisiones pendientes. Contiene los secretos de la historia.
 - **Reglas vigentes:** [manual 1.40](impresion/manual-de-reglas-1.40.pdf), con conjuros de dos o tres versos y resolución de todo o nada. El [manual 1.6](impresion/manual-de-reglas-1.6.pdf) se conserva como histórico. **El programa todavía usa la versión 1.0** en sus datos, voz, simulador, cartas y prueba en papel; `npm run manual` genera el manual 1.0.
 - **Fase 1, prueba en papel:** `impresion/prueba-en-papel.pdf`, con reglas, mapa, cartas y fichas de la versión 1.0. Imprimir en tamaño carta, al 100%.
@@ -54,6 +54,7 @@
 | `npm run musica` | Vuelve a componer por código las piezas que todavía no tienen canción de Suno |
 | `npm run cartas` | Abre la wiki de cartas de Gloomhaven, nuestra [referencia para los números](GDD.md#wiki-de-cartas-y-números-de-referencia). Necesita Python y la carpeta `dataGloomGames` junto a la de este proyecto |
 | `npm run medir` | Califica las grabaciones de `pruebas/recitados`. Las de `pruebas/audio` son del léxico anterior |
+| `node pruebas/grabar_latin.ts` y `node pruebas/medir_latin.ts` | Recitan los conjuros con las voces de Windows, bien y con errores, y miden si el juego los distingue |
 
 ## Dónde cambiar cada cosa
 
@@ -61,6 +62,7 @@ El manual vigente es 1.40, pero estos archivos todavía implementan las reglas 1
 
 - `src/datos/reglas.json`: límites de débil, normal y potente, resultados del d20, bono de voz, daño, acciones básicas, descansos, herida, veneno, cartas que cuesta resistir un golpe y alcance para gastar elementos.
 - `src/datos/palabras.json`: palabras, sílabas y sonidos. Al cambiar una, graba ejemplos en `pruebas/recitados` y corre `npm run medir` para ver si el juego la distingue.
+- `src/voz/latin.ts`: separa en sílabas la guía de lectura de los conjuros. `src/voz/recitado.ts`: decide hasta qué verso se llegó o dónde se quebró; ahí están los límites.
 - `src/datos/combinaciones.json` y `src/datos/estados.json`: qué forman los elementos al juntarse y qué hace cada estado. Las reglas están en `src/reglas/elementos.ts` y `src/reglas/estados.ts`.
 - `src/datos/vigente`: reglas del manual vigente que el juego todavía no usa. `combinaciones.json` tiene las 15 mezclas, con su texto y sus números, y `pila`: cuántos compuestos caben en una casilla y en qué orden actúan (las reglas están en `src/reglas/losetas.ts`); `conjuros.json`, el daño y el escudo por verso; `estados.json`, Maldición y Bendición, que se suman a los nueve estados de arriba, y `botin.json`, cómo se toman las monedas y los cofres (`contenido` está vacío porque falta decidirlo). Al cambiar una regla, edita también el GDD: `npm test` avisa si las combinaciones, los números por verso o los límites del d20 no coinciden.
 - `src/datos/hechizos.json`: hechizos disponibles.

@@ -1,17 +1,18 @@
-import type { Calificado, IdPalabra } from './calificar.ts';
+import type { Silaba } from './latin.ts';
+import type { Recitado } from './recitado.ts';
 import type { Dispositivo } from './constantes.ts';
 import type { Pedido } from './trabajador.ts';
 
 type Respuesta =
   | { tipo: 'progreso'; valor: number }
   | { tipo: 'listo'; dispositivo: Dispositivo }
-  | { tipo: 'calificado'; id: number; resultado: Calificado; ms: number }
+  | { tipo: 'calificado'; id: number; resultado: Recitado; ms: number }
   | { tipo: 'error'; id?: number; mensaje: string };
 
 /** Habla con el modelo de voz, que corre en otro hilo para no congelar la pantalla. */
 export class Juez {
   private hilo = new Worker(new URL('./trabajador.ts', import.meta.url), { type: 'module' });
-  private pendientes = new Map<number, PromiseWithResolvers<{ resultado: Calificado; ms: number }>>();
+  private pendientes = new Map<number, PromiseWithResolvers<{ resultado: Recitado; ms: number }>>();
   private carga = Promise.withResolvers<Dispositivo>();
   private siguiente = 0;
 
@@ -35,11 +36,12 @@ export class Juez {
     return this.carga.promise;
   }
 
-  calificar(audio: Float32Array, hechizo: IdPalabra[]) {
+  /** Juzga hasta qué verso llegó quien recita, o dónde se quebró el conjuro. */
+  calificar(audio: Float32Array, versos: Silaba[][], segundos?: number, brecha?: number[]) {
     const id = this.siguiente++;
-    const espera = Promise.withResolvers<{ resultado: Calificado; ms: number }>();
+    const espera = Promise.withResolvers<{ resultado: Recitado; ms: number }>();
     this.pendientes.set(id, espera);
-    this.enviar({ tipo: 'calificar', id, audio, hechizo });
+    this.enviar({ tipo: 'calificar', id, audio, versos, segundos, brecha });
     return espera.promise;
   }
 

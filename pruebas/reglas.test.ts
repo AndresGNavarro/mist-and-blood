@@ -259,9 +259,9 @@ describe('micrófono', () => {
 });
 
 describe('registro', () => {
-  const base: Intento = { fecha: 'f', quien: '=1+1', hechizo: 'zarka-tir', puntaje: 90, calificacion: 'potente', escuchado: 's a "', dado: 3, ms: 5, intencion: 'bien' };
+  const base: Intento = { fecha: 'f', quien: '=1+1', conjuro: 'lengua', nivel: 1, falla: '', puntaje: 90, peor: 'bó 80', escuchado: 's a "', segundos: 2, ms: 5, intencion: 'bien' };
   it('cuenta aciertos por intención', () => {
-    expect(aciertos([base, { ...base, calificacion: 'debil' }, { ...base, intencion: 'mal' }, { ...base, intencion: '' }])).toEqual({ bien: [1, 2], mal: [0, 1] });
+    expect(aciertos([base, { ...base, falla: 'silaba' }, { ...base, intencion: 'mal' }, { ...base, intencion: '' }])).toEqual({ bien: [1, 2], mal: [0, 1] });
   });
-  it('protege el CSV', () => expect(aCsv([base])).toContain(`"'=1+1","zarka-tir","bien","90","potente","s a """`));
+  it('protege el CSV', () => expect(aCsv([base])).toContain(`"'=1+1","lengua","bien","1","","90","bó 80","s a """`));
 });

@@ -217,7 +217,8 @@ La tabla es la guía general. En una carta con referencia mandan [los números d
 - Cómo juega quien no puede o no quiere hablar.
 - Qué premia quedarse en el nivel base, además de ser más seguro.
 - Si un arcano con un 20 debe hacer 16 de daño o llevar un tope.
-- Si el reconocimiento distingue bien los versos en latín. La prueba de voz actual usa las palabras anteriores, no estos conjuros.
+- Si el reconocimiento distingue bien los versos en latín. La prueba de voz ya usa los versos de «Lengua de fuego». Con voces sintéticas salen 49 de los 50 recitados bien dichos (falla uno de *Vendaval*, en «Aer») y se quiebran los errores probados, salvo cambiar «b» por «m» (bóla, móla). Falta medirlo con personas.
+- Si los tiempos de la brecha alcanzan. Con los del ejemplo (3, 5,5 y 8,5 s), una voz sintética rápida tarda 2,7, 6,5 y 11,6 s en «Lengua de fuego»: solo llega al primer verso.
 
 ## 5. Héroes
 
@@ -579,7 +580,8 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 | Pantalla | Estado |
 | --- | --- |
 | Portada, presentación, taberna y pueblo | Funcionan |
-| Patio de habilidades y prueba de voz | Funcionan, con las reglas 1.0 |
+| Prueba de voz, con los versos en latín de «Lengua de fuego» | Funciona; falta probarla con personas |
+| Patio de habilidades | Funciona |
 | Combate: mano, iniciativa, turnos y recitar | Falta |
 | Sala en línea: crear, invitar, elegir héroe y reconectar | Falta |
 | Tutorial | Falta |

@@ -1,13 +1,14 @@
 import { env } from '@huggingface/transformers';
 import mjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import wasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
-import { calificarRecitado, type IdPalabra } from './calificar.ts';
 import { MODELO, type Dispositivo } from './constantes.ts';
+import type { Silaba } from './latin.ts';
 import { cargarModelo, usarModeloLocal } from './modelo.ts';
+import { juzgar } from './recitado.ts';
 
 export type Pedido =
   | { tipo: 'cargar'; base: string; dispositivo?: Dispositivo }
-  | { tipo: 'calificar'; id: number; audio: Float32Array; hechizo: IdPalabra[] };
+  | { tipo: 'calificar'; id: number; audio: Float32Array; versos: Silaba[][]; segundos?: number; brecha?: number[] };
 
 let ejecutar: Awaited<ReturnType<typeof cargarModelo>>;
 let vocabulario: Record<string, number>;
@@ -44,7 +45,7 @@ onmessage = async ({ data }: MessageEvent<Pedido>) => {
     }
     const inicio = performance.now();
     const { logits, cuadros, tokens } = await ejecutar(data.audio);
-    const resultado = calificarRecitado(logits, cuadros, tokens, vocabulario, data.hechizo);
+    const resultado = juzgar(logits, cuadros, tokens, vocabulario, data.versos, data.segundos, data.brecha);
     postMessage({ tipo: 'calificado', id: data.id, resultado, ms: Math.round(performance.now() - inicio) });
   } catch (error) {
     postMessage({ tipo: 'error', id: data.tipo === 'calificar' ? data.id : undefined, mensaje: String(error) });

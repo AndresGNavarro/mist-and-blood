@@ -106,7 +106,7 @@ export class Campo {
   }
   private actores = new Map<string, Actor>();
   private quien: Elegible = 'baluarte';
-  private farol!: Farol;
+  private farol?: Farol;
   yo!: Actor;
   /** Los demás héroes. Si prueba un rival, son los cuatro, y a ellos ataca. */
   aliados: Actor[] = [];
@@ -140,9 +140,11 @@ export class Campo {
   ritmo = 1;
   alTerminar: () => void = () => {};
 
-  static async crear(lienzo: HTMLCanvasElement, capa: HTMLElement): Promise<Campo> {
+  /** `con` son los personajes que hacen falta, con quien prueba primero. Sin él vienen todos, con las criaturas de la niebla. */
+  static async crear(lienzo: HTMLCanvasElement, capa: HTMLElement, con?: Elegible[]): Promise<Campo> {
     const c = new Campo(lienzo, capa);
-    await c.preparar();
+    if (con) c.quien = con[0];
+    await c.preparar(con);
     return c;
   }
   private constructor(private lienzo: HTMLCanvasElement, private capa: HTMLElement) {
@@ -168,7 +170,7 @@ export class Campo {
     new ResizeObserver(() => this.ajustar()).observe(lienzo);
   }
 
-  private async preparar(): Promise<void> {
+  private async preparar(con?: Elegible[]): Promise<void> {
     const base = import.meta.env.BASE_URL, cargador = new THREE.TextureLoader();
     const foto = async (n: string, color = false) => { const t = await cargador.loadAsync(`${base}pueblo/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const material = async (n: string, brillo = true) => {
@@ -186,9 +188,9 @@ export class Campo {
       if (id === 'bandido') alta(id, h.copia(), m, 'otro'); // para que la banda sean dos
       alta(id, h, m);
     };
-    const [madera, lona, roca, empedrado, pasto] = await Promise.all([material('madera'), material('lona'), material('roca'), material('empedrado', false), material('pasto', false), ...GRUPO.map((m) => personaje(m.marca as Practicante, m)), personaje('bandido', BANDA.bandido), personaje('jefe', BANDA.jefe), personaje('farolero', NIEBLA.farolero)]);
-    this.actores = new Map([...GRUPO.map((m) => m.marca as string), 'bandido', 'otro', 'jefe', 'farolero'].map((n) => [n, this.actores.get(n)!])); // en el orden del grupo, no en el que terminaron de cargar
-    this.farol = new Farol(this.actores.get('farolero')!.heroe, this.efectos);
+    const [madera, lona, roca, empedrado, pasto] = await Promise.all([material('madera'), material('lona'), material('roca'), material('empedrado', false), material('pasto', false), ...[...GRUPO.map((m) => [m.marca, m] as const), ...Object.entries(BANDA), ...Object.entries(NIEBLA)].filter(([q]) => !con || con.includes(q as Elegible)).map(([q, m]) => personaje(q as Elegible, m))]);
+    this.actores = new Map([...GRUPO.map((m) => m.marca as string), 'bandido', 'otro', 'jefe', ...Object.keys(NIEBLA)].filter((n) => this.actores.has(n)).map((n) => [n, this.actores.get(n)!])); // en el orden del grupo, no en el que terminaron de cargar
+    const farolero = this.actores.get('farolero'); if (farolero) this.farol = new Farol(farolero.heroe, this.efectos);
     this.repartir();
     const liso = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, ...o });
     const mallas = armarMuneco({ madera, lona, hierro: liso({ color: '#2b2d30', metalness: 0.6, roughness: 0.55 }), junco: liso({}), rojo: liso({}) });
@@ -214,8 +216,8 @@ export class Campo {
   }
   private repartir(): void {
     const { actores } = this;
-    this.yo = actores.get(this.quien)!; this.banda = ['bandido', 'otro'].map((n) => actores.get(n)!);
-    this.aliados = GRUPO.map((m) => actores.get(m.marca)!).filter((a) => a !== this.yo);
+    this.yo = actores.get(this.quien)!; this.banda = ['bandido', 'otro'].flatMap((n) => actores.get(n) ?? []);
+    this.aliados = GRUPO.flatMap((m) => actores.get(m.marca) ?? []).filter((a) => a !== this.yo);
   }
   /** Cambia a quien prueba sus cartas. Los demás quedan de compañeros. */
   elegir(quien: Elegible): void { this.quien = quien; this.detener(); this.repartir(); this.situar({}); }
@@ -411,7 +413,7 @@ export class Campo {
     }
     for (const a of this.actores.values()) { a.ardor?.actualizar(dt); a.heroe.actualizar(dt, !this.quieto.matches); for (const [n, g] of a.golpes) g.actualizar(dt, a.raiz.visible && this.trazos ? a.heroe.va(n) : -1, () => 0); }
     for (const m of this.munecos) m.actualizar(dt);
-    this.efectos.actualizar(dt); this.farol.actualizar(dt, this.actores.get('farolero')!.raiz.visible);
+    this.efectos.actualizar(dt); this.farol?.actualizar(dt, this.actores.get('farolero')!.raiz.visible);
     this.particulas?.actualizar(dt);
   }
   private rotular(dt: number): void {

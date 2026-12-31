@@ -5,55 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prueba de voz · Mist &amp; Blood</title>
   <link rel="icon" href="/logo.svg">
-  <link rel="stylesheet" href="/src/estilo.css">
+  <link rel="stylesheet" href="/src/voz.css">
 </head>
 <body>
-  <canvas id="escena" aria-hidden="true"></canvas>
+  <canvas id="campo" aria-hidden="true"></canvas>
+  <div id="letreros" class="letreros" aria-hidden="true"></div>
   <main>
-    <h1 class="oculto">Prueba de voz de la lengua arcana</h1>
+    <header>
+      <h1>Prueba de voz</h1>
+      <a href="./index.html">Inicio</a>
+    </header>
 
-    <fieldset class="hechizos" id="hechizos"><legend>Elige un hechizo</legend></fieldset>
-
-    <section class="altar" aria-label="Recitar">
-      <h2 id="conjuro" class="conjuro"></h2>
-      <p id="lectura" class="lectura"></p>
-      <button id="recitar" class="recitar" type="button" disabled>Preparando la voz</button>
-      <progress id="carga" max="100" aria-label="Carga del modelo de voz"></progress>
-      <p id="aviso" class="aviso"></p>
-      <p class="otras">
-        <select id="micro" aria-label="Micrófono" hidden></select>
-        <button id="ejemplo" type="button" hidden>Oír ejemplo</button>
-        <label class="archivo">Usar una grabación<input id="archivo" type="file" accept="audio/*" disabled></label>
-        <a href="./index.html">Inicio</a>
-      </p>
+    <section class="micro" aria-labelledby="titulo-micro">
+      <h2 id="titulo-micro">Tu micrófono</h2>
+      <select id="micro" aria-labelledby="titulo-micro" hidden></select>
+      <div id="nivel" class="nivel" aria-hidden="true" hidden></div>
+      <p id="oye">El juego solo escucha mientras mantienes el botón. Tu voz se califica aquí y no sale de este equipo.</p>
     </section>
 
-    <aside class="lado">
-      <section id="resultado" class="resultado" aria-label="Resultado" hidden>
-        <h2 id="calificacion"></h2>
-        <p id="puntaje" class="puntaje"></p>
-        <p id="efecto" class="efecto"></p>
-        <p id="tirada"></p>
-        <p id="oido" class="oido"></p>
-        <button id="repetir" type="button">Escuchar mi recitado</button>
-        <fieldset class="intencion">
-          <legend>¿Cómo lo dijiste?</legend>
-          <label><input type="radio" name="intencion" value="bien">Bien</label>
-          <label><input type="radio" name="intencion" value="mal">Mal, a propósito</label>
-        </fieldset>
-      </section>
-      <details class="registro">
-        <summary>Registro de la prueba</summary>
-        <label class="quien">Quién recita<input id="quien" type="text" maxlength="40" autocomplete="off"></label>
-        <p id="resumen"></p>
-        <p class="acciones">
-          <button id="descargar" type="button">Descargar resultados</button>
-          <button id="borrar" type="button">Borrar registro</button>
-        </p>
-      </details>
-    </aside>
+    <section class="conjuro" aria-labelledby="nombre">
+      <h2 id="nombre"></h2>
+      <p id="regla">Recita uno, dos o los tres versos seguidos y suelta al terminar. Más versos, más fuerza; un solo error lo quiebra.</p>
+      <ol id="versos" class="versos"></ol>
+      <button id="recitar" class="recitar" type="button">Activar micrófono</button>
+      <progress id="carga" max="100" aria-label="Carga de la voz"></progress>
+      <p id="aviso" class="aviso"></p>
+    </section>
+
+    <section id="resultado" class="resultado" aria-labelledby="calificacion" hidden>
+      <h2 id="calificacion"></h2>
+      <p id="efecto"></p>
+      <p id="sigue" class="sigue"></p>
+    </section>
   </main>
   <div id="anuncio" class="oculto" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/voz.ts"></script>
 </body>
 </html>
