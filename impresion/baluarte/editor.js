@@ -641,9 +641,13 @@ function actualizarTextos(mazo) {
     mazo.furia.texto = recursos.origen.furia.texto;
     if (mazo.furia.elemento === recursos.anteriores.Furia.elemento) mazo.furia.elemento = recursos.origen.furia.elemento;
   }
+  // La Furia pasó al latín campo por campo: lo que haya escrito la persona se conserva.
+  for (const k of ['nombre', 'regla', 'rasgo'])
+    if (mazo?.furia && recursos.origen.furia && recursos.anteriores?.Furia?.[k]?.includes(mazo.furia[k])) mazo.furia[k] = recursos.origen.furia[k];
   for (const c of mazo?.cartas ?? []) {
     const base = cartaInicial(c, mazo);
     if (!base) continue;
+    if (base.castellano && c.castellano === undefined) c.castellano = base.castellano;
     acomodarMitades(c, base);
     for (const mitad of ['superior', 'inferior']) {
       const nueva = base[mitad],
@@ -672,7 +676,7 @@ function actualizarTextos(mazo) {
       nueva.niveles?.forEach((n, i) => {
         const mia = s.niveles[i],
           // Un verso del mazo inicial que cambió se actualiza; uno propio se conserva.
-          verso = recursos.anteriores?.versos?.includes(mia.verso) ? { verso: n.verso, lectura: n.lectura } : {};
+          verso = recursos.anteriores?.versos?.includes(mia.verso) ? { verso: n.verso, lectura: n.lectura, significado: n.significado } : {};
         Object.assign(mia, { valor: n.valor, texto: n.texto, ...verso });
       });
     }

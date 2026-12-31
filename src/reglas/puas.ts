@@ -2,7 +2,7 @@ import { danoDe, leerDado, type Tiro } from './combate.ts';
 import { limitarFuria, mazoFuria } from './furia.ts';
 import { distancia, type Celda } from './hexagonos.ts';
 
-export const puas = mazoFuria.find((c) => c.nombre === 'Púas de obsidiana')!;
+export const puas = mazoFuria.find((c) => c.castellano === 'Púas de obsidiana')!;
 export const golpePuas = 5, furiaPuas = 2, pasosPuas = 3, danoEsquirla = 1;
 
 /** Clava las púas: el enemigo queda herido y ya no puede curarse. La carta sigue en la mesa hasta que muera. */

@@ -1,5 +1,5 @@
 {
-  "Cerco de llamas": {
+  "Circulus flammarum": {
     "superior": [
       [
         "",
@@ -27,10 +27,26 @@
         "",
         "",
         []
+      ],
+      [
+        "Golpear 4 Alcance 2",
+        "A todos los enemigos justo a esa distancia. | [fuego] y [aire] se combinan bajo cada uno.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 2",
+        "El elemento queda en tu recorrido.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Tierra quemada": {
+  "Terra combusta": {
     "superior": [
       [
         "",
@@ -58,10 +74,124 @@
         "",
         "",
         []
+      ],
+      [
+        "Golpear 1 Alcance 4",
+        "A todos los enemigos. | [fuego] y [tierra] se combinan bajo cada uno.",
+        "",
+        "",
+        []
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 2",
+        "El elemento queda en tu recorrido.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Crecida": {
+  "Procella": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Empujar 1"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Empujar 1"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 2",
+        "El elemento queda en tu recorrido.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Grando": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Aturdir"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Aturdir"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Mover 2",
+        "El elemento queda en tu recorrido.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Diluvium": {
     "inferior": [
       [
         "",
@@ -82,6 +212,13 @@
             ""
           ]
         ]
+      ],
+      [
+        "Golpear 3 Alcance 3",
+        "Atraer 2 | [agua] y [aire] se combinan donde terminen.",
+        "",
+        "",
+        []
       ]
     ],
     "superior": [
@@ -120,10 +257,26 @@
             "+ Ignora 2 de escudo\n+ A 2 enemigos"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Objetivos 2\n+ Ignora 2 de escudo"
+          ]
+        ]
       ]
     ]
   },
-  "Fuego fatuo": {
+  "Ignis fatuus": {
     "inferior": [
       [
         "",
@@ -144,6 +297,13 @@
             ""
           ]
         ]
+      ],
+      [
+        "Golpear 5 Alcance 3",
+        "Queda inmovilizado. | [agua] y [tierra] se combinan bajo él.",
+        "",
+        "",
+        []
       ]
     ],
     "superior": [
@@ -166,10 +326,26 @@
             "+ Herir"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Herir"
+          ]
+        ]
       ]
     ]
   },
-  "Página en blanco": {
+  "Pagina vacua": {
     "superior": [
       [
         "",
@@ -210,35 +386,7 @@
             "+2 de alcance\n+ Una combinación"
           ]
         ]
-      ]
-    ]
-  },
-  "Vendaval": {
-    "superior": [
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo cada enemigo.",
-        [
-          [
-            1,
-            ""
-          ],
-          [
-            2,
-            ""
-          ],
-          [
-            2,
-            "+ Empujar 1"
-          ]
-        ]
-      ]
-    ]
-  },
-  "Granizo": {
-    "superior": [
+      ],
       [
         "",
         "",
@@ -250,22 +398,130 @@
             ""
           ],
           [
-            2,
+            3,
+            "+1 de alcance\n+ Un elemento a elegir"
+          ],
+          [
+            4,
+            "+2 de alcance\n+ Un compuesto"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "Toda la misión, una vez en cada ataque, puedes gastar un elemento: +1 a todo el ataque.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Tabula lutea": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            1,
             ""
           ],
           [
-            2,
-            "+ Aturdir"
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento queda en tu recorrido, menos donde terminas.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            7,
+            ""
           ]
         ]
       ]
     ]
   },
-  "Rosa de los vientos": {
+  "Lingua ignis": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo el enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento queda en tu recorrido.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            7,
+            ""
+          ]
+        ]
+      ]
+    ]
+  },
+  "Rosa ventorum": {
     "inferior": [
       [
         "",
         "Toda la misión, al terminar tu turno puedes dejar un elemento a 2 casillas o menos. | −1 a todos tus ataques.",
+        "",
+        "",
+        []
+      ],
+      [
+        "",
+        "Toda la misión, al terminar tu turno puedes dejar un elemento a 6 casillas o menos. | −1 a todos tus ataques.",
         "",
         "",
         []
@@ -291,7 +547,61 @@
             "+ Elige 2"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "[fuego] +2 de daño · [aire] Empujar 3\n[agua] Aturdir · [tierra] Objetivos 2 | Lo elegido cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            "+ Elige 1"
+          ],
+          [
+            1,
+            "+ Elige 2"
+          ]
+        ]
       ]
     ]
-  }
+  },
+  "nombres": {
+    "Cerco de llamas": "Circulus flammarum",
+    "Tierra quemada": "Terra combusta",
+    "Vendaval": "Procella",
+    "Granizo": "Grando",
+    "Crecida": "Diluvium",
+    "Fuego fatuo": "Ignis fatuus",
+    "Página en blanco": "Pagina vacua",
+    "Tablilla de barro": "Tabula lutea",
+    "Lengua de fuego": "Lingua ignis",
+    "Rosa de los vientos": "Rosa ventorum"
+  },
+  "versos": [
+    "Ságor, vola; folia verte!",
+    "Áurex, surge; flatu frange, flatu funde!",
+    "Ságor, cade; cade de nube!",
+    "Undal, gela guttas; gutta fiat grando!",
+    "Térrum, da pondus; lapis scutum findat, lapis loricam findat!",
+    "Ságor, salta; salta, scintilla, salta!",
+    "Ignar, duc errantes; ignis ludat, ignis fallat!",
+    "Ságor, scribe; verbum, vola!",
+    "Ságor, mitte; tabulam mitte!",
+    "Térrum, dura lutum; littera dura, lapis durus!",
+    "Undal, dele nomina; lutum cadat, lutum crescat, lutum claudat!",
+    "Áurex, tolle me; leva vestem, leva gressum!",
+    "Ignar, ure vestigia; post me flamma, post me fumus, ante me nemo!",
+    "Ságor, dic verbum; lingua, vola!",
+    "Ignar, lambe ferrum, lambe vultum, lambe vocem!",
+    "Áurex, da flatum; flamma clamat, flamma cantat, flamma regnat!",
+    "Undal, fer me; fer sine remis, fer sine mora!",
+    "Térrum, bibe undas; limus crescat, limus teneat, nemo transeat!",
+    "Ságor, vola; viam monstra!",
+    "Ignar, Undal, Áurex, Térrum: venti, venite!"
+  ]
 }

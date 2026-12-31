@@ -2,13 +2,14 @@ import type { Campo } from './mundo/campo.ts';
 import { ensayarCronista, type Eleccion } from './mundo/pool/cronista.ts';
 import type { Grimorio } from './mundo/pool/momentosCronista.ts';
 import { cartaDe, idsCronista, mazoCronista, mediaDe, recorridoCronista, type IdCarta, type Media, type MitadCronista, type Nivel } from './reglas/cronista.ts';
+import { conElementos, dejaLatin, EFECTO_LATIN } from './reglas/latin.ts';
 import { nombre, SIMPLES, type Simple } from './reglas/losetas.ts';
 
 /** El panel del Cronista en el patio: sus diez cartas, el nivel recitado y lo que elige en cada una. */
 export type Pagina = { grimorio: (c: Campo, narrar: (t: string) => void) => void; titulo: string; boton: HTMLButtonElement; /** solo los conjuros resonantes y arcanos mueven la cámara */ dramatica: boolean };
 const LADOS = ['superior', 'inferior'] as const, NIVELES = ['Base', 'Resonante', 'Arcano'], VIENTOS: Simple[] = ['fuego', 'aire', 'agua', 'tierra'];
 const DA: Partial<Record<Simple, string>> = { fuego: 'Más daño', aire: 'Empuja', agua: 'Aturde', tierra: 'Dos objetivos' };
-const limpia = (t: string) => { const s = t.replace(/\[([^\]]+)\]/g, '$1').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const limpia = (t: string) => { const s = conElementos(t).trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 const renglones = (t = '') => t.split(/\s*[|\n]\s*/).map((x) => limpia(x.replace(/^\+ /, ''))).filter(Boolean);
 const premio = (m: Media) => [m.experiencia.valores[0] ? `+${m.experiencia.valores[0]} de experiencia${m.experiencia.tipo === 'resonante' ? ' desde el Resonante' : ''}` : '', m.persistente ? 'Persistente' : '', m.olvida ? 'Se olvida al usarla' : ''].filter(Boolean).join(' · ');
 
@@ -65,14 +66,14 @@ export function panelDelCronista(raiz: HTMLElement, g: Grimorio, muestra: (p: Pa
     }))];
   }
   function arma() {
-    const c = cartaDe(carta); titulo.textContent = c.nombre; ini.textContent = String(c.iniciativa);
+    const c = cartaDe(carta); titulo.textContent = c.nombre; titulo.lang = 'la'; titulo.title = c.castellano; ini.textContent = String(c.iniciativa);
     mitades.replaceChildren(...LADOS.map((lado) => {
       const m = mediaDe(carta, lado), caja = nodo('div', { className: 'mitad' }), conjuro = m.tipo === 'conjuro', dice = conjuro ? m.niveles![nivelDe(m) - 1] : null;
-      const b = botones[lado] = nodo('button', { type: 'button', disabled: !listo }, nodo('strong', { textContent: dice ? `${m.efecto} ${dice.valor}` : limpia(m.titulo ?? '') || c.nombre }), nodo('small', { textContent: conjuro ? 'Conjuro' : 'Acción' }));
+      const b = botones[lado] = nodo('button', { type: 'button', disabled: !listo }, nodo('strong', { textContent: dice ? `${EFECTO_LATIN[m.efecto!]} ${dice.valor}` : limpia(m.titulo ?? '') || c.nombre }), nodo('small', { textContent: conjuro ? 'Conjuro' : 'Acción' }));
       b.addEventListener('click', () => { para(); prueba(lado); });
       if (conjuro) caja.append(radios(`nivel-cronista-${lado}`, 'Nivel del conjuro', NIVELES.slice(0, m.niveles!.length).map((n, i) => [n, (i + 1) as Nivel] as [string, Nivel]), nivelDe(m), (v) => { para(); o.nivel = v; arma(); prueba(lado); }));
       caja.append(b);
-      if (dice) { const agrega = [...renglones(dice.texto), ...(dice.elemento && dice.elemento !== 'eleccion' ? [`Deja ${dice.elemento}`] : [])].join(' · '); if (agrega) caja.append(nodo('p', { className: 'bono', textContent: agrega })); }
+      if (dice) { const agrega = [...renglones(dice.texto), ...(dice.elemento && dice.elemento !== 'eleccion' ? [dejaLatin(dice.elemento)] : [])].join(' · '); if (agrega) caja.append(nodo('p', { className: 'bono', textContent: agrega })); }
       caja.append(...elecciones(lado), ...renglones([m.objetivo, m.comun, m.texto].filter(Boolean).join(' | ')).map((t) => nodo('p', { textContent: t })));
       if (!conjuro && m.elemento) caja.append(nodo('p', { className: 'bono', textContent: `Deja ${m.elemento}` }));
       const gana = premio(m); if (gana) caja.append(nodo('p', { className: 'premio', textContent: gana }));
@@ -97,7 +98,7 @@ export function panelDelCronista(raiz: HTMLElement, g: Grimorio, muestra: (p: Pa
     if (conjuro) params.set('nivel', String(nivel));
     if (opciones) params.set('elementos', opciones.van.slice(0, opciones.cantidad).join(','));
     history.replaceState(null, '', busca);
-    muestra({ boton: botones[lado], dramatica: conjuro && nivel >= 2, titulo: `${cartaDe(id).nombre} · ${conjuro ? NIVELES[nivel - 1] : limpia(m.titulo ?? '') || 'Persistente'}`, grimorio: (c, narrar) => ensayarCronista(c, g, id, lado, van, narrar) });
+    muestra({ boton: botones[lado], dramatica: conjuro && nivel >= 2, titulo: `${cartaDe(id).nombre} · ${conjuro ? NIVELES[nivel - 1] : limpia(m.titulo ?? '') || 'Manens'}`, grimorio: (c, narrar) => ensayarCronista(c, g, id, lado, van, narrar) });
   }
   function para() { cola = []; todas.textContent = 'Ver todas'; todas.setAttribute('aria-pressed', 'false'); }
   /** Pone la que sigue en la fila. Devuelve si había una. */

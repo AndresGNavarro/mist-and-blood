@@ -1,7 +1,7 @@
 import heroes from '../datos/heroes.json' with { type: 'json' };
 import { limitarFuria, mazoFuria } from './furia.ts';
 
-export const magma = mazoFuria.find((c) => c.nombre === 'Corazón de magma')!;
+export const magma = mazoFuria.find((c) => c.castellano === 'Corazón de magma')!;
 export const experienciaPorUso = magma.inferior.experiencia.valores;
 export const vidaMaxima = heroes.baluarte.vida;
 

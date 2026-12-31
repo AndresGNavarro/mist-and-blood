@@ -1,7 +1,7 @@
 import { limitarFuria, mazoFuria } from './furia.ts';
 import { distancia, vecinas, type Celda } from './hexagonos.ts';
 
-export const cosecha = mazoFuria.find((c) => c.nombre === 'Cosecha de ceniza')!;
+export const cosecha = mazoFuria.find((c) => c.castellano === 'Cosecha de ceniza')!;
 export type Arco = 1 | 2 | 3;
 export const arcos = ['Base', 'Resonante', 'Arcano'] as const;
 export const pasosCosecha = 3;

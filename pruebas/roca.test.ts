@@ -6,7 +6,7 @@ import { conjuroRoca, lanzarConRoca, pasosRoca, puedeLlegar, resolverRoca, roca,
 
 const fila = (...x: number[]) => x.map((n) => ({ x: n, y: 0 }));
 test('los números de Roca fundida salen de su carta', () => {
-  expect(roca.iniciativa).toBe(79); expect(roca.superior.comun).toContain(`Mover ${pasosRoca}.`); expect(roca.inferior.texto).toContain(`Toma ${tomaRoca} de tus cartas usadas.`);
+  expect(roca.iniciativa).toBe(79); expect(roca.superior.comun).toContain(`Vade ${pasosRoca}.`); expect(roca.inferior.texto).toContain(`Recipe ${tomaRoca} ex chartis tuis iam usis.`);
   expect(([1, 2, 3] as const).map(conjuroRoca).map((c) => [c.dano, c.elemento, c.hiere, c.pasos, c.salta])).toEqual([[3, '', false, 1, false], [3, 'fuego', true, 1, false], [3, 'lava', true, 2, true]]);
   expect(([1, 2, 3] as const).map((n) => [resolverRoca(n).golpe, resolverRoca(n).quema])).toEqual([[3, 0], [3, 0], [3, 1]]);
 });

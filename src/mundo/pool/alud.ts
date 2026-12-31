@@ -1,4 +1,4 @@
-import { alud, atacarConAlud, bonoAlud, extraAlud, golpeAlud, resolverAlud } from '../../reglas/alud.ts';
+import { atacarConAlud, bonoAlud, extraAlud, golpeAlud, resolverAlud } from '../../reglas/alud.ts';
 import { topeFuria } from '../../reglas/furia.ts';
 import type { Celda } from '../../reglas/hexagonos.ts';
 import { activar } from '../../reglas/persistente.ts';
@@ -15,7 +15,7 @@ export function aludArriba(c: Campo, pool: Pool, narrar: Narrar): number {
   c.situar({ munecos: pares(area), mira: .8, lejos: 1.10 }); yo.heroe.mirar(1.95, true); yo.heroe.hacer('alud');
   c.en(.60, () => yo.heroe.sostener(espera));
   c.penumbra(0, cae + 1.4, .68); c.plano(0, cae + .2, 1.02 * (pool.encuadre ?? 1), .05);
-  narrar(`${alud.superior.titulo} en dos casillas · +${extraAlud} contra quien tenga 3 de vida o menos`);
+  narrar(`Golpear ${golpeAlud} en dos casillas · +${extraAlud} contra quien tenga 3 de vida o menos`);
   area.forEach((a, i) => c.en(.15 + i * .1, () => c.decir(`Vida ${a.vida}`, c.munecos[i].raiz, 2.0, '')));
   c.en(suelta - .20, () => pool.barre(c, .34, '', 2)); c.en(suelta, () => { pool.alud(c, area.map((a, i) => ({ pie: punto(a), peso: golpes[i].extra > 0 })), 2.4); c.temblar(.05); });
   golpes.forEach((g, i) => c.en(cae + i * .12, () => {

@@ -26,6 +26,7 @@ import { erupcion } from './reglas/erupcion.ts';
 import { panelDelCronista, type Pagina } from './patioCronista.ts';
 import { controlesDeLosetas, type Muestra } from './patioLosetas.ts';
 import { mazoFuria, topeFuria, type MitadFuria } from './reglas/furia.ts';
+import { dejaLatin, EFECTO_LATIN } from './reglas/latin.ts';
 import { experienciaPorUso, golpeMagma, magma, vidaMaxima, type Corazon } from './reglas/magma.ts';
 import { puas } from './reglas/puas.ts';
 import { roca } from './reglas/roca.ts';
@@ -155,7 +156,7 @@ const probar = () => {
     const mitad = ultima.mitad;
     detalle.replaceChildren(titulo, estado);
     if (carta === 'magma') {
-      titulo.textContent = `${magma.nombre} · ${mitad === 'superior' ? 'Golpe' : 'Persistente'}`;
+      titulo.textContent = `${magma.nombre} · ${magma[mitad].titulo}`;
       const marcador = document.createElement('p');
       marcador.className = 'marcador';
       if (mitad === 'inferior') detalle.append(marcador);
@@ -172,7 +173,7 @@ const probar = () => {
     const ensaya = NUEVAS[carta];
     if (ensaya) {
       const m: Mitad = fichas[carta].carta[mitad];
-      titulo.textContent = `${fichas[carta].carta.nombre} · ${m.tipo === 'conjuro' ? `${m.efecto} · ${arcos[nivelEn(m) - 1]}` : m.titulo || 'Superior'}`;
+      titulo.textContent = `${fichas[carta].carta.nombre} · ${m.tipo === 'conjuro' ? `${EFECTO_LATIN[m.efecto!]} · ${arcos[nivelEn(m) - 1]}` : m.titulo || 'Superior'}`;
       return ensaya(campo, pool ?? sonoro, mitad, narrar);
     }
     titulo.textContent = `${cosecha.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : cosecha.inferior.titulo}`;
@@ -243,7 +244,7 @@ const mostrar = () => {
       campo.yo.heroe.mirar(.78, true);
     }
     const ficha = fichas[carta];
-    $('nombre-carta').textContent = ficha.carta.nombre;
+    $('nombre-carta').textContent = ficha.carta.nombre; $('nombre-carta').title = ficha.carta.castellano;
     $('iniciativa').textContent = String(ficha.carta.iniciativa);
     $('cosecha').hidden = carta !== 'cosecha';
     $('magma').hidden = carta !== 'magma';
@@ -280,18 +281,18 @@ type Mitad = (typeof mazoFuria)[number][MitadFuria];
 /** El nivel que se prueba: algunos conjuros llegan solo hasta el resonante. */
 const nivelEn = (m: Mitad) => Math.min(arco, m.niveles!.length);
 /** Lo que agrega ese nivel, en una línea. */
-const bonos = ({ texto, elemento }: { texto: string; elemento: string }) => [...texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean), ...(elemento ? [`Deja ${elemento}`] : [])].join(' · ');
+const bonos = ({ texto, elemento }: { texto: string; elemento: string }) => [...texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean), ...(elemento ? [dejaLatin(elemento)] : [])].join(' · ');
 /** La carta y la guía se leen del mismo mazo que se edita para imprimir. La guía sigue a la mitad que se prueba. */
 function actualizarConjuro(probada: MitadFuria = 'superior') {
   const c: Record<MitadFuria, Mitad> = fichas[carta].carta, lados = LADOS.filter((l) => c[l].tipo === 'conjuro');
   $('recitacion').hidden = !lados.length; if (!lados.length) return;
   for (const l of lados) {
     const nivel = c[l].niveles![nivelEn(c[l]) - 1], caja = $('mitades').children[LADOS.indexOf(l)], [nombre, bono] = carta === 'cosecha' ? [$('escudo'), $('bono')] : [caja.querySelector('strong')!, caja.querySelector('.bono')!];
-    nombre.textContent = `${c[l].efecto} ${nivel.valor}`; bono.textContent = bonos(nivel);
-    if (carta === 'cosecha' && arco === 3) bono.textContent += ' en el recorrido y las 6 casillas adyacentes';
+    nombre.textContent = `${EFECTO_LATIN[c[l].efecto!]} ${nivel.valor}`; bono.textContent = bonos(nivel);
+    if (carta === 'cosecha' && arco === 3) bono.textContent += ' in via tua et in 6 locis vicinis';
   }
   const conjuro = c[lados.includes(probada) ? probada : lados[0]], versos = conjuro.niveles!.slice(0, arco);
-  $('guia').textContent = `Guía de recitación${lados.length > 1 ? ` · ${conjuro.efecto}` : ''} · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
+  $('guia').textContent = `Guía de recitación${lados.length > 1 ? ` · ${EFECTO_LATIN[conjuro.efecto!]}` : ''} · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
   $('versos').replaceChildren(...versos.map(({ verso, lectura }) => {
     const li = document.createElement('li'), pronunciacion = document.createElement('small');
     pronunciacion.textContent = lectura;
@@ -316,7 +317,7 @@ function armarMitades() {
       opcion.ariaLabel = 'Nivel del conjuro'; opciones<Arco, Arco>(opcion, `nivel-${lado}`, NIVELES.slice(0, m.niveles!.length), nivelEn(m) as Arco, (v) => { arco = v; sincronizarNivel(); probarFuria(lado); });
       caja.append(opcion, b, Object.assign(document.createElement('p'), { className: 'bono' }), ...parrafos(m.comun));
     } else {
-      b.innerHTML = '<strong></strong><small>Acción</small>'; b.firstElementChild!.textContent = m.titulo || 'Perder vida';
+      b.innerHTML = '<strong></strong><small>Acción</small>'; b.firstElementChild!.textContent = m.titulo || 'Vitam perde';
       caja.append(b, ...parrafos(m.texto));
       if (carta === 'temblor') { opcion.innerHTML = '<legend>Vida que pierdes</legend>'; opciones<number, number>(opcion, 'dolor', Array.from({ length: topeDolor }, (_, i) => [String(i + 1), i + 1]), dolor, (v) => { dolor = v; probarFuria(lado); }); caja.append(opcion); }
       if (carta === 'puas' && lado === 'inferior') { opcion.innerHTML = '<legend>Furia que tienes</legend>'; opciones<number, number>(opcion, 'furia-puas', Array.from({ length: topeFuria + 1 }, (_, n) => [String(n), n]), furiaPuas, (v) => { furiaPuas = v; probarFuria(lado); }); caja.append(opcion); }
@@ -356,7 +357,7 @@ function actualizarGolpe() {
   const { ataque, alcance } = golpeMagma(puntos);
   $('potencia').textContent = `${ataque} de daño · Alcance ${alcance}`;
 }
-$('golpear').textContent = magma.superior.titulo!.replace(' Alcance', ' · Alcance');
+$('golpear').textContent = magma.superior.titulo!.replace(' Iactus', ' · Iactus');
 $('bono-magma').textContent = magma.superior.texto!;
 $('persistente').textContent = magma.inferior.titulo!;
 const [cura, recibir] = magma.inferior.texto!.split(' | ');

@@ -296,7 +296,8 @@ function ancho(t, s, peso = 500, font = 'Alegreya') {
   medir.font = peso + ' ' + s + 'px ' + font;
   return medir.measureText(t).width;
 }
-// En los textos, «Golpear 2», «Mover 2» y «Recoger 1» se escriben con palabras y se dibujan con su icono.
+// En los textos, «Percute 2», «Vade 2» y «Collige 1» se escriben con palabras y se dibujan con su icono.
+// Se reconocen en latín y en español, que es como siguen los mazos anteriores. Al señalar un icono, su nombre sale en español.
 // La espada es siempre el ataque y su cifra, el daño. El arco es siempre el alcance. Sin arco, el ataque es a un enemigo adyacente.
 const glifos = {
   '\uE001': [espada, 'Golpear'],
@@ -333,42 +334,43 @@ const fichaEstado = (x, y, r, clave, tono) =>
     `class="estado" data-estado="${clave}"`,
   );
 const estados = [
-  ['aturdido', '#7a4c8c', 'Aturdir|aturdid[oa]s?'],
-  ['inmovil', '#6d5a3a', 'Inmovilizar|inmovilizad[oa]s?'],
-  ['silencio', '#33386b', 'Silenciar|silenciad[oa]s?'],
-  ['herido', '#9c1f2a', 'Herir|herid[oa]s?'],
-  ['veneno', '#4c6b1f', 'Envenenar|envenenad[oa]s?'],
-  ['sigilo', '#4b4a63', 'Sigilo'],
-  ['ventaja', '#a8780f', 'Ventaja'],
-  ['desventaja', '#5a5f66', 'Desventaja'],
+  ['aturdido', '#7a4c8c', 'Aturdir|aturdid[oa]s?|Stupefac|stupefact(?:us|i|os)'],
+  ['inmovil', '#6d5a3a', 'Inmovilizar|inmovilizad[oa]s?|Liga|ligat(?:us|i|os)'],
+  ['silencio', '#33386b', 'Silenciar|silenciad[oa]s?|Silentium'],
+  ['herido', '#9c1f2a', 'Herir|herid[oa]s?|Vulnera|vulnerat(?:us|i|os)'],
+  ['veneno', '#4c6b1f', 'Envenenar|envenenad[oa]s?|Intoxica|intoxicat(?:us|i|os)'],
+  ['sigilo', '#4b4a63', 'Sigilo|Latebra'],
+  ['ventaja', '#a8780f', 'Ventaja|Avantagium'],
+  ['desventaja', '#5a5f66', 'Desventaja|Disavantagium'],
 ].map(([clave, tono, voces], i) => {
   const signo = String.fromCharCode(i < 5 ? 0xe00b + i : 0xe01a + i - 5);
   glifos[signo] = [(x, y, w) => fichaEstado(x, y, w * 0.5, clave, tono), '', 1.1];
   return [new RegExp(`(\\+ )?\\b(${voces})\\b`, 'gi'), (_, mas, voz) => (mas ? '+\u2009' : '') + voz + '\u2009' + signo];
 });
 const conEstados = (t) => estados.reduce((a, [voz, con]) => a.replace(voz, con), t);
-// En un título, «Mover 3» ya lleva la bota delante. Lo mismo pasa con Empujar y Atraer.
+// En un título, «Vade 3» ya lleva la bota delante. Lo mismo pasa con Pelle y Trahe.
 // En los textos, esas dos llevan la palabra y el rombo: la flecha sola no dice quién se mueve.
 const simbolos = (t, titulo) =>
   (titulo
     ? t
     : conEstados(t)
-        .replace(/\bMover (?=\d)/g, '\uE003')
-        .replace(/\bEmpujar (?=\d)/g, 'Empujar\u00A0\uE009')
-        .replace(/\b(Objetivos?) (?=\d)/g, '$1\u00A0\uE01D')
-        .replace(/\bAtraer (?=\d)/g, 'Atraer\u00A0\uE00A')
+        .replace(/\b(?:Mover|Vade) (?=\d)/g, '\uE003')
+        .replace(/\b(Empujar|Pelle) (?=\d)/g, '$1\u00A0\uE009')
+        .replace(/\b(Objetivos?|Hostes) (?=\d)/g, '$1\u00A0\uE01D')
+        .replace(/\b(Atraer|Trahe) (?=\d)/g, '$1\u00A0\uE00A')
         .replace(/\[(\w+)\]/g, (m, k) => (fichas.includes(k) ? String.fromCharCode(0xe020 + fichas.indexOf(k)) : m)))
-    .replace(/\bGolpear (?=\+?\d)/g, '\uE001')
-    .replace(/(\uE001\+?\d+),? Alcance (?=\d)/g, '$1\u2003\uE002')
-    .replace(/\bAlcance (?=\d)/g, '\uE002')
-    .replace(/(\+\d+) de daño\b/g, '$1 \uE001')
-    .replace(/(\+\d+) de alcance\b/g, '$1 \uE002')
-    .replace(/\bRecoger (?=\d)/g, '\uE004Recoger ')
-    .replace(/\ben área\b/gi, '\uE005')
-    .replace(/(^|\n|\+ )\s*Esta ronda, (\p{L})/gu, (_, antes, l) => antes + '\uE007 ' + l.toUpperCase())
-    .replace(/\brepresalia (?=\d)/gi, '\uE008')
+    .replace(/\b(?:Golpear|Percute) (?=\+?\d)/g, '\uE001')
+    .replace(/(\uE001\+?\d+),? (?:Alcance|Iactus) (?=\d)/g, '$1\u2003\uE002')
+    .replace(/\b(?:Alcance|Iactus) (?=\d)/g, '\uE002')
+    .replace(/(\+\d+) (?:de daño|dampni)\b/g, '$1 \uE001')
+    .replace(/(\+\d+) (?:de alcance|iactus)\b/g, '$1 \uE002')
+    .replace(/\b(Recoger|Collige) (?=\d)/g, '\uE004$1 ')
+    .replace(/\b(?:en área|in circuitu)\b/gi, '\uE005')
+    .replace(/(^|\n|\+ )\s*(?:Esta ronda|Hoc orbe), (\p{L})/gu, (_, antes, l) => antes + '\uE007 ' + l.toUpperCase())
+    .replace(/\b(?:represalia|talio) (?=\d)/gi, '\uE008')
     .replace(/\bIgnora (\d+) de escudo/g, 'Ignora $1 \uE006')
-    .replace(/\bexperiencia (\d)(?!\d)/gi, (_, n) => String.fromCharCode(0xe010 + Number(n)));
+    .replace(/\bSperne (\d+) scuti/g, 'Sperne $1 \uE006')
+    .replace(/\bexperien(?:c|t)ia (\d)(?!\d)/gi, (_, n) => String.fromCharCode(0xe010 + Number(n)));
 const hueco = 1.22;
 const anchoTexto = (t, s, peso = 500, fuente = 'Alegreya') =>
   t.split(/([\uE001-\uE02F]|[+−]?\d+)/).reduce((a, v) => {
@@ -415,7 +417,7 @@ const ascua = '#ffab6e';
 const cifra = (s, c) =>
   texto(s)
     .replace(/(?<!\p{L})([+−]?\d+)/gu, (m) => span(m, c, 800))
-    .replace(/furia/gi, (m) => span(m, ascua));
+    .replace(/furia|furor(?:is|em|e|i)?/gi, (m) => span(m, ascua));
 // Un renglón centrado, o desde `x` si `ancla` es start. Cada icono ocupa su sitio entre las palabras.
 function renglon(x, y, s, fill, t, c, peso = 500, fuente = 'Alegreya', ancla = 'middle', tono = brass) {
   const pinta = (u) => (fuente === 'Fell' ? tituloConCifras(u) : cifra(u, c)),
@@ -628,9 +630,9 @@ function mitadAccion(s, arriba, d, fallos) {
     area = s.area ?? [],
     // La fila de usos ya dice que la carta es persistente.
     // Sin título, la mitad empieza con su texto.
-    sinTitulo = (usos && /^persistente$/i.test(s.titulo?.trim() ?? '')) || (!s.titulo?.trim() && !!s.texto?.trim()),
+    sinTitulo = (usos && /^(?:persistente|manens)$/i.test(s.titulo?.trim() ?? '')) || (!s.titulo?.trim() && !!s.texto?.trim()),
     titulo = simbolos(s.titulo?.trim() || 'Acción ' + cual, true),
-    sola = !arriba && titulo.toLowerCase() === 'mover 2' && !s.texto?.trim(),
+    sola = !arriba && /^(?:mover|vade) 2$/i.test(titulo) && !s.texto?.trim(),
     cuerpo = arriba ? (/[\uE001\uE002]/.test(titulo) ? 56 : 49) : sola ? 56 : 45,
     icono = arriba || s.icono === 'ninguno' ? 0 : s.icono === 'cambio' ? 64 : 42,
     // El elemento que deja la acción va al final del título, con la misma ficha que en los conjuros.
@@ -731,10 +733,10 @@ function mitadConjuro(s, arriba, d, id, fallos) {
     rotulo = cabecera ? 49 : 22,
     espacio = anchoRotulo(cabecera);
   if (espacio > (arriba ? 492 : 380)) fallos.push('alcance');
-  // «Mover 2.» o «Recoger 1.» al principio es otra acción de los tres niveles, con su propia línea.
-  // Mover va antes del conjuro; Recoger, después.
-  const accion = v.enDos ? null : v.comun.match(/^(Recoger|Mover) (\d+)\.\s*/),
-    antes = accion?.[1] === 'Mover',
+  // «Vade 2.» o «Collige 1.» al principio es otra acción de los tres niveles, con su propia línea.
+  // Vade va antes del conjuro; Collige, después.
+  const accion = v.enDos ? null : v.comun.match(/^(Recoger|Mover|Collige|Vade) (\d+)\.\s*/),
+    antes = ['Mover', 'Vade'].includes(accion?.[1]),
     m = area.length ? medidaArea(area, r, s.areaLejos) : null,
     corta = esquina(s, 0).svg ? 420 : 484,
     w = m ? corta - m.w - 24 : corta,
@@ -883,8 +885,8 @@ function carta(ficha, prefijo = 'editor', arte = true) {
   let c = cabeza(d, id, f, fallos) + sup.pinta(inicioSup, corte);
   const s = d.superior,
     golpePlano =
-      s.tipo !== 'conjuro' && s.titulo?.trim().toLowerCase() === 'golpear 2' && !s.texto?.trim() && !s.nota?.trim() && !s.area?.length,
-    moverPlano = d.inferior.tipo !== 'conjuro' && d.inferior.titulo?.trim().toLowerCase() === 'mover 2' && !d.inferior.texto?.trim();
+      s.tipo !== 'conjuro' && /^(?:golpear|percute) 2$/i.test(s.titulo?.trim() ?? '') && !s.texto?.trim() && !s.nota?.trim() && !s.area?.length,
+    moverPlano = d.inferior.tipo !== 'conjuro' && /^(?:mover|vade) 2$/i.test(d.inferior.titulo?.trim() ?? '') && !d.inferior.texto?.trim();
   c += (golpePlano ? '' : basica(corte, true, f('seda'))) + (moverPlano ? '' : basica(corte, false, f('seda')));
   c += separador(corte) + inf.pinta(corte, finInf);
   const desc = texto(d.nombre + ' · ' + d.hero + ' · Iniciativa ' + d.ini);
@@ -907,7 +909,7 @@ function cartaFuria(ficha, prefijo, arte) {
     maximo = Math.min(5, Math.max(1, ficha.maximo ?? 3)),
     gasto = ficha.gasto ?? 0;
   let c = cabeza(d, id, f, fallos) + sello(77, 95, 29);
-  const rotulo = 'MÁXIMO ' + maximo,
+  const rotulo = 'SUMMUM ' + maximo,
     medio = (ancho(rotulo, 25.5, 800) + 2.4 * rotulo.length) / 2;
   c += flanks(315, tope + 34, 270, medio + 20, color.flanco) + txt(315, tope + 43, 25.5, brass, rotulo, 800, 'middle', 2.4);
   const paso = Math.min(150, 540 / maximo),
@@ -926,7 +928,7 @@ function cartaFuria(ficha, prefijo, arte) {
   c += pintaBloque(regla, 315, tope + 279 - regla.alto / 2, 29, 31, suave, cream);
   c += separador(cambio);
   const titulo = ficha.habilidad || 'Habilidad',
-    costo = 'GASTA ' + gasto,
+    costo = 'IMPENDE ' + gasto,
     largo = ancho(titulo, 45, 400, 'Fell');
   if (largo > 330) fallos.push('habilidad');
   c +=
@@ -950,7 +952,7 @@ function guiaDeLectura(ficha, cual) {
   const mitades = mitadesConjuro(ficha);
   if (!mitades.includes(cual)) return null;
   const conjuro = ficha[cual],
-    rotulo = mitades.length > 1 ? 'Mitad ' + cual : '',
+    rotulo = mitades.length > 1 ? 'Pars ' + cual : '',
     sitio = 475 - (rotulo ? ancho(rotulo, 25, 700) + 16 : 0);
   let cuerpo = 42;
   while (ancho(ficha.nombre, cuerpo, 400, 'Fell') > sitio && cuerpo > 30) cuerpo--;
@@ -994,7 +996,8 @@ function guiaDeLectura(ficha, cual) {
     rect(0, 0, 630, 875, '#fbf3e3') + P('M1 1H629V874H1Z', 'none', '#ab9b7b', 2) + rect(0, 0, 630, 9, color.tonos[1]);
   x +=
     mark(66, 65, 54, color.tonos[2], d.simbolo) +
-    fell(122, 80, cuerpo, tinta, texto(d.nombre), 'start') +
+    fell(122, d.castellano ? 72 : 80, cuerpo, tinta, texto(d.nombre), 'start') +
+    (d.castellano ? txt(122, 105, 22, '#605242', texto(d.castellano), 500, 'start') : '') +
     (rotulo ? txt(602, 78, 25, vino, rotulo, 700, 'end') : '') +
     line(28, 115, 602, 115, laton, 1.6);
   // El significado va entre comillas, como en el manual, y más pequeño: se consulta, no se recita.
@@ -1020,10 +1023,11 @@ function guiaDeLectura(ficha, cual) {
   filas.forEach(({ texto: latinas, fono, sentido, alto }, i) => {
     const superior = y + espacios / 2;
     for (let k = 0; k <= i; k++) x += diamond(49 + (k - i / 2) * 16, superior + 16, 5.6, vino);
-    // Múrem es el nombre anterior de Múrox. Se conserva para los mazos ya guardados.
+    // Las runas son palabras del latín y van con mayúscula: «Terra, treme; terra tremat» solo colorea la primera.
+    // Las inventadas de antes se conservan para los mazos ya guardados.
     const runas = (s) =>
       s.replace(
-        /(?<!\p{L})(Ignar|Undal|Térrum|Áurex|Lúmor|Úmbrak|Ságor|Múrox|Múrem|Klángor|Néxum|Kórvex|Lúpar)(?!\p{L})/gu,
+        /(?<!\p{L})(Ignis|Unda|Terra|Aer|Lumen|Umbra|Sagitta|Murus|Mure|Campana|Nexus|Corvus|Corve|Lupus|Lupe|Ignar|Undal|Térrum|Áurex|Lúmor|Úmbrak|Ságor|Múrox|Múrem|Klángor|Néxum|Kórvex|Lúpar)(?!\p{L})/gu,
         (m) => span(m, vino),
       );
     latinas.forEach((t, j) => (x += fell(88, superior + 25 + j * 35, 33, tinta, runas(texto(t)), 'start')));

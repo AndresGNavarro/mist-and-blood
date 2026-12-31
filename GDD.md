@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.38](impresion/manual-de-reglas-1.38.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.40](impresion/manual-de-reglas-1.40.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,7 +52,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.38](impresion/manual-de-reglas-1.38.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.40](impresion/manual-de-reglas-1.40.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
@@ -187,11 +187,11 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.38](impresion/manual-de-reglas-1.38.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.40](impresion/manual-de-reglas-1.40.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
-**Decidido.** Cada conjuro tiene dos o tres versos en latín con runas intercaladas. Se empieza por el primero y se decide en cuál parar. Lleva dos, base y resonante, cuando su carta de referencia tiene un solo bono: así son *Vendaval*, *Granizo*, *Crecida*, *Fuego fatuo* y, del Baluarte, *Temblor*.
+**Decidido.** Cada conjuro tiene dos o tres versos en latín medieval con runas intercaladas. Se empieza por el primero y se decide en cuál parar. Lleva dos, base y resonante, cuando su carta de referencia tiene un solo bono: así son *Vendaval*, *Granizo*, *Crecida*, *Fuego fatuo* y, del Baluarte, *Temblor*.
 
 | Nivel | Se recita | Proyectil | Escudo | Área |
 | --- | --- | --- | --- | --- |
@@ -203,6 +203,7 @@ La tabla es la guía general. En una carta con referencia mandan [los números d
 
 - **Todo o nada.** Una sílaba mal dicha, una pausa a medio verso o quedarse sin tiempo quiebra el conjuro.
 - **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y se queda sin esa mitad; la carta pasa a sus usadas. El escudo no lo frena, porque no es un ataque; se puede anular con cartas.
+- **Las cartas están en latín medieval (decidido el 31 de diciembre de 2026).** Incluye el nombre, los textos de reglas, los versos y las runas, que ahora son palabras reales: Ignis, Unda, Terra, Aer. Los iconos son los mismos. La [tabla bilingüe](output/Cartas_en_latin.md) da el español de cada texto. Este documento sigue llamando a las cartas por su nombre en español. Falta que lo revise alguien que sepa latín medieval. La página 22 del manual trae el vocabulario y los nombres de las cartas en los dos idiomas.
 - **Las runas dan significado.** No agregan un efecto al recitarlas. El verso debe tener sentido con sus runas, y la carta marca el elemento.
 - **Cada nivel se distingue a simple vista.** El gesto y el efecto cambian, no solo el tamaño.
 - **La voz se califica en el equipo de quien recita.** Hoy el audio no se envía ni se guarda. A los demás les bastaría recibir el resultado.
@@ -604,13 +605,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.38.
+**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.40.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.38 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.40 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |

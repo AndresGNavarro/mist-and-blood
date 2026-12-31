@@ -1,5 +1,74 @@
 {
-  "Cosecha de ceniza": {
+  "Última campanada": {
+    "superior": [
+      [
+        "Golpear 4",
+        "Golpea a un enemigo adyacente. Queda aturdido.",
+        "Olvida esta carta hasta el fin de la partida.",
+        "",
+        []
+      ]
+    ]
+  },
+  "Furia": {
+    "texto": [
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti. La que tú formas no te daña al aparecer.",
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti y no te daña al aparecer.",
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. El fuego queda bajo ti."
+    ],
+    "elemento": "lava",
+    "nombre": [
+      "Furia"
+    ],
+    "regla": [
+      "«Acumula furia» te da 1 punto. Se conserva entre rondas y lo que pase del máximo se pierde."
+    ],
+    "rasgo": [
+      "La Lava no te hace daño."
+    ]
+  },
+  "versos": [
+    "Térrum, tene pedes; stet hostis, stet hasta, nemo se moveat!",
+    "Múrox, sume cinerem, fac scutum!",
+    "Térrum, porta me per pulverem, per prata, per petras!",
+    "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
+    "Klángor, dolor meus, dolor omnium!",
+    "Térrum, firma pedes, firma manus, firma ferrum!",
+    "Ignar, hostem ure; vitam rape, vitam redde!",
+    "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
+    "Ignar, arde in armis; ardeat hostis!",
+    "Térrum, treme; terra tremat, terra tonet, terra tundat!",
+    "Ignar, funde ferrum, finde scuta, fer flammas!",
+    "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
+    "Fumus, vola; vela viam!",
+    "Térrum, tene pedes; stet hostis, stet hasta!",
+    "Ignar, morde carnem; hostis ardeat, humus ardeat!",
+    "Ignar, ure vulnus, ure venas, ure vires!",
+    "Térrum, leva me super hostes; cade, scutum, sicut saxum!"
+  ],
+  "nombres": {
+    "Cosecha de ceniza": "Messis cineris",
+    "Corazón de fragua": "Cor igneum",
+    "Corazón de magma": "Cor igneum",
+    "Mal de muchos": "Terremotus",
+    "Temblor": "Terremotus",
+    "Aliento robado": "Os crateris",
+    "Boca del cráter": "Os crateris",
+    "Sin cuartel": "Ruina saxorum",
+    "Alud de piedra": "Ruina saxorum",
+    "Paso de brasas": "Gressus prunarum",
+    "Pesadilla de acero": "Spine obsidiane",
+    "Púas de obsidiana": "Spine obsidiane",
+    "Carbón y piedra": "Carbo et petra",
+    "Golpe de forja": "Saxum liquefactum",
+    "Roca fundida": "Saxum liquefactum",
+    "Erupción": "Eruptio",
+    "Furia desatada": "Eruptio"
+  },
+  "iconos": {
+    "Os crateris": "cura"
+  },
+  "Messis cineris": {
     "superior": [
       [
         "",
@@ -80,6 +149,26 @@
             "+ Mover 3\n+ Daño 1 en área"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Recoger 1. Con 2 monedas o más, acumula furia. | El elemento queda en tu recorrido.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Mover 3"
+          ],
+          [
+            3,
+            "+ Mover 3\n+ Daño 1 en área"
+          ]
+        ]
       ]
     ],
     "inferior": [
@@ -96,14 +185,28 @@
         "",
         "",
         []
+      ],
+      [
+        "Mover 3",
+        "| Esta ronda, cada vez que un enemigo muera junto a ti, cúrate 1.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Corazón de magma": {
+  "Cor igneum": {
     "superior": [
       [
         "Golpear 2",
         "A un enemigo a 2 casillas o menos. +1 por cada punto de furia que tengas.",
+        "",
+        "",
+        []
+      ],
+      [
+        "Golpear 2 Alcance 2",
+        "+1 por cada punto de furia que tengas.",
         "",
         "",
         []
@@ -116,14 +219,28 @@
         "",
         "",
         []
+      ],
+      [
+        "Persistente",
+        "Al empezar tu turno, cúrate 2. | Las próximas 3 veces que recibas daño, acumula furia.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Temblor": {
+  "Terremotus": {
     "superior": [
       [
         "Sacrificio",
         "Tú y un enemigo adyacente pierden hasta 4 de vida. Acumula furia por cada punto que pierdas. Olvida esta carta.",
+        "",
+        "",
+        []
+      ],
+      [
+        "",
+        "Tú y un enemigo adyacente pierden hasta 4 de vida. | Acumula furia por punto que pierdas.",
         "",
         "",
         []
@@ -229,10 +346,26 @@
             "+ Ventaja"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Mover 2. Tú también recibes 1 de daño.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            "+ Ventaja"
+          ]
+        ]
       ]
     ]
   },
-  "Boca del cráter": {
+  "Os crateris": {
     "superior": [
       [
         "",
@@ -253,6 +386,26 @@
             "1 de daño a 2 enemigos adyacentes."
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo un enemigo dañado.",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            5,
+            "+ Daño 1 a un enemigo adyacente"
+          ],
+          [
+            6,
+            "+ Daño 1 a 2 enemigos adyacentes"
+          ]
+        ]
       ]
     ],
     "inferior": [
@@ -262,14 +415,28 @@
         "",
         "",
         []
+      ],
+      [
+        "Atraer 2",
+        "A un enemigo a 3 casillas o menos. | Cúrate 2.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Alud de piedra": {
+  "Ruina saxorum": {
     "inferior": [
       [
         "Persistente",
         "+1 a todos tus ataques. Las próximas 3 veces que venzas a un enemigo atacando, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ],
+      [
+        "Persistente",
+        "+1 a todos tus ataques. | Las próximas 3 veces que venzas a un enemigo atacando, acumula furia.",
         "",
         "",
         []
@@ -282,14 +449,28 @@
         "",
         "",
         []
+      ],
+      [
+        "Golpear 2",
+        "+2 contra quien tenga 3 de vida o menos.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Paso de brasas": {
+  "Gressus prunarum": {
     "superior": [
       [
         "Persistente",
         "Al final de tu turno, Mover 2 y Golpear 1. Las próximas 3 veces que te muevas en tu turno, acumula furia; luego, olvida esta carta.",
+        "",
+        "",
+        []
+      ],
+      [
+        "Persistente",
+        "Al final de tu turno, Mover 2 y Golpear 1. | Las próximas 3 veces que te muevas en tu turno, acumula furia.",
         "",
         "",
         []
@@ -395,10 +576,30 @@
             "+ Golpear 2"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda en tu recorrido.",
+        [
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Esta ronda, represalia 1"
+          ],
+          [
+            3,
+            "+ Golpear 2"
+          ]
+        ]
       ]
     ]
   },
-  "Púas de obsidiana": {
+  "Spine obsidiane": {
     "superior": [
       [
         "Golpear 5",
@@ -413,6 +614,13 @@
         "Olvida esta carta.",
         "",
         []
+      ],
+      [
+        "Golpear 5",
+        "El enemigo queda herido y no puede curarse. | Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "",
+        "",
+        []
       ]
     ],
     "inferior": [
@@ -422,10 +630,17 @@
         "",
         "",
         []
+      ],
+      [
+        "Mover 3",
+        "| 1 enemigo adyacente recibe 1 de daño, y otro más por cada punto de furia que tengas.",
+        "",
+        "",
+        []
       ]
     ]
   },
-  "Carbón y piedra": {
+  "Carbo et petra": {
     "superior": [
       [
         "",
@@ -506,6 +721,26 @@
             "+ Ignora escudo\n+ Herir\n+ Inmovilizar"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "| Por enemigo: furia y experiencia 1",
+        [
+          [
+            4,
+            ""
+          ],
+          [
+            4,
+            "+ Ignora 2 de escudo"
+          ],
+          [
+            4,
+            "+ Ignora 4 de escudo"
+          ]
+        ]
       ]
     ],
     "inferior": [
@@ -562,10 +797,30 @@
             "+ Inmovilizar\n+ Herir"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "El elemento queda en tu recorrido. | Desventaja a un enemigo. Alcance 2.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Inmovilizar"
+          ],
+          [
+            3,
+            "+ Inmovilizar\n+ Herir"
+          ]
+        ]
       ]
     ]
   },
-  "Roca fundida": {
+  "Saxum liquefactum": {
     "superior": [
       [
         "",
@@ -606,6 +861,26 @@
             "+ Herir\n+1 a Mover\n+ Saltar"
           ]
         ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Mover 1. El elemento queda bajo el enemigo.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            3,
+            "+ Herir"
+          ],
+          [
+            3,
+            "+ Herir\n+1 a Mover\n+ Saltar"
+          ]
+        ]
       ]
     ],
     "inferior": [
@@ -615,40 +890,14 @@
         "",
         "",
         []
-      ]
-    ]
-  },
-  "Última campanada": {
-    "superior": [
+      ],
       [
-        "Golpear 4",
-        "Golpea a un enemigo adyacente. Queda aturdido.",
-        "Olvida esta carta hasta el fin de la partida.",
+        "Persistente",
+        "Toma 2 de tus cartas usadas. | Las próximas 3 veces que lances un conjuro, acumula furia.",
+        "",
         "",
         []
       ]
     ]
-  },
-  "Furia": {
-    "texto": [
-      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti. La que tú formas no te daña al aparecer.",
-      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti y no te daña al aparecer."
-    ],
-    "elemento": "lava"
-  },
-  "versos": [
-    "Térrum, tene pedes; stet hostis, stet hasta, nemo se moveat!"
-  ],
-  "nombres": {
-    "Corazón de fragua": "Corazón de magma",
-    "Mal de muchos": "Temblor",
-    "Aliento robado": "Boca del cráter",
-    "Sin cuartel": "Alud de piedra",
-    "Pesadilla de acero": "Púas de obsidiana",
-    "Golpe de forja": "Roca fundida",
-    "Furia desatada": "Erupción"
-  },
-  "iconos": {
-    "Boca del cráter": "cura"
   }
 }

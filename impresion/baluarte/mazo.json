@@ -3,40 +3,41 @@
   "version": 1,
   "cartas": [
     {
-      "nombre": "Cosecha de ceniza",
+      "nombre": "Messis cineris",
+      "castellano": "Cosecha de ceniza",
       "iniciativa": 41,
       "original": "gravedigger",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Escudo",
-        "objetivo": "Para ti",
+        "objetivo": "Tibi",
         "niveles": [
           {
             "valor": 1,
             "texto": "",
             "elemento": "",
-            "verso": "Múrox, sume cinerem, fac scutum!",
-            "lectura": "múroks, súme kínerem, fak skútum",
+            "verso": "Mure, sume cinerem, fac scutum!",
+            "lectura": "múre, súme sínerem, fak skútum",
             "significado": "Muro, toma la ceniza, haz un escudo."
           },
           {
             "valor": 2,
-            "texto": "+ Mover 3",
+            "texto": "+ Vade 3",
             "elemento": "tierra",
-            "verso": "Térrum, porta me per pulverem, per prata, per petras!",
-            "lectura": "térrum, pórta me per púlberem, per práta, per pétras",
+            "verso": "Terra, porta me per pulverem, per prata, per petras!",
+            "lectura": "térra, pórta me per púlberem, per práta, per pétras",
             "significado": "Tierra, llévame por el polvo, por los prados, por las piedras."
           },
           {
             "valor": 3,
-            "texto": "+ Mover 3\n+ Daño 1 en área",
+            "texto": "+ Vade 3\n+ Dampnum 1 in circuitu",
             "elemento": "lava",
-            "verso": "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
-            "lectura": "ígnar, tóle kínerem; kínis kádat, kámpus árdeat; klángor, tóna",
+            "verso": "Ignis, tolle cinerem; cinis cadat, campus ardeat; Campana, tona!",
+            "lectura": "ígnis, tóle sínerem; sínis kádat, kámpus árdeat; kampána, tóna",
             "significado": "Fuego, alza la ceniza; que caiga la ceniza, que arda el campo; Campana, truena."
           }
         ],
-        "comun": "Recoger 1. Con 2 monedas o más, acumula furia. | El elemento queda en tu recorrido.",
+        "comun": "Collige 1. Cum 2 nummis vel pluribus, cumula furorem. | Elementum in via tua manet.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -51,8 +52,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Mover 3",
-        "texto": "| Esta ronda, cada vez que un enemigo muera junto a ti, cúrate 1.",
+        "titulo": "Vade 3",
+        "texto": "| Hoc orbe, quotiens hostis iuxta te moritur, sana te 1.",
         "experiencia": {
           "tipo": "",
           "valores": [
@@ -67,13 +68,14 @@
       }
     },
     {
-      "nombre": "Corazón de magma",
+      "nombre": "Cor igneum",
+      "castellano": "Corazón de magma",
       "iniciativa": 46,
       "original": "fiendish-power",
       "superior": {
         "tipo": "accion",
-        "titulo": "Golpear 2 Alcance 2",
-        "texto": "+1 por cada punto de furia que tengas.",
+        "titulo": "Percute 2 Iactus 2",
+        "texto": "+1 pro singulis punctis furoris que habes.",
         "nota": "",
         "experiencia": {
           "tipo": "",
@@ -88,8 +90,8 @@
       },
       "inferior": {
         "icono": "cura",
-        "titulo": "Persistente",
-        "texto": "Al empezar tu turno, cúrate 2. | Las próximas 3 veces que recibas daño, acumula furia.",
+        "titulo": "Manens",
+        "texto": "In principio vicis tue, sana te 2. | Proximis 3 vicibus quibus dampnum accipis, cumula furorem.",
         "experiencia": {
           "tipo": "usos",
           "valores": [
@@ -104,13 +106,14 @@
       }
     },
     {
-      "nombre": "Temblor",
+      "nombre": "Terremotus",
+      "castellano": "Temblor",
       "iniciativa": 52,
       "original": "unending-misery",
       "superior": {
         "tipo": "accion",
         "titulo": "",
-        "texto": "Tú y un enemigo adyacente pierden hasta 4 de vida. | Acumula furia por punto que pierdas.",
+        "texto": "Tu et unus hostis vicinus usque ad 4 vite perditis. | Pro singulis punctis que perdis, cumula furorem.",
         "nota": "",
         "experiencia": {
           "tipo": "fija",
@@ -132,20 +135,20 @@
             "valor": 1,
             "texto": "",
             "elemento": "",
-            "verso": "Klángor, dolor meus, dolor omnium!",
-            "lectura": "klángor, dólor méus, dólor ómnium",
+            "verso": "Campana, dolor meus, dolor omnium!",
+            "lectura": "kampána, dólor méus, dólor ómnium",
             "significado": "Campana, mi dolor, dolor de todos."
           },
           {
             "valor": 1,
-            "texto": "+ Ventaja",
+            "texto": "+ Avantagium",
             "elemento": "tierra",
-            "verso": "Térrum, firma pedes, firma manus, firma ferrum!",
-            "lectura": "térrum, fírma pédes, fírma mánus, fírma férrum",
+            "verso": "Terra, firma pedes, firma manus, firma ferrum!",
+            "lectura": "térra, fírma pédes, fírma mánus, fírma férrum",
             "significado": "Tierra, afirma los pies, afirma las manos, afirma el hierro."
           }
         ],
-        "comun": "Mover 2. Tú también recibes 1 de daño.",
+        "comun": "Vade 2. Tu quoque 1 dampni accipis.",
         "soloDos": false,
         "dosVersos": true,
         "experiencia": {
@@ -171,13 +174,14 @@
       }
     },
     {
-      "nombre": "Boca del cráter",
+      "nombre": "Os crateris",
+      "castellano": "Boca del cráter",
       "iniciativa": 53,
       "original": "siphoning-life",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Curar",
-        "objetivo": "Para ti",
+        "objetivo": "Tibi",
         "niveles": [
           {
             "valor": 4,
@@ -189,22 +193,22 @@
           },
           {
             "valor": 5,
-            "texto": "+ Daño 1 a un enemigo adyacente",
+            "texto": "+ Dampnum 1 uni hosti vicino",
             "elemento": "fuego",
-            "verso": "Ignar, hostem ure; vitam rape, vitam redde!",
-            "lectura": "ígnar, óstem úre; bítam rápe, bítam réde",
+            "verso": "Ignis, hostem ure; vitam rape, vitam redde!",
+            "lectura": "ígnis, óstem úre; bítam rápe, bítam réde",
             "significado": "Fuego, quema al enemigo; arrebata la vida, devuelve la vida."
           },
           {
             "valor": 6,
-            "texto": "+ Daño 1 a 2 enemigos adyacentes",
+            "texto": "+ Dampnum 1 ad 2 hostes vicinos",
             "elemento": "lava",
-            "verso": "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
-            "lectura": "térrum, kórpus téne; lúpar, lúpus mórdet, lúpus bíbit",
+            "verso": "Terra, corpus tene; Lupe, lupus mordet, lupus bibit!",
+            "lectura": "térra, kórpus téne; lúpe, lúpus mórdet, lúpus bíbit",
             "significado": "Tierra, sujeta el cuerpo; Lobo, el lobo muerde, el lobo bebe."
           }
         ],
-        "comun": "El elemento cae bajo un enemigo dañado.",
+        "comun": "Elementum sub hoste leso cadit.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -219,8 +223,8 @@
       },
       "inferior": {
         "icono": "atraer",
-        "titulo": "Atraer 2",
-        "texto": "A un enemigo a 3 casillas o menos. | Cúrate 2.",
+        "titulo": "Trahe 2",
+        "texto": "Unum hostem intra 3 loca. | Sana te 2.",
         "experiencia": {
           "tipo": "",
           "valores": [
@@ -235,13 +239,14 @@
       }
     },
     {
-      "nombre": "Alud de piedra",
+      "nombre": "Ruina saxorum",
+      "castellano": "Alud de piedra",
       "iniciativa": 56,
       "original": "slaughter-the-weak",
       "superior": {
         "tipo": "accion",
-        "titulo": "Golpear 2",
-        "texto": "+2 contra quien tenga 3 de vida o menos.",
+        "titulo": "Percute 2",
+        "texto": "+2 in eum qui 3 vite vel minus habet.",
         "nota": "",
         "experiencia": {
           "tipo": "",
@@ -259,8 +264,8 @@
       },
       "inferior": {
         "icono": "ninguno",
-        "titulo": "Persistente",
-        "texto": "+1 a todos tus ataques. | Las próximas 3 veces que venzas a un enemigo atacando, acumula furia.",
+        "titulo": "Manens",
+        "texto": "+1 omnibus ictibus tuis. | Proximis 3 vicibus quibus hostem ictu vincis, cumula furorem.",
         "experiencia": {
           "tipo": "usos",
           "valores": [
@@ -275,13 +280,14 @@
       }
     },
     {
-      "nombre": "Paso de brasas",
+      "nombre": "Gressus prunarum",
+      "castellano": "Paso de brasas",
       "iniciativa": 60,
       "original": "blazing-torment",
       "superior": {
         "tipo": "accion",
-        "titulo": "Persistente",
-        "texto": "Al final de tu turno, Mover 2 y Golpear 1. | Las próximas 3 veces que te muevas en tu turno, acumula furia.",
+        "titulo": "Manens",
+        "texto": "In fine vicis tue, Vade 2 et Percute 1. | Proximis 3 vicibus quibus in vice tua te moves, cumula furorem.",
         "nota": "",
         "experiencia": {
           "tipo": "usos",
@@ -309,22 +315,22 @@
           },
           {
             "valor": 2,
-            "texto": "+ Esta ronda, represalia 1",
+            "texto": "+ Hoc orbe, talio 1",
             "elemento": "fuego",
-            "verso": "Ignar, arde in armis; ardeat hostis!",
-            "lectura": "ígnar, árde in ármis; árdeat óstis",
+            "verso": "Ignis, arde in armis; ardeat hostis!",
+            "lectura": "ígnis, árde in ármis; árdeat óstis",
             "significado": "Fuego, arde en las armas; que arda el enemigo."
           },
           {
             "valor": 3,
-            "texto": "+ Golpear 2",
+            "texto": "+ Percute 2",
             "elemento": "lava",
-            "verso": "Térrum, treme; terra tremat, terra tonet, terra tundat!",
-            "lectura": "térrum, tréme; térra trémat, térra tónet, térra túndat",
+            "verso": "Terra, treme; terra tremat, terra tonet, terra tundat!",
+            "lectura": "térra, tréme; térra trémat, térra tónet, térra túndat",
             "significado": "Tierra, tiembla; que la tierra tiemble, que la tierra truene, que la tierra golpee."
           }
         ],
-        "comun": "El elemento queda en tu recorrido.",
+        "comun": "Elementum in via tua manet.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -342,13 +348,14 @@
       }
     },
     {
-      "nombre": "Púas de obsidiana",
+      "nombre": "Spine obsidiane",
+      "castellano": "Púas de obsidiana",
       "iniciativa": 65,
       "original": "living-nightmare",
       "superior": {
         "tipo": "accion",
-        "titulo": "Golpear 5",
-        "texto": "El enemigo queda herido y no puede curarse. | Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "titulo": "Percute 5",
+        "texto": "Hostis vulneratus manet nec sanari potest. | Cumula 2 furoris et, cum moritur, iterum cumula furorem.",
         "nota": "",
         "experiencia": {
           "tipo": "fija",
@@ -364,8 +371,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Mover 3",
-        "texto": "| 1 enemigo adyacente recibe 1 de daño, y otro más por cada punto de furia que tengas.",
+        "titulo": "Vade 3",
+        "texto": "| 1 hostis vicinus 1 dampni accipit, et alius pro singulis punctis furoris que habes.",
         "experiencia": {
           "tipo": "",
           "valores": [
@@ -380,7 +387,8 @@
       }
     },
     {
-      "nombre": "Carbón y piedra",
+      "nombre": "Carbo et petra",
+      "castellano": "Carbón y piedra",
       "iniciativa": 73,
       "original": "searing-coals",
       "superior": {
@@ -398,22 +406,22 @@
           },
           {
             "valor": 4,
-            "texto": "+ Ignora 2 de escudo",
+            "texto": "+ Sperne 2 scuti",
             "elemento": "fuego",
-            "verso": "Ignar, funde ferrum, finde scuta, fer flammas!",
-            "lectura": "ígnar, fúnde férrum, fínde skúta, fer flámas",
+            "verso": "Ignis, funde ferrum, finde scuta, fer flammas!",
+            "lectura": "ígnis, fúnde férrum, fínde skúta, fer flámas",
             "significado": "Fuego, funde el hierro, parte los escudos, trae las llamas."
           },
           {
             "valor": 4,
-            "texto": "+ Ignora 4 de escudo",
+            "texto": "+ Sperne 4 scuti",
             "elemento": "lava",
-            "verso": "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
-            "lectura": "térrum, túnde; sáksa kádant, skúta krépent, némo máneat",
+            "verso": "Terra, tunde; saxa cadant, scuta crepent, nemo maneat!",
+            "lectura": "térra, túnde; sáksa kádant, skúta krépent, némo máneat",
             "significado": "Tierra, golpea; que caigan las rocas, que crujan los escudos, que nadie quede."
           }
         ],
-        "comun": "| Por enemigo: furia y experiencia 1",
+        "comun": "| Pro singulis hostibus: furor et experientia 1",
         "soloDos": false,
         "experiencia": {
           "tipo": "enemigo",
@@ -442,28 +450,28 @@
             "valor": 3,
             "texto": "",
             "elemento": "",
-            "verso": "Fumus, vola; vela viam!",
-            "lectura": "fúmus, bóla; béla bíam",
+            "verso": "Fume, vola; vela viam!",
+            "lectura": "fúme, bóla; béla bíam",
             "significado": "Humo, vuela; cubre el camino."
           },
           {
             "valor": 3,
-            "texto": "+ Inmovilizar",
+            "texto": "+ Liga",
             "elemento": "tierra",
-            "verso": "Térrum, tene pedes; stet hostis, stet hasta!",
-            "lectura": "térrum, téne pédes; stet óstis, stet ásta",
+            "verso": "Terra, tene pedes; stet hostis, stet hasta!",
+            "lectura": "térra, téne pédes; stet óstis, stet ásta",
             "significado": "Tierra, sujeta los pies; que se detenga el enemigo, que se detenga la lanza."
           },
           {
             "valor": 3,
-            "texto": "+ Inmovilizar\n+ Herir",
+            "texto": "+ Liga\n+ Vulnera",
             "elemento": "lava",
-            "verso": "Ignar, morde carnem; hostis ardeat, humus ardeat!",
-            "lectura": "ígnar, mórde kárnem; óstis árdeat, úmus árdeat",
+            "verso": "Ignis, morde carnem; hostis ardeat, humus ardeat!",
+            "lectura": "ígnis, mórde kárnem; óstis árdeat, úmus árdeat",
             "significado": "Fuego, muerde la carne; que arda el enemigo, que arda el suelo."
           }
         ],
-        "comun": "El elemento queda en tu recorrido. | Desventaja a un enemigo. Alcance 2.",
+        "comun": "Elementum in via tua manet. | Disavantagium uni hosti. Iactus 2.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -478,13 +486,14 @@
       }
     },
     {
-      "nombre": "Roca fundida",
+      "nombre": "Saxum liquefactum",
+      "castellano": "Roca fundida",
       "iniciativa": 79,
       "original": "forged-from-fire",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Enemigo adyacente",
+        "objetivo": "Hostis vicinus",
         "niveles": [
           {
             "valor": 3,
@@ -496,22 +505,22 @@
           },
           {
             "valor": 3,
-            "texto": "+ Herir",
+            "texto": "+ Vulnera",
             "elemento": "fuego",
-            "verso": "Ignar, ure vulnus, ure venas, ure vires!",
-            "lectura": "ígnar, úre búlnus, úre bénas, úre bíres",
+            "verso": "Ignis, ure vulnus, ure venas, ure vires!",
+            "lectura": "ígnis, úre búlnus, úre bénas, úre bíres",
             "significado": "Fuego, quema la herida, quema las venas, quema las fuerzas."
           },
           {
             "valor": 3,
-            "texto": "+ Herir\n+1 a Mover\n+ Saltar",
+            "texto": "+ Vulnera\n+1 gressus\n+ Sali",
             "elemento": "lava",
-            "verso": "Térrum, leva me super hostes; cade, scutum, sicut saxum!",
-            "lectura": "térrum, léba me súper óstes; káde, skútum, síkut sáksum",
+            "verso": "Terra, leva me super hostes; cade, scutum, sicut saxum!",
+            "lectura": "térra, léba me súper óstes; káde, skútum, síkut sáksum",
             "significado": "Tierra, álzame sobre los enemigos; cae, escudo, como una roca."
           }
         ],
-        "comun": "Mover 1. El elemento queda bajo el enemigo.",
+        "comun": "Vade 1. Elementum sub hoste manet.",
         "soloDos": false,
         "experiencia": {
           "tipo": "",
@@ -526,8 +535,8 @@
       },
       "inferior": {
         "icono": "ninguno",
-        "titulo": "Persistente",
-        "texto": "Toma 2 de tus cartas usadas. | Las próximas 3 veces que lances un conjuro, acumula furia.",
+        "titulo": "Manens",
+        "texto": "Recipe 2 ex chartis tuis iam usis. | Proximis 3 vicibus quibus carmen dicis, cumula furorem.",
         "experiencia": {
           "tipo": "usos",
           "valores": [
@@ -548,14 +557,14 @@
     }
   ],
   "furia": {
-    "nombre": "Furia",
+    "nombre": "Furor",
     "maximo": 3,
-    "regla": "«Acumula furia» te da 1 punto. Se conserva entre rondas y lo que pase del máximo se pierde.",
-    "rasgo": "La Lava no te hace daño.",
-    "habilidad": "Erupción",
+    "regla": "«Cumula furorem» tibi 1 punctum dat. Inter orbes manet; quod summum superat, perit.",
+    "rasgo": "Petra ardens tibi non nocet.",
+    "habilidad": "Eruptio",
     "gasto": 3,
     "valor": 2,
     "elemento": "fuego",
-    "texto": "En tu turno, sin usar carta: ataca a cada enemigo adyacente. El fuego queda bajo ti."
+    "texto": "In vice tua, sine charta: percute omnes hostes vicinos. Ignis sub te manet."
   }
 }

@@ -3,7 +3,7 @@ import { mazoFuria } from './furia.ts';
 import { casillasDe, clave, type Celda } from './hexagonos.ts';
 import { usar, type Persistente } from './persistente.ts';
 
-export const alud = mazoFuria.find((c) => c.nombre === 'Alud de piedra')!;
+export const alud = mazoFuria.find((c) => c.castellano === 'Alud de piedra')!;
 export const golpeAlud = 2, extraAlud = 2, vidaDebil = 3, bonoAlud = 1;
 type Rival = Celda & { vida: number; escudo?: number };
 

@@ -6,9 +6,9 @@ import { activar } from '../src/reglas/persistente.ts';
 
 const yo = { x: 0, y: 0 };
 test('los números de Alud de piedra salen de su carta', () => {
-  expect(alud.iniciativa).toBe(56); expect(alud.superior.titulo).toBe(`Golpear ${golpeAlud}`);
-  expect(alud.superior.texto).toBe(`+${extraAlud} contra quien tenga ${vidaDebil} de vida o menos.`);
-  expect(alud.inferior.texto).toBe(`+${bonoAlud} a todos tus ataques. | Las próximas 3 veces que venzas a un enemigo atacando, acumula furia.`);
+  expect(alud.iniciativa).toBe(56); expect(alud.superior.titulo).toBe(`Percute ${golpeAlud}`);
+  expect(alud.superior.texto).toBe(`+${extraAlud} in eum qui ${vidaDebil} vite vel minus habet.`);
+  expect(alud.inferior.texto).toBe(`+${bonoAlud} omnibus ictibus tuis. | Proximis 3 vicibus quibus hostem ictu vincis, cumula furorem.`);
 });
 test('las casillas de una carta caen junto a quien la usa, en filas pares e impares', () => {
   const todas = ['0,-1', '1,-1', '1,0', '0,1', '-1,1', '-1,0'];

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const carpeta = 'impresion/cronista/cerco/';
 const json = (ruta) => JSON.parse(readFileSync(ruta, 'utf8'));
-const carta = json('impresion/cronista/mazo.json').cartas.find((c) => c.nombre === 'Cerco de llamas');
+const carta = json('impresion/cronista/mazo.json').cartas.find((c) => c.castellano === 'Cerco de llamas');
 if (carta.superior.elemento !== 'incendio' || carta.inferior.elemento !== 'agua' || carta.inferior.titulo !== 'Mover 2')
   throw new Error('La carta cambió, revisa la demostración.');
 const datos = (ruta, tipo = 'image/webp') => 'data:' + tipo + ';base64,' + readFileSync('public/' + ruta).toString('base64');

@@ -1,5 +1,7 @@
 # Baluarte con Furia: propuesta
 
+> **31 de diciembre de 2026:** las cartas pasaron al latín medieval y las runas cambiaron de nombre. Aquí siguen en español y con las runas anteriores; las equivalencias están en la [tabla bilingüe](../Cartas_en_latin.md).
+
 Adapta las nueve cartas de nivel 1 del Vanquisher al Baluarte con las reglas del [manual 1.37](../../impresion/manual-de-reglas-1.37.pdf). Usa fuego y tierra, y cambia las cartas Rage por la Furia. Los nombres, los textos y los versos son nuevos.
 
 [Abrir el mazo en el editor](Plantilla.html) · [Ver las cartas](Cartas-furia.png) · [Ver las guías de recitación](Guias-furia.png) · [Personaje y nombres](Propuesta-personaje.md)
