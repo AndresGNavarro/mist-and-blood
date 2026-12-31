@@ -9,5 +9,11 @@
   "En la capilla sonó un golpe de metal. Luego otro.": "[tense] En la capilla sonó un golpe de metal... Luego otro.",
   "Cuando se alejaron, la niebla cruzó el puente detrás de ellos.": "[ominous] Cuando se alejaron... la niebla cruzó el puente detrás de ellos.",
   "Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle.": "[tense] Mencía fue a atrancar la puerta... Del otro lado se oyeron pasos en el muelle.",
-  "En la plazoleta se oyeron pasos.": "[whispers] En la plazoleta... se oyeron pasos."
+  "En la plazoleta se oyeron pasos.": "[whispers] En la plazoleta... se oyeron pasos.",
+  "A mi hermano y a ocho más. Están en la mina de la capital. Es lo que nos cobran por dejarnos la campana.": "[tired] A mi hermano... y a ocho más. Están en la mina de la capital. [bitter] Es lo que nos cobran por dejarnos la campana.",
+  "La mía alcanza para cuidar la taberna. Las de ustedes, para llegar a la capital.": "[desperate, voice trembling] La mía... alcanza para cuidar la taberna. [worried, pleading] ¡Las de ustedes, para llegar a la capital!",
+  "Desde el puente se ven cuatro luces. También me llevo ese acero.": "[angry] [threatening] ¡Desde el puente se ven cuatro luces! [aggressive] ¡También me llevo ese acero!",
+  "Los espero en la plazoleta. Si no me lo llevan, corto las cuerdas que salen del pueblo.": "[aggressive] Los espero en la plazoleta. [threatening] Si no me lo llevan... ¡corto las cuerdas que salen del pueblo!",
+  "Los pasos se alejaron por el muelle.": "[tense] Los pasos... se alejaron por el muelle.",
+  "Sin esas cuerdas no se llega a ningún otro pueblo. Nos quedaríamos solos en la niebla.": "[worried] Sin esas cuerdas no se llega a ningún otro pueblo. [fearful] Nos quedaríamos solos... en la niebla."
 }

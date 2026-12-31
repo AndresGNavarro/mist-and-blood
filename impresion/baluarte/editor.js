@@ -641,18 +641,23 @@ function actualizarTextos(mazo) {
     mazo.furia.texto = recursos.origen.furia.texto;
     if (mazo.furia.elemento === recursos.anteriores.Furia.elemento) mazo.furia.elemento = recursos.origen.furia.elemento;
   }
-  // La Furia pasó al latín campo por campo: lo que haya escrito la persona se conserva.
+  // Hubo una versión con las cartas en latín: la Furia vuelve al español, campo por campo.
   for (const k of ['nombre', 'regla', 'rasgo'])
     if (mazo?.furia && recursos.origen.furia && recursos.anteriores?.Furia?.[k]?.includes(mazo.furia[k])) mazo.furia[k] = recursos.origen.furia[k];
   for (const c of mazo?.cartas ?? []) {
     const base = cartaInicial(c, mazo);
     if (!base) continue;
-    if (base.castellano && c.castellano === undefined) c.castellano = base.castellano;
     acomodarMitades(c, base);
     for (const mitad of ['superior', 'inferior']) {
       const nueva = base[mitad],
         s = c[mitad];
       if (!s) continue;
+      // Un verso del mazo inicial que cambió se actualiza, aunque los textos sean propios; uno propio se conserva.
+      if (nueva.tipo === 'conjuro' && s.tipo === 'conjuro')
+        nueva.niveles.forEach((n, i) => {
+          const mia = s.niveles?.[i];
+          if (recursos.anteriores?.versos?.includes(mia?.verso)) Object.assign(mia, { verso: n.verso, lectura: n.lectura, significado: n.significado });
+        });
       const vigente = firma(s) === firma(nueva),
         viejas = (recursos.anteriores?.[base.nombre]?.[mitad] ?? []).map((v) => JSON.stringify(v));
       if (!vigente && !viejas.includes(firma(s))) continue;
@@ -674,10 +679,7 @@ function actualizarTextos(mazo) {
       for (const k of ['titulo', 'texto', 'nota', 'comun', 'objetivo', 'dosVersos', 'olvida', 'area'])
         if (nueva[k] !== undefined) s[k] = clonar(nueva[k]);
       nueva.niveles?.forEach((n, i) => {
-        const mia = s.niveles[i],
-          // Un verso del mazo inicial que cambió se actualiza; uno propio se conserva.
-          verso = recursos.anteriores?.versos?.includes(mia.verso) ? { verso: n.verso, lectura: n.lectura, significado: n.significado } : {};
-        Object.assign(mia, { valor: n.valor, texto: n.texto, ...verso });
+        Object.assign(s.niveles[i], { valor: n.valor, texto: n.texto });
       });
     }
   }

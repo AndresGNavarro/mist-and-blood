@@ -5,7 +5,7 @@ import { activar } from '../src/reglas/persistente.ts';
 const ruta = [1, 2, 3, 4].map((x) => ({ x, y: 0 }));
 test('los números de Paso de brasas salen de su carta', () => {
   expect(brasas.iniciativa).toBe(60);
-  expect(brasas.superior.texto).toBe(`In fine vicis tue, Vade ${pasosBrasas} et Percute ${golpeBrasas}. | Proximis 3 vicibus quibus in vice tua te moves, cumula furorem.`);
+  expect(brasas.superior.texto).toBe(`Al final de tu turno, Mover ${pasosBrasas} y Golpear ${golpeBrasas}. | Las próximas 3 veces que te muevas en tu turno, acumula furia.`);
   expect(([1, 2, 3] as const).map(conjuroBrasas).map((c) => [c.pasos, c.elemento, c.represalia, c.golpe])).toEqual([[2, '', 0, 0], [2, 'fuego', 1, 0], [3, 'lava', 0, 2]]);
 });
 test('el elemento queda en cada casilla que pisa, sin la de salida', () => {

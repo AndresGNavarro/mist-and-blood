@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.40](impresion/manual-de-reglas-1.40.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.41](impresion/manual-de-reglas-1.41.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,7 +52,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.40](impresion/manual-de-reglas-1.40.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.41](impresion/manual-de-reglas-1.41.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
@@ -106,22 +106,22 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | Varios que dan desventaja | Sigue siendo una sola |
 | Escudo o segundos de brecha | Se suman |
 | Silencio y Claridad | Gana el Silencio: ahí no se recita |
-| Fulgor y Eclipse | Valen los dos: la siguiente tirada queda entre 5 y 16 |
+| Fulgor y Eclipse | Bendición y Maldición se anulan. La siguiente tirada usa las 20 caras del d20. |
 | Brasa oculta con otros | Al entrar alguien, se apaga ella; los demás siguen |
 | Lava, Incendio o Ponzoña con otros | Los enemigos rodean la casilla |
 | Lava con otros y entra el Baluarte | No le afecta la Lava; los demás, sí |
 
 **En prueba:** en una casilla llena tampoco se renueva un compuesto repetido, para que no se quede llena para siempre. También hay que vigilar dos parejas fuertes: Fosa con Ponzoña, y Cristal con Manantial.
 
-**Eclipse** (luz + oscuridad): da **Maldición** a quien esté ahí al formarse o entre después, sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar más de 16; del 17 al 20 cuentan como 16. Ya no borra los elementos ni hace daño.
+**Eclipse** (luz + oscuridad) da **Maldición** a quien esté en la casilla al formarse o entre después. En su siguiente tirada del d20 solo puede sacar **1, 2 o 3**. El 1 falla y el 2 o el 3 dan +0.
 
-**Fulgor** (luz + fuego): es lo contrario. Da **Bendición** a quien esté ahí al formarse o entre después, también sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar menos de 5; del 1 al 4 cuentan como 5. Ya no quita el sigilo ni da ventaja contra quien esté ahí.
+**Fulgor** (luz + fuego) da **Bendición** a quien esté en la casilla al formarse o entre después. En su siguiente tirada del d20 solo puede sacar **18, 19 o 20**. El 18 y el 19 dan +2 y el 20 duplica el ataque.
 
-**En prueba:** la fuerza de la Bendición. Del 2 al 10 el dado da +0, así que solo evita el fallo del 1, es decir, 1 de cada 20 tiradas.
+Ambos estados afectan por igual a héroes y enemigos. En mesa, repite el d20 hasta obtener uno de los tres números válidos. Con Ventaja o Desventaja, aplica la regla a cada dado antes de elegir el mejor o el peor. El estado se consume al resolver esa tirada, aunque el ataque tenga más objetivos.
 
 **Cristal** (luz + tierra): quien esté ahí tiene **Escudo 1** mientras no salga de la casilla, sea héroe o enemigo. Se suma a cualquier otro escudo. Ya no rebota proyectiles.
 
-**En prueba:** la fuerza de la Maldición. Como el 16 y el 17 ya dan lo mismo (+1), solo cambia el resultado con 18, 19 o 20, es decir, en 3 de cada 20 tiradas.
+**En prueba.** Sin Ventaja ni Desventaja, cada resultado válido tiene la misma probabilidad. Conviene comprobar en mesa el efecto de un crítico en una de cada tres tiradas con Bendición y de un fallo en una de cada tres con Maldición.
 
 ### Iconos de las cartas
 
@@ -187,7 +187,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.40](impresion/manual-de-reglas-1.40.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.41](impresion/manual-de-reglas-1.41.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
@@ -203,7 +203,7 @@ La tabla es la guía general. En una carta con referencia mandan [los números d
 
 - **Todo o nada.** Una sílaba mal dicha, una pausa a medio verso o quedarse sin tiempo quiebra el conjuro.
 - **El conjuro quebrado rebota.** Quien lo recitó recibe 1 de daño y se queda sin esa mitad; la carta pasa a sus usadas. El escudo no lo frena, porque no es un ataque; se puede anular con cartas.
-- **Las cartas están en latín medieval (decidido el 31 de diciembre de 2026).** Incluye el nombre, los textos de reglas, los versos y las runas, que ahora son palabras reales: Ignis, Unda, Terra, Aer. Los iconos son los mismos. La [tabla bilingüe](output/Cartas_en_latin.md) da el español de cada texto. Este documento sigue llamando a las cartas por su nombre en español. Falta que lo revise alguien que sepa latín medieval. La página 22 del manual trae el vocabulario y los nombres de las cartas en los dos idiomas.
+- **Solo las runas y los versos van en latín medieval (decidido el 31 de diciembre de 2026).** Las runas son palabras reales: Ignis, Unda, Terra, Aer. El nombre y los textos de cada carta siguen en español. La [tabla de runas y versos](output/Runas_y_versos_en_latin.md) da el significado de cada uno. Falta que lo revise alguien que sepa latín medieval.
 - **Las runas dan significado.** No agregan un efecto al recitarlas. El verso debe tener sentido con sus runas, y la carta marca el elemento.
 - **Cada nivel se distingue a simple vista.** El gesto y el efecto cambian, no solo el tamaño.
 - **La voz se califica en el equipo de quien recita.** Hoy el audio no se envía ni se guarda. A los demás les bastaría recibir el resultado.
@@ -251,7 +251,8 @@ Más detalle: [mazos de la Ballestera y la Velada](output/Mazos_Ballestera_y_Vel
 | **Eco** | 3 | Evitar que te rodeen | Reglas |
 | **Guardián** | 10 y Escudo 1; élite, 11 y Escudo 2 | Esperar el momento y romper su escudo | Reglas |
 | **Silenciador** | — | Jugar cuando la magia falla | Solo la idea |
-| **El Farolero** | — | Por decidir | Modelo y animaciones, por aprobar; sin reglas |
+| **El Farolero** | 7 (en prueba) | Medir la distancia | Diseño aprobado; reglas en prueba |
+| **El Surcador** | — | Por decidir | Diseño aprobado; sin reglas |
 
 **Decidido:** todos sueltan oro al morir. La regla está en [Progresión](#9-progresión).
 
@@ -278,9 +279,11 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 **Por decidir:** el jefe de referencia no puede ser aturdido ni inmovilizado. El nuestro sí.
 
-**El Farolero (en diseño desde el 29 de diciembre de 2026).** Es el primer monstruo de la niebla: un depredador de emboscada de 2.8 metros que atrae a los viajeros con su luz. Ya se puede ver en el patio de habilidades. Faltan sus reglas, su tabla por nivel y en qué misión aparece. Ver la [ficha](output/El_Farolero.md).
+**El Farolero (en diseño desde el 29 de diciembre de 2026).** Es el primer monstruo de la niebla: un depredador de emboscada de 2.8 metros que atrae a los viajeros con su luz. Ya se puede ver en el patio de habilidades. **Decidido el 31 de diciembre de 2026:** es la primera criatura que se conoce, en el prólogo. **En prueba:** sus reglas y su tabla por nivel, tomadas de *Living Corpse*, en el [prólogo](output/Prologo_tres_fases.md#el-farolero-primeras-reglas). Ver la [ficha](output/El_Farolero.md).
 
-**Ideas sin aprobar:** la Bestia rastreadora, el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
+**El Surcador (diseño aprobado el 30 de diciembre de 2026).** Es el segundo monstruo de la niebla: una bestia ciega de seis patas, de 1.90 metros de alto que siente las pisadas con los filamentos de la boca. Sus colmillos dejan surcos que los viajeros confunden con los de un carruaje. Le cuesta encontrar presas sobre roca. Ya se puede ver en el patio de habilidades. Faltan sus reglas, su tabla por nivel, cuántas casillas ocupa y en qué misión aparece. Ver la [ficha](output/El_Surcador.md).
+
+**Ideas sin aprobar:** el Humanoide espinoso y La Mortaja. Hay láminas en `arte3d/referencias/enemigos`, pero no forman parte del juego ni de la historia.
 
 ## 7. Mundo e historia
 
@@ -312,8 +315,8 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 | Misión | Lugar | Objetivo | Historia | Reglas | Mapa 3D |
 | --- | --- | --- | --- | --- | --- |
-| **1. Los bandidos** | La Junquera | Vencer al jefe | Sí | Sí | Sí, sin combate |
-| **2. Los Ecos** | La Junquera | Vencer a todos | Sí | Sí | El pueblo ya existe |
+| **1. Prólogo: los bandidos y la niebla** | La Junquera | Vencer a todos, en tres fases | Sí | En prueba | Sí, sin combate |
+| **2. Los Ecos** | Era La Junquera; por decidir | Vencer a todos | Por ajustar | Sí | El pueblo ya existe |
 | **3. El altar** | Camino de las tumbas | Vencer al Guardián y llegar al altar | Sí | Sí | No |
 | **4. El Silenciador** | Bajo la Campana | Vencerlo y liberar a los ocho | Sí | No | No |
 
@@ -321,19 +324,25 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 | Misión | 2 héroes | 3 héroes | 4 héroes | Refuerzos |
 | --- | --- | --- | --- | --- |
-| **1. Los bandidos** | Jefe y 3 bandidos | Jefe y 4 bandidos | Jefe y 6 bandidos | Cuando el jefe llama y falta alguno |
+| **1. Prólogo, fase 1** | 2 bandidos y 1 élite | 6 bandidos | 4 bandidos y 2 élite | No |
+| **1. Prólogo, fase 2** | 1 Farolero y 1 élite | 2 Faroleros y 1 élite | 2 Faroleros y 2 élite | No |
+| **1. Prólogo, fase 3** | 2 bandidos y 1 Farolero | 2 bandidos y 2 Faroleros | 4 bandidos, 1 Farolero y 1 élite | No |
 | **2. Los Ecos** | 3 Ecos | 3 Ecos | 3 Ecos | No |
 | **3. El altar** | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | 1 Eco por ronda, hasta 4 |
+
+**El prólogo, en tres fases (decidido el 31 de diciembre de 2026).** Primero los bandidos. Al caer el último, una cinemática: un Farolero lo mata, y empieza la pelea contra las criaturas. Después, bandidos y Faroleros llegan juntos para que nadie recupere la campana. Por qué van juntos es un misterio. Al vencerlos, el resto de la banda ya huyó en la carreta con la campana. El jefe no pelea. Las cantidades, los números y los textos están **en prueba**: ver el [guion](output/Prologo_tres_fases.md). Los datos del juego conservan la versión anterior, que termina al vencer al jefe.
+
+**Después del prólogo (decidido el 31 de diciembre de 2026):** el camino sigue por el bosque, y el pueblo espera en la taberna, protegido por el acero de Mencía. **Por decidir:** si los Ecos se mudan al bosque y cuándo se pelea contra el jefe.
 
 **Por decidir:** las misiones 2 y 3 todavía no crecen con el grupo. Se ajustarán al trabajar cada mapa, con más enemigos o con élites.
 
 - **Final:** la campana vuelve a su sitio y, desde la loma, se ven once hogueras donde los mapas marcan pueblos perdidos.
-- **Camino del bosque** es un mapa 3D que ya se recorre, pero no pertenece a ninguna misión. Ver su [ficha](arte3d/escenarios/bosque.md).
-- **Por qué empieza la primera pelea:** el jefe ve brillar el acero de los héroes, lo exige en la plazoleta y amenaza con cortar las amarras de la taberna. Ya se cuenta en la escena de apertura.
+- **Camino del bosque** es un mapa 3D que ya se recorre. Será el escenario que sigue al prólogo; su misión está por definir. Ver su [ficha](arte3d/escenarios/bosque.md).
+- **Por qué empieza la primera pelea:** el jefe ve brillar el acero de los héroes, lo exige en la plazoleta y amenaza con cortar las cuerdas que unen a La Junquera con otros pueblos. Ya se cuenta en la escena de apertura.
 - **En prueba:** que el jefe lleve un pago sin nombre.
 - **Por decidir:** cuántos libros habrá, si un capítulo equivale a una misión, si hay rutas opcionales y qué pasa al perder.
 
-Ficha de la primera misión: [Los bandidos](output/Bandidos_mision_1.md). Sus valores de vida son anteriores al manual.
+Ficha de los bandidos y su jefe: [Los bandidos](output/Bandidos_mision_1.md). Sus valores de vida son anteriores al manual.
 
 ## 9. Progresión
 
@@ -384,7 +393,7 @@ El Baluarte y el Cronista usan la vida de su personaje de referencia. La Ballest
 ### Oro
 
 - **Cae una moneda** en la casilla donde muere el enemigo.
-- **No la sueltan los refuerzos:** ni los bandidos que llama el jefe ni los Ecos que salen de las tumbas. Así nadie alarga una misión para juntar oro.
+- **No la sueltan los refuerzos:** ni los bandidos que llama el jefe ni los Ecos que salen de las tumbas. Así nadie alarga una misión para juntar oro. Los enemigos de una fase no son refuerzos: su número es fijo y todos sueltan moneda.
 - **Se recoge al terminar el turno** sobre la casilla, sin gastar nada.
 - **Recoger X** es la acción que adapta *loot*: toma todas las monedas y los cofres a X casillas o menos que se puedan ver, aunque haya enemigos u obstáculos en medio.
 - **Es de quien la recoge.** No se reparte ni se regala, y lo que quede en el suelo al terminar se pierde.
@@ -461,7 +470,7 @@ La cuenta de la tabla es solo un ejemplo de cómo se escribe.
 | Cálculos | `src/reglas/niveles.ts` y `src/reglas/misiones.ts` |
 | Combinaciones, daño y escudo por verso, Maldición, Bendición, monedas y cofres | `src/datos/vigente` |
 
-La carpeta `vigente` guarda reglas de este documento que el juego todavía no usa: sigue con las 1.0. `pruebas/vigente.test.ts` avisa si las combinaciones, los números por verso o los límites del d20 no coinciden con este documento.
+La carpeta `vigente` guarda las reglas del manual. El simulador aplica Bendición y Maldición al formarse Fulgor y Eclipse o al entrar en sus casillas. Los demás terrenos conservan las reglas 1.0. El [ejemplo de simulación](LEEME.md#probar-fulgor-y-eclipse) permite probar ambos estados antes del tercer capítulo. `pruebas/vigente.test.ts` avisa si las combinaciones, los números por verso o los resultados permitidos del d20 no coinciden con este documento.
 
 `prepararMision` reúne todo: recibe la misión, los niveles del grupo y la dificultad, y devuelve el nivel, el pago y cada enemigo con sus números. `pagoDeMision` calcula lo que se lleva cada héroe al terminar.
 
@@ -490,6 +499,7 @@ La fuente es nuestra [wiki de cartas](../dataGloomGames/viewer/index.html), que 
 | Jefe de los bandidos | [Bandit Commander](../dataGloomGames/viewer/index.html#/enemigo/gh-e-bandit-commander) |
 | Guardián | [Stone Golem](../dataGloomGames/viewer/index.html#/enemigo/gh-e-stone-golem) |
 | Eco | [Vermling Scout](../dataGloomGames/viewer/index.html#/enemigo/gh-e-vermling-scout) |
+| Farolero (en prueba) | [Living Corpse](../dataGloomGames/viewer/index.html#/enemigo/gh-e-living-corpse) |
 
 **Para una carta nueva:** elegir la original, copiar sus números, repartir sus bonos entre resonante y arcano, o dejar solo el resonante si tiene uno, y anotar aquí lo que se aparte de ella.
 
@@ -553,7 +563,8 @@ Las reglas adaptadas están escritas con palabras propias. El reglamento origina
 - Personajes modelados en 3D, con su propio símbolo y fieles a su lámina.
 - Imagen nítida: ningún filtro que borre el detalle.
 - Cámara que se aleja hasta 28 m, para distinguir siempre a los personajes.
-- Efectos de las cartas en estilo **Estampa**: tinta, líneas de grabado y recortes que se levantan. Aprobado con las dos primeras cartas del Baluarte. Las otras siete y la Erupción ya lo tienen y están por aprobar. Los demás héroes seguirán su [guía](arte3d/efectos/LEEME.md).
+- **Decidido el 30 de diciembre de 2026:** los efectos siguen la filosofía **«El patio responde»**. Los hechizos son figuras 3D con línea de tinta, las partículas los acompañan y el escenario reacciona: el empedrado salta, el aire tiembla y el suelo queda con hollín o mojado. Hay muestra de *Erupción*, *Temblor*, *Vendaval* y *Crecida*; las demás cartas siguen en Corte de tinta y falta pasarlas. Ver la [guía](arte3d/efectos/LEEME.md).
+- **Por hacer:** pasar las demás cartas a ese estilo. Los efectos del suelo, 6 elementos y 15 compuestos, se aprobaron el 31 de diciembre de 2026 y ya están en el patio y en la prueba de voz. Al combate llegarán cuando use las losetas.
 - **Decidido:** cada elemento y cada compuesto tiene su propia loseta, con colores, suelo y figura distintos. De un compuesto se ve solo el compuesto, sin los colores de los dos elementos que lo formaron. En su última ronda se ve más bajo, oscuro y con el marco roto. Si hay varios, se reparten la casilla en partes iguales, con los altos atrás y el elemento en espera al frente: [de uno a seis](arte3d/efectos/pilas.jpg). Los dibujos de Lodo, Luz, Fulgor, Eclipse y Remolino están **en prueba**.
 - **Decidido:** las cartas de cada héroe tienen sus propios colores, y comparten plantilla, iconos y acomodo. Baluarte: noche, oro y estandarte vino. Cronista: ciruela y cobre («Vísperas»). Faltan la Ballestera y la Velada.
 - Belforte se ve a lo lejos, entre niebla.
@@ -579,14 +590,26 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 | Pantalla | Estado |
 | --- | --- |
-| Portada, presentación, taberna y pueblo | Funcionan |
+| Portada, con solo dos opciones: Iniciar y Prueba de voz | Decidido; funciona |
+| Panel de partidas y elección de héroes, en un solo equipo | Decidido; funciona |
+| Presentación, taberna y pueblo, con menú de pausa | Funcionan |
 | Prueba de voz, con los versos en latín de «Lengua de fuego» | Funciona; falta probarla con personas |
 | Patio de habilidades | Funciona |
 | Combate: mano, iniciativa, turnos y recitar | Falta |
-| Sala en línea: crear, invitar, elegir héroe y reconectar | Falta |
+| Sala en línea: crear, invitar, elegir héroe y reconectar | Funciona en el equipo de desarrollo; sin publicar |
 | Tutorial | Falta |
 | Entre misiones: grupo, mejoras y mapa del mundo | Falta |
 | Guardar la partida y opciones de accesibilidad | Falta |
+
+**Orden de trabajo de las pantallas** (aprobado el 30 de diciembre de 2026):
+
+1. **Portada.** Hecha el 30 de diciembre de 2026.
+2. **Prueba de voz para jugadores.** Elegir micrófono, ver que llega la voz y recitar un conjuro del manual vigente. Hecha el 30 de diciembre de 2026: se recita «Lengua de fuego» y el Cronista la lanza, o se le quiebra. Los segundos de la brecha solo avisan. El registro, las grabaciones y los porcentajes quedan solo para desarrollo, con `?taller`.
+3. **Panel de partidas.** Hecho el 30 de diciembre de 2026, según la [maqueta](output/Interfaz/Partidas.html) aprobada. «Iniciar» abre las partidas guardadas, con el lugar donde quedó cada una de fondo. Desde ahí se continúa, se borra o se crea otra. Una partida nueva pide un nombre y de dos a cuatro héroes, y empieza con la presentación narrada. «Continuar» lleva directo al lugar guardado: la pantalla del grupo hará falta ahí cuando haya que esperar a otros jugadores. «Unirse con un código» avisa que todavía no se puede jugar en línea; el código, los nombres de los jugadores y el aviso de que su voz está lista llegan con la sala (paso 6). **Grupos de dos o tres (decidido):** la historia es siempre de los cuatro forasteros, así que las escenas muestran a los cuatro. Al tablero entran solo los elegidos, con los bandidos y la vida del jefe que tocan a ese número.
+4. **Guardado.** En el equipo de quien crea la partida: nombre, héroes, progreso y punto de la historia. Lo básico ya funciona, en cuatro puntos: al crearla, en la taberna, al salir a la niebla y frente a los bandidos. Falta guardar el progreso de los héroes (experiencia, oro y cartas), que espera al combate jugable.
+5. **Juego sin herramientas a la vista.** Hecho el 31 de diciembre de 2026. La taberna y el pueblo solo muestran lo que necesita quien juega. El menú de pausa, con botón o con Escape, detiene la escena, el narrador y la música; dice cómo se juega y en qué punto quedó la partida, y lleva al panel. El mapa completo sigue saliendo al alejarse del todo. La mezcla de música, efectos y narrador quedó fija. Las herramientas de trabajo se ven con `?taller`, solo al desarrollar.
+6. **Sala en línea.** Hecha el 31 de diciembre de 2026, solo en el equipo de desarrollo; sin publicar. Al crear una partida se elige «En línea» o «Juntos». En línea, la sala da un código de seis letras; cada quien entra con su nombre y toma un héroe, y todos ven quién eligió a quién. Empieza quien la creó, cuando hay dos o más y todos eligieron. El grupo pasa junto de la presentación a la taberna y de la taberna al pueblo. Si alguien se desconecta, a los 15 segundos deja de esperársele, y al volver alcanza al grupo. Todavía no se ven los pasos de los demás ni sus escenas a la vez: cada equipo muestra las suyas. Los turnos compartidos esperan al combate jugable.
+7. **Versión para amigos.** Lista y probada completa en el equipo de desarrollo el 31 de diciembre de 2026; falta publicarla, que necesita permiso. Pide código de invitación y trae la portada, las partidas, la sala en línea, la historia hasta los bandidos y la prueba de voz. No incluye el patio de habilidades, el camino del bosque ni los monstruos de la niebla.
 
 ## 13. Técnica
 
@@ -596,24 +619,26 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 - **Versión web:** Cloudflare, solo capa gratuita. En pausa desde el 27 de diciembre de 2026.
 - **Datos:** cartas, enemigos, misiones y textos en `src/datos`, separados del programa.
 
-**Juego en línea.** Decidido que habrá; falta todo lo demás. Hoy el programa corre completo en el navegador de una sola persona.
+**Juego en línea.** Decidido que habrá. Ya hay salas: un servidor lleva quién está, su héroe y hasta dónde llegó el grupo. Falta el combate compartido.
 
 - **Lo que pide el manual:** las cartas se eligen en secreto y se revelan a la vez, y todos deben ver los mismos dados, iniciativas y mapa.
 - **Sugerencia:** que un servidor lleve la partida, tire los dados y reparta el resultado. Cada equipo solo muestra lo que pasa y califica su propia voz. Al ser cooperativo, se puede confiar en esa calificación.
-- **Por decidir:** si se entra por invitación o también con desconocidos, qué pasa cuando alguien se desconecta, quién guarda la campaña y si hay chat de voz o de texto.
-- **Costo:** el presupuesto es cero, así que hay que comprobar cuántas partidas caben en una capa gratuita antes de elegir el servicio.
+- **Quién entra (decidido para la demo):** solo gente de confianza, con un código de invitación por persona. La puerta ya está hecha en el servidor. Aparte, cada sala tiene su propio código.
+- **Quién guarda la campaña:** la sala, en el servidor, durante 60 días desde la última vez que se usó. Cada equipo apunta cómo volver. Quien cambia de equipo entra con el código y su mismo nombre.
+- **Por decidir:** qué pasa en combate con el héroe de quien se desconecta, y si hay chat de voz o de texto.
+- **Costo:** el presupuesto es cero. Las salas usan los Durable Objects de Cloudflare, que entran en su capa gratuita: 100,000 solicitudes y 13,000 GB-s al día. Una sala dormida no gasta tiempo. Al pasarse del límite dejan de responder hasta el día siguiente, sin cobrar. Falta medir el gasto con turnos reales.
 
 **Por decidir:** cómo se empaqueta para Windows y Mac, y qué equipo mínimo se necesita. Falta medir el rendimiento en una laptop común. Los comandos y archivos están en el [LEEME](LEEME.md).
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.40.
+**El programa todavía usa las reglas 1.0.** La migración al manual 1.41 es parcial. El simulador ya aplica Fulgor y Eclipse. Quedan por actualizar las demás reglas, los datos, la voz, las cartas y la prueba en papel.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.40 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.41 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |
@@ -653,5 +678,5 @@ En orden de cuánto detienen lo demás:
 5. **Primera versión:** ¿basta con la misión 1 jugable en línea?
 6. **Público y venta:** ¿para quién es, y será gratis o de pago?
 7. **Campaña:** ¿cuántos libros y misiones?
-8. **Salas:** ¿solo entre conocidos o también con desconocidos?
+8. **Salas:** en la demo, solo entre conocidos (decidido). ¿Y en la versión final?
 9. **Nombres:** la banda de bandidos y los nombres nuevos de los héroes que trae la lámina.

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de partidas · maqueta</title>
+<style>
+:root { color-scheme: dark; --noche: #0a1016; --hierro: #262c34; --hierro-claro: #59636e; --niebla: #c3ccd4; --hueso: #ece7da; --sangre: #d8342c; --vino: #6d2030; --lacre: #ff9a8a; --titulo: Fell, 'Palatino Linotype', serif; font: 1.0625rem/1.4 Alegreya, 'Segoe UI', sans-serif; color: var(--hueso); background: var(--noche); }
+* { box-sizing: border-box; }
+body, h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:where(button, input, summary):focus-visible { outline: 3px solid var(--hueso); outline-offset: 3px; }
+h1 { font: 400 clamp(2rem, 3.4vw, 2.75rem)/1.05 var(--titulo); overflow-wrap: anywhere; }
+h2 { font: 400 clamp(2rem, 3.8vw, 3.4rem)/1.02 var(--titulo); text-wrap: balance; overflow-wrap: anywhere; }
+.llano { padding: 0.4rem 0; border: 0; background: none; color: var(--niebla); text-decoration: underline; text-underline-offset: 0.2em; }
+.llano:hover { color: var(--hueso); }
+.fuerte { min-block-size: 3.4rem; padding: 0.4rem 2rem; border: 1px solid #a34355; border-radius: 3px; background: var(--vino); font: 400 1.4rem/1 var(--titulo); }
+.fuerte:hover { background: #7f293b; }
+.fuerte:disabled { border-color: var(--hierro-claro); background: var(--hierro); color: var(--niebla); cursor: default; }
+
+/* El lugar donde se quedó la partida elegida llena la pantalla. */
+.lugar { position: fixed; inset: 0; background: var(--noche) center / cover; opacity: 0; transition: opacity 700ms ease-out; }
+.lugar.visto { opacity: 1; }
+.velo { position: fixed; inset: 0; background: linear-gradient(to right, rgb(6 11 16 / 0.96) 20rem, rgb(6 11 16 / 0.72) 27rem, transparent 44rem), linear-gradient(to top, rgb(4 9 13 / 0.92), rgb(4 9 13 / 0.74) 30svh, rgb(4 9 13 / 0.45) 46svh, transparent 64svh); }
+/* En una partida nueva los cuatro esperan a oscuras; la luz les llega en el grupo, al elegirlos. */
+.lugar.l-portada::after, .sombra { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(4 9 13 / 0.8) 38%, rgb(4 9 13 / 0.62) 47%, transparent 60%); }
+
+.pantalla { position: relative; min-block-size: 100svh; display: grid; grid-template: 1fr / 26rem 1fr; }
+.columna { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(1rem, 3svh, 2.25rem) 0 clamp(1rem, 4svh, 2.5rem) clamp(1rem, 3vw, 2.75rem); }
+.columna header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.abajo { margin-block-start: auto; }
+
+/* Lista: la elegida lleva el rombo y el tajo del menú de la portada. */
+.fila { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; inline-size: 100%; padding: 0.7rem 0 0.8rem 1.3rem; border: 0; background: none; text-align: start; }
+.fila b { font: 400 1.5rem/1.15 var(--titulo); color: var(--niebla); overflow-wrap: anywhere; }
+.fila span { color: #a3aeb7; }
+.fila .cuando { align-self: baseline; }
+.fila .donde { grid-column: 1 / -1; }
+.fila::before { content: ''; position: absolute; inset: 1.1rem auto auto 0; inline-size: 0.6rem; block-size: 0.9rem; background: var(--sangre); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); scale: 0; transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fila::after { content: ''; position: absolute; inset: auto 0 0.2rem 1.3rem; block-size: 0.3rem; background: var(--sangre); clip-path: polygon(0 78%, 55% 8%, 100% 0, 60% 62%); scale: 0 1; transform-origin: left; transition: scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fila[aria-current]::before, .fila[aria-current]::after { scale: 1; }
+.fila:is(:hover, [aria-current]) b { color: #fffaf0; }
+.fila[aria-current] span { color: var(--niebla); }
+
+/* Lo elegido, al pie del paisaje. */
+.detalle { align-self: end; display: grid; justify-items: start; gap: 1.1rem; max-inline-size: 46rem; padding: 2rem clamp(1rem, 5vw, 5rem) clamp(1rem, 6svh, 3.5rem) 4.5rem; text-shadow: 0 0 0.6rem #04090d, 0 0 0.2rem #04090d; }
+.detalle p { max-inline-size: 34rem; }
+.detalle .donde { font-size: 1.25rem; margin-block-start: 0.35rem; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+.caras { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+.caras li { inline-size: 5.4rem; line-height: 1.2; }
+.cara { position: relative; display: block; inline-size: 5.4rem; aspect-ratio: 1; margin-block-end: 0.4rem; border: 1px solid var(--niebla); background: var(--hierro) center / cover; }
+.cara i { position: absolute; inset: -0.6rem auto auto -0.6rem; display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border: 2px solid var(--hueso); border-radius: 50%; background: var(--noche); font: 700 1rem/1 Alegreya, sans-serif; text-shadow: none; }
+.campo { display: grid; gap: 0.35rem; inline-size: min(100%, 26rem); }
+.campo label { font-weight: 700; }
+.campo input { min-block-size: 3.2rem; padding: 0.3rem 0.8rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: rgb(10 16 22 / 0.85); font: 400 1.5rem/1 var(--titulo); }
+.campo input[aria-invalid='true'] { border-color: var(--lacre); }
+.campo .error { color: var(--lacre); min-block-size: 1.4em; }
+#codigo { text-transform: uppercase; }
+
+/* El grupo: los cuatro sobre la loma. A quien ya tiene jugador le da la luz. */
+.loma { position: fixed; inset: 0; overflow: hidden; background: var(--noche); }
+.escenario { --ancho: max(100vw, 177.8svh); position: absolute; inset-block-start: calc(50% - 6svh); inset-inline-start: 50%; inline-size: var(--ancho); aspect-ratio: 16 / 9; translate: -50% -50%; }
+.escenario .pinta { position: absolute; inset: 0; background-size: 100% 100%; }
+.escenario .luz { opacity: 0; transition: opacity 600ms ease-out; mask-image: radial-gradient(ellipse 7.5% 27% at var(--x) 74%, #000 45%, transparent); }
+.escenario .luz.con { opacity: 1; }
+.loma::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(6 11 16 / 0.94) 18rem, rgb(6 11 16 / 0.6) 26rem, transparent 34rem), linear-gradient(to top, rgb(4 9 13 / 0.96) 12svh, transparent 30svh); }
+.puesto { position: absolute; z-index: 1; inset: auto auto clamp(1rem, 3svh, 2rem) var(--px); inline-size: 11rem; translate: -50% 0; display: grid; justify-items: center; text-align: center; line-height: 1.25; }
+.puesto b { font: 400 1.5rem/1.1 var(--titulo); }
+.puesto .quien { color: var(--niebla); min-block-size: 1.3em; }
+.puesto .mio { color: var(--hueso); font-weight: 700; }
+.puesto button { min-block-size: 2.6rem; margin-block-start: 0.35rem; padding: 0.2rem 1.1rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: rgb(20 27 34 / 0.9); }
+.puesto button:hover { border-color: var(--hueso); }
+.puesto .hueco { min-block-size: 2.6rem; margin-block-start: 0.35rem; }
+.puesto .cara { display: none; }
+.codigo strong { display: block; font: 400 2.6rem/1.1 var(--titulo); letter-spacing: 0.02em; }
+.codigo span, .voz { color: var(--niebla); }
+.empezar { inline-size: 100%; }
+.falta { min-block-size: 1.4em; margin-block-end: 0.6rem; }
+
+dialog { max-inline-size: 28rem; padding: 1.6rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: #121920; color: inherit; }
+dialog::backdrop { background: rgb(4 9 13 / 0.75); }
+dialog h2 { font-size: 1.8rem; }
+dialog p { margin-block: 0.6rem 1.2rem; }
+.otro { min-block-size: 3rem; padding: 0.3rem 1.2rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: var(--hierro); }
+
+.pasa { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1rem; background: #04090d; text-align: center; }
+.maqueta { position: fixed; z-index: 4; inset: 0.6rem 0.6rem auto auto; padding: 0.3rem 0.7rem; border: 1px dashed var(--hierro-claro); background: rgb(10 16 22 / 0.88); font-size: 0.95rem; }
+.maqueta button { display: block; margin-block-start: 0.3rem; }
+
+@media (width < 72rem) {
+  .escenario { inset-block-start: 0; inset-inline-start: 60%; translate: -62% 0; --ancho: max(120vw, 80svh); }
+  .loma::after { background: linear-gradient(to top, var(--noche) 58svh, rgb(6 11 16 / 0.35) 78svh, rgb(6 11 16 / 0.75)); }
+  .grupo .pantalla { grid-template: auto auto / 1fr; max-inline-size: 40rem; margin-inline: auto; }
+  .grupo .columna { padding-inline: 1rem; display: contents; }
+  .grupo .columna > * { margin-inline: 1rem; }
+  .grupo .columna header { padding-block-start: 1rem; }
+  .grupo .pantalla { display: flex; flex-direction: column; gap: 1rem; padding-block-end: 1rem; }
+  .grupo .abajo { order: 2; margin-block-start: 0; }
+  .puestos { order: 1; display: grid; gap: 0.6rem; margin-inline: 1rem; }
+  .puesto { position: static; translate: none; inline-size: 100%; grid-template-columns: 3.6rem 1fr auto; justify-items: start; align-items: center; gap: 0 0.9rem; text-align: start; }
+  .puesto .cara { display: block; grid-row: 1 / 3; inline-size: 3.6rem; margin: 0; }
+  .puesto b { align-self: end; } .puesto .quien { grid-area: 2 / 2; align-self: start; }
+  .puesto button { grid-area: 1 / 3 / 3 / 4; margin: 0; } .puesto .hueco { display: none; }
+}
+@media (width < 58rem) {
+  .panel .pantalla { grid-template: auto 1fr / 1fr; }
+  .panel .columna { padding-inline: 1rem; gap: 0.9rem; }
+  .abajo { margin-block-start: 0; }
+  .velo { background: linear-gradient(to top, rgb(4 9 13 / 0.92) 12svh, rgb(4 9 13 / 0.5) 45svh, rgb(4 9 13 / 0.9) 62svh); }
+  .detalle { padding: 1rem 1rem 1.25rem; }
+  .caras { display: grid; grid-template-columns: repeat(4, minmax(0, 4.6rem)); gap: 0.8rem; }
+  .caras li, .caras .cara { inline-size: 100%; }
+  .detalle .ya { display: none; } /* la lista ya lo dice, justo arriba */
+  .maqueta { inset: auto 0.4rem 0.4rem auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/*FUENTES*/
+</style>
+</head>
+<body>
+<div id="panel" class="panel">
+  <div id="lugares" aria-hidden="true"></div>
+  <div class="velo" aria-hidden="true"></div>
+  <main class="pantalla">
+    <div class="columna">
+      <header><h1>Partidas</h1><button class="llano" type="button" data-fin="Aquí se vuelve a la portada.">Inicio</button></header>
+      <nav aria-label="Partidas guardadas"><ul id="lista"></ul></nav>
+      <nav class="abajo" aria-label="Otra partida"><ul>
+        <li><button class="fila" type="button" data-ver="nueva"><b>Partida nueva</b></button></li>
+        <li><button class="fila" type="button" data-ver="unirse"><b>Unirse con un código</b></button></li>
+      </ul></nav>
+    </div>
+    <section id="detalle" class="detalle" aria-live="polite"></section>
+  </main>
+</div>
+<div id="grupo" class="grupo" hidden>
+  <div class="loma" aria-hidden="true"><div class="escenario" id="escenario"></div></div>
+  <main class="pantalla">
+    <div class="columna">
+      <header><h1 id="g-nombre"></h1><button id="salir" class="llano" type="button">Partidas</button></header>
+      <div class="codigo"><span>Código para invitar</span><strong id="g-codigo"></strong><button id="copiar" class="llano" type="button">Copiar</button></div>
+      <p class="voz"><span id="voz"></span> <button class="llano" type="button" data-fin="Aquí se abre la prueba de voz, y al terminar se vuelve al grupo.">Probar mi voz</button></p>
+      <div class="abajo"><p id="falta" class="falta" role="status"></p><button id="empezar" class="fuerte empezar" type="button"></button></div>
+    </div>
+    <div id="puestos" class="puestos"></div>
+  </main>
+</div>
+<dialog id="borrar" closedby="any" aria-labelledby="b-titulo"><form method="dialog"><h2 id="b-titulo"></h2><p id="b-texto"></p><div class="acciones"><button class="otro" value="no" autofocus>Conservarla</button><button class="fuerte" value="si">Borrar partida</button></div></form></dialog>
+<div id="pasa" class="pasa" hidden><p id="pasa-texto"></p><button id="pasa-volver" class="otro" type="button">Volver a la maqueta</button></div>
+<details class="maqueta"><summary>Maqueta</summary><button class="llano" type="button" data-caso="con">Con partidas guardadas</button><button class="llano" type="button" data-caso="sin">La primera vez</button><button class="llano" type="button" data-caso="lleno">Grupo completo</button></details>
+<script>
+const $ = (id) => document.getElementById(id), NOMBRE = { cronista: 'Cronista', baluarte: 'Baluarte', ballestera: 'Ballestera', velada: 'Velada' }, ORDEN = Object.keys(NOMBRE);
+const EN = { cronista: 39.2, baluarte: 55.6, ballestera: 70.3, velada: 83 }; // dónde está cada quien en la loma, en % del ancho
+const PARTIDAS = [
+  { id: 'viernes', nombre: 'Los viernes', lugar: 'niebla', donde: 'En La Junquera, frente a los bandidos', mision: 'Misión 1', cuando: 'Ayer', codigo: 'CUERVO 47', heroes: { baluarte: ['Tú', 1], cronista: ['Marta', 1], ballestera: ['Diego', 1], velada: ['Sofía', 1] } },
+  { id: 'marta', nombre: 'Con Marta', lugar: 'taberna', donde: 'En la taberna, antes de salir', mision: 'Misión 1', cuando: '27 de diciembre', codigo: 'JUNCO 12', heroes: { cronista: ['Tú', 1], velada: ['Marta', 1] } },
+  { id: 'primos', nombre: 'La de los primos', lugar: 'bosque', donde: 'En el camino del bosque', mision: '', cuando: '20 de diciembre', codigo: 'FAROL 83', heroes: { ballestera: ['Tú', 2], baluarte: ['Leo', 2], cronista: ['Inés', 1] } },
+];
+let partidas = [...PARTIDAS], elegida = 'viernes', sala = null, relojes = [];
+const el = (n, mas = {}, ...hijos) => { const e = Object.assign(document.createElement(n), mas); e.append(...hijos); return e; };
+for (const l of ['portada', 'niebla', 'taberna', 'bosque']) $('lugares').append(el('div', { className: `lugar l-${l}` }));
+const paisaje = (l) => { for (const d of $('lugares').children) d.classList.toggle('visto', d.classList.contains(`l-${l}`)); };
+
+// ---------- el panel ----------
+function pintar(tocada = false) {
+  $('lista').replaceChildren(...partidas.map((p) => { const b = el('button', { className: 'fila', type: 'button' }, el('b', { textContent: p.nombre }), el('span', { className: 'cuando', textContent: p.cuando }), el('span', { className: 'donde', textContent: p.donde })); b.dataset.ver = p.id; return el('li', {}, b); }));
+  for (const b of document.querySelectorAll('[data-ver]')) b.dataset.ver === elegida ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+  const p = partidas.find((x) => x.id === elegida), d = $('detalle');
+  if (p) {
+    paisaje(p.lugar);
+    const seguir = el('button', { className: 'fuerte', type: 'button', textContent: 'Continuar', onclick: () => abrirGrupo({ ...p, guardada: true }) }), quitar = el('button', { className: 'llano', type: 'button', textContent: 'Borrar', onclick: () => preguntar(p) });
+    d.replaceChildren(el('div', { className: 'ya' }, el('h2', { textContent: p.nombre }), el('p', { className: 'donde', textContent: `${p.mision ? `${p.mision}. ` : ''}${p.donde}.` })),
+      el('ul', { className: 'caras' }, ...Object.entries(p.heroes).map(([h, [quien, nivel]]) => el('li', {}, el('span', { className: `cara r-${h}` }, el('i', { textContent: nivel, title: `Nivel ${nivel}` })), el('span', { textContent: NOMBRE[h] }), el('br'), el('span', { textContent: quien })))),
+      el('div', { className: 'acciones' }, seguir, quitar));
+  } else {
+    paisaje('portada'); const nueva = elegida === 'nueva';
+    const campo = el('input', { id: nueva ? 'como' : 'codigo', type: 'text', maxLength: nueva ? 30 : 14, autocomplete: 'off', spellcheck: false, required: true, enterKeyHint: 'go' }), error = el('p', { id: 'error', className: 'error' }); campo.setAttribute('aria-describedby', 'ayuda error'); if (!nueva) { campo.setAttribute('autocorrect', 'off'); campo.setAttribute('autocapitalize', 'characters'); }
+    const forma = el('form', { noValidate: true, className: 'campo' }, el('label', { htmlFor: campo.id, textContent: nueva ? 'Nombre de la partida' : 'Código de la partida' }), campo, error, el('div', { className: 'acciones' }, el('button', { className: 'fuerte', textContent: nueva ? 'Crear partida' : 'Unirse' })));
+    campo.oninput = () => { campo.removeAttribute('aria-invalid'); error.textContent = ''; };
+    forma.onsubmit = (e) => {
+      e.preventDefault(); const v = campo.value.trim(), falla = (t) => { error.textContent = t; campo.setAttribute('aria-invalid', 'true'); campo.focus(); };
+      if (nueva) return v ? abrirGrupo({ nombre: v, codigo: 'BRUMA 26', heroes: {} }) : falla('Ponle un nombre para encontrarla después.');
+      if (!v) return falla('Escribe el código que te dieron.');
+      if (!/^\p{L}{3,}\s*\d{2}$/u.test(v)) return falla('Ese código no existe. Es una palabra y dos números, como CUERVO\u00a047.');
+      abrirGrupo({ nombre: 'Los viernes', codigo: v.toUpperCase().replace(/\s*(\d+)$/, ' $1'), invitado: 'Marta', heroes: { cronista: ['Marta', 1], ballestera: ['Diego', 1] } });
+    };
+    d.replaceChildren(el('div', {}, el('h2', { textContent: nueva ? 'Partida nueva' : 'Unirse con un código' }), el('p', { id: 'ayuda', className: 'donde', textContent: nueva ? 'De dos a cuatro héroes. Se guarda sola en este equipo.' : 'Te lo da quien creó la partida.' })), forma);
+    if (tocada) campo.focus({ preventScroll: true });
+  }
+  if (tocada && innerWidth < 928) d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+}
+addEventListener('click', (e) => { const b = e.target.closest('[data-ver]'); if (b) { elegida = b.dataset.ver; pintar(true); document.querySelector(`[data-ver="${elegida}"]`)?.focus({ preventScroll: true }); if (['nueva', 'unirse'].includes(elegida)) $('detalle').querySelector('input').focus({ preventScroll: true }); } });
+function preguntar(p) {
+  $('b-titulo').textContent = `¿Borrar «${p.nombre}»?`; $('b-texto').textContent = 'Se pierde todo lo avanzado, y nadie del grupo podrá continuarla.'; $('borrar').returnValue = ''; $('borrar').showModal();
+  $('borrar').onclose = () => { if ($('borrar').returnValue !== 'si') return; partidas = partidas.filter((x) => x !== p); elegida = partidas[0]?.id ?? 'nueva'; pintar(); document.querySelector('[aria-current]').focus(); };
+}
+
+// ---------- el grupo ----------
+$('escenario').append(el('div', { className: 'pinta l-portada' }), el('div', { className: 'sombra' }), ...ORDEN.map((h) => { const d = el('div', { className: 'pinta luz l-portada' }); d.dataset.luz = h; d.style.setProperty('--x', `${EN[h]}%`); return d; }));
+const luego = (ms, f) => relojes.push(setTimeout(f, ms));
+function abrirGrupo(p) {
+  relojes.forEach(clearTimeout); relojes = [];
+  const puestos = {}; for (const [h, [quien]] of Object.entries(p.heroes)) puestos[h] = { quien, listo: quien === 'Tú' || !p.guardada, dentro: quien === 'Tú' || !p.guardada };
+  sala = { ...p, puestos, voz: false }; $('panel').hidden = true; $('grupo').hidden = false; scrollTo(0, 0); pintarGrupo(); $('g-nombre').tabIndex = -1; $('g-nombre').focus({ preventScroll: true });
+  luego(2200, () => { sala.voz = true; pintarGrupo(); });
+  // Quien va llegando, para ver cómo se llena.
+  if (p.guardada) Object.keys(puestos).filter((h) => !puestos[h].dentro).slice(0, 2).forEach((h, i) => { luego(1800 + i * 2200, () => { if (puestos[h].quien !== 'Tú') { puestos[h].dentro = true; pintarGrupo(); } }); luego(3400 + i * 2200, () => { puestos[h].listo = true; pintarGrupo(); }); });
+  else if (!p.invitado) { luego(3500, () => { const h = ['velada', 'ballestera'].find((x) => !puestos[x]); if (h) { puestos[h] = { quien: 'Marta', dentro: true, listo: false }; pintarGrupo(); luego(2500, () => { puestos[h].listo = true; pintarGrupo(); }); } }); }
+}
+function pintarGrupo() {
+  const { puestos: s, guardada, invitado } = sala, llenos = Object.keys(s), foco = document.activeElement?.dataset?.heroe;
+  $('g-nombre').textContent = sala.nombre; $('g-codigo').textContent = sala.codigo; $('voz').textContent = sala.voz ? 'Tu voz está lista.' : 'Preparando tu voz…';
+  for (const d of document.querySelectorAll('[data-luz]')) d.classList.toggle('con', !!s[d.dataset.luz]?.dentro);
+  $('puestos').replaceChildren(...ORDEN.filter((h) => !guardada || s[h]).map((h) => {
+    const p = s[h], mio = p?.quien === 'Tú', caja = el('div', { className: 'puesto' }, el('span', { className: `cara r-${h}` }), el('b', { textContent: NOMBRE[h] }), el('span', { className: `quien${mio ? ' mio' : ''}`, textContent: !p ? 'Libre' : mio ? 'Tú' : !p.dentro ? `${p.quien} no ha llegado` : p.listo ? p.quien : `${p.quien}, preparando la voz` }));
+    caja.style.setProperty('--px', `calc(50vw + (${EN[h]}% - 50%) * 1)`); caja.style.setProperty('--x', EN[h]);
+    const accion = !p ? ['Elegir', () => { s[h] = { quien: 'Tú', dentro: true, listo: true }; }] : mio && !guardada ? ['Dejar', () => { delete s[h]; }] : p.prestado ? ['Devolver', () => { s[h] = { ...p.prestado }; }] : !p.dentro && !invitado ? ['Llevar también', () => { s[h] = { quien: 'Tú', dentro: true, listo: true, prestado: { ...p } }; }] : null;
+    if (accion) { const b = el('button', { type: 'button', textContent: accion[0], onclick: () => { accion[1](); pintarGrupo(); } }); b.dataset.heroe = h; b.setAttribute('aria-label', `${accion[0]}: ${NOMBRE[h]}`); caja.append(b); } else caja.append(el('span', { className: 'hueco' }));
+    return caja;
+  }));
+  if (foco) document.querySelector(`[data-heroe="${foco}"]`)?.focus({ preventScroll: true });
+  colocar();
+  const mios = llenos.filter((h) => s[h].quien === 'Tú').length, ausentes = llenos.filter((h) => !s[h].dentro), tardan = llenos.filter((h) => s[h].dentro && !s[h].listo);
+  const nombres = (l) => new Intl.ListFormat('es').format(new Set(l.map((h) => s[h].quien)));
+  const falta = !mios ? 'Elige a tu héroe.' : llenos.length < 2 ? 'Hacen falta dos héroes. Invita a alguien o elige otro.' : ausentes.length ? ausentes.length > 1 ? `Faltan ${nombres(ausentes)}. Puedes llevar tú a sus héroes.` : `Falta ${nombres(ausentes)}. Puedes llevar tú a su héroe.` : !sala.voz ? 'Falta que tu voz esté lista.' : tardan.length ? `Falta la voz de ${nombres(tardan)}.` : invitado ? `${invitado} empieza cuando estén todos.` : '';
+  $('falta').textContent = falta; $('empezar').disabled = !!falta; $('empezar').hidden = !!invitado; $('empezar').textContent = guardada ? 'Continuar' : 'Empezar';
+}
+/** Pone cada nombre bajo su héroe, según el recorte que haga la ventana. */
+function colocar() { const ancho = Math.max(innerWidth, innerHeight * 1.778); for (const c of $('puestos').children) c.style.setProperty('--px', `${innerWidth / 2 + (Number(c.style.getPropertyValue('--x')) / 100 - 0.5) * ancho}px`); }
+addEventListener('resize', colocar);
+$('salir').onclick = () => { relojes.forEach(clearTimeout); $('grupo').hidden = true; $('panel').hidden = false; pintar(); };
+$('empezar').onclick = () => fin(sala.guardada ? 'Aquí sigue la partida, en el lugar donde la dejaron.' : 'Aquí empieza la presentación narrada, y después la taberna.');
+$('copiar').onclick = () => { navigator.clipboard?.writeText(sala.codigo).catch(() => {}); $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar'; }, 1800); };
+const fin = (t) => { $('pasa-texto').textContent = t; $('pasa').hidden = false; $('pasa-volver').focus(); };
+$('pasa-volver').onclick = () => { $('pasa').hidden = true; };
+addEventListener('click', (e) => { const b = e.target.closest('[data-fin]'); if (b) fin(b.dataset.fin); const c = e.target.closest('[data-caso]'); if (c) caso(c.dataset.caso); });
+function caso(c) {
+  document.querySelector('.maqueta').open = false; relojes.forEach(clearTimeout); $('grupo').hidden = true; $('panel').hidden = false; partidas = c === 'sin' ? [] : [...PARTIDAS]; elegida = c === 'sin' ? 'nueva' : ['nueva', 'unirse', 'marta', 'primos'].includes(c) ? c : 'viernes'; pintar();
+  if (c === 'grupo') abrirGrupo({ nombre: 'Los viernes', codigo: 'BRUMA 26', heroes: {} });
+  if (c === 'lleno') { abrirGrupo({ nombre: 'Los viernes', codigo: 'BRUMA 26', heroes: { baluarte: ['Tú', 1], cronista: ['Marta', 1], ballestera: ['Diego', 1], velada: ['Sofía', 1] } }); sala.voz = true; pintarGrupo(); }
+}
+caso(location.hash.slice(1) || 'con'); addEventListener('hashchange', () => caso(location.hash.slice(1)));
+</script>
+</body>
+</html>

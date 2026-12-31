@@ -1,0 +1,6 @@
+/* Lo que pasa con el grupo mientras se juega en línea. */
+.compania { position: fixed; z-index: 5; inset: max(1rem, env(safe-area-inset-top)) auto auto 50%; translate: -50% 0; max-inline-size: min(34rem, 100vw - 2rem); inline-size: max-content; margin: 0; padding: 0.7rem 1.3rem 0.8rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: rgb(14 19 25 / 0.94); color: var(--hueso); font-size: 1.15rem; text-align: center; text-wrap: balance; }
+.compania[hidden] { display: none; }
+.esperando .compania { font: 400 1.5rem/1.2 'IM Fell Double Pica', 'Palatino Linotype', serif; }
+.esperando :is(#saltar, #seguir, #sola, #salir, #historia) { visibility: hidden; }
+@media (width < 60rem) { .compania { inset-block-start: 4.75rem; } } /* debajo del botón de pausa */

@@ -20,7 +20,7 @@ const ERRORES: [string, string[]][] = [
 const pedidos: [string, string[], string[]?][] = [1, 2, 3].map((n) => [`lengua-sup_${n}_bien`, [UNO, DOS, TRES].slice(0, n)]);
 ERRORES.forEach(([caso, versos], i) => pedidos.push([`lengua-sup_${versos.length}_${caso}${i}`, versos]));
 for (const h of ['cronista', 'baluarte']) for (const c of JSON.parse(readFileSync(`impresion/${h}/mazo.json`, 'utf8')).cartas) for (const lado of ['superior', 'inferior']) {
-  const id = `${c.castellano.split(' ')[0].toLowerCase()}-${lado.slice(0, 3)}`, versos = c[lado].niveles?.map((n: { lectura: string }) => n.lectura);
+  const id = `${c.nombre.split(' ')[0].toLowerCase()}-${lado.slice(0, 3)}`, versos = c[lado].niveles?.map((n: { lectura: string }) => n.lectura);
   if (versos && id !== 'lengua-sup') pedidos.push([`${id}_${versos.length}_bien`, versos, ['n']]); // los demás conjuros, enteros y a un solo ritmo
 }
 

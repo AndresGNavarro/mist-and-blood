@@ -5,7 +5,8 @@ import type { Lampara } from './luces.ts';
 import { mascara, paisajeOriginal } from './paisaje.ts';
 import type { Geografia } from './geografia.ts';
 
-const LEJOS = new THREE.Color().setRGB(0.069, 0.108, 0.184), ESPESA = 0.021; // el color en que se pierde lo lejano, y qué tan pronto
+const LEJOS = new THREE.Color().setRGB(0.069, 0.108, 0.184);
+export const ESPESA = 0.021;
 const ALTOS = [0.12, 0.40, 0.72]; // dónde se arrastra, y a qué altura va cada capa
 const FUEGO = '#ff6a2a';
 
@@ -32,6 +33,7 @@ export class Niebla {
   /** Avance de la invasión, también para la transición de color de la escena. */
   get avance(): number { return this.segundos / DURACION; }
   private frente = { value: alcance(0) };
+  private mapa = { value: 0 };
   private carga?: Promise<void>;
   private origen: THREE.IUniform<THREE.Vector2>;
 
@@ -66,8 +68,9 @@ export class Niebla {
     for (const a of this.aceros) { a.k = 1; lamparas.push({ en: a.en, color: PALIDO, alcance: 5.6, fuerza: 15, cambia: true }); }
   }
 
-  actualizar(dt: number, camara: THREE.Camera, quieto = false): void {
+  actualizar(dt: number, camara: THREE.Camera, quieto = false, mapa = 0): void {
     if (!this.puesta) return;
+    this.mapa.value = mapa;
     this.segundos = quieto ? DURACION : Math.min(DURACION, this.segundos + dt);
     this.frente.value = alcance(this.segundos);
     this.aceros.forEach((a, i) => { avivar(a, dt); this.lugares.value[i].set(a.en.x, a.en.y, a.en.z, a.k); lucir(this.halos[i], a, camara, this.c.reloj.value, i); });
@@ -80,9 +83,9 @@ export class Niebla {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, m).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) p.setY(i, Math.max(altura(p.getX(i), p.getZ(i)), NIVEL_AGUA));
     const tela = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { uOrigen: this.origen, uT: this.c.reloj, uAceros: this.lugares, uAlcance: this.frente },
-      vertexShader: 'varying vec3 vP; varying float vCapa; void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vCapa = float(gl_InstanceID); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }',
-      fragmentShader: /* glsl */ `varying vec3 vP; varying float vCapa; uniform float uT; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO} ${FRENTE}
+      transparent: true, depthWrite: false, uniforms: { uOrigen: this.origen, uT: this.c.reloj, uAceros: this.lugares, uAlcance: this.frente, uMapa: this.mapa },
+      vertexShader: 'varying vec3 vP; varying vec2 vUv; varying float vCapa; void main(){ vec4 p = instanceMatrix * vec4(position, 1.); vUv = uv; vCapa = float(gl_InstanceID); vP = p.xyz; gl_Position = projectionMatrix * modelViewMatrix * p; }',
+      fragmentShader: /* glsl */ `varying vec3 vP; varying vec2 vUv; varying float vCapa; uniform float uT, uMapa; uniform vec4 uAceros[${this.c.cuantos}]; ${RUIDO} ${FRENTE}
         void main(){
           vec2 p = vP.xz, v = vec2(p.x * .94 - p.y * .34, (p.x * .34 + p.y * .94) * 2.1); // jirones a lo largo del viento
           float n = r(v * .20 + vec2(-uT * .10, uT * .03) + vCapa * 3.7) * .56 + r(v * .58 + vec2(-uT * .20, 0.) + vCapa * 7.) * .30 + r(v * 1.8 - vec2(uT * .34, 0.)) * .14, libre = 0., cerca = 99.;
@@ -95,6 +98,10 @@ export class Niebla {
           float hebra = (1. - smoothstep(.0,.034,abs(d - .06))) * smoothstep(.21,.64,n);
           color += vec3(.086,.21,.26) * (hebra + 2. * paso * (1. - paso));
           gl_FragColor = vec4(color, smoothstep(.0,.055,d) * mix(.16,.37,tono) * (1. + .38 * lejos) * mix(.42,1.,paso));
+          // Desde arriba hay que distinguir los caminos y perder el borde de la malla en el agua.
+          vec2 margen = min(vUv, 1. - vUv);
+          float orilla = smoothstep(0., .13, min(margen.x, margen.y) * (.65 + n));
+          gl_FragColor.a *= mix(1., .32, uMapa) * mix(1., orilla, smoothstep(0., .5, uMapa));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         }`,

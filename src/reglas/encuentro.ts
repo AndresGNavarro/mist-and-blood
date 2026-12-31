@@ -14,4 +14,9 @@ export function puestos(heroes: number): Puesto[] {
   return lista.map((quien) => { const { sale, va } = quien === 'jefe' ? guion.jefe : guion.bandidos[n++]; return { quien, sale: celda(sale), va: celda(va) }; });
 }
 export const JEFE = celda(guion.jefe.va), CERCA = guion.cerca;
+/** Qué lugar de la formación toca a cada quien: primero los que pelean, en su orden, y luego los que solo salen en la escena. */
+export const formar = (pelean: number[], cuantos: number): number[] => {
+  const orden = [...pelean, ...Array.from({ length: cuantos }, (_, i) => i).filter((i) => !pelean.includes(i))];
+  return Array.from({ length: cuantos }, (_, i) => orden.indexOf(i));
+};
 export const FORMACION = guion.heroes.map(celda), VUELVEN = guion.vuelven.map(celda);

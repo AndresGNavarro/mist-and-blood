@@ -11,7 +11,7 @@ import { detallar } from './flora.ts';
 import { BANDA, GRUPO } from './grupo.ts';
 import { hitos } from './hitosBosque.ts';
 import { Luces, type Lampara } from './luces.ts';
-import { cuadricula, Marcha } from './marcha.ts';
+import { cuadricula, Marcha, MarcasMapa } from './marcha.ts';
 import { Niebla } from './niebla.ts';
 import { acabadoTinta } from './pintura.ts';
 import { crearSuelo } from './senderos.ts';
@@ -29,7 +29,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     camara = new THREE.PerspectiveCamera(43, 1, 0.18, 440);
   const acabado = acabadoTinta(camara, 'bosque'),
     compositor = componerExterior(render, escena, camara, acabado);
-  const vista = new Vista(camara, lienzo, datos.limites, quieto, undefined, piso);
+  const vista = new Vista(camara, lienzo, datos, quieto, undefined, piso);
   const [fotos, grupo, bandido, jefe] = await Promise.all([
     cargarSuperficies('bosque', false),
     Promise.all(GRUPO.map(modeloDelGrupo)),
@@ -109,37 +109,33 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     escena.add(raiz);
     return { raiz, h };
   });
-  // En el mapa se pueden localizar ambos bandos sin cambiar la escala de los modelos.
-  const marcas: THREE.Mesh[] = [],
-    aro = new THREE.RingGeometry(0.83, 1.09, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
-  const rojo = new THREE.MeshBasicMaterial({ color: '#ff4933', toneMapped: false }),
-    oro = new THREE.MeshBasicMaterial({ color: '#ffdf76', toneMapped: false });
-  for (const [i, raiz] of [...figuras, ...rivales.map((r) => r.raiz)].entries()) {
-    const anillo = new THREE.Mesh(aro, i < figuras.length ? oro : rojo);
-    anillo.position.y = 0.12;
-    raiz.add(anillo);
-    marcas.push(anillo);
-  }
+  const oro = new MarcasMapa(figuras.map((f) => f.position)),
+    rojo = new MarcasMapa(rivales.map((r) => r.raiz.position), true);
   const marcha = new Marcha(figuras, new Map(grupo.entries()), piso, 0.65);
   marcha.situar(datos.inicio);
-  escena.add(...figuras, niebla.grupo, marcha.marcas, lineas);
+  escena.add(...figuras, niebla.grupo, marcha.marcas, lineas, oro, rojo);
 
   let rejilla = false,
     parada = false,
-    toma = '';
+    tomaLocal = '';
   const captura = new Captura();
   const focoGrupo = figuras[0].position.clone();
   const esMeta = () => clave(marcha.actual) === clave(datos.destino);
-  const tableroGlobal = () => vista.plano(65, 67, 0, 0.5);
-  const mirar = (id: string) => {
-    const t = datos.vistas.find((v) => v.id === id);
-    if (id === 'mapa') tableroGlobal();
-    else if (t) vista.volar(new THREE.Vector3().fromArray(t.desde), new THREE.Vector3().fromArray(t.mira), true);
-    else vista.jugar(focoGrupo, true, camara.aspect < 1 ? 37 : 29);
-    toma = id;
-    marcha.marcas.visible = vista.fija || toma === 'mapa';
+  const toma = () => vista.enMapa ? 'mapa' : tomaLocal;
+  const senalar = () => {
+    marcha.marcas.visible = vista.fija || vista.enMapa;
     lineas.visible = marcha.marcas.visible && rejilla;
-    for (const m of marcas) m.visible = toma === 'mapa' || lineas.visible;
+  };
+  const mirar = (id: string) => {
+    if (id === 'mapa') {
+      vista.mapa(!vista.enMapa);
+      return;
+    }
+    const t = datos.vistas.find((v) => v.id === id);
+    if (t) vista.volar(new THREE.Vector3().fromArray(t.desde), new THREE.Vector3().fromArray(t.mira), true);
+    else vista.jugar(focoGrupo, true, camara.aspect < 1 ? 37 : 29);
+    tomaLocal = id;
+    senalar();
   };
   const invadir = async () => {
     await niebla.preparar();
@@ -208,7 +204,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     inicio = null;
     if (marcha.andando || !marcha.marcas.visible || !pulsado || Math.hypot(pulsado.clientX - e.clientX, pulsado.clientY - e.clientY) > 6) return;
     const pasos = buscar(e);
-    if (pasos?.length) andar(pasos, toma !== 'mapa');
+    if (pasos?.length) andar(pasos, !vista.enMapa);
   });
 
   let densidad = Math.min(1.5, Math.max(1, devicePixelRatio), Math.max(0.75, 1800 / Math.max(1, lienzo.clientWidth))),
@@ -225,18 +221,27 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
   });
   const ajustar = () => {
     ajustarExterior(render, compositor, camara, acabado, densidad);
-    if (toma === 'mapa') tableroGlobal();
   };
   new ResizeObserver(ajustar).observe(lienzo);
   ajustar();
   const inicial = new URLSearchParams(location.search).get('vista');
-  mirar(inicial && (inicial === 'mapa' || inicial === 'grupo' || datos.vistas.some((v) => v.id === inicial)) ? inicial : 'puente');
-  if (toma !== 'mapa') vista.actualizar(0, 7);
+  if (inicial === 'mapa') {
+    mirar('grupo');
+    vista.mapa(true, true);
+  } else mirar(inicial && (inicial === 'grupo' || datos.vistas.some((v) => v.id === inicial)) ? inicial : 'puente');
+  vista.actualizar(0, 7);
   if (location.hash === '#niebla') await invadir();
   render.setRenderTarget(compositor.readBuffer);
   const compila = render.compileAsync(escena, camara);
   render.setRenderTarget(null);
   await compila;
+  vista.alMapa((_, explorar) => {
+    if (explorar) tomaLocal = vista.fija ? 'zona' : 'libre';
+    senalar();
+    if (!marcha.andando) marcha.marcar(null);
+    lienzo.style.cursor = '';
+    cambio();
+  });
   render.shadowMap.needsUpdate = true;
   render.setAnimationLoop((ahora) => {
     const inicioCuadro = medir ? performance.now() : 0;
@@ -252,23 +257,26 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     fotograma++;
     if ((mueve && fotograma % 2 === 0) || (!quieto.matches && fotograma % 14 === 0)) render.shadowMap.needsUpdate = true;
     focoGrupo.copy(figuras[0].position).lerp(figuras[figuras.length - 1].position, 0.34);
-    if (toma !== 'mapa') vista.actualizar(dt, 7, focoGrupo);
+    vista.actualizar(dt, 7, focoGrupo);
     camara.updateMatrixWorld();
-    const alta = toma === 'mapa' || vista.fija || vista.aire > 0.15;
+    const mapa = vista.pesoMapa;
+    oro.mostrar(mapa > 0.7 || lineas.visible);
+    rojo.mostrar(mapa > 0.7 || lineas.visible);
+    const alta = vista.fija || vista.aire > 0.15;
     if (altos.visible === alta) render.shadowMap.needsUpdate = true;
     altos.visible = !alta;
     bajos.visible = alta;
-    dosel.visible = toma === 'mapa';
-    const cenital = toma === 'mapa' || vista.fija ? 1 : THREE.MathUtils.smoothstep(vista.aire, 0, 0.25);
+    dosel.visible = mapa > 0.55;
+    const cenital = vista.fija ? 1 : THREE.MathUtils.smoothstep(vista.aire, 0, 0.25);
     acabado.uniforms.uAlta.value = cenital;
-    acabado.uniforms.uMapa.value = dosel.visible ? 1 : 0;
+    acabado.uniforms.uMapa.value = mapa;
     const distancia = camara.position.distanceTo(vista.mira);
     if (escena.fog instanceof THREE.FogExp2) {
       const cerca = niebla.puesta ? 0.021 : 0.0215;
       const lejos = (niebla.puesta ? 0.42 : 0.17) / distancia;
       escena.fog.density = THREE.MathUtils.lerp(cerca, lejos, cenital);
     }
-    if (toma === 'mapa') acabado.uniforms.uTrazo.value.set(0.58, distancia + 4, distancia + 22);
+    if (mapa > 0.55) acabado.uniforms.uTrazo.value.set(0.58, distancia + 4, distancia + 22);
     else acabado.uniforms.uTrazo.value.set(0.72 - 0.07 * cenital, 4 + distancia * cenital, 23 + (distancia - 1) * cenital);
     for (const { h } of rivales) h.actualizar(dt, !quieto.matches);
     grupo.forEach((h, i) => {
@@ -282,14 +290,14 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
       compositor.readBuffer.width,
       compositor.readBuffer.height
     );
-    niebla.actualizar(dt, camara, quieto.matches);
+    niebla.actualizar(dt, camara, quieto.matches, mapa);
     acabado.uniforms.uPeligro.value = niebla.avance;
     luces.actualizar(dt, vista.mira, figuras[0].position, reloj.value);
     detallar(matas, camara.position);
     render.info.reset();
     acabado.uniforms.tFondo.value = compositor.readBuffer.depthTexture;
     compositor.render();
-    captura.tomar(lienzo, toma === 'mapa');
+    captura.tomar(lienzo, vista);
     if (!real || document.hidden) return;
     // En desarrollo, una lectura puntual espera a que termine la GPU. No se usa para controlar la calidad.
     if (medir && fotograma % 12 === 6) {
@@ -297,7 +305,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
         enviado = performance.now();
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, muestra);
       console.info(
-        `Dibujo · ${toma} · ${document.hasFocus() ? 'con foco' : 'sin foco'} · envío ${(enviado - inicioCuadro).toFixed(1)} ms · cuadro completo ${(performance.now() - inicioCuadro).toFixed(1)} ms · intervalo ${Math.round(real * 1000)} ms`
+        `Dibujo · ${toma()} · ${document.hasFocus() ? 'con foco' : 'sin foco'} · envío ${(enviado - inicioCuadro).toFixed(1)} ms · cuadro completo ${(performance.now() - inicioCuadro).toFixed(1)} ms · intervalo ${Math.round(real * 1000)} ms`
       );
     }
     if (real >= 0.25) return;
@@ -305,7 +313,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     if (++cuadros >= 120 || (suma >= 3 && cuadros >= 12)) {
       if (medir)
         console.info(
-          `Bosque · ${toma} · ${lienzo.width}×${lienzo.height} · ${(cuadros / suma).toFixed(1)} fps · ${render.info.render.triangles} triángulos · ${render.info.render.calls} llamadas`
+          `Bosque · ${toma()} · ${lienzo.width}×${lienzo.height} · ${(cuadros / suma).toFixed(1)} fps · ${render.info.render.triangles} triángulos · ${render.info.render.calls} llamadas`
         );
       if (suma / cuadros > 0.033 && densidad > 0.75) {
         densidad = densidad > 1 ? 1 : 0.75;
@@ -325,7 +333,7 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
     invadir,
     esMeta,
     get toma() {
-      return toma;
+      return toma();
     },
     get andando() {
       return marcha.andando;
@@ -337,14 +345,15 @@ export async function crearBosque(lienzo: HTMLCanvasElement, cambio: () => void)
       return niebla.puesta;
     },
     guardar() {
-      captura.pedir(`Bosque-${toma}-${niebla.puesta ? 'niebla' : 'alba'}`);
+      captura.pedir(`Bosque-${toma()}-${niebla.puesta ? 'niebla' : 'alba'}`);
     },
     get cuadricula() {
       return lineas.visible;
     },
     alternar() {
       rejilla = !lineas.visible;
-      mirar(toma === 'mapa' ? 'mapa' : 'grupo');
+      if (vista.enMapa || vista.fija) senalar();
+      else mirar('grupo');
     },
   };
 }

@@ -12,7 +12,7 @@ import { leerWav } from './wav.ts';
 const CARPETA = 'pruebas/salidas/latin', vocab = JSON.parse(readFileSync(`public/modelos/${MODELO}/vocab.json`, 'utf8'));
 const conjuros = new Map<string, string[]>();
 for (const h of ['cronista', 'baluarte']) for (const c of JSON.parse(readFileSync(`impresion/${h}/mazo.json`, 'utf8')).cartas) for (const lado of ['superior', 'inferior'])
-  if (c[lado].niveles) conjuros.set(`${c.castellano.split(' ')[0].toLowerCase()}-${lado.slice(0, 3)}`, c[lado].niveles.map((n: { lectura: string }) => n.lectura));
+  if (c[lado].niveles) conjuros.set(`${c.nombre.split(' ')[0].toLowerCase()}-${lado.slice(0, 3)}`, c[lado].niveles.map((n: { lectura: string }) => n.lectura));
 
 let modelo: Awaited<ReturnType<typeof import('../src/voz/modelo.ts').cargarModelo>> | undefined;
 const grupos: Record<string, { bien: number; de: number }> = {}, minimos: number[] = [], sobras: number[] = [];

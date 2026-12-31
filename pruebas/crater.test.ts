@@ -7,8 +7,8 @@ const yo = { x: 0, y: 0 }, [a, b, c] = vecinas(yo), lejos = { x: 2, y: 0 };
 test('los números de Boca del cráter salen de su carta', () => {
   expect(crater.iniciativa).toBe(53);
   expect(([1, 2, 3] as const).map(conjuroCrater).map((n) => [n.versos.length, n.cura, n.bocados, n.dano, n.elemento])).toEqual([[1, 4, 0, 0, ''], [2, 5, 1, 1, 'fuego'], [3, 6, 2, 1, 'lava']]);
-  expect(crater.inferior.titulo).toBe(`Trahe ${tiraCrater}`);
-  expect(crater.inferior.texto).toBe(`Unum hostem intra ${alcanceCrater} loca. | Sana te ${curaCrater}.`);
+  expect(crater.inferior.titulo).toBe(`Atraer ${tiraCrater}`);
+  expect(crater.inferior.texto).toBe(`A un enemigo a ${alcanceCrater} casillas o menos. | Cúrate ${curaCrater}.`);
 });
 test('cura sin pasar de la vida máxima, aunque no haya a quién morder', () => {
   expect(([1, 2, 3] as const).map((n) => resolverCrater(n, yo, [], 2, 10).vida)).toEqual([6, 7, 8]);

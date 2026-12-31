@@ -4,6 +4,7 @@ import type { Nivel } from '../reglas/cronista.ts';
 import { esquirlas } from './estelas.ts';
 import { ESCENAS, type Eleccion } from './pool/cronista.ts';
 import { grimorio, type Grimorio } from './pool/momentosCronista.ts';
+import { suelosVivos } from './pool/suelos/casillas.ts';
 
 const ROTO = new THREE.Color('#e8563e'), CONJURO = ESCENAS.lengua.superior, MIRA = 2.7, LEJOS = 1.5;
 const elige = (nivel: Nivel): Eleccion => ({ nivel, escribe: ['fuego', 'aire'], vientos: ['fuego', 'agua'] });
@@ -15,7 +16,7 @@ export class Recitante {
 
   static async crear(lienzo: HTMLCanvasElement, capa: HTMLElement, g: Grimorio): Promise<Recitante> {
     const campo = await Campo.crear(lienzo, capa, ['cronista']), r = new Recitante(campo, g);
-    campo.efectos.corteDeTinta = true;
+    campo.efectos.corteDeTinta = true; campo.efectos.suelos = suelosVivos;
     await campo.calentar(([1, 2, 3] as Nivel[]).map((n) => (c) => CONJURO(c, grimorio, elige(n), calla)), 'cronista');
     r.espera(); return r;
   }

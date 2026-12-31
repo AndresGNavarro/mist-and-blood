@@ -1,3 +1,5 @@
+import type { Vista } from './vista.ts';
+
 /** Se lee el lienzo justo después de dibujar el cuadro solicitado. Así WebGL
  * puede seguir descartando los demás cuadros y los controles quedan fuera de la foto. */
 export class Captura {
@@ -5,12 +7,14 @@ export class Captura {
 
   pedir(nombre: string): void { this.pendiente = nombre; }
 
-  tomar(lienzo: HTMLCanvasElement, cuadrada = false): void {
+  tomar(lienzo: HTMLCanvasElement, vista?: Vista): void {
     if (!this.pendiente) return;
+    // Si se pulsa durante el ascenso o el regreso, guarda el encuadre de destino.
+    if (vista && vista.pesoMapa !== Number(vista.enMapa)) return;
     const nombre = this.pendiente;
     this.pendiente = '';
     let foto = lienzo;
-    if (cuadrada) {
+    if (vista?.enMapa) {
       const k = Math.min(lienzo.width, lienzo.height);
       foto = document.createElement('canvas');
       foto.width = foto.height = k;

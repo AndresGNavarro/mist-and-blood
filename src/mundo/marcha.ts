@@ -5,6 +5,30 @@ import type { Campo } from './geografia.ts';
 import { limitar, mezcla } from './ruido.ts';
 
 const MAX_RUTA = 60;
+
+/** Las posiciones son las de los personajes, incluso a medio paso. Los anillos siguen
+ * siendo legibles bajo ramas y sobre pendientes, sin agrandar los modelos. */
+export class MarcasMapa extends THREE.InstancedMesh {
+  private matriz = new THREE.Matrix4();
+
+  constructor(private pies: THREE.Vector3[], rival = false, escala = 1) {
+    const aro = new THREE.RingGeometry(0.83 * escala, 1.09 * escala, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2);
+    const color = new THREE.MeshBasicMaterial({
+      color: rival ? '#ff4933' : '#ffdf76', toneMapped: false, fog: false, transparent: true, depthTest: false, depthWrite: false,
+    });
+    super(aro, color, pies.length);
+    this.visible = this.frustumCulled = false;
+    this.renderOrder = 10;
+  }
+
+  mostrar(si: boolean): void {
+    this.visible = si;
+    if (!si) return;
+    this.pies.forEach(({ x, y, z }, i) => this.setMatrixAt(i, this.matriz.setPosition(x, y + 0.12, z)));
+    this.instanceMatrix.needsUpdate = true;
+  }
+}
+
 /** Contorno de cada casilla libre, pegado al relieve. */
 export function cuadricula(celdas: Iterable<Celda>, altura: Campo, piso: Campo): THREE.LineSegments {
   const pos: number[] = [];

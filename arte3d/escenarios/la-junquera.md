@@ -6,6 +6,16 @@ Esta es la referencia de implementación del exterior, el interior de La Barcaza
 
 ## Inspección del arte en el juego
 
+Abre [el mapa del pueblo](http://localhost:5173/index.html?vista=mapa#junquera), [el regreso con niebla](http://localhost:5173/index.html?vista=mapa#niebla) o [el interior de La Barcaza](http://localhost:5173/taberna.html?vista=mapa). También puedes alejarte al máximo con la rueda o juntar dos dedos sobre la escena.
+
+Apunta a las huertas del norte o al hogar de la taberna y gira la rueda hacia arriba. La cámara se centra allí mientras los personajes conservan sus posiciones o su ruta. En pantalla táctil, separa dos dedos alrededor del lugar elegido. Para recuperar el encuadre anterior desde el mapa pulsa **Volver**.
+
+| La Junquera | Regreso desde el muelle |
+|---|---|
+| ![Mapa con las calles iluminadas y el grupo al sur](capturas/junquera-mapa.jpg) | ![Mapa transformado con el grupo junto a La Barcaza](capturas/junquera-mapa-niebla.jpg) |
+
+En el mapa, elige una casilla para caminar y activa **Ver hexágonos** para consultar los pasos libres. La banda aparece en rojo una vez que se ha presentado en la plazoleta. El mapa se cierra al comenzar el encuentro y puede abrirse otra vez al terminar la escena.
+
 Con `npm run dev`, abre [la loma](http://localhost:5173/index.html?vista=loma#junquera), [la plazoleta](http://localhost:5173/index.html?vista=plazoleta#junquera), [el muelle de La Barcaza](http://localhost:5173/index.html?vista=taberna#junquera) o [el Baluarte](http://localhost:5173/index.html?vista=baluarte#junquera). El parámetro `vista` admite el identificador de un lugar o la marca de un héroe. La cámara conserva el encuadre hasta que la muevas. El acceso habitual sigue pasando al juego automáticamente.
 
 Compara [el salón iluminado](http://localhost:5173/taberna.html) con [el salón tras el soplo](http://localhost:5173/taberna.html#niebla). El icono de la cámara guarda el cuadro en JPG sin los controles. El color de las escenas se ajusta en [contraluz.ts](../../src/mundo/contraluz.ts). Los brillos de las siluetas de los cuatro héroes se ajustan en [tinta.ts](../../src/mundo/tinta.ts). Los faroles, los letreros y el bordado se generan con `npm run edificios` y `npm run interior`.
@@ -92,8 +102,9 @@ El viento desplaza más las puntas que la base. Las matas se reducen al acercars
 1. `dibujarConTinta` modifica una vez los programas estándar y físicos de Three.js. Usa tres transiciones de luz, sombras azules y reflejos duros. `entintar` da a los personajes un mínimo de luz, contraluz y un contorno de caras posteriores. Los objetos puramente luminosos quedan sin ese borde.
 2. El exterior combina ambiente nocturno, luz direccional, contraluz y un foco que acompaña al grupo. [Luces](../../src/mundo/luces.ts) asigna nueve luces puntuales a las fuentes relevantes según distancia menos alcance y suaviza los cambios. El mapa `resplandor` conserva la huella cálida en el suelo a distancia. La sombra direccional parte de 4096 × 4096 con filtro PCF. Verificar que su cámara cubra la nueva zona jugable si cambia el tamaño del mapa.
 3. La cadena usa `RenderPass`, `UnrealBloomPass` con fuerza 0,19, radio 0,44 y umbral 1,1 en el exterior (0,21, 0,44 y 1,08 en La Barcaza), `OutputPass` y `acabadoTinta`. El destino intermedio usa media precisión, cuatro muestras y profundidad. La línea final toma la profundidad del búfer de lectura de ese cuadro. El grosor se ajusta al tamaño real de dibujo.
-4. El tablero usa perspectiva de 24°, distancia inicial de 25 m y límites de 14 a 38 m. Su ángulo se mantiene al arrastrar. La vista libre permite girar y subir hasta la perspectiva aérea. La exposición tiende a 1,35 con un personaje seleccionado y a 1,95 en vistas del pueblo sin selección.
-5. `conHueco` prepara materiales que pueden tapar al grupo. `abrirHuecos` proyecta cada cuadro las posiciones de hasta cuatro héroes y recorta partes altas interpuestas cuando se activa la vista fija. Revisar el contorno de las ramas, el techo y las marcas del piso al mover la cámara. La cámara también considera la altura de los edificios.
+4. El tablero usa perspectiva de 24°, distancia inicial de 25 m y límites locales de 14 a 38 m. Su ángulo se mantiene al arrastrar. La vista libre permite girar. La exposición tiende a 1,35 con un personaje seleccionado y a 1,95 en vistas del pueblo sin selección.
+5. Al alejarse hasta el tope, [Vista](../../src/mundo/vista.ts) encuadra un cuadrado de 100 m centrado en (−7, −12) para el pueblo y de 22 m centrado en (0, 0) para el salón. En la vista aérea del pueblo, la exposición tiende a 2,1, la densidad de la bruma se ajusta a la altura y los bordes del manto se difuminan sobre el agua.
+6. `conHueco` prepara materiales que pueden tapar al grupo. `abrirHuecos` proyecta cada cuadro las posiciones de hasta cuatro héroes y recorta partes altas interpuestas cuando se activa la vista fija. Revisar el contorno de las ramas, el techo y las marcas del piso al mover la cámara. La cámara también considera la altura de los edificios.
 
 ## Del pueblo iluminado a la niebla
 

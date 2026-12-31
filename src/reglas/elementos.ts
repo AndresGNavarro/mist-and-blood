@@ -1,17 +1,20 @@
-import combinaciones from '../datos/combinaciones.json' with { type: 'json' };
+import anteriores from '../datos/combinaciones.json' with { type: 'json' };
+import vigentes from '../datos/vigente/combinaciones.json' with { type: 'json' };
 import heroes from '../datos/heroes.json' with { type: 'json' };
 
 export type Elemento = 'fuego' | 'agua' | 'tierra' | 'aire' | 'luz' | 'oscuridad';
-export type Mezcla = 'vapor' | 'lodo' | 'incendio' | 'lava' | 'escarcha' | 'polvo' | 'eclipse';
+export type Mezcla = 'vapor' | 'lodo' | 'incendio' | 'lava' | 'escarcha' | 'polvo' | 'fulgor' | 'eclipse';
 export type Terreno = Elemento | Mezcla;
 
+// El simulador usa las dos combinaciones de tirada del manual vigente y conserva las demás.
+const combinaciones = [...anteriores.filter(c => c.id !== 'eclipse'), ...vigentes.combinaciones.filter(c => c.id === 'fulgor' || c.id === 'eclipse')];
 const mezcla = (t: Terreno) => combinaciones.find((c) => c.id === t);
 
 /** Lo que queda en una casilla cuando cae un elemento donde ya había algo. Una combinación no se vuelve a combinar: solo se renueva. */
 export function combinar(habia: Terreno | undefined, cae: Elemento): Terreno {
   if (!habia || habia === cae) return cae;
   if (mezcla(habia)) return habia;
-  return (combinaciones.find(({ de }) => de.includes(habia) && de.includes(cae))?.id ?? cae) as Terreno; // la luz y la oscuridad solo se combinan entre sí
+  return (combinaciones.find(({ de }) => de.includes(habia) && de.includes(cae))?.id ?? cae) as Terreno;
 }
 
 /** Una combinación se puede gastar como cualquiera de los dos elementos que la forman. */

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NOMBRE__ · Lengua Arcana</title><style>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NOMBRE__ · Mist &amp; Blood</title><style>
 @font-face{font-family:Fell;src:url(data:font/woff2;base64,__FELL__)}
 @font-face{font-family:Alegreya;src:url(data:font/woff2;base64,__SANS__)}
 *{box-sizing:border-box}
@@ -12,7 +12,7 @@ aside{display:flex;flex-direction:column;justify-content:center;gap:clamp(15px,3
 header,.controles,.vistas{display:grid;gap:12px}
 header{justify-items:start}
 h1{font:clamp(36px,3.6vw,68px)/1.08 Fell,Georgia,serif;letter-spacing:-.03em;margin:0;color:#f4ebdc}
-.sello{height:65px;fill:var(--oro);margin-bottom:10px}
+.sello{height:65px;fill:var(--oro);margin-bottom:10px}.sello:has(path[d=""]){display:none}
 small,label{color:var(--oro);font:14px/1.3 Alegreya,sans-serif;text-transform:uppercase;letter-spacing:.18em}
 small{white-space:nowrap;display:flex;align-items:center;gap:10px}small:after{content:"";height:1px;width:38px;background:var(--linea)}
 button,select{color:inherit;font:inherit;border-radius:4px;background:#ffffff04;cursor:pointer;border:1px solid var(--linea);padding:10px 12px}
@@ -38,11 +38,11 @@ header{display:flex;align-items:center}.sello{height:29px;margin:0}small,p,label
 @media(max-height:690px){aside{justify-content:flex-start;gap:16px}p{display:none}.sello{height:37px;margin-bottom:0}}
 </style></head>
 <body><aside>
-<header><svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="__SIMBOLO__"/></svg><small>Lengua Arcana</small><h1>__NOMBRE__</h1></header>
+<header><svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="__SIMBOLO__"/></svg><small>Mist &amp; Blood</small><h1>__NOMBRE__</h1></header>
 <section class="controles"><label for="clip">Animación</label><select id="clip" aria-label="Animación"></select>
 <div class="fila"><button id="play" aria-label="Reproducir"></button><input type="range" aria-label="Fotograma" id="progreso" min="0" max="1000" value="430"><span id="tiempo"></span></div></section>
 <section class="vistas" aria-label="Cámara"><button id="frente">Frente</button><button id="espalda">Espalda</button><button id="detalle">Detalle</button><button id="giro" aria-pressed="false">Girar 360°</button></section>
 <p>Arrastra para girar. Acerca con la rueda o con dos dedos. Haz clic derecho y arrastra para desplazar la vista.</p>
-</aside><main><div id="modelo"></div><div id="estado">Preparando el modelo…</div><img id="lamina" hidden alt="Ilustración de referencia" src="data:image/webp;base64,__LAMINA__"><button aria-pressed="false" id="ref">Comparar con la lámina</button></main>
+</aside><main><div id="modelo"></div><div id="estado">Preparando el modelo…</div><img id="lamina" hidden alt="Ilustración de referencia" src="data:__TIPO__;base64,__LAMINA__"><button aria-pressed="false" id="ref">Comparar con la lámina</button></main>
 <script type="application/json" id="datos">__DATOS__</script>
 <script>__SCRIPT__</script></body></html>

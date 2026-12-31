@@ -24,12 +24,13 @@ export const GRUPO = [
 const rival = (archivo: Rival, proporcion: Proporcion, ataque: Ataque, tam = 1): Modelado => ({ marca: 'banda', proporcion, ataque, tam, modelo: `${base}heroes/${archivo}.glb`, pintura: `${base}heroes/${archivo}_tinta.webp` });
 /** Los rivales de la primera misión. No caminan con el grupo. */
 export const BANDA: Record<Rival, Modelado> = {
-  bandido: rival('bandido', { cabeza: 1.16, manoL: 1.16, manoR: 1.24 }, { tipo: 'tajo', hueso: 'manoR', punta: [-0.458, 0.75, 0.38], color: '#e8563e', desde: 0.34, hasta: 0.58, pega: 0.48 }),
+  bandido: rival('bandido', { cabeza: 1.16, manoL: 1.16, manoR: 1.24 }, { tipo: 'tajo', hueso: 'manoR', punta: [-0.49, 0.675, 0.312], color: '#e8563e', desde: 0.34, hasta: 0.58, pega: 0.48 }),
   jefe: rival('jefe', { cabeza: 1.14, manoL: 1.14, manoR: 1.14 }, { tipo: 'tajo', hueso: 'manoR', punta: [-0.55, 0.82, 1.1], color: '#e8563e', desde: 0.7, hasta: 0.98, pega: 0.84 }, 1.1),
 };
 
 /** Las criaturas de la niebla que ya tienen modelo. Todavía no tienen reglas ni salen en una misión: solo se ven en el patio. */
-export type Criatura = 'farolero';
+export type Criatura = 'farolero' | 'surcador';
 export const NIEBLA: Record<Criatura, Modelado> = {
   farolero: { modelo: `${base}heroes/farolero.glb`, pintura: `${base}heroes/farolero_tinta.webp`, proporcion: {}, ataque: { tipo: 'tajo', hueso: 'cabeza', punta: [0, 1.742, .511], color: '#8f8a94', desde: .84, hasta: 1.02, pega: 1 } }, // ya mide sus 2.8 metros
+  surcador: { modelo: `${base}heroes/surcador.glb`, pintura: `${base}heroes/surcador_tinta.webp`, proporcion: {}, ataque: { tipo: 'tajo', hueso: 'cabeza', punta: [.262, .004, 1.41], color: '#cfc3ae', desde: .8, hasta: 1.02, pega: .92 }, tam: 1.016 }, // 1.90 de alto y casi cuatro de largo, con la cola
 };

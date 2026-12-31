@@ -10,7 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import materiales as m  # noqa: E402
 from comun import TAU, Cuerpo, Mat, azar, linea, mezcla, rango, suave, vista  # noqa: E402
 from persona import F, D, Persona, espejo  # noqa: E402
+import figura_bandido as figura  # noqa: E402
 import habilidades_bandidos as hb  # noqa: E402
+import ropa_bandido as ropa  # noqa: E402
 from taller import esqueleto, exportar, poner, vestir  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +45,7 @@ def materiales():
     hilo(M)
     soga(M)
     malla(M)
+    figura.pigmentos(M)
     return M
 
 
@@ -78,7 +81,7 @@ def malla(M):
     M.agrega('malla', n, n.color(c, (.13, .062, .030), n.mat('MULTIPLY', n.rampa(manchas, .60, .74), .5)), .42, n.mat('MULTIPLY', aro, .85), aro, .004, bisel=0)
 
 
-# ---------- piezas que comparten ----------
+# ---------- piezas del jefe; la hoja y la marca también son del bandido ----------
 def hoja(c, nombre, lomo, filo, o, e1, e2, grueso, material, peso):
     """Hoja de metal entre dos líneas, lomo y filo, dadas en (largo, ancho) sobre los ejes e1 y e2."""
     n = e1.cross(e2).normalized()
@@ -148,15 +151,6 @@ def cuerpo_comun(c, M, P, k=1.0, faldon=.52):
     P.bota(c, M['cuero'], M['cuero'], ancho=1.06)
 
 
-def vendas(c, M, P):
-    for s in (.29, .325, .36, .395, .43, .465, .495):
-        r = mezcla(.057, .037, (s - .28) / .215)
-        P.manga(c, 'venda', [(s - .020, r - .005, 0), (s - .017, r, 0), (s + .013, r - .002, 0), (s + .017, r - .007, 0)], M['cuero'], 14, onda=.0022, semilla=s * 90)
-    for i, z in enumerate((.135, .175, .215, .255, .295, .335, .375)):
-        r = mezcla(.050, .069, (z - .13) / .25)
-        P.pierna(c, 'venda.p', [(z - .023, r - .005), (z - .019, r), (z + .015, r + .003), (z + .020, r - .004)], M['venda'], 'pierna.L', 14, onda=.0028)
-
-
 def panuelo(c, M, P, largo=.195, semilla=2, sale=0.0):
     """Pañuelo ocre sobre nariz y boca, con la punta al pecho."""
     def fn(g, t):
@@ -170,68 +164,18 @@ def panuelo(c, M, P, largo=.195, semilla=2, sale=0.0):
     c.superficie('pañuelo', fn, rango(-1.75, 1.75, 36), rango(0, 1, 12), M['ocre'], pesos, grosor=.004, angulo=75, mira='eje')
 
 
-def rollo(c, M, centro, afuera, r, vueltas, peso, grueso=.0095, cae=1.0, semilla=1):
-    """Cuerda enrollada que cuelga plana contra el cuerpo. r: radio a lo ancho y a lo alto."""
-    o, n = Vector(centro), Vector(afuera).normalized()
-    z = Vector((0, 0, 1))
-    x = z.cross(n).normalized()
-    pts = []
-    for a in rango(0, TAU * vueltas, 22 * vueltas):
-        k = a / TAU
-        rx, rz = r[0] * (1 + .16 * azar(k * .9, semilla)), r[1] * (1 + .13 * azar(k * .7, semilla + 4)) * cae
-        pts.append(o + x * math.sin(a) * rx + z * (math.cos(a) * rz - rz) + n * (.012 * math.sin(k * 2.4 + semilla) + .010 * (k % 3)))
-    c.tubo('rollo', pts, grueso, M['soga'], peso, 7, angulo=80)
-    c.tubo('amarre', [o + n * (math.cos(a) * .028 + .010) + z * (math.sin(a) * .030 - .008) for a in rango(0, TAU, 12)], .007, M['cuero'], peso, 6)
-
-
-def gancho(c, M, p, peso, k=1.0, lado=(1, 0, 0)):
-    """Gancho de hierro que cuelga de p."""
-    p, x, z = Vector(p), Vector(lado).normalized(), Vector((0, 0, 1))
-    pts = [p, p - z * .045 * k] + [p - z * (.075 + .032 * math.sin(a)) * k + x * (.032 - .032 * math.cos(a)) * k for a in rango(0, math.pi * 1.12, 10)]
-    c.tubo('gancho', pts, [.0065 * k] * (len(pts) - 3) + [.0058 * k, .0040 * k, .0006], M['filo'], peso, 7)
-
-
 # ---------- el bandido común ----------
 B = Persona(hombro=.172, cadera=.094)
 
 
 def bandido(c, M):
+    """Desde su lámina: referencias/enemigos/ladron.png."""
     P = B
-    P.cabeza(c, M, MARCAS, detras=False, reflejar=1, caja=400.0)
-    cuerpo_comun(c, M, P)
-    vendas(c, M, P)
-    P.mano(c, M['piel'], 'R')
-    P.mano(c, M['piel'], 'L', abierta=True)
-    cabeza = lambda p: {'cabeza': suave(1.50, 1.58, p.z), 'pecho': 1 - suave(1.50, 1.58, p.z)}
-    P.capucha(c, 'cofia', [(1.768, .006, .006, .012, 0), (1.762, .034, .044, .010, 0), (1.744, .060, .078, .006, 0), (1.715, .076, .100, .004, 0), (1.680, .083, .108, .004, 0), (1.655, .085, .108, .006, .55), (1.600, .084, .104, .014, 1.25)], M['lino'], 'cabeza', 28, onda=.002, grosor=.004)
-    panuelo(c, M, P)
-    # Malla al hombro derecho; la esclavina con la marca cubre el izquierdo
-    P.paño(c, 'malla', [(1.485, .090, .088, .012), (1.455, .180, .122, .010), (1.41, .236, .150, .006), (1.34, .268, .168, .004), (1.27, .284, .176, .004)], -2.35, -.42, M['malla'], P.peso_torso, 24, 8, roto=.12, semilla=4, onda=.006, ondas=6, diente=-1.0)
-    escl = P.paño(c, 'esclavina', [(1.530, .084, .088, .010), (1.500, .128, .112, .012), (1.462, .204, .142, .010), (1.415, .250, .170, .006), (1.34, .284, .196, .004), (1.25, .306, .212, .004), (1.18, .318, .222, .004)], -.30, TAU - 2.25, M['parda'], P.peso_torso, 48, 10, flecos=110, hilacha=.045, roto=.34, semilla=9, ondas=7, onda=.016, recto=.3)
-    frente = vista((.165, 0, 1.352), (.42, -1, .25))
-    c.calco('marca', escl, marca(.105), M['hilo'], **frente)
-    for a, b in (((-.150, .012), (-.080, -.038)), ((-.146, -.004), (-.078, -.054)), ((.078, -.052), (.150, -.006)), ((.082, -.068), (.154, -.022))):
-        c.calco('raya', escl, linea([a, b], .0055), M['hilo'], **frente)
-    P.bufanda(c, 'cuello', [(1.505, .084, .024, .012, .012, .4), (1.480, .104, .026, .010, .016, 2.6)], M['parda'])
-    P.capucha(c, 'capucha', [(1.802, .006, .006, .050, 0), (1.798, .026, .036, .040, 0), (1.784, .052, .068, .026, 0), (1.764, .076, .098, .014, 0), (1.742, .092, .122, .008, .20), (1.712, .104, .134, .010, .52), (1.665, .111, .136, .016, .72), (1.605, .110, .134, .022, .82), (1.55, .108, .124, .024, .80), (1.495, .120, .118, .018, .62)], M['parda'], cabeza, 30, pico=((0, .115, 1.74), (.030, .080, -.012), .050), cae=.22)
-    # Cinto: dos campanillas envueltas y la cuerda con gancho
-    P.cinturon(c, 'cinto', 1.030, .166, .134, .034, M['cuero'], cae=.022, lado=.9, hebilla=.12, metal=M['hierro'])
-    for x, y in ((-.118, -.186), (-.036, -.212)):
-        campanilla(c, M, (x, y, 1.000), .043, 'tela7a' if x < -.05 else 'tela0a', envuelta=True)
-    rollo(c, M, (.178, -.150, 1.012), (.72, -.70, 0), (.074, .152), 7, 'tela1a', grueso=.0105)
-    c.tubo('cabo', [(.215, -.190, .75), (.222, -.200, .70), (.226, -.204, .655)], .0085, M['soga'], 'colgado', 7)
-    gancho(c, M, (.226, -.204, .660), 'colgado', 1.5, (.7, .7, 0))
-    q = P.PUNO  # el mismo gancho, para cuando lo gira en la mano
-    c.tubo('cabo', [q + Vector((0, 0, z)) for z in (.10, .02, -.10, -.22, -.33)], .0095, M['soga'], 'garfio', 7)
-    gancho(c, M, q - Vector((0, 0, .325)), 'garfio', 1.7, (1, 0, 0))
-    # Podón: hoja corta en gancho
-    o, e1, e2 = espejo(P.PUNO), F, espejo(D)
-    c.tubo('mango', [o - e1 * .085, o - e1 * .080, o, o + e1 * .075], [.0165, .0150, .0140, .0150], M['madera'], 'mano.R', 9)
-    c.torno('casquillo', [(.016, -.014), (.019, -.012), (.019, .012), (.016, .014)], o + e1 * .075, e1, M['hierro'], 'mano.R', 10)
-    h = hoja(c, 'hoja', [(.075, -.016), (.13, -.030), (.19, -.046), (.25, -.044), (.32, -.012), (.375, .050), (.395, .135)], [(.075, .014), (.13, .026), (.18, .030), (.225, .034), (.272, .052), (.318, .086), (.390, .138)], o, e1, e2, .0042, M['filo'], 'mano.R')
-    n = e1.cross(e2)
-    for s in (-1, 1):
-        c.calco('marca.h', h, marca(.052, .12), M['bronce'], saca=.0010, **vista(o + e1 * .185 - e2 * .006, n * s, -e2))
+    for pieza in (figura.rostro, figura.cofia, figura.panuelo, figura.capucha, figura.embozo):
+        pieza(c, M)
+    figura.manos(c, M, P)
+    for pieza in (ropa.jubon, ropa.mangas, ropa.piernas, ropa.botas, ropa.jirones, ropa.esclavina, ropa.cota, ropa.cinto, ropa.campanillas, ropa.cuerda, ropa.podon):
+        pieza(c, M, P)
 
 
 # ---------- el jefe ----------
@@ -341,7 +285,7 @@ def volando(p):
 
 def pose_bandido(p):
     M = B.pose(p)
-    q = Vector((.215, -.190, .755))
+    q = ropa.COLGADO
     M['colgado'] = M['tela1a'] @ Matrix.Translation(q) @ Matrix.Scale(max(p.get('colgado', 1), .001), 4) @ Matrix.Translation(-q)
     M['garfio'] = cuelga(B, M, (0, 0, -1), *volando(p), p.get('garfio', 0))
     return M
@@ -357,7 +301,7 @@ def pose_jefe(p):
 
 B.sujeta, J.sujeta = sujeta(B), sujeta(J)
 baja = Vector((0, 0, -.2))
-B.extras = [('colgado', (.215, -.190, .755), (.215, -.190, .555), None), ('garfio', B.PUNO, B.PUNO + baja, None)]
+B.extras = [('colgado', ropa.COLGADO, ropa.COLGADO - Vector((0, 0, .2)), None), ('garfio', B.PUNO, B.PUNO + baja, None)]
 J.extras = [('soga', J.PUNO, J.PUNO + baja, None), ('lazo', J.PUNO, J.PUNO + baja, None)]
 # Agachado, con los pies abiertos y el brazo libre tanteando
 ACECHA = dict(cadera=(0, -.02, -.155), yaw=-14, torso=6, inclina=26, ladea=2, cabeza=12, mira=-20, pie_i=((.225, -.25, .087), 0.0, 16.0), pie_d=((-.215, .20, .087), 0.0, 34.0), viento=1.4,
@@ -442,9 +386,13 @@ def foto(nombre, desde, mira, lente, ancho, alto):
 PERSONAJES = {'bandido': (bandido, B, pose_bandido, lambda: hb.bandido(ACECHA), hb.ZANCADA_B, ('colgado', 'garfio')), 'jefe': (jefe, J, pose_jefe, lambda: hb.jefe(MANDA), hb.ZANCADA_J, ('lazo',))}
 
 
+# Cuánta textura recibe cada material del bandido: más en la cara, menos en lo que repite.
+DETALLE = {'bandido': {'tez': 2.0, 'marfil': 2.2, 'iris': 2.2, 'azabache': 1.6, 'ocre': 1.5, 'lino': 1.4, 'manto': 1.15, 'filo': 1.6, 'corte': 1.4, 'hilo': 1.4, 'anilla': .34, 'soga': .55, 'fondo': .3, 'suela': .4, 'hierro': .6, 'jira': .8, 'cordel': .7}}
+
+
 def al_juego(nombre):
     construir, P, pose, animaciones, zancada, crecen = PERSONAJES[nombre]
-    exportar(nombre, lambda: (lambda M: (M, M.mats))(materiales()), construir, P.huesos(), pose, animaciones(), zancada, crecen)
+    exportar(nombre, lambda: (lambda M: (M, M.mats))(materiales()), construir, P.huesos(), pose, animaciones(), zancada, crecen, detalle=DETALLE.get(nombre))
 
 
 if __name__ == '__main__':

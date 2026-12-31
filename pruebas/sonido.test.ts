@@ -7,6 +7,9 @@ import { ensayarAlud, ensayarBrasas, ensayarCarbon, ensayarCosechaCon, ensayarCr
 import { estampa } from '../src/mundo/pool/estampa.ts';
 import type { Pool } from '../src/mundo/pool/pool.ts';
 import { HUECO, archivos, conSonido, turnar, type NombreCapa } from '../src/mundo/pool/sonido.ts';
+import { SONIDO as BANDIDO } from '../src/mundo/sonido_bandido.ts';
+import { SONIDO } from '../src/mundo/sonido_farolero.ts';
+import { SONIDO as SURCADOR } from '../src/mundo/sonido_surcador.ts';
 import type { Capa } from '../src/musica.ts';
 
 type Suena = { capa: NombreCapa; como: Capa; en: number };
@@ -23,7 +26,7 @@ function oye(corre: (c: Campo, p: Pool) => unknown, ritmo = 1) {
   return { suena, musica, pide, fin, de: (n: NombreCapa) => suena.filter((s) => s.capa === n), fuerza: suena.reduce((s, x) => s + x.como.fuerza!, 0) };
 }
 /** Los momentos que pegan: todos llevan golpe de cine y bajan la música, hasta en su nivel más chico. */
-const GOLPES = ['brota', 'impacto', 'area', 'tiembla', 'muerde', 'alud', 'empala', 'esquirlas', 'abanico', 'vierte', 'erupcion'];
+const GOLPES = ['brota', 'impacto', 'area', 'tiembla', 'muerde', 'alud', 'empala', 'esquirlas', 'abanico', 'armarRoca', 'erupcion'];
 const v = () => new THREE.Vector3(), dice = () => undefined, niveles = [1, 2, 3] as const, mitades = ['superior', 'inferior'] as const;
 const CARTAS: Record<string, (c: Campo, p: Pool, mitad: (typeof mitades)[number], n: 1 | 2 | 3) => unknown> = {
   cosecha: (c, p, m, n) => ensayarCosechaCon(c, p, m, n, 2, dice), magma: (c, p, m, n) => ensayarMagmaCon(c, p, m, n, dice), temblor: (c, p, m, n) => ensayarTemblor(c, p, m, n, dice),
@@ -34,6 +37,15 @@ const CARTAS: Record<string, (c: Campo, p: Pool, mitad: (typeof mitades)[number]
 test('cada toma que se usa tiene su archivo, y no sobra ninguno', () => {
   for (const n of archivos) expect(existsSync(`public/sonidos/capas/${n}.mp3`), n).toBe(true);
   expect(readdirSync('public/sonidos/capas').map((f) => f.replace('.mp3', '')).sort()).toEqual([...archivos].sort());
+});
+test.each([1, 2] as const)('Roca nivel %i suena al romperse y prende solo en Resonante', (nivel) => {
+  const { de } = oye((c, p) => ensayarRoca(c, p, 'superior', nivel, dice));
+  const golpes = de('mazazo');
+  expect(de('crisol')).toHaveLength(0);
+  expect(golpes).toHaveLength(nivel);
+  expect(de('alud')[0].en).toBe(golpes.at(-1)!.en);
+  if (nivel === 1) expect(de('brota_fuego')).toHaveLength(0);
+  else expect(de('brota_fuego')[0].en).toBe(golpes[0].en);
 });
 test('Roca arcana reúne piedra en el salto y hace sonar la Lava al aterrizar, sin crisol', () => {
   const { de, pide } = oye((c, p) => ensayarRoca(c, p, 'superior', 3, dice));
@@ -73,4 +85,43 @@ test('la Erupción se carga hasta estallar y cada bomba se oye al caer', () => {
   const { suena, de } = oye((c, p) => p.erupcion(c, [v(), v(), v(), v()], 0.46)); expect(suena.filter((s) => !s.en).map((s) => s.capa)).toContain('erupcion');
   expect(de('brota_fuego').map((s) => +s.en.toFixed(2))).toEqual([0.46, 0.5, 0.54, 0.58]); expect(suena.at(-1)!.capa).toBe('cola');
   const entera = oye((c, p) => ensayarErupcion(c, p, dice)); expect(entera.suena.every((s) => s.en <= entera.fin)).toBe(true);
+});
+test('cada movimiento de El Farolero se oye, y al acecho suena mucho menos que al abrir las alas', () => {
+  const FIN = { reposo: 5, caminar: 6.07, senuelo: 5.2, desplegar: 3.4, golpe: 2.6 }, oido: Record<string, { capa: NombreCapa; como: Capa; en: number }[]> = {};
+  for (const [g, corre] of Object.entries(SONIDO)) {
+    const suena: Suena[] = [], musica: number[] = [], cola: [number, () => void][] = []; let ahora = 0;
+    corre({ ritmo: 1, en: (t: number, f: () => void) => { cola.push([t, f]); } } as unknown as Campo, { suena: (capa, como) => { suena.push({ capa, como, en: ahora }); }, agacha: () => { musica.push(ahora); }, tensa: () => undefined });
+    for (const [t, f] of cola) { ahora = t; f(); }
+    expect(suena.length, g).toBeGreaterThan(2); for (const s of suena) { expect(s.en, g).toBeGreaterThanOrEqual(0); expect(s.en, g).toBeLessThan(FIN[g as keyof typeof FIN]); }
+    expect(musica.length > 0, g).toBe(g === 'desplegar' || g === 'golpe'); oido[g] = suena;
+  }
+  const alto = (g: string) => Math.max(...oido[g].map((s) => s.como.fuerza!)); expect(alto('reposo') * 2).toBeLessThan(alto('desplegar'));
+  expect(oido.golpe.find((s) => s.capa === 'bestia_pico')!.en).toBe(1); // cuando llega el pico
+});
+test('cada movimiento de El Surcador se oye a tiempo, y al acecho suena mucho menos que en la cornada', () => {
+  const FIN = { reposo: 5, caminar: 5.8, rastrear: 5, golpe: 2.8 }, oido: Record<string, Suena[]> = {};
+  for (const [g, corre] of Object.entries(SURCADOR)) {
+    const suena: Suena[] = [], musica: number[] = [], cola: [number, () => void][] = []; let ahora = 0;
+    corre({ ritmo: 1, en: (t: number, f: () => void) => { cola.push([t, f]); } } as unknown as Campo, { suena: (capa, como) => { suena.push({ capa, como, en: ahora }); }, agacha: () => { musica.push(ahora); }, tensa: () => undefined });
+    for (const [t, f] of cola) { ahora = t; f(); }
+    expect(suena.length, g).toBeGreaterThan(2); for (const s of suena) { expect(s.en, g).toBeGreaterThanOrEqual(0); expect(s.en, g).toBeLessThan(FIN[g as keyof typeof FIN]); }
+    expect(musica.length > 0, g).toBe(g === 'rastrear' || g === 'golpe'); oido[g] = suena;
+  }
+  const alto = (g: string) => Math.max(...oido[g].map((s) => s.como.fuerza!)); expect(alto('reposo') * 2).toBeLessThan(alto('golpe'));
+  expect(oido.golpe.filter((s) => s.capa === 'surca_cornada').map((s) => s.en)).toEqual([.92, .92]); // cuando llegan los colmillos
+  expect(oido.caminar.filter((s) => s.capa === 'surca_arrastre')).toHaveLength(2);
+});
+test('cada ataque del bandido se oye a tiempo, y a traición no suena ni una campanilla hasta que salta', () => {
+  const LLEGA = 2 / (1.45 / 0.92) + 0.05, FIN = { golpe: LLEGA + 2, gancho: 3.3, traicion: LLEGA + 2.9 }, PEGA = 0.06, oido: Record<string, Suena[]> = {}; // tiempos de guiones_bandidos.ts
+  for (const [g, corre] of Object.entries(BANDIDO)) {
+    const suena: Suena[] = [], musica: number[] = [], cola: [number, () => void][] = []; let ahora = 0;
+    corre({ ritmo: 1, en: (t: number, f: () => void) => { cola.push([t, f]); } } as unknown as Campo, { suena: (capa, como) => { suena.push({ capa, como, en: ahora }); }, agacha: () => { musica.push(ahora); }, tensa: () => undefined });
+    for (const [t, f] of cola) { ahora = t; f(); }
+    for (const s of suena) { expect(s.en, g).toBeGreaterThanOrEqual(0); expect(s.en, g).toBeLessThan(FIN[g as keyof typeof FIN]); }
+    expect(musica, g).toHaveLength(1); oido[g] = suena;
+  }
+  const cuando = (g: string, capa: NombreCapa) => oido[g].filter((s) => s.capa === capa).map((s) => s.en);
+  expect(Object.keys(oido).sort()).toEqual(['gancho', 'golpe', 'traicion']); expect([capas.ladron_tajo.cumbre, capas.ladron_garfio.cumbre]).toEqual([PEGA, PEGA]);
+  expect(cuando('golpe', 'ladron_tajo')[0]).toBeCloseTo(LLEGA + 0.48 - PEGA); expect(cuando('gancho', 'ladron_garfio')[0]).toBeCloseTo(1.36 - PEGA); expect(cuando('traicion', 'ladron_tajo')[0]).toBeCloseTo(LLEGA + 1.13 - PEGA);
+  expect(Math.min(...cuando('traicion', 'ladron_cascabel'))).toBeGreaterThan(LLEGA + 0.66); expect(Math.min(...cuando('golpe', 'ladron_cascabel'))).toBeLessThan(0.5);
 });

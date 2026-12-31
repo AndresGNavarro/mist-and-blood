@@ -5,12 +5,12 @@ import { mazoFuria } from './furia.ts';
 import { clave, type Celda } from './hexagonos.ts';
 import { usar, type Persistente } from './persistente.ts';
 
-export const roca = mazoFuria.find((c) => c.castellano === 'Roca fundida')!;
+export const roca = mazoFuria.find((c) => c.nombre === 'Roca fundida')!;
 export const pasosRoca = 1, tomaRoca = 2;
 
 export function conjuroRoca(nivel: Arco) {
   const versos = roca.superior.niveles!.slice(0, nivel), { valor, elemento, texto } = versos[nivel - 1];
-  return { versos, dano: valor!, elemento, texto, hiere: texto.includes('Vulnera'), salta: texto.includes('Sali'), pasos: pasosRoca + Number(/\+(\d) gressus/.exec(texto)?.[1] ?? 0) };
+  return { versos, dano: valor!, elemento, texto, hiere: texto.includes('Herir'), salta: texto.includes('Saltar'), pasos: pasosRoca + Number(/\+(\d) a Mover/.exec(texto)?.[1] ?? 0) };
 }
 /** Primero se mueve. El elemento cae bajo el enemigo y, si es Lava, además lo quema al formarse. */
 export function resolverRoca(nivel: Arco, tiro: Tiro = leerDado(10)) {

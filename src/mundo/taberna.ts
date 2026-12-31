@@ -20,6 +20,7 @@ import { cargarElenco, Vecino } from './gente.ts';
 import { GRUPO, type Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
+import { MarcasMapa } from './marcha.ts';
 import { cargarModelo } from './modelo.ts';
 import { cargarPaisaje } from './paisaje.ts';
 import { Captura } from './captura.ts';
@@ -113,6 +114,9 @@ export class Taberna {
   private suma = 0;
   private densidad = Math.min(Math.max(devicePixelRatio, 1.5), 2);
   comensales: Comensal[] = [];
+  /** Con la pausa se sigue dibujando, pero el tiempo no pasa. */
+  pausa = false;
+  private marcasMapa!: MarcasMapa;
   elegido = 0;
   /** Avisa cuando cambia a quién se mueve. */
   alElegir: (i: number) => void = () => {};
@@ -144,7 +148,7 @@ export class Taberna {
     this.aro = new THREE.Mesh(new THREE.RingGeometry(0.50, 0.57, 40).rotateX(-Math.PI / 2), color); this.aro.renderOrder = 1;
     this.cuadricula = this.hacerCuadricula(); escena.add(this.marcas, this.aro, this.cuadricula);
 
-    this.vista = new Vista(this.camara, lienzo, datos.limites, this.quieto);
+    this.vista = new Vista(this.camara, lienzo, datos, this.quieto);
     this.vista.jugar(new THREE.Vector3(0.2, -1.4, 0.1), true, TODO);
     this.frases = new Frases(capa);
     this.compositor = new EffectComposer(this.render, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
@@ -157,6 +161,8 @@ export class Taberna {
     this.amueblar(obra);
     this.vecinos = parroquianos.map((p, i) => new Vecino(p, elenco, i, () => (p.asiento === 'alto' ? ALZADO : 0)));
     this.comensales = heroes.map((h, i) => new Comensal(h, GRUPO[i], sitios[i]));
+    this.marcasMapa = new MarcasMapa(this.comensales.map((c) => c.pies), false, 0.55);
+    this.escena.add(this.marcasMapa);
     this.escena.add(...this.vecinos.map((v) => v.modelo), ...heroes.map((h) => h.modelo));
     this.platicar(false);
     this.apertura = new Apertura({ camara: this.camara, comensales: this.comensales, vecinos: this.vecinos, animo: this.animo, frases: this.frases, musica: this.musica, quieto: this.quieto, trapo: this.trapo, puerta: { x: datos.puerta.x, z: -5.62 } });
@@ -315,7 +321,8 @@ export class Taberna {
     /** Qué héroe está bajo el puntero, o -1. */
     const heroe = (): number => this.comensales.map((c, i) => [rayo.ray.distanceSqToSegment(c.pies, c.pies.clone().setY(c.celda ? 1.8 : 1.4)), i]).filter(([d]) => d < 0.12).sort((a, b) => a[0] - b[0])[0]?.[1] ?? -1;
     const asiento = (): boolean => { const yo = this.comensales[this.elegido]; return !!yo.celda && Math.hypot(toca.x - yo.sitio.x, toca.z - yo.sitio.z) < 0.6; };
-    lienzo.addEventListener('pointerdown', (e) => { abajo = e.button === 0 ? [e.clientX, e.clientY] : null; });
+    lienzo.addEventListener('pointerdown', (e) => { abajo = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null; });
+    lienzo.addEventListener('pointercancel', () => { abajo = null; });
     lienzo.addEventListener('pointermove', (e) => {
       if (espera || e.buttons || e.pointerType === 'touch') return;
       espera = true; requestAnimationFrame(() => {
@@ -327,15 +334,22 @@ export class Taberna {
         this.marcar(r); lienzo.style.cursor = h >= 0 || puerta || r?.length ? 'pointer' : n ? 'help' : '';
       });
     });
-    lienzo.addEventListener('pointerleave', () => { this.frases.mostrar(null); if (!this.comensales[this.elegido]?.camina) this.marcar(null); });
+    const limpiar = () => {
+      lienzo.style.cursor = lienzo.title = '';
+      this.frases.mostrar(null);
+      if (!this.comensales[this.elegido]?.camina) this.marcar(null);
+    };
+    lienzo.addEventListener('pointerleave', limpiar);
+    this.vista.alMapa(limpiar);
     lienzo.addEventListener('pointerup', (e) => {
       if (!abajo || !this.comensales.length || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6) return;
-      apuntar(e); const h = heroe(), yo = this.comensales[this.elegido]; if (h >= 0) { this.elegir(h); return; }
+      apuntar(e); const h = heroe(), yo = this.comensales[this.elegido]; if (h >= 0) { this.elegir(h, !this.vista.enMapa); return; }
       const n = this.frases.buscar(rayo.ray); if (n) { this.frases.mostrar(n, e.pointerType === 'touch'); return; }
       this.frases.mostrar(null); if (yo.camina) return;
       if (rayo.ray.intersectsBox(this.puerta)) { this.salir(); return; }
       const c = celda(), sienta = asiento(), r = sienta ? this.rutaAlAsiento() : c && this.rutaA(c); if (!r || (!r.length && !sienta)) return;
-      this.vista.acercarse(JUEGO); this.vista.jugar(yo.pies); this.alCaminar(); this.marcar(r); yo.ir(r, sienta, () => this.marcar(null));
+      if (!this.vista.enMapa) { this.vista.acercarse(JUEGO); this.vista.jugar(yo.pies); }
+      this.alCaminar(); this.marcar(r); yo.ir(r, sienta, () => this.marcar(null));
     });
     // Con el teclado se recorre a la gente para leer lo que dice.
     lienzo.addEventListener('keydown', (e) => { const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key] as 1 | -1 | undefined; if (paso) { e.preventDefault(); this.frases.pasar(paso); } else if (e.key === 'Escape') this.frases.mostrar(null); });
@@ -348,7 +362,7 @@ export class Taberna {
   }
 
   private cuadro(ahora: number): void {
-    const dt = Math.min(0.1, Math.max(0, ahora - this.previo) / 1000), animado = !this.quieto.matches, { camara } = this; this.previo = ahora;
+    const dt = this.pausa ? 0 : Math.min(0.1, Math.max(0, ahora - this.previo) / 1000), animado = !this.quieto.matches, { camara } = this; this.previo = ahora;
     if (animado) reloj.value += dt;
     for (const c of this.comensales) c.actualizar(dt, animado);
     const pies = this.comensales.map((c) => c.pies);
@@ -358,6 +372,10 @@ export class Taberna {
     const respira = Math.sin(reloj.value * 1.7) * 0.025; this.gato.scale.set(1 + respira * 0.4, 1 + respira, 1 + respira * 0.4);
     const yo = this.comensales[this.elegido]; this.aro.visible = !!yo.celda || yo.camina; this.aro.position.copy(yo.pies).setY(0.036);
     const escena = this.apertura.activa; if (escena) this.apertura.actualizar(dt); else this.vista.actualizar(dt, 3); camara.updateMatrixWorld();
+    const mapa = this.vista.pesoMapa;
+    this.marcasMapa.mostrar(!escena && mapa > 0.7);
+    this.acabado.uniforms.uMapa.value = mapa;
+    this.acabado.uniforms.uAlta.value = mapa;
     if (escena) { this.aro.visible = false; this.cuadricula.visible = false; } else this.cuadricula.visible = this.verCeldas;
     const t = animado ? reloj.value : 0; this.luces.actualizar(dt, this.vista.mira, yo.pies, t); this.lumbre.intensity = FUEGO * (1 + 0.06 * Math.sin(t * 9) + 0.05 * Math.sin(t * 21 + 2));
     this.comensales.forEach((c, i) => c.heroe.lugar(ACERO[c.quien.marca], this.animo.aceros[i].en)); this.animo.actualizar(dt, camara); this.cera.emissiveIntensity = 0.45 * (1 - this.animo.frio);
@@ -366,7 +384,7 @@ export class Taberna {
     this.render.info.reset(); this.acabado.uniforms.tFondo.value = this.compositor.readBuffer.depthTexture;
     (this.vaho.material as THREE.ShaderMaterial).uniforms.uAlto.value = (this.lienzo.clientHeight * this.densidad) / (2 * Math.tan((camara.fov * Math.PI) / 360));
     this.compositor.render();
-    this.captura.tomar(this.lienzo);
+    this.captura.tomar(this.lienzo, this.vista);
     this.cuidarRitmo(dt);
   }
 

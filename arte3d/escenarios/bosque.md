@@ -4,7 +4,7 @@
 
 [Mapa completo](http://localhost:5173/bosque.html?vista=mapa) · [Vista del puente](http://localhost:5173/bosque.html) · [Farol](http://localhost:5173/bosque.html?vista=farol) · [Puente con niebla](http://localhost:5173/bosque.html#niebla) · [Mapa con niebla](http://localhost:5173/bosque.html?vista=mapa#niebla) · [Plano técnico](bosque.svg) · [Cómo aportar referencias](referencias.md)
 
-Inicia el proyecto con `npm run dev` y abre **Camino del bosque** en el menú principal. Las direcciones de esta ficha usan el puerto local 5173. El recorrido está separado del guion del pueblo y de los encuentros de la campaña.
+Inicia el proyecto con `npm run dev` y abre **Camino del bosque** en el [menú de trabajo](http://localhost:5173/?taller). Las direcciones de esta ficha usan el puerto local 5173. El recorrido está separado del guion del pueblo y de los encuentros de la campaña.
 
 ## Luz y materiales
 
@@ -32,12 +32,21 @@ La referencia aportada en la conversación sugería una franja de agua horizonta
 
 ## Cómo probarlo
 
-- **Mapa** presenta las dos orillas con el norte arriba. El dorado identifica al grupo y el rojo a los rivales. Toca un destino para caminar hasta él sin salir de esta vista.
+- **Mapa** presenta las dos orillas con el norte arriba. Para abrirlo desde cualquier vista, aléjate al máximo con la rueda o junta dos dedos. Toca un destino para caminar hasta él sin salir del mapa. El dorado identifica al grupo y el rojo a los rivales.
+- **Explorar** · Desde el mapa, apunta a la fogata del sureste y gira la rueda hacia arriba. En pantalla táctil, separa dos dedos con la fogata en medio. La cámara se acerca al campamento aunque el grupo esté en la otra orilla. El botón **Volver** del mapa recupera el encuadre anterior.
 - **Grupo** sigue a los cuatro héroes. Arrastrar desplaza el encuadre. La rueda acerca o aleja. El botón del hexágono muestra las casillas disponibles en el mapa o sobre el grupo.
 - **Recorrer** sigue el camino hasta el santuario en 23 pasos desde el inicio. **Pausar** permite cambiar de cámara y **Continuar** reanuda la marcha. Al llegar se puede **Regresar**. Desde un claro la ruta puede tomar un atajo para volver al camino.
 - **El puente**, **La carreta**, **Roble partido**, **Santuario** y **Farol** permiten inspeccionar el lugar. En estas vistas puedes arrastrar, usar la rueda y girar con Q o E.
 - **Invocar la niebla** activa el frente desde el santuario. Los faroles se enfrían, se apagan los rayos y las raíces invaden el suelo, la madera, la vegetación y el río. El acero de los héroes despeja el entorno inmediato. Las casillas se conservan. **Volver al alba** recarga la escena y devuelve la fila al inicio.
 - **Guardar vista** descarga una imagen JPG sin la interfaz. La toma de mapa sale cuadrada e incluye las marcas de posición. Desactiva las casillas si prefieres una captura limpia.
+
+### Del mapa a la fogata
+
+| 1. Apunta a la fogata del claro inferior derecho | 2. Gira la rueda hacia arriba |
+|---|---|
+| ![Mapa del bosque con la fogata junto al enemigo al sureste del puente](capturas/bosque-mapa-fogata.jpg) | ![La cámara se centra en la fogata y deja a la vista al guardia y las provisiones](capturas/bosque-campamento.jpg) |
+
+El grupo permanece junto a la carreta. Pulsa **Grupo** para volver a seguirlo.
 
 [Puente al alba](capturas/bosque-alba.jpg) · [Puente con niebla](capturas/bosque-niebla.jpg) · [Mapa con niebla](capturas/mapa-niebla.jpg) · [Santuario](capturas/santuario.jpg)
 

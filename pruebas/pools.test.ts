@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
 import { Efectos } from '../src/mundo/efectos.ts';
-import { rocaEnMaza } from '../src/mundo/pool/tallas.ts';
+import { armarRoca, rocaEnMaza } from '../src/mundo/pool/tallas.ts';
 import type { Campo } from '../src/mundo/campo.ts';
 import { ensayarAlud, ensayarBrasas, ensayarCarbon, ensayarCosechaCon, ensayarCrater, ensayarErupcion, ensayarMagmaCon, ensayarPuas, ensayarRoca, ensayarTemblor } from '../src/mundo/pool/cartas.ts';
 import type { Pool } from '../src/mundo/pool/pool.ts';
 
 /** Lo que devuelve un momento del pool que sigue vivo después de pedirlo. */
-const VIVOS: Record<string, string[]> = { corazon: ['cura', 'hiere', 'fin'], grieta: ['sacude', 'sube', 'fin'], persistente: ['usa', 'fin'], represalia: ['responde'], empala: ['rompe'], rodela: ['para', 'atraviesa'] };
-const MOMENTOS = ['conjura', 'brota', 'rastro', 'escudo', 'area', 'terreno', 'carga', 'lanza', 'impacto', 'baja', 'corazon', 'grieta', 'tiembla', 'ventaja', 'boca', 'muerde', 'cura', 'traga', 'barre', 'golpea', 'cae', 'acumula', 'estado', 'persistente', 'alud', 'huella', 'represalia', 'empala', 'esquirlas', 'abanico', 'rodela', 'humo', 'sujeta', 'rocaEnMaza', 'vierte', 'recupera', 'comprime', 'erupcion'];
+const VIVOS: Record<string, string[]> = { armarRoca: ['rompe'], corazon: ['cura', 'hiere', 'fin'], grieta: ['sacude', 'sube', 'fin'], persistente: ['usa', 'fin'], represalia: ['responde'], empala: ['rompe'], rodela: ['para', 'atraviesa'] };
+const MOMENTOS = ['conjura', 'brota', 'rastro', 'escudo', 'area', 'terreno', 'carga', 'lanza', 'impacto', 'baja', 'corazon', 'grieta', 'tiembla', 'ventaja', 'boca', 'muerde', 'cura', 'traga', 'barre', 'golpea', 'cae', 'acumula', 'estado', 'persistente', 'alud', 'huella', 'represalia', 'empala', 'esquirlas', 'abanico', 'rodela', 'humo', 'sujeta', 'rocaEnMaza', 'armarRoca', 'recupera', 'comprime', 'erupcion'];
 
 /** Un patio sin dibujo: guarda lo que se programa y lo hace en orden, para revisar qué pide cada carta. */
 function ensayo(corre: (c: Campo, p: Pool, narrar: (t: string) => void) => void) {
@@ -160,18 +160,40 @@ test('Roca fundida: el ataque deja su elemento bajo el enemigo, y desde el 2 lo 
   for (const nivel of [1, 2, 3] as const) {
     const { de, dice } = ensayo((c, p, d) => ensayarRoca(c, p, 'superior', nivel, d));
     expect(de('terreno').map((x) => x[2])).toEqual(nivel === 1 ? [] : [LAVA[nivel - 1]]);
-    if (nivel === 3) {
-      expect(de('vierte')).toHaveLength(0);
-      expect(de('rocaEnMaza')).toHaveLength(1);
-      expect(de('golpea')).toHaveLength(1);
-      expect(de('terreno')[0][1]).toEqual(de('rocaEnMaza')[0][1]);
-    } else {
-      expect(de('rocaEnMaza')).toHaveLength(0);
-      expect(de('vierte')[0][2]).toBe(nivel);
-      if (nivel === 2) expect(de('terreno')[0][1]).toEqual(de('vierte')[0][1]);
+    expect(de('golpea')).toHaveLength(nivel === 2 ? 2 : 1);
+    expect(de('rocaEnMaza')).toHaveLength(nivel === 3 ? 1 : 0);
+    expect(de('armarRoca')).toHaveLength(nivel === 3 ? 0 : 1);
+    expect(de('rompe')).toHaveLength(nivel === 3 ? 0 : 1);
+    if (nivel === 3) expect(de('terreno')[0][1]).toEqual(de('rocaEnMaza')[0][1]);
+    else expect(de('armarRoca')[0][2]).toBe(nivel === 2 ? .44 : undefined);
+    if (nivel === 2) {
+      const blanco = de('golpea')[1][1] as THREE.Vector3;
+      expect(de('terreno')[0][1]).toEqual(blanco.clone().setY(0));
     }
     expect(de('estado').map((x) => x[2])).toEqual(nivel === 1 ? [] : ['herido']); expect(dice.some((x) => x.includes('salta'))).toBe(nivel === 3);
   }
+});
+test.each([1, 2])('Roca nivel %i se quiebra al contacto y las esquirlas se separan del arma', (nivel) => {
+  const efectos = new Efectos(), maza = new THREE.Vector3(.5, 1.4, 0), llama = nivel === 2;
+  const c = { efectos, yo: { maza, raiz: new THREE.Group() }, despues: () => {} } as unknown as Campo;
+  const piedra = armarRoca(c, .9, llama ? .44 : undefined);
+  const m = efectos.grupo.children.find((o) => o instanceof THREE.InstancedMesh) as THREE.InstancedMesh;
+  const matriz = new THREE.Matrix4(), posicion = (i: number) => {
+    m.getMatrixAt(i, matriz);
+    return new THREE.Vector3().setFromMatrixPosition(matriz);
+  };
+  const calor = () => (m.material as THREE.ShaderMaterial).uniforms.brasa.value;
+  efectos.actualizar(.38); expect(calor()).toBe(0);
+  maza.set(1, 1.1, 0); efectos.actualizar(.44);
+  expect(posicion(0).distanceTo(maza)).toBeLessThan(.001);
+  expect(calor() > 0).toBe(llama);
+  piedra.rompe(); efectos.actualizar(.08);
+  posicion(0); expect(new THREE.Vector3().setFromMatrixScale(matriz).x).toBeLessThan(.001);
+  const antes = posicion(1);
+  maza.x = -4; efectos.actualizar(.12);
+  expect(posicion(1).distanceTo(antes)).toBeGreaterThan(.05);
+  expect(posicion(1).distanceTo(maza)).toBeGreaterThan(3);
+  efectos.actualizar(2); expect(m.parent).toBeNull();
 });
 test('Roca arcana sigue el arma hasta el contacto y se funde sobre la casilla aunque se retire la maza', () => {
   const efectos = new Efectos(), maza = new THREE.Vector3(-2, 3, .4), pie = new THREE.Vector3(2, 0, 0);

@@ -16,8 +16,9 @@
     { "pasa": ["cuida"], "toma": {"mira": [-7.3, 1.25, -0.6], "giro": 74, "alza": 14, "lejos": 6.5, "entra": -0.5}, "quien": "Mencía", "texto": "La mía alcanza para cuidar la taberna. Las de ustedes, para llegar a la capital." },
     { "pasa": ["atranca"], "toma": {"mira": [-2.1, 1.2, -5.0], "giro": 14, "alza": 9, "lejos": 7.5, "entra": -0.8}, "texto": "Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle." },
     { "toma": {"mira": [-2.1, 1.25, -5.0], "giro": 14, "alza": 8, "lejos": 6, "entra": -0.6}, "quien": "Alguien", "texto": "Desde el puente se ven cuatro luces. También me llevo ese acero." },
-    { "pasa": ["amarras"], "toma": {"mira": [-1.9, 1.2, -4.9], "giro": 26, "alza": 8, "lejos": 5.6, "entra": -0.4}, "quien": "Alguien", "texto": "Déjenlo en la plazoleta. Si no, corto las amarras." },
-    { "toma": {"mira": [-1.9, 1.3, -4.9], "giro": 34, "alza": 9, "lejos": 5.6}, "quien": "Mencía", "texto": "Sin amarras, el lago nos lleva. Y aquí está medio pueblo." },
+    { "pasa": ["amenaza"], "toma": {"mira": [-1.9, 1.2, -4.9], "giro": 26, "alza": 8, "lejos": 5.6, "entra": -0.4}, "quien": "Alguien", "texto": "Los espero en la plazoleta. Si no me lo llevan, corto las cuerdas que salen del pueblo." },
+    { "pasa": ["aleja"], "toma": {"mira": [-2.0, 1.2, -4.9], "giro": 20, "alza": 10, "lejos": 7, "entra": 0.5}, "texto": "Los pasos se alejaron por el muelle." },
+    { "toma": {"mira": [-1.9, 1.3, -4.9], "giro": 34, "alza": 9, "lejos": 5.6}, "quien": "Mencía", "texto": "Sin esas cuerdas no se llega a ningún otro pueblo. Nos quedaríamos solos en la niebla." },
     { "pasa": ["acude"], "toma": {"mira": [-1.75, 1.3, -4.9], "giro": -20, "alza": 9, "lejos": 6.2}, "quien": "Ballestera", "texto": "Entonces iremos a la plazoleta." },
     { "pasa": ["planta"], "toma": {"mira": [6.0, 1.5, -3.46], "giro": -64, "alza": 14, "lejos": 5.8, "entra": -0.3}, "quien": "Baluarte", "texto": "Pero no a dejarle nada." }
   ]

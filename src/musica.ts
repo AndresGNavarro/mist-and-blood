@@ -3,12 +3,13 @@ import vueltas from './datos/musica.json';
 import voces from './datos/voces.json';
 
 export type Pieza = keyof typeof vueltas;
-const INICIAL = { musica: 70, efectos: 70, narrador: 90 }, BAJA = 0.42; // el volumen de fábrica, y cuánto queda de la música mientras habla el narrador
+/** La mezcla del juego. Con ella la voz queda unos 6 decibeles por encima de la música, y unos 14 mientras habla, porque la música baja a `BAJA`. */
+const MEZCLA = { musica: 70, efectos: 70, narrador: 90 }, BAJA = 0.42;
 const CRUCE = 1.5; // segundos en que se enciman dos vueltas de un sonido de fondo
-type Canal = keyof typeof INICIAL;
+type Canal = keyof typeof MEZCLA;
 const leido = (c: Canal) => localStorage.getItem(`lengua-arcana:${c}`);
 // Los efectos iban con la música: quien ya había elegido su volumen lo conserva.
-const guardado = (c: Canal) => Math.min(100, Math.max(0, Number(leido(c) ?? (c === 'efectos' ? leido('musica') : null) ?? INICIAL[c]) || 0));
+const guardado = (c: Canal) => Math.min(100, Math.max(0, Number(leido(c) ?? (c === 'efectos' ? leido('musica') : null) ?? MEZCLA[c]) || 0));
 /** Los sonidos sueltos de las escenas, en public/sonidos. */
 export type Sonido = 'golpe' | 'quiebre' | 'ventana' | 'soplo' | 'acero' | 'toquidos' | 'asta' | 'silbido' | Efecto;
 /** Los de la presentación, hechos con ElevenLabs: `npm run efectos`. */
@@ -33,16 +34,23 @@ export class Musica {
   private callar: () => void = () => {};
   private entorno: { cual: Ambiente | null; callar: () => void } = { cual: null, callar: () => {} };
   private sonidos = new Map<string, Promise<AudioBuffer>>();
-  private volumen: Record<Canal, number> = { musica: guardado('musica'), efectos: guardado('efectos'), narrador: guardado('narrador') };
+  private volumen: Record<Canal, number> = { ...MEZCLA };
+  private pausada = false;
+  private avisos: ((si: boolean) => void)[] = [];
 
   constructor() {
     this.fondo.connect(this.agacha).connect(this.salida).connect(this.ctx.destination); this.efectos.connect(this.ctx.destination); this.efectos.gain.value = this.fuerza('efectos'); this.voz.connect(this.ctx.destination); this.salida.gain.value = this.fuerza('musica'); this.voz.gain.value = this.fuerza('narrador');
     // El navegador no deja sonar nada hasta que la persona toca la página.
-    const despertar = () => { if (!document.hidden) void this.ctx.resume(); if (this.ctx.state === 'running') for (const g of GESTOS) removeEventListener(g, despertar, true); };
+    const despertar = () => { if (!document.hidden && !this.pausada) void this.ctx.resume(); if (this.ctx.state === 'running') for (const g of GESTOS) removeEventListener(g, despertar, true); };
     for (const g of GESTOS) addEventListener(g, despertar, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => { void (document.hidden ? this.ctx.suspend() : this.ctx.resume()); });
+    document.addEventListener('visibilitychange', () => { void (document.hidden || this.pausada ? this.ctx.suspend() : this.ctx.resume()); });
   }
   private fuerza(c: Canal): number { return (this.volumen[c] / 100) ** 2; }
+
+  /** Detiene todo lo que suena, donde va, o lo deja seguir. */
+  pausar(si: boolean): void { this.pausada = si; void (si || document.hidden ? this.ctx.suspend() : this.ctx.resume()); for (const avisa of this.avisos) avisa(si); }
+  /** Llama a `avisa` cada vez que empieza o termina una pausa. */
+  alPausar(avisa: (si: boolean) => void): void { this.avisos.push(avisa); }
 
   /** ¿Ya puede sonar, sin esperar a que la persona toque la página? */
   async permitida(): Promise<boolean> {
@@ -153,9 +161,10 @@ export class Musica {
     return () => { sigue = false; gana.gain.setTargetAtTime(0, ctx.currentTime, 0.55); for (const f of vivas) f.stop(ctx.currentTime + 4); };
   }
 
-  /** Agrega las barras de volumen; la del narrador, solo si ya tiene voz. Lo elegido se recuerda en todas las pantallas. */
+  /** Agrega las barras de volumen, solo para trabajar; la del narrador, si ya tiene voz. Lo elegido se recuerda en las pantallas que las tienen. */
   control(donde: HTMLElement): void { this.barra(donde, 'musica', 'Música', this.salida); this.barra(donde, 'efectos', 'Efectos', this.efectos); if (Object.keys(voces).length) this.barra(donde, 'narrador', 'Narrador', this.voz); }
   private barra(donde: HTMLElement, canal: Canal, nombre: string, salida: GainNode): void {
+    this.volumen[canal] = guardado(canal); salida.gain.value = this.fuerza(canal);
     const rotulo = Object.assign(document.createElement('label'), { className: 'volumen', textContent: nombre });
     const barra = Object.assign(document.createElement('input'), { type: 'range', min: '0', max: '100', step: '5', value: String(this.volumen[canal]) }); barra.dataset.canal = canal;
     barra.addEventListener('input', () => { this.volumen[canal] = Number(barra.value); localStorage.setItem(`lengua-arcana:${canal}`, barra.value); salida.gain.setTargetAtTime(this.fuerza(canal), this.ctx.currentTime, 0.04); for (const b of document.querySelectorAll<HTMLInputElement>(`[data-canal='${canal}']`)) b.value = barra.value; });

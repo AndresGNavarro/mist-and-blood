@@ -3,7 +3,7 @@ import { danoDeTerreno, type Terreno } from './elementos.ts';
 import { mazoFuria } from './furia.ts';
 import { clave, distancia, vecinas, type Celda } from './hexagonos.ts';
 
-export const crater = mazoFuria.find((c) => c.castellano === 'Boca del cráter')!;
+export const crater = mazoFuria.find((c) => c.nombre === 'Boca del cráter')!;
 export const alcanceCrater = 3, tiraCrater = 2, curaCrater = 2;
 
 export function conjuroCrater(nivel: Arco) {

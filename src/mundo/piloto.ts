@@ -2,7 +2,6 @@ import * as THREE from 'three';
 
 const carpeta = `${import.meta.env.BASE_URL}effekseer/`;
 const archivos = ['cometa', 'pira', 'marea', 'rocio', 'anima'] as const;
-type Efecto = (typeof archivos)[number];
 let motor: Promise<void> | undefined;
 
 /** El patio comparte el WebGL de Three. El resto del juego no descarga el motor. */
@@ -18,17 +17,18 @@ function iniciar(): Promise<void> {
 
 export class Piloto {
   private contexto: effekseer.EffekseerContext;
-  private efectos = new Map<Efecto, effekseer.EffekseerEffect>();
+  private efectos = new Map<string, effekseer.EffekseerEffect>();
   private activos = new Set<effekseer.EffekseerHandle>();
   private matriz = new Float32Array(16);
   private capa = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
 
-  static async cargar(render: THREE.WebGLRenderer, escena: THREE.Scene): Promise<Piloto> {
+  /** `lista` cambia los efectos que se cargan; por defecto, los cinco del piloto. */
+  static async cargar(render: THREE.WebGLRenderer, escena: THREE.Scene, lista: readonly string[] = archivos): Promise<Piloto> {
     let limite = 0;
     const cargar = async () => {
       await iniciar();
       const p = new Piloto(render);
-      await Promise.all(archivos.map((n) => p.cargarEfecto(n)));
+      await Promise.all(lista.map((n) => p.cargarEfecto(n)));
       return p;
     };
     // Algunas versiones del cargador no avisan si falla el WASM o una textura.
@@ -66,7 +66,7 @@ export class Piloto {
     };
   }
 
-  private cargarEfecto(nombre: Efecto): Promise<void> {
+  private cargarEfecto(nombre: string): Promise<void> {
     return new Promise((ok, falla) => {
       const efecto = this.contexto.loadEffect(carpeta + nombre + '.efkefc', 1, ok,
         (motivo, ruta) => falla(new Error(`${motivo} (${ruta})`)));
@@ -74,7 +74,7 @@ export class Piloto {
     });
   }
 
-  lanzar(nombre: Efecto, p: THREE.Vector3, escala: number, velocidad = 1): effekseer.EffekseerHandle | undefined {
+  lanzar(nombre: string, p: THREE.Vector3, escala: number, velocidad = 1): effekseer.EffekseerHandle | undefined {
     const h = this.contexto.play(this.efectos.get(nombre)!, p.x, p.y, p.z);
     if (!h) return;
     h.setScale(escala, escala, escala);

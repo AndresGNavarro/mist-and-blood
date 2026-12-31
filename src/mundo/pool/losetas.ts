@@ -60,7 +60,7 @@ export function imbuir(c: Campo, pie: THREE.Vector3, hasta: number, inicial: Los
     for (const { terreno: t, ultima } of ahora) {
       const g = reparto.get(t)!, p = piezas.get(t), m = Number(ultima);
       if (!p) { const s = nueva(g, m), hay: Pieza = { suelo: s, figuras: alza(t, g, m), corta: 0 }; piezas.set(t, hay); suelo(t, s, () => hay.corta); }
-      else if (p.suelo.meta.gajo.medio !== g.medio || Math.abs(vuelta(p.suelo.meta.gajo.centro - g.centro)) > .01) { const igual = SOLAS.has(t) && p.suelo.meta.gajo.medio > 1.7 && g.medio > 1.7; p.suelo.meta.gajo = g; if (!igual) { quita(p.figuras); p.figuras = alza(t, g, m); } }
+      else if (p.suelo.meta.gajo.medio !== g.medio || Math.abs(vuelta(p.suelo.meta.gajo.centro - g.centro)) > .01) { const igual = !e.conCuerpo && SOLAS.has(t) && p.suelo.meta.gajo.medio > 1.7 && g.medio > 1.7; p.suelo.meta.gajo = g; if (!igual) { quita(p.figuras); p.figuras = alza(t, g, m); } }
     }
   };
   const late = (t: Terreno) => { for (const x of piezas.has(t) ? todo(piezas.get(t)!) : []) x.vida.late = 1; };

@@ -232,7 +232,7 @@ const sumario = hoja('Referencia rápida', `
     </div>
   </div>`);
 
-const portada = `<section class="hoja portada" style="background-image:url('${url('public/arte/ciudad.webp')}')"><img src="${url('public/titulo.svg')}" alt="Mist &amp; Blood"><div><h1>Manual de reglas y mecánicas</h1><p>Versión ${VERSION}</p></div></section>`;
+const portada = `<section class="hoja portada" style="background-image:url('${url('public/arte/ciudad.webp')}')"><img src="${url('output/Logotipos/Belforte/3A-campanario-negro.png')}" alt="Mist &amp; Blood"><div><h1>Manual de reglas y mecánicas</h1><p>Versión ${VERSION}</p></div></section>`;
 const tabla = `<ol class="indice">${indice.slice(1).map(([t, n]) => `<li><span>${t}</span><b>${n}</b></li>`).join('')}</ol>`;
 const contenido = [portada, inicio.replace('__INDICE__', tabla), ronda, moverse, atacar, recitar, lexico, elementos, estadosHoja, aguantar, enemigosHoja, misionesHoja, sumario].join('');
 
@@ -273,7 +273,7 @@ i { font-style: normal; font-family: Fell; font-size: 1.08em; color: #7a5206; } 
 .rival { margin-top: 3.2mm; fill: none; } .rival small { font-family: Alegreya; } .acciones { font-size: 10pt; line-height: 1.28; } .acciones th { width: 34mm; color: var(--tinta) !important; font-size: 10pt !important; } .acciones td, .acciones th { padding-block: .75mm; vertical-align: top; } .ini { width: 15mm; color: var(--lacre); font-weight: 700; white-space: nowrap; }
 circle.rival { fill: var(--lacre); }
 .ref h2 { margin-top: 3.4mm; } .ref td, .ref th { padding-block: .8mm; } .ref tr:first-child > th { font-size: inherit; color: inherit; } .mini .ficha { width: 7mm; height: 7.8mm; margin-right: .8mm; } .mini .icono { width: 4.6mm; height: 4.6mm; } .mini td:first-child { width: 1%; white-space: nowrap; }
-.portada { padding: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: #0c1a20 center / cover; color: #efe6d4; text-align: center; } .portada::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#04090dcc, #04090d55 30%, #04090d22 55%, #04090df2 88%); } .portada > * { position: relative; } .portada img { width: 158mm; margin-top: 24mm; } .portada div { margin-bottom: 26mm; } .portada h1 { font-size: 34pt; color: inherit; margin-bottom: 2mm; } .portada p { font-size: 13pt; color: #cfc6b4; }
+.portada { padding: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: #0c1a20 center / cover; color: #efe6d4; text-align: center; } .portada::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#04090dcc, #04090d55 30%, #04090d22 55%, #04090df2 88%); } .portada > * { position: relative; } .portada img { width: 144mm; margin-top: 18mm; } .portada div { margin-bottom: 26mm; } .portada h1 { font-size: 34pt; color: inherit; margin-bottom: 2mm; } .portada p { font-size: 13pt; color: #cfc6b4; }
 `;
 
 const salida = resolve('impresion/manual-de-reglas.pdf');

@@ -6,7 +6,7 @@ import { estallidoLocal } from './cortes.ts';
 import { barrido, cenizas, color, sanar } from './gestosTinta.ts';
 import { cuerda, fauces, grietaGrabada, losas, pincel, recortes, TINTES, trazo, type Tinte, type Vida } from './grabado.ts';
 import type { Elemento, Pool } from './pool.ts';
-import { anicos, bloque, bombas, cadena, carbones, columna, crisol, dagas, dardos, derrumbe, devuelta, medalla, pinchos, rocaEnMaza, rodela, testigos } from './tallas.ts';
+import { anicos, armarRoca, bloque, bombas, cadena, carbones, columna, dagas, dardos, derrumbe, devuelta, medalla, pinchos, rocaEnMaza, rodela, testigos } from './tallas.ts';
 import { astillas, corriente, cresta, halo, oleaje, PALETAS, tajo, venda, type Color, type Paleta } from './trazosTinta.ts';
 
 /** Corte de tinta para el resto del mazo de Furia y la Erupción. Los cuerpos (piedras, púas, cadenas) son los de Estampa,
@@ -344,19 +344,13 @@ export const mazoTinta: Omit<Pool, 'nombre' | 'idea' | 'tardaArea' | 'conjura' |
   },
   // ---------- Roca fundida ----------
   rocaEnMaza,
-  vierte(c, pie, nivel, dura) {
-    const t = NIVEL[nivel - 1], p = PALETAS[t], e = c.efectos;
-    crisol(c, pie, nivel, dura);
-    c.despues(0.36, () => {
-      const en = pie.clone().setY(0.8);
-      tajo(c, en, p, { radio: 0.9 + 0.2 * nivel, giros: nivel > 1 ? [0.44, -1.1] : [0.44] });
-      chispa(c, en, t, 0.85 + 0.22 * nivel, 0.36);
-      barrido(c, pie, nivel, 0.62, 1.1 + 0.2 * nivel);
-      cenizas(c, pie, nivel, 0.9, false);
-      astillas(c, en, 0.62 + 0.18 * nivel, p, 12 + 7 * nivel);
-      e.alumbrar(en, nivel > 1 ? BRASA : AZUL, 7 * nivel, 0.65);
-      c.corte.impacto([en], 0.46 + 0.17 * nivel, color(nivel));
-    });
+  armarRoca(c, dura, enciende) {
+    const piedra = armarRoca(c, dura, enciende);
+    return { rompe() {
+      piedra.rompe();
+      // El golpe de fuerza 1 no marca una silueta por sí solo.
+      if (!enciende) c.corte.impacto([c.yo.maza], .59, color(1));
+    } };
   },
   recupera(c, i, dura) {
     const { yo } = c, sale = yo.escudo;

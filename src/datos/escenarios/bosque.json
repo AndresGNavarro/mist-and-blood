@@ -1,5 +1,6 @@
 {
   "nombre": "Camino del bosque",
+  "mapa": { "x": 0, "z": 0.5, "lado": 67 },
   "semilla": 247,
   "limites": { "x": [-25, 25], "z": [-27, 25] },
   "inicio": [{"x":-1,"y":9}, {"x":0,"y":10}, {"x":-1,"y":11}, {"x":0,"y":12}],

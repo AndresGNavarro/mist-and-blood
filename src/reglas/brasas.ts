@@ -3,7 +3,7 @@ import { mazoFuria } from './furia.ts';
 import type { Celda } from './hexagonos.ts';
 import { usar, type Persistente } from './persistente.ts';
 
-export const brasas = mazoFuria.find((c) => c.castellano === 'Paso de brasas')!;
+export const brasas = mazoFuria.find((c) => c.nombre === 'Paso de brasas')!;
 export const pasosBrasas = 2, golpeBrasas = 1;
 
 /** La carta cuenta cada vez que se mueve en su turno, no cada casilla. Quedarse quieto no gasta un uso. */
@@ -11,7 +11,7 @@ export const moverConBrasas = (estado: Persistente, casillas: number): Persisten
 
 export function conjuroBrasas(nivel: Arco) {
   const versos = brasas.inferior.niveles!.slice(0, nivel), { valor, elemento, texto } = versos[nivel - 1];
-  return { versos, pasos: valor!, elemento, texto, represalia: Number(/talio (\d)/.exec(texto)?.[1] ?? 0), golpe: Number(/Percute (\d)/.exec(texto)?.[1] ?? 0) };
+  return { versos, pasos: valor!, elemento, texto, represalia: Number(/represalia (\d)/.exec(texto)?.[1] ?? 0), golpe: Number(/Golpear (\d)/.exec(texto)?.[1] ?? 0) };
 }
 /** El elemento queda en cada casilla que pisa, sin la de salida. */
 export function resolverBrasas(nivel: Arco, recorrido: Celda[]) {

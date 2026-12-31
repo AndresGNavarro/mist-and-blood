@@ -7,6 +7,7 @@ En La Junquera, el jugador puede seguir un camino entre los juncos, reconocer el
 | Para trabajar en… | Abrir |
 |---|---|
 | Diseñar un mapa y elegir su estilo | Esta guía y el [plano de referencia](junquera.svg) |
+| Comprobar el mapa completo | [La Junquera](http://localhost:5173/index.html?vista=mapa#junquera) · [Con niebla](http://localhost:5173/index.html?vista=mapa#niebla) · [La Barcaza](http://localhost:5173/taberna.html?vista=mapa) |
 | Traer un dibujo en una conversación nueva | [Cómo entregar las referencias](referencias.md) · [Plantilla en blanco](plantilla.svg) |
 | Revisar el segundo exterior jugable | [Camino del bosque](bosque.md) · [Plano](bosque.svg) · [Mapa en el juego](http://localhost:5173/bosque.html?vista=mapa) |
 | Consultar cómo se consiguió cada efecto | [Anatomía de La Junquera](la-junquera.md) |
@@ -63,9 +64,33 @@ Son colores de entrada. La iluminación, las texturas y el acabado cambian el co
 | 7 · Estados | Si el relato lo pide, coordinar el cambio de luz, materiales, personajes, sonido, interfaz y salida. | Entrada directa, secuencia completa, salto y movimiento reducido llegan al estado esperado. |
 | 8 · Revisión | Ejecutar las pruebas, comparar tomas emparejadas y medir el recorrido con el equipo y la resolución anotados. | La ficha contiene pruebas, capturas, diferencias, rendimiento y pendientes. |
 
-## 4. Segundo exterior · Camino del bosque
+## 4. Vista aérea de todos los escenarios
 
-El [bosque](bosque.md) prueba el método con un río que divide dos orillas y un puente que controla el paso. Los claros de los flancos admiten rutas independientes y puestos enemigos. La vista **Mapa** permite elegir un destino y ver cómo se desplaza la fila. **Grupo** acompaña a los héroes. Las cuatro vistas bajas permiten inspeccionar materiales, luz y siluetas.
+**El último paso al alejar la cámara muestra el mapa completo.** Desde la vista del grupo o cualquier toma libre, la rueda hacia abajo o juntar dos dedos lleva al mismo encuadre que **Mapa**. La portada y las secuencias narradas conservan sus cámaras.
+
+| Control desde el mapa | Resultado |
+|---|---|
+| Apuntar a una zona y girar la rueda hacia arriba | El primer movimiento centra la cámara en el terreno bajo el cursor. Los siguientes acercan la vista sobre ese punto, aunque se mueva el puntero. |
+| Separar dos dedos sobre la zona | El centro inicial del gesto elige el punto que se quiere explorar. |
+| Pulsar **Volver** | Recupera el encuadre local y su nivel de zoom. Si la cámara seguía a alguien, sigue acompañándolo. |
+| Pulsar una casilla transitable | El personaje o el grupo camina hasta ella si hay una ruta disponible. El mapa permanece abierto durante la marcha hasta que comienza una escena. |
+
+Explorar con la rueda deja la cámara en el lugar elegido mientras los personajes siguen su recorrido. Se pueden inspeccionar tejados, agua y otros obstáculos. Para recuperar el seguimiento, usa **Jugar** en el pueblo, **Grupo** en el bosque o elige un personaje en la taberna.
+
+[Ver el acercamiento a la fogata del bosque en dos capturas](bosque.md#del-mapa-a-la-fogata)
+
+### Integración y comprobaciones
+
+1. Declara `mapa` en los datos del escenario con `x` y `z` del centro y `lado` en metros. Incluye los accesos, las salidas y los bordes jugables con margen para el relieve y los controles. El lado corto de la pantalla determina la escala del cuadrado. El norte, hacia Z negativa, queda arriba.
+2. Pasa los datos a [Vista](../../src/mundo/vista.ts). Llama a `actualizar` también en el mapa. La cámara comparte sensibilidad, topes, gestos, transición y movimiento reducido. Usa `vista.mapa(true, true)` para abrir `?vista=mapa` después de preparar la cámara local. Usa `vista.alMapa` para sincronizar los mandos y limpiar la ruta bajo el puntero.
+3. Pasa a `Vista` la función `piso(x, z)` del escenario con la altura de puentes y pasarelas. `puntoMapa` proyecta desde la cámara visible usando las coordenadas del lienzo en píxeles CSS y corrige la altura sobre el relieve. El destino se limita a `limites.x` y `limites.z`. En las franjas exteriores al cuadrado se conserva el centro local. El segundo argumento de `alMapa` indica si el jugador ha elegido una zona nueva.
+4. Conserva las reglas de selección 3D al pulsar. Deja caminar al grupo sin salir del mapa. Usa [MarcasMapa](../../src/mundo/marcha.ts) para seguir los pies de los héroes en oro y los enemigos ya revelados en rojo. Mantén los hexágonos opcionales. Si empieza una escena, deja paso a la cámara del guion.
+5. Ajusta la bruma, la vegetación, los contornos y `uMapa` con `vista.pesoMapa`. Comprueba la lectura de caminos, puertas y obstáculos durante la transición. Pasa la vista a [Captura](../../src/mundo/captura.ts) para guardar el cuadrado central sin controles.
+6. Prueba dos puntos opuestos con rueda y pellizco, el cambio de orientación, la vuelta por botón y la marcha del grupo. Repite con movimiento reducido y con `?vista=mapa`. Añade el escenario a [las pruebas de cámara](../../pruebas/vista.test.ts) y guarda una captura con y sin transformación cuando corresponda.
+
+## 5. Segundo exterior · Camino del bosque
+
+El [bosque](bosque.md) prueba el método con un río que divide dos orillas y un puente que controla el paso. Los claros de los flancos admiten rutas independientes y puestos enemigos. La vista **Mapa** permite elegir un destino y ver cómo se desplaza la fila. **Grupo** acompaña a los héroes. Las vistas bajas permiten inspeccionar materiales, luz y siluetas.
 
 Para otro escenario, empieza por el [dibujo](referencias.md) y elige qué elementos se deben reconocer desde las dos alturas. El [plano técnico](bosque.svg) y la [captura cenital](capturas/mapa.jpg) muestran cómo se traduce una misma distribución a reglas y a imagen. Consulta la [tabla de componentes](bosque.md#componentes-compartidos) antes de duplicar código.
 

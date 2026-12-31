@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RUIDO } from './animo.ts';
+import { Sombra, type Criatura, type Gesto } from './criaturas.ts';
 import { detallar, plantar, type Mata } from './flora.ts';
-import { ruido, sembrar, suave } from './ruido.ts';
+import { mezcla, ruido, sembrar, suave } from './ruido.ts';
 import { armar, Taller, type Material } from './taller.ts';
 
 /** Dónde queda el paraje: lejos del pueblo, para que ninguno se vea desde el otro. */
@@ -66,8 +67,16 @@ function tiras(reloj: THREE.IUniform<number>): THREE.InstancedMesh {
   malla.frustumCulled = false; return malla;
 }
 
-/** Las siluetas del fondo: dónde están, qué tan altas son y en qué segundo empiezan a verse. Las del centro caben también en un celular. */
-const LEJANAS: [number, number, number, number, number][] = [[-1.6, 0.55, -23, 1, 0.8], [2.6, 0.7, -26, 1.06, 1.6], [-7.2, 0.6, -25, 0.96, 2.2], [6.9, 0.6, -24, 1.02, 2.5], [0.6, 1.1, -32, 1.08, 2.8], [-12.4, 0.9, -29, 1.04, 3], [11.8, 1, -30, 0.98, 3.2], [-4.3, 1.2, -34, 1, 3.4]];
+type Acecha = { quien: Criatura; en: number[]; alto: number; desde: number; tarda: number; voltea?: boolean; pies?: number; fuerza?: number; angosta?: number[]; gesto?: (t: number) => Gesto };
+/** Lo que acecha al fondo: dónde está cada criatura, cuánto mide y en qué segundo empieza a verse. `angosta` es su lugar y su tamaño en una pantalla vertical; la que no lo tiene, ahí no sale. Primero se ve un farol que nadie lleva. */
+const ACECHAN: Acecha[] = [
+  { quien: 'farolero', en: [-8.6, 0.7, -14], alto: 4.3, desde: 0.8, tarda: 1.1, angosta: [0.2, 0.7, -14, 0.8], gesto: (t) => ({ farol: suave(0.1, 0.8, t) }) },
+  { quien: 'bestia', en: [14.2, 1.1, -19], alto: 3.6, desde: 1.5, tarda: 0.9, pies: 0.3, gesto: () => ({ anda: 0.35 }) },
+  { quien: 'espinoso', en: [-5, 1.1, -25], alto: 4.6, desde: 1.9, tarda: 0.9, angosta: [4.1, 1.1, -25, 0.72] },
+  { quien: 'lavandera', en: [6.2, 1.2, -23], alto: 3.7, desde: 2.3, tarda: 0.9, voltea: true, pies: 1 },
+  { quien: 'mortaja', en: [2.2, 6.6, -40], alto: 6.9, desde: 2.5, tarda: 1.2, pies: 0.1, fuerza: 0.9, angosta: [0.4, 7.6, -40, 0.62], gesto: (t) => ({ abre: mezcla(0.3, 1, suave(2.6, 3.9, t)) - 0.04 * Math.sin(t * 2.4) }) },
+];
+const ANCHA = 2.39, MEDIO = 1.6; // la pantalla para la que se acomodaron, y hacia qué x se juntan en una menos ancha
 const CAPAS = [2.6, 6.5, 11, 17, 25, 36]; // metros de la cámara a cada velo de niebla
 
 /** Un paraje entre dos pueblos: el camino, la cuerda que lo sigue y niebla por todos lados. */
@@ -77,7 +86,7 @@ export class Paraje {
   readonly claro = { value: new THREE.Vector4(0, -99, 0, 0) };
   /** Dónde la niebla se cierra de golpe sobre alguien, y cuánto. */
   readonly boca = { value: new THREE.Vector4(0, -99, 0, 0) };
-  /** Los segundos que llevan las siluetas del fondo; van saliendo de una en una. En 0 no hay ninguna. */
+  /** Los segundos que llevan las criaturas del fondo; van saliendo de una en una. En 0 no hay ninguna. */
   readonly asoman = { value: 0 };
   readonly densa = { value: 1 };
   /** Cuánta claridad hay detrás de la niebla. */
@@ -85,7 +94,7 @@ export class Paraje {
   private cuerda = new Cuerda();
   private matas: THREE.InstancedMesh[];
   private velos: THREE.InstancedMesh;
-  private siluetas: THREE.InstancedMesh;
+  private acechan = ACECHAN.map((a) => ({ ...a, sombra: new Sombra(a.quien, a) }));
 
   constructor(mats: Record<Material, THREE.Material>, fotos: Map<string, THREE.Texture>, private reloj: THREE.IUniform<number>) {
     const t = new Taller(), a = sembrar(61); t.azar = sembrar(62);
@@ -104,8 +113,8 @@ export class Paraje {
     for (let i = 0; i < 9000 && hierbas.length < 1700; i++) { const x = (a() - 0.5) * 76, z = (a() - 0.5) * 50, d = Math.abs(z); if (d > 0.95 && !(z < 0 && z > -15 && Math.abs(x + 1.2) < 1.5 - z * 0.12) && ruido(x * 0.28, z * 0.28) > 0.42 + 0.25 * suave(3, 1, d)) hierbas.push([x, z, 0.75 + a() * 0.6]); }
     for (let i = 0; i < 4000 && juncos.length < 420; i++) { const x = (a() - 0.5) * 76, z = (a() - 0.5) * 50; if (Math.abs(z) > 2.6 && (z < 0 || Math.abs(x) > 9 + z * 0.3 || z > 17) && ruido(x * 0.15 + 30, z * 0.15) > 0.6) juncos.push([x, z, 0.8 + a() * 0.4]); }
     this.matas = plantar({ altura: alturaParaje, NIVEL_AGUA: -9 } as Parameters<typeof plantar>[0], reloj, undefined, juncos, hierbas, [], sembrar(63));
-    this.velos = this.niebla(); this.siluetas = this.lejanas();
-    this.grupo.add(suelo, ...obra, ...this.matas, this.cuerda.malla, tiras(reloj), this.telon(), this.siluetas, this.velos);
+    this.velos = this.niebla();
+    this.grupo.add(suelo, ...obra, ...this.matas, this.cuerda.malla, tiras(reloj), this.telon(), ...this.acechan.map((a) => a.sombra.malla), this.velos);
     this.grupo.position.copy(LUGAR); this.grupo.visible = false;
   }
 
@@ -115,7 +124,17 @@ export class Paraje {
     const ve = camara.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), giro = Math.atan2(-ve.x, -ve.z), o = new THREE.Object3D();
     const boca = this.boca.value, frente = boca.w > 0 ? ve.dot(new THREE.Vector3(boca.x, 0, boca.z).add(LUGAR).sub(camara.position).setY(0)) : 0; // un velo va justo delante de quien se pierde
     CAPAS.forEach((capa, i) => { const d = i === 1 && frente ? frente : capa; o.position.copy(camara.position).sub(LUGAR).addScaledVector(ve, d).setY(0); o.rotation.y = giro; o.scale.set(d * 2.4 + 4, 1, 1); o.updateMatrix(); this.velos.setMatrixAt(CAPAS.length - 1 - i, o.matrix); });
-    this.velos.instanceMatrix.needsUpdate = true; this.siluetas.visible = this.asoman.value > 0;
+    this.velos.instanceMatrix.needsUpdate = true; this.acechar((camara as THREE.PerspectiveCamera).aspect ?? ANCHA);
+  }
+
+  /** Las criaturas salen de la niebla, cada una a su tiempo. En una pantalla menos ancha se juntan. */
+  private acechar(aspecto: number): void {
+    const t = this.asoman.value, junta = Math.min(1, aspecto / ANCHA), angosta = aspecto < 1;
+    for (const a of this.acechan) {
+      const { malla } = a.sombra; if (t <= 0 || (angosta && !a.angosta)) { malla.visible = false; continue; }
+      const [x, y, z, escala = 1] = angosta ? a.angosta! : [MEDIO + (a.en[0] - MEDIO) * junta, a.en[1], a.en[2]];
+      malla.position.set(x, y, z); malla.scale.setScalar(escala); a.sombra.poner(t, (t - a.desde) / a.tarda, a.gesto?.(t));
+    }
   }
 
   private suelo(fotos: Map<string, THREE.Texture>): THREE.Mesh {
@@ -179,32 +198,5 @@ export class Paraje {
         }`,
     });
     const malla = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 19).translate(0, 8.6, 0), m, CAPAS.length); malla.frustumCulled = false; malla.renderOrder = 3; return malla;
-  }
-
-  /** Unas figuras pequeñas y quietas a lo lejos. La niebla se come sus orillas: podrían ser personas o no. */
-  private lejanas(): THREE.InstancedMesh {
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { uT: this.reloj, uVan: this.asoman },
-      vertexShader: 'attribute vec2 aSale; varying vec2 vP, vSale; void main(){ vP = position.xy; vSale = aSale; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-      fragmentShader: /* glsl */ `varying vec2 vP, vSale; uniform float uT, uVan; ${RUIDO}
-        float tramo(vec2 p, vec2 a, vec2 b, float ra, float rb){ vec2 q = p - a, e = b - a; float k = clamp(dot(q, e) / dot(e, e), 0., 1.); return length(q - e * k) - mix(ra, rb, k); }
-        void main(){
-          float s = vSale.y, sale = smoothstep(vSale.x, vSale.x + 1.1, uVan); if (sale <= 0.) discard;
-          vec2 p = vP; p.x -= p.y * (.035 * sin(s * 4.1) + .012 * sin(uT * .7 + s * 3.)); p += (vec2(r(vP * 2.2 + s + uT * .16), r(vP * 2.2 + s * 3. - uT * .13)) - .5) * .13;
-          float lado = sign(sin(s * 7.)), d = length((p - vec2(.07 * lado, 1.75)) / vec2(.82, 1.)) - .135; // la cabeza, un poco de lado
-          d = min(d, tramo(p, vec2(0., 1.42), vec2(0., .92), .185, .135)); d = min(d, tramo(p, vec2(-.17, 1.47), vec2(.17, 1.47), .07, .07));
-          d = min(d, tramo(p, vec2(-.20, 1.43), vec2(-.27, .62), .06, .035)); d = min(d, tramo(p, vec2(.20, 1.43), vec2(.26, .56), .06, .035)); // los brazos, algo largos
-          d = min(d, tramo(p, vec2(-.07, .92), vec2(-.11, -.1), .09, .05)); d = min(d, tramo(p, vec2(.07, .92), vec2(.12, -.1), .09, .05));
-          float a = smoothstep(.085, -.035, d), pisos = floor(a * 3. + .4) / 3.; if (pisos <= 0.) discard;
-          float n = r(vP * vec2(.7, 1.6) + vec2(s * 5. - uT * .30, 0.)); // la bruma que las cruza; los pies no se ven
-          gl_FragColor = vec4(vec3(.003, .012, .019), pisos * sale * mix(1., .72, smoothstep(.45, .7, n)) * smoothstep(-.1, .6, vP.y + .5 * (n - .5)));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        }`,
-    });
-    const malla = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.6, 2.5).translate(0, 1, 0), m, LEJANAS.length), o = new THREE.Object3D();
-    LEJANAS.forEach(([x, y, z, alto], i) => { o.position.set(x, y, z); o.scale.set(alto, alto, 1); o.updateMatrix(); malla.setMatrixAt(i, o.matrix); });
-    malla.geometry.setAttribute('aSale', new THREE.InstancedBufferAttribute(new Float32Array(LEJANAS.flatMap(([, , , , cuando], i) => [cuando, i + 1])), 2));
-    malla.renderOrder = 1; malla.frustumCulled = false; malla.visible = false; return malla;
   }
 }

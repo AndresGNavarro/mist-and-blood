@@ -1,6 +1,7 @@
 {
   "texto": "Cruza el pueblo hasta la plazoleta.",
   "guia": "Haz clic en el suelo para caminar. Arrastra para mirar alrededor y acércate o aléjate con la rueda.",
+  "guiaTacto": "Toca el suelo para caminar. Arrastra un dedo para mirar alrededor y acércate o aléjate con dos.",
   "objetivo": "Vence al jefe. Cuando cae, los demás huyen.",
   "camino": [
     { "faltan": 99, "texto": "La niebla había llenado La Junquera. No quedaba nadie en la calle ni una vela encendida." },

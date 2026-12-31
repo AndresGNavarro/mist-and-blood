@@ -36,7 +36,7 @@ test('cada hechizo tiene un gesto para la voz débil, otro para la normal y otro
   }
 });
 test('todos los personajes traen las tres animaciones básicas', () => {
-  for (const h of ['baluarte', 'ballestera', 'cronista', 'velada', 'bandido', 'jefe', 'farolero']) expect(animaciones(h)).toEqual(expect.arrayContaining(['reposo', 'caminar', 'golpe']));
+  for (const h of ['baluarte', 'ballestera', 'cronista', 'velada', 'bandido', 'jefe', 'farolero', 'surcador']) expect(animaciones(h)).toEqual(expect.arrayContaining(['reposo', 'caminar', 'golpe']));
 });
 test('cada habilidad del bandido y de su jefe tiene su propia animación', () => {
   for (const q of ['bandido', 'jefe'] as const) {

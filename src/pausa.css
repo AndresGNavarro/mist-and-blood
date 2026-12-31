@@ -1,0 +1,16 @@
+/* El botón de pausa, en la esquina, y su menú. */
+.pausar { min-block-size: 3rem; padding-inline: 1rem; border-color: var(--hierro-claro); background: rgb(18 22 27 / 0.75); }
+body > .pausar { position: fixed; inset: max(0.9rem, env(safe-area-inset-top)) max(1.25rem, 2vw) auto auto; }
+body:not(.listo) > .pausar, .en-portada > .pausar { display: none; }
+.pausar::before { content: ''; display: inline-block; inline-size: 0.7rem; block-size: 0.85rem; margin-inline-end: 0.55rem; border: solid currentColor; border-width: 0 0.22rem; vertical-align: -0.06em; }
+
+.pausa { inline-size: min(30rem, 100vw - 1.5rem); max-block-size: calc(100svh - 1.5rem); padding: 1.6rem 1.75rem 1.75rem; border: 1px solid var(--hierro-claro); border-radius: 3px; background: #121920; color: var(--hueso); }
+.pausa::backdrop { background: rgb(4 9 13 / 0.78); }
+.pausa :is(p, ul) { margin: 0; color: var(--niebla); }
+.pausa p { margin-block-start: 0.6rem; }
+.pausa h2 { margin: 1.4rem 0 0.4rem; font: 400 1.4rem/1.1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
+.pausa ul { padding-inline-start: 1.1rem; }
+.pausa li + li { margin-block-start: 0.3rem; }
+.pausa form { display: grid; gap: 0.6rem; margin-block-start: 1.6rem; }
+.pausa button { min-block-size: 3.2rem; border-color: var(--hierro-claro); font: 400 1.35rem/1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
+.pausa .principal { border-color: var(--hueso); }

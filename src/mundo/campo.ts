@@ -16,7 +16,7 @@ import { BANDA, GRUPO, NIEBLA, type Criatura, type Modelado } from './grupo.ts';
 import { BALUARTE } from './habilidades.ts';
 import { BALLESTERA, VELADA } from './guiones.ts';
 import { ASALTOS } from './guiones_bandidos.ts';
-import { FAROLERO, type Gesto } from './guion_farolero.ts';
+import { MOVIMIENTOS } from './movimientos.ts';
 import { CRONISTA } from './habilidades_cronista.ts';
 import { Heroe } from './heroe.ts';
 import { armarMuneco, Muneco } from './muneco.ts';
@@ -55,6 +55,7 @@ const TRAZOS: Record<Elegible, Record<string, Partial<Ataque>>> = {
   bandido: { traicion: { desde: 1.02, hasta: 1.18, pega: 1.14 } },
   jefe: {},
   farolero: {},
+  surcador: {},
 };
 const GUIONES: Record<Practicante, Record<string, Guion>> = { baluarte: BALUARTE, cronista: CRONISTA, ballestera: BALLESTERA, velada: VELADA };
 
@@ -94,6 +95,8 @@ export class Campo {
   private acabado = acabadoTinta(this.camara);
   readonly corte = crearCorte();
   private fondoCorte: THREE.Object3D[] = [];
+  /** El empedrado del patio. Los suelos con cuerpo sacan de aquí sus losas. */
+  get piso(): THREE.MeshStandardMaterial { return (this.fondoCorte[0] as THREE.Mesh).material as THREE.MeshStandardMaterial; }
   private sol = new THREE.DirectionalLight('#8fcfe0', 1.9);
   readonly efectos = new Efectos();
   readonly captura = new Captura();
@@ -318,11 +321,11 @@ export class Campo {
             clave = `${o.type}${m.transparent}${m.side}${m.vertexShader}${m.fragmentShader}`;
           } else if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshBasicMaterial) {
             // Monedas, arcos de voz y aros del suelo también producen programas propios.
-            clave = `${o.type}:${m.type}:${m.transparent}:${m.side}:${m.vertexColors}:${!!m.map}`;
+            clave = `${o.type}:${m.type}:${m.transparent}:${m.side}:${m.vertexColors}:${!!m.map}:${m.customProgramCacheKey()}`;
           } else return;
           if (vistos.has(clave)) return;
           vistos.add(clave);
-          const copia = o.clone(false); copia.material = m.clone(); nuevos.add(copia);
+          const copia = o.clone(false); copia.material = m.clone(); copia.material.onBeforeCompile = m.onBeforeCompile; copia.material.customProgramCacheKey = m.customProgramCacheKey; nuevos.add(copia); // clonar no copia el sombreado propio
         });
       }
     }
@@ -351,12 +354,13 @@ export class Campo {
     this.ensayar((c) => GUIONES[this.quien as Practicante][nombre](c, a, voz));
   }
   /** Una habilidad de la banda contra los héroes. */
-  atacar(a: AccionEnemiga): void {
-    const quien = this.quien as Rival; this.detener();
+  /** El ataque de un bandido o de su jefe. `suena` programa lo que se oye, según el nombre de su movimiento. */
+  atacar(a: AccionEnemiga, suena?: (c: Campo, movimiento: string) => void): void {
+    const quien = this.quien as Rival; this.detener(); suena?.(this, ANIMACIONES[quien][a.nombre]);
     this.fin = ASALTOS[quien][ANIMACIONES[quien][a.nombre]](this, a);
   }
-  /** Un movimiento de El Farolero. */
-  gesto(g: Gesto): void { this.ensayar(FAROLERO[g]); }
+  /** Un movimiento de la criatura elegida. `suena` programa lo que se oye. */
+  gesto(g: string, suena?: (c: Campo) => void): void { this.ensayar((c) => { suena?.(c); return MOVIMIENTOS[this.quien as Criatura].hace[g](c); }); }
   detener(): void {
     this.corte.cancelar();
     this.toma.va = 0;

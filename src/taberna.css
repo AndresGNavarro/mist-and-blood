@@ -7,3 +7,5 @@
 .saliendo #taberna { opacity: 0; transition-duration: 450ms; }
 /* El texto cabe en la esquina, sobre el agua, para no tapar la barra. */
 @media (width >= 64rem) { .texto, .guia { max-inline-size: 19rem; } }
+/* La guía se ve hasta que alguien camina o termina la escena. */
+body:not(.en-taller) .guia.vista { display: none; }

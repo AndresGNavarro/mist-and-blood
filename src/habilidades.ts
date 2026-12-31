@@ -5,8 +5,8 @@ import { Campo, type Elegible, type Voz } from './mundo/campo.ts';
 import { botonCaptura } from './mundo/captura.ts';
 import { ensayarCosecha } from './mundo/cosecha.ts';
 import type { Criatura } from './mundo/grupo.ts';
-import { GESTOS, type Gesto } from './mundo/guion_farolero.ts';
 import { ensayarMagma } from './mundo/magma.ts';
+import { MOVIMIENTOS } from './mundo/movimientos.ts';
 import { ensayarAlud, ensayarBrasas, ensayarCarbon, ensayarCosechaCon, ensayarCrater, ensayarErupcion, ensayarMagmaCon, ensayarPuas, ensayarRoca, ensayarTemblor, repertorio } from './mundo/pool/cartas.ts';
 import { repertorioCronista } from './mundo/pool/cronista.ts';
 import { conSonidoDelGrimorio } from './mundo/pool/cronistaSonido.ts';
@@ -17,6 +17,10 @@ import { mazoTinta } from './mundo/pool/mazoTinta.ts';
 import { grimorio } from './mundo/pool/momentosCronista.ts';
 import type { Pool } from './mundo/pool/pool.ts';
 import { archivos, conSonido, turnar, type Mesa } from './mundo/pool/sonido.ts';
+import { suelosVivos } from './mundo/pool/suelos/casillas.ts';
+import { SONIDO as SONIDO_BANDIDO } from './mundo/sonido_bandido.ts';
+import { SONIDO } from './mundo/sonido_farolero.ts';
+import { SONIDO as SONIDO_SURCADOR } from './mundo/sonido_surcador.ts';
 import { alud } from './reglas/alud.ts';
 import { brasas } from './reglas/brasas.ts';
 import { carbon } from './reglas/carbon.ts';
@@ -26,7 +30,6 @@ import { erupcion } from './reglas/erupcion.ts';
 import { panelDelCronista, type Pagina } from './patioCronista.ts';
 import { controlesDeLosetas, type Muestra } from './patioLosetas.ts';
 import { mazoFuria, topeFuria, type MitadFuria } from './reglas/furia.ts';
-import { dejaLatin, EFECTO_LATIN } from './reglas/latin.ts';
 import { experienciaPorUso, golpeMagma, magma, vidaMaxima, type Corazon } from './reglas/magma.ts';
 import { puas } from './reglas/puas.ts';
 import { roca } from './reglas/roca.ts';
@@ -45,7 +48,9 @@ const gasto = (a: Accion) => (a.gasta ? `</p><p><b>Gasta ${a.gasta.elemento}.</b
 const texto = (a: Accion) => (a.tipo === 'hechizo' ? `${conjura(a)}.` : basica(a)[1] + gasto(a));
 const NOMBRES: Record<Practicante, string> = { baluarte: 'Baluarte', ballestera: 'Ballestera', cronista: 'Cronista', velada: 'Velada' };
 const RIVALES: Record<Rival, string> = { bandido: 'Bandido', jefe: 'Jefe bandido' };
-const CRIATURAS: Record<Criatura, string> = { farolero: 'El Farolero' };
+const CRIATURAS: Record<Criatura, string> = { farolero: 'El Farolero', surcador: 'El Surcador' };
+/** Cómo suena cada criatura. La que no aparece aquí todavía no tiene sonidos. */
+const SUENAN: Partial<Record<Criatura | Rival, Record<string, (c: Campo, mesa: Mesa) => void>>> = { bandido: SONIDO_BANDIDO, farolero: SONIDO, surcador: SONIDO_SURCADOR };
 const esRival = (q: string): q is Rival => q in RIVALES, esCriatura = (q: string): q is Criatura => q in CRIATURAS;
 
 const pedido = location.hash.slice(1), parametros = new URLSearchParams(location.search);
@@ -59,7 +64,7 @@ const trio = $<HTMLButtonElement>('trio'), version = $<HTMLFieldSetElement>('ver
 const botones = new Map<Accion, HTMLButtonElement>();
 let nivel: Voz = inicio === 'potente' || inicio === 'piloto' ? 3 : 2;
 /** Lo último que se probó: media carta de un héroe o las versiones de una habilidad enemiga. */
-let ultima: { mitad: MitadFuria; boton: HTMLButtonElement } | Muestra | Pagina | { erupcion: true; boton: HTMLButtonElement } | { nombre: string; accion: Accion; boton: HTMLButtonElement } | { cartas: AccionEnemiga[]; boton: HTMLButtonElement } | { gesto: Gesto; boton: HTMLButtonElement } | null = null, espera = 0, campo: Campo | null = null;
+let ultima: { mitad: MitadFuria; boton: HTMLButtonElement } | Muestra | Pagina | { erupcion: true; boton: HTMLButtonElement } | { nombre: string; accion: Accion; boton: HTMLButtonElement } | { cartas: AccionEnemiga[]; boton: HTMLButtonElement } | { gesto: string; boton: HTMLButtonElement } | null = null, espera = 0, campo: Campo | null = null;
 let repite = false, turno = 0, primero = 0;
 let recorrido = hechizos;
 const solicitado = Number(parametros.get('nivel')), botin = Number(parametros.get('monedas') ?? 2);
@@ -156,7 +161,7 @@ const probar = () => {
     const mitad = ultima.mitad;
     detalle.replaceChildren(titulo, estado);
     if (carta === 'magma') {
-      titulo.textContent = `${magma.nombre} · ${magma[mitad].titulo}`;
+      titulo.textContent = `${magma.nombre} · ${mitad === 'superior' ? 'Golpe' : 'Persistente'}`;
       const marcador = document.createElement('p');
       marcador.className = 'marcador';
       if (mitad === 'inferior') detalle.append(marcador);
@@ -173,14 +178,14 @@ const probar = () => {
     const ensaya = NUEVAS[carta];
     if (ensaya) {
       const m: Mitad = fichas[carta].carta[mitad];
-      titulo.textContent = `${fichas[carta].carta.nombre} · ${m.tipo === 'conjuro' ? `${EFECTO_LATIN[m.efecto!]} · ${arcos[nivelEn(m) - 1]}` : m.titulo || 'Superior'}`;
+      titulo.textContent = `${fichas[carta].carta.nombre} · ${m.tipo === 'conjuro' ? `${m.efecto} · ${arcos[nivelEn(m) - 1]}` : m.titulo || 'Superior'}`;
       return ensaya(campo, pool ?? sonoro, mitad, narrar);
     }
     titulo.textContent = `${cosecha.nombre} · ${mitad === 'superior' ? arcos[arco - 1] : cosecha.inferior.titulo}`;
     return pool ? ensayarCosechaCon(campo, pool, mitad, arco, monedas, narrar) : ensayarCosecha(campo, mitad, arco, monedas, narrar);
   }
-  if ('gesto' in ultima) return campo.gesto(ultima.gesto);
-  if ('cartas' in ultima) { detalle.innerHTML = `<h2>${ultima.cartas[0].nombre}</h2><p>${explica(ultima.cartas)}</p>`; return campo.atacar(ultima.cartas[0]); }
+  if ('gesto' in ultima) { const { gesto } = ultima; return campo.gesto(gesto, (c) => SUENAN[heroe as Criatura]?.[gesto](c, mesa)); }
+  if ('cartas' in ultima) { detalle.innerHTML = `<h2>${ultima.cartas[0].nombre}</h2><p>${explica(ultima.cartas)}</p>`; return campo.atacar(ultima.cartas[0], (c, movimiento) => SUENAN[heroe as Rival]?.[movimiento]?.(c, mesa)); }
   const { nombre, accion } = ultima;
   atajos.children[piloto.findIndex((p) => p.accion === accion)]?.setAttribute('aria-current', 'true');
   detalle.innerHTML = `<h2>${nombre}: ${titulo(accion)}</h2><p>${texto(accion)}</p>`;
@@ -202,7 +207,7 @@ const mazoRival = (quien: Rival) => {
   });
 };
 /** Los movimientos de una criatura que todavía no tiene mazo. */
-const gestos = () => (Object.entries(GESTOS) as [Gesto, string][]).map(([gesto, nombre]) => {
+const gestos = (quien: Criatura) => Object.entries(MOVIMIENTOS[quien].nombres).map(([gesto, nombre]) => {
   const li = document.createElement('li'), b = boton(nombre, 'accion');
   b.disabled = !campo; b.addEventListener('click', () => { ultima = { gesto, boton: b }; probar(); });
   li.append(b); return li;
@@ -221,7 +226,7 @@ const mostrar = () => {
     $('titulo').textContent = document.title = CRIATURAS[heroe];
     clearTimeout(espera); ultima = null; botones.clear(); campo?.elegir(heroe); campo?.situar({ mira: 0, lejos: 1.15 });
     detalle.innerHTML = '<p>Modelo y movimientos. Todavía no tiene reglas.</p>';
-    lista.replaceChildren(...gestos()); return;
+    lista.replaceChildren(...gestos(heroe)); return;
   }
   if (esRival(heroe)) {
     const dato = enemigos[heroe];
@@ -244,7 +249,7 @@ const mostrar = () => {
       campo.yo.heroe.mirar(.78, true);
     }
     const ficha = fichas[carta];
-    $('nombre-carta').textContent = ficha.carta.nombre; $('nombre-carta').title = ficha.carta.castellano;
+    $('nombre-carta').textContent = ficha.carta.nombre;
     $('iniciativa').textContent = String(ficha.carta.iniciativa);
     $('cosecha').hidden = carta !== 'cosecha';
     $('magma').hidden = carta !== 'magma';
@@ -281,18 +286,18 @@ type Mitad = (typeof mazoFuria)[number][MitadFuria];
 /** El nivel que se prueba: algunos conjuros llegan solo hasta el resonante. */
 const nivelEn = (m: Mitad) => Math.min(arco, m.niveles!.length);
 /** Lo que agrega ese nivel, en una línea. */
-const bonos = ({ texto, elemento }: { texto: string; elemento: string }) => [...texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean), ...(elemento ? [dejaLatin(elemento)] : [])].join(' · ');
+const bonos = ({ texto, elemento }: { texto: string; elemento: string }) => [...texto.split('\n').map((t) => t.replace(/^\+ /, '')).filter(Boolean), ...(elemento ? [`Deja ${elemento}`] : [])].join(' · ');
 /** La carta y la guía se leen del mismo mazo que se edita para imprimir. La guía sigue a la mitad que se prueba. */
 function actualizarConjuro(probada: MitadFuria = 'superior') {
   const c: Record<MitadFuria, Mitad> = fichas[carta].carta, lados = LADOS.filter((l) => c[l].tipo === 'conjuro');
   $('recitacion').hidden = !lados.length; if (!lados.length) return;
   for (const l of lados) {
     const nivel = c[l].niveles![nivelEn(c[l]) - 1], caja = $('mitades').children[LADOS.indexOf(l)], [nombre, bono] = carta === 'cosecha' ? [$('escudo'), $('bono')] : [caja.querySelector('strong')!, caja.querySelector('.bono')!];
-    nombre.textContent = `${EFECTO_LATIN[c[l].efecto!]} ${nivel.valor}`; bono.textContent = bonos(nivel);
-    if (carta === 'cosecha' && arco === 3) bono.textContent += ' in via tua et in 6 locis vicinis';
+    nombre.textContent = `${c[l].efecto} ${nivel.valor}`; bono.textContent = bonos(nivel);
+    if (carta === 'cosecha' && arco === 3) bono.textContent += ' en el recorrido y las 6 casillas adyacentes';
   }
   const conjuro = c[lados.includes(probada) ? probada : lados[0]], versos = conjuro.niveles!.slice(0, arco);
-  $('guia').textContent = `Guía de recitación${lados.length > 1 ? ` · ${EFECTO_LATIN[conjuro.efecto!]}` : ''} · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
+  $('guia').textContent = `Guía de recitación${lados.length > 1 ? ` · ${conjuro.efecto}` : ''} · ${versos.length} ${versos.length === 1 ? 'verso' : 'versos'}`;
   $('versos').replaceChildren(...versos.map(({ verso, lectura }) => {
     const li = document.createElement('li'), pronunciacion = document.createElement('small');
     pronunciacion.textContent = lectura;
@@ -317,7 +322,7 @@ function armarMitades() {
       opcion.ariaLabel = 'Nivel del conjuro'; opciones<Arco, Arco>(opcion, `nivel-${lado}`, NIVELES.slice(0, m.niveles!.length), nivelEn(m) as Arco, (v) => { arco = v; sincronizarNivel(); probarFuria(lado); });
       caja.append(opcion, b, Object.assign(document.createElement('p'), { className: 'bono' }), ...parrafos(m.comun));
     } else {
-      b.innerHTML = '<strong></strong><small>Acción</small>'; b.firstElementChild!.textContent = m.titulo || 'Vitam perde';
+      b.innerHTML = '<strong></strong><small>Acción</small>'; b.firstElementChild!.textContent = m.titulo || 'Perder vida';
       caja.append(b, ...parrafos(m.texto));
       if (carta === 'temblor') { opcion.innerHTML = '<legend>Vida que pierdes</legend>'; opciones<number, number>(opcion, 'dolor', Array.from({ length: topeDolor }, (_, i) => [String(i + 1), i + 1]), dolor, (v) => { dolor = v; probarFuria(lado); }); caja.append(opcion); }
       if (carta === 'puas' && lado === 'inferior') { opcion.innerHTML = '<legend>Furia que tienes</legend>'; opciones<number, number>(opcion, 'furia-puas', Array.from({ length: topeFuria + 1 }, (_, n) => [String(n), n]), furiaPuas, (v) => { furiaPuas = v; probarFuria(lado); }); caja.append(opcion); }
@@ -357,7 +362,7 @@ function actualizarGolpe() {
   const { ataque, alcance } = golpeMagma(puntos);
   $('potencia').textContent = `${ataque} de daño · Alcance ${alcance}`;
 }
-$('golpear').textContent = magma.superior.titulo!.replace(' Iactus', ' · Iactus');
+$('golpear').textContent = magma.superior.titulo!.replace(' Alcance', ' · Alcance');
 $('bono-magma').textContent = magma.superior.texto!;
 $('persistente').textContent = magma.inferior.titulo!;
 const [cura, recibir] = magma.inferior.texto!.split(' | ');
@@ -519,7 +524,7 @@ alternar('repetir', (si) => { pararMuestra(); verAmbas(false); repite = si; if (
 
 try {
   campo = await Campo.crear($<HTMLCanvasElement>('campo'), $('letreros'));
-  campo.efectos.corteDeTinta = true;
+  campo.efectos.corteDeTinta = true; campo.efectos.suelos = suelosVivos;
   await campo.calentar([...repertorio(sonoro), ...repertorio(tinta)]);
   await campo.calentar(repertorioCronista(grimorio), 'cronista');
   $('lenta').before(botonCaptura(() => campo?.captura.pedir(`Patio-${heroe}`)));

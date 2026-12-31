@@ -1,5 +1,5 @@
 {
-  "Circulus flammarum": {
+  "Cerco de llamas": {
     "superior": [
       [
         "",
@@ -29,8 +29,8 @@
         []
       ],
       [
-        "Golpear 4 Alcance 2",
-        "A todos los enemigos justo a esa distancia. | [fuego] y [aire] se combinan bajo cada uno.",
+        "Percute 4 Iactus 2",
+        "Omnes hostes ad ipsam distantiam. | [fuego] et [aire] sub singulis miscentur.",
         "",
         "",
         []
@@ -38,15 +38,15 @@
     ],
     "inferior": [
       [
-        "Mover 2",
-        "El elemento queda en tu recorrido.",
+        "Vade 2",
+        "Elementum in via tua manet.",
         "",
         "",
         []
       ]
     ]
   },
-  "Terra combusta": {
+  "Tierra quemada": {
     "superior": [
       [
         "",
@@ -76,8 +76,8 @@
         []
       ],
       [
-        "Golpear 1 Alcance 4",
-        "A todos los enemigos. | [fuego] y [tierra] se combinan bajo cada uno.",
+        "Percute 1 Iactus 4",
+        "Omnes hostes. | [fuego] et [tierra] sub singulis miscentur.",
         "",
         "",
         []
@@ -85,113 +85,15 @@
     ],
     "inferior": [
       [
-        "Mover 2",
-        "El elemento queda en tu recorrido.",
+        "Vade 2",
+        "Elementum in via tua manet.",
         "",
         "",
         []
       ]
     ]
   },
-  "Procella": {
-    "superior": [
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo cada enemigo.",
-        [
-          [
-            1,
-            ""
-          ],
-          [
-            2,
-            ""
-          ],
-          [
-            2,
-            "+ Empujar 1"
-          ]
-        ]
-      ],
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo cada enemigo.",
-        [
-          [
-            1,
-            ""
-          ],
-          [
-            2,
-            "+ Empujar 1"
-          ]
-        ]
-      ]
-    ],
-    "inferior": [
-      [
-        "Mover 2",
-        "El elemento queda en tu recorrido.",
-        "",
-        "",
-        []
-      ]
-    ]
-  },
-  "Grando": {
-    "superior": [
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo el enemigo.",
-        [
-          [
-            2,
-            ""
-          ],
-          [
-            2,
-            ""
-          ],
-          [
-            2,
-            "+ Aturdir"
-          ]
-        ]
-      ],
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo el enemigo.",
-        [
-          [
-            2,
-            ""
-          ],
-          [
-            2,
-            "+ Aturdir"
-          ]
-        ]
-      ]
-    ],
-    "inferior": [
-      [
-        "Mover 2",
-        "El elemento queda en tu recorrido.",
-        "",
-        "",
-        []
-      ]
-    ]
-  },
-  "Diluvium": {
+  "Crecida": {
     "inferior": [
       [
         "",
@@ -214,8 +116,8 @@
         ]
       ],
       [
-        "Golpear 3 Alcance 3",
-        "Atraer 2 | [agua] y [aire] se combinan donde terminen.",
+        "Percute 3 Iactus 3",
+        "Trahe 2 | [agua] et [aire] miscentur ubi desinunt.",
         "",
         "",
         []
@@ -262,7 +164,7 @@
         "",
         "",
         "",
-        "El elemento cae bajo cada enemigo.",
+        "Elementum sub singulis hostibus cadit.",
         [
           [
             3,
@@ -270,13 +172,13 @@
           ],
           [
             3,
-            "+ Objetivos 2\n+ Ignora 2 de escudo"
+            "+ Hostes 2\n+ Sperne 2 scuti"
           ]
         ]
       ]
     ]
   },
-  "Ignis fatuus": {
+  "Fuego fatuo": {
     "inferior": [
       [
         "",
@@ -299,8 +201,8 @@
         ]
       ],
       [
-        "Golpear 5 Alcance 3",
-        "Queda inmovilizado. | [agua] y [tierra] se combinan bajo él.",
+        "Percute 5 Iactus 3",
+        "Ligatus manet. | [agua] et [tierra] sub eo miscentur.",
         "",
         "",
         []
@@ -331,7 +233,7 @@
         "",
         "",
         "",
-        "El elemento cae bajo cada enemigo.",
+        "Elementum sub singulis hostibus cadit.",
         [
           [
             1,
@@ -339,13 +241,13 @@
           ],
           [
             2,
-            "+ Herir"
+            "+ Vulnera"
           ]
         ]
       ]
     ]
   },
-  "Pagina vacua": {
+  "Página en blanco": {
     "superior": [
       [
         "",
@@ -391,7 +293,7 @@
         "",
         "",
         "",
-        "El elemento cae bajo el enemigo.",
+        "Elementum sub hoste cadit.",
         [
           [
             2,
@@ -399,11 +301,11 @@
           ],
           [
             3,
-            "+1 de alcance\n+ Un elemento a elegir"
+            "+1 iactus\n+ Elementum ad libitum"
           ],
           [
             4,
-            "+2 de alcance\n+ Un compuesto"
+            "+2 iactus\n+ Compositum"
           ]
         ]
       ]
@@ -411,14 +313,63 @@
     "inferior": [
       [
         "",
-        "Toda la misión, una vez en cada ataque, puedes gastar un elemento: +1 a todo el ataque.",
+        "Per totam missionem, semel in omni ictu, elementum impendere potes: +1 toti ictui.",
         "",
         "",
         []
       ]
     ]
   },
-  "Tabula lutea": {
+  "Vendaval": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "El elemento cae bajo cada enemigo.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            ""
+          ],
+          [
+            2,
+            "+ Empujar 1"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Elementum sub singulis hostibus cadit.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            2,
+            "+ Pelle 1"
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "Vade 2",
+        "Elementum in via tua manet.",
+        "",
+        "",
+        []
+      ]
+    ]
+  },
+  "Granizo": {
     "superior": [
       [
         "",
@@ -427,90 +378,47 @@
         "El elemento cae bajo el enemigo.",
         [
           [
-            1,
+            2,
             ""
           ],
           [
-            3,
+            2,
             ""
           ],
           [
-            5,
+            2,
+            "+ Aturdir"
+          ]
+        ]
+      ],
+      [
+        "",
+        "",
+        "",
+        "Elementum sub hoste cadit.",
+        [
+          [
+            2,
             ""
+          ],
+          [
+            2,
+            "+ Stupefac"
           ]
         ]
       ]
     ],
     "inferior": [
       [
+        "Vade 2",
+        "Elementum in via tua manet.",
         "",
         "",
-        "",
-        "El elemento queda en tu recorrido, menos donde terminas.",
-        [
-          [
-            3,
-            ""
-          ],
-          [
-            5,
-            ""
-          ],
-          [
-            7,
-            ""
-          ]
-        ]
+        []
       ]
     ]
   },
-  "Lingua ignis": {
-    "superior": [
-      [
-        "",
-        "",
-        "",
-        "El elemento cae bajo el enemigo.",
-        [
-          [
-            1,
-            ""
-          ],
-          [
-            3,
-            ""
-          ],
-          [
-            5,
-            ""
-          ]
-        ]
-      ]
-    ],
-    "inferior": [
-      [
-        "",
-        "",
-        "",
-        "El elemento queda en tu recorrido.",
-        [
-          [
-            3,
-            ""
-          ],
-          [
-            5,
-            ""
-          ],
-          [
-            7,
-            ""
-          ]
-        ]
-      ]
-    ]
-  },
-  "Rosa ventorum": {
+  "Rosa de los vientos": {
     "inferior": [
       [
         "",
@@ -521,7 +429,7 @@
       ],
       [
         "",
-        "Toda la misión, al terminar tu turno puedes dejar un elemento a 6 casillas o menos. | −1 a todos tus ataques.",
+        "Per totam missionem, in fine vicis tue elementum intra 6 loca ponere potes. | −1 omnibus ictibus tuis.",
         "",
         "",
         []
@@ -552,7 +460,7 @@
         "",
         "",
         "",
-        "[fuego] +2 de daño · [aire] Empujar 3\n[agua] Aturdir · [tierra] Objetivos 2 | Lo elegido cae bajo cada enemigo.",
+        "[fuego] +2 dampni · [aire] Pelle 3\n[agua] Stupefac · [tierra] Hostes 2 | Electa sub singulis hostibus cadunt.",
         [
           [
             1,
@@ -569,18 +477,6 @@
         ]
       ]
     ]
-  },
-  "nombres": {
-    "Cerco de llamas": "Circulus flammarum",
-    "Tierra quemada": "Terra combusta",
-    "Vendaval": "Procella",
-    "Granizo": "Grando",
-    "Crecida": "Diluvium",
-    "Fuego fatuo": "Ignis fatuus",
-    "Página en blanco": "Pagina vacua",
-    "Tablilla de barro": "Tabula lutea",
-    "Lengua de fuego": "Lingua ignis",
-    "Rosa de los vientos": "Rosa ventorum"
   },
   "versos": [
     "Ságor, vola; folia verte!",
@@ -603,5 +499,109 @@
     "Térrum, bibe undas; limus crescat, limus teneat, nemo transeat!",
     "Ságor, vola; viam monstra!",
     "Ignar, Undal, Áurex, Térrum: venti, venite!"
-  ]
+  ],
+  "nombres": {
+    "Circulus flammarum": "Cerco de llamas",
+    "Terra combusta": "Tierra quemada",
+    "Procella": "Vendaval",
+    "Grando": "Granizo",
+    "Diluvium": "Crecida",
+    "Ignis fatuus": "Fuego fatuo",
+    "Pagina vacua": "Página en blanco",
+    "Tabula lutea": "Tablilla de barro",
+    "Lingua ignis": "Lengua de fuego",
+    "Rosa ventorum": "Rosa de los vientos"
+  },
+  "Tablilla de barro": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "Elementum sub hoste cadit.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "Elementum in via tua manet, excepto ubi desinis.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            7,
+            ""
+          ]
+        ]
+      ]
+    ]
+  },
+  "Lengua de fuego": {
+    "superior": [
+      [
+        "",
+        "",
+        "",
+        "Elementum sub hoste cadit.",
+        [
+          [
+            1,
+            ""
+          ],
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ]
+        ]
+      ]
+    ],
+    "inferior": [
+      [
+        "",
+        "",
+        "",
+        "Elementum in via tua manet.",
+        [
+          [
+            3,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            7,
+            ""
+          ]
+        ]
+      ]
+    ]
+  }
 }

@@ -2,11 +2,17 @@
 
 Aprobado el 2026-12-26 como primera misión, antes de *Los Ecos*. Ya está en los datos del juego, el simulador, la prueba en papel y el [patio de habilidades](http://localhost:5173/habilidades.html#jefe). Los nombres son provisionales.
 
-![El bandido y su jefe](bandidos/par.jpg)
+![El bandido: tu lámina, el modelo de antes y el de ahora](bandidos/bandido_nuevo.jpg)
+
+El bandido se rehízo desde su lámina el 31 de diciembre de 2026; falta tu opinión. El jefe sigue con el modelo de siempre.
+
+![El bandido y su jefe, como eran al aprobarse](bandidos/par.jpg)
+
+> **Desde el 31 de diciembre de 2026, el jefe no pelea en esta misión.** Ahora es un [prólogo en tres fases](Prologo_tres_fases.md) y él huye con la campana. Su diseño y sus habilidades se guardan para más adelante.
 
 ## Su papel en la historia
 
-Irrumpen en La Junquera, rompen la campana y se llevan el acero en un carro. Alguien se lo compra, y al principio no se sabe quién. El jefe regresa por el acero de los cuatro héroes, que ha visto brillar desde el puente: exige que se lo dejen en la plazoleta o cortará las amarras de la taberna. Está contado en `Vespera_Lore_nuevo.md`.
+Irrumpen en La Junquera, rompen la campana y se llevan el acero en un carro. Alguien se lo compra, y al principio no se sabe quién. El jefe regresa por el acero de los cuatro héroes, que ha visto brillar desde el puente: exige que se lo dejen en la plazoleta o cortará las cuerdas que unen a La Junquera con otros pueblos. Está contado en `Vespera_Lore_nuevo.md`.
 
 ## La idea
 
@@ -108,4 +114,10 @@ Empujar y atraer ya existen; aquí los usan los enemigos.
 
 ## Sobre los modelos
 
-Están hechos con el mismo cuerpo que los héroes y con la textura de tinta. Los ojos salen de tu imagen. La forma está en `arte3d/bandidos.py` y los movimientos, en `arte3d/habilidades_bandidos.py`. Las láminas de esta ficha son anteriores a la tinta; para volver a dibujarlas: `node arte3d/exportar.mjs bandidos`, y quedan en `tmp/bandidos`.
+Están hechos con el mismo cuerpo que los héroes y con la textura de tinta. La forma está en `arte3d/bandidos.py` y los movimientos, en `arte3d/habilidades_bandidos.py`.
+
+- **El bandido** está esculpido completo: cara, cofia, capucha y manos en `arte3d/figura_bandido.py`; ropa, cuerda, campanillas y podón en `arte3d/ropa_bandido.py`. Conserva sus seis movimientos y los instantes en que golpea.
+- **El jefe** todavía usa los ojos tomados de tu imagen y las piezas sencillas.
+- **Los sonidos del bandido** se hicieron con ElevenLabs el 31 de diciembre de 2026: 12 tomas, unos 140 créditos. Falta tu opinión y por ahora solo se oyen en el patio. Lo delatan las campanillas robadas, apagadas por el trapo; a traición las calla hasta que salta. Están en `src/mundo/sonido_bandido.ts`, con las capas `ladron_` de `capas.json`. El jefe todavía no tiene sonidos.
+
+ Las láminas de esta ficha son anteriores a la tinta; para volver a dibujarlas: `node arte3d/exportar.mjs bandidos`, y quedan en `tmp/bandidos`.

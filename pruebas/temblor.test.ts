@@ -7,8 +7,8 @@ const destino = { x: 3, y: 1 };
 
 test('los números de Temblor salen de su carta', () => {
   expect(temblor.iniciativa).toBe(52);
-  expect(temblor.superior.texto).toContain(`usque ad ${topeDolor} vite perditis`);
-  expect(temblor.inferior.comun).toBe(`Vade ${pasosTemblor}. Tu quoque ${conjuroTemblor(1).propio} dampni accipis.`);
+  expect(temblor.superior.texto).toContain(`pierden hasta ${topeDolor} de vida`);
+  expect(temblor.inferior.comun).toBe(`Mover ${pasosTemblor}. Tú también recibes ${conjuroTemblor(1).propio} de daño.`);
   const niveles = ([1, 2] as const).map(conjuroTemblor);
   expect(niveles.map((n) => [n.versos.length, n.dano, n.elemento, n.ventaja])).toEqual([[1, 1, '', false], [2, 1, 'tierra', true]]);
   expect(conjuroTemblor(3)).toEqual(conjuroTemblor(2));

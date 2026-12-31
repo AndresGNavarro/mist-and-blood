@@ -7,9 +7,11 @@ import misiones from '../src/datos/misiones.json' with { type: 'json' };
 import reglas from '../src/datos/reglas.json' with { type: 'json' };
 import type { Accion } from '../src/reglas/acciones.ts';
 import type { AccionEnemiga } from '../src/reglas/enemigos.ts';
-import { danoDe, leerDado, tirar as tirarDado, trasEscudo, type Raiz } from '../src/reglas/combate.ts';
-import { combinar, costo, danoDeTerreno, sirve, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
-import { dar, modo, sanar, terminarTurno, type Estados } from '../src/reglas/estados.ts';
+import { danoDe, leerDado, trasEscudo, type Raiz } from '../src/reglas/combate.ts';
+import { costo, danoDeTerreno, type Elemento, type Terreno } from '../src/reglas/elementos.ts';
+import { TerrenosSimulador, type Ficha } from './terrenosSimulador.ts';
+import { SIMPLES } from '../src/reglas/losetas.ts';
+import { dar, estadoDeTirada, estados, modo, sanar, terminarTurno, tirarConEstados, type Estados } from '../src/reglas/estados.ts';
 import { rectas } from '../src/reglas/hexagonos.ts';
 import { accionEnNivel, enemigoEnNivel, puestosDe, type Mision, type Rango } from '../src/reglas/misiones.ts';
 
@@ -58,7 +60,16 @@ for (const [tipo, { acciones, ...resto }] of Object.entries(JSON.parse(process.e
 const PERFILES = { novato: [0.5, 0.4, 0.1], medio: [0.25, 0.5, 0.25], experto: [0.1, 0.3, 0.6] } as const;
 const NIVELES = ['debil', 'normal', 'potente'] as const;
 /** Probabilidad de cada resultado del d20 con desventaja, sin nada y con ventaja. */
-const TIROS = Object.fromEntries([-1, 0, 1].map((m) => [m, reglas.dado.map((t, i) => { const f = (x: number) => (m > 0 ? (x / 20) ** 2 : m < 0 ? 1 - (1 - x / 20) ** 2 : x / 20); return { t, p: f(t.hasta) - f(i ? reglas.dado[i - 1].hasta : 0) }; })]));
+function probabilidades(caras?: number[]) {
+  return Object.fromEntries([-1, 0, 1].map(m => {
+    const acumulada = (x: number) => {
+      const p = caras ? caras.filter(c => c <= x).length / caras.length : x / 20;
+      return m > 0 ? p ** 2 : m < 0 ? 1 - (1 - p) ** 2 : p;
+    };
+    return [m, reglas.dado.map((t, i) => ({ t, p: acumulada(t.hasta) - acumulada(i ? reglas.dado[i - 1].hasta : 0) }))];
+  }));
+}
+const TIROS = { normal: probabilidades(), bendicion: probabilidades(estados.bendicion.caras), maldicion: probabilidades(estados.maldicion.caras) };
 const BONO_VOZ = NIVELES.map((n) => reglas.voz[n]);
 /** Lo que vale conservar una carta que se olvida al usarla: guía las decisiones, no es una regla. */
 const COSTO_OLVIDO = 1.5;
@@ -80,59 +91,80 @@ const escudoDe = (e: { tipo: Enemigo['tipo']; rango: Rango }) => enemigoEnNivel(
 const vidaDe = (t: Enemigo['tipo'], heroes: number, elite: boolean): number => (t === 'jefe' ? tipos[t].vidaPorHeroe * heroes : t === 'guardian' && elite ? tipos[t].vidaElite : tipos[t].vida);
 
 function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo: Clase[]) {
-  const mision = { ...misiones[cual], ...CAMBIOS } as unknown as { objetivo: string; refuerzos: { cada: number; tope: number } | null };
+  const mision = { ...misiones[cual], ...CAMBIOS } as unknown as { objetivo: string; refuerzos: { cada: number; tope: number } | null; terrenos?: { casilla: [number, number]; elementos: Elemento[] }[] };
   const nuevo = (clase: Clase, pos: number, vida: number): Heroe => ({ clase, pos, vida, max: vida, escudo: 0, espinas: 0, mano: [...cartas[clase]] as Carta[], usadas: [], retirado: false, levantado: false, usos: new Map(), absorbido: 0, guardado: 0, postura: null, interpone: false, est: {}, empuje: 0, iniciativa: 0, enJuego: [], descansa: false, apunta: 0, quema: false, acecha: null });
   const heroes = grupo.map((clase, i) => nuevo(clase, casilla(0, [4, 5, 3, 6, 2][i]), datosHeroes[clase].vida));
   const puestos = puestosDe(cual, grupo.length), banda = puestos.filter((p) => p.tipo === 'bandido').length;
   let enemigos: Enemigo[] = puestos.map(({ tipo, x, y, rango }) => ({ tipo, rango, pos: casilla(x, y), vida: vidaDe(tipo, grupo.length, rango === 'elite'), escudo: escudoDe({ tipo, rango }), est: {} }));
-  const elementos = new Map<number, { que: Terreno; hasta: number; turno: number }>();
+  const suelo = new TerrenosSimulador(), elementos = suelo.casillas;
   const trampas = new Map<number, number>();
   let traicion = false, llamada = false; // las especiales que se voltearon en esta ronda
   let ronda = 0, turno = 0, provocador: Heroe | null = null, caidas = 0, vapores = 0, danoHeroes = 0;
   const vivos = () => heroes.filter((h) => h.vida > 0 && !h.retirado);
-  const hay = (h: number, que: Terreno) => elementos.get(h)?.que === que, vapor = (h: number) => hay(h, 'vapor');
-  const cuesta = (h: number) => costo(elementos.get(h)?.que), quema = (h: number, quien?: Clase) => (hay(h, 'lava') && danoDeTerreno('lava', quien) > 0) || hay(h, 'incendio');
+  const hay = (h: number, que: Terreno) => suelo.base(h) === que, vapor = (h: number) => hay(h, 'vapor');
+  const cuesta = (h: number) => costo(suelo.base(h)), quema = (h: number, quien?: Clase) => (hay(h, 'lava') && danoDeTerreno('lava', quien) > 0) || hay(h, 'incendio');
   /** El polvo quita 1 de alcance a lo que se hace a distancia. */
   const llega = (alcance: number, a: number, b: number) => dist[a][b] <= (alcance > 1 && (hay(a, 'polvo') || hay(b, 'polvo')) ? alcance - 1 : alcance);
   const ve = (a: number, b: number) => dist[a][b] <= 1 || (!vapor(a) && !vapor(b) && vistas[a][b].some((l) => !l.some(vapor)));
   const ocupada = (h: number) => [...enemigos, ...vivos()].some((u) => u.pos === h);
+  const aplicarTerreno = (u: Heroe | Enemigo, pos: number, formado?: Terreno) => {
+    for (const estado of suelo.aplicar(pos, u.est, formado)) {
+      anotar(`${'clase' in u ? 'héroes' : 'enemigos'}: ${estados[estado].nombre} ${formado ? 'al formarse' : 'al entrar'}`);
+    }
+  };
+  /** Reconstruye una ruta mínima únicamente al ejecutar el movimiento. El destino lo resuelve ir o poner. */
+  function cruzar(u: Heroe | Enemigo, fin: number, d: number[], tipo: 'normal' | 'carga' | 'huida' = 'normal') {
+    if (!elementos.size || fin === u.pos) return;
+    const pasos: number[] = [];
+    let v = fin;
+    while (d[v] > 1 && d[v] < 99) {
+      const previo = vecinas[v].find(p => d[p] === d[v] - (tipo === 'normal' ? cuesta(v) : 1)
+        && (tipo !== 'carga' || dist[p][fin] + d[p] === d[fin]));
+      if (previo === undefined || previo === u.pos) break;
+      pasos.push(previo);
+      v = previo;
+    }
+    for (const pos of pasos.reverse()) aplicarTerreno(u, pos);
+  }
+  const refuerzo = (e: Enemigo) => { enemigos.push(e); aplicarTerreno(e, e.pos); };
   /** Moverse termina la carta persistente. */
-  const ir = (h: Heroe, pos: number) => { if (pos === h.pos) return; if (h.postura) { h.usadas.push(h.postura); h.postura = null; } h.pos = pos; const arde = danoDeTerreno(elementos.get(pos)?.que, h.clase); if (arde) { perder(h, arde); anotar('héroes en la lava'); } };
+  const ir = (h: Heroe, pos: number) => { if (pos === h.pos) return; if (h.postura) { h.usadas.push(h.postura); h.postura = null; } h.pos = pos; aplicarTerreno(h, pos); const arde = danoDeTerreno(suelo.base(pos), h.clase); if (arde) { perder(h, arde); anotar('héroes en la lava'); } };
   /** Vida que se pierde sin que la pare el escudo. */
   const perder = (h: Heroe, n: number) => { if (n >= h.vida && resiste(h)) return; h.vida -= n; danoHeroes += n; if (h.vida <= 0) caer(h); };
   const caer = (h: Heroe) => { caidas++; h.est = {}; if (h.postura) { h.usadas.push(h.postura); h.postura = null; } };
   const curarA = (h: Heroe, n: number) => { h.vida = Math.min(h.max, h.vida + sanar(h.est, n)); };
   const sortear = <T>(op: ReadonlyArray<T>, p: (x: T, i: number) => number): T => { let r = azar(); for (let i = 0; i < op.length; i++) if ((r -= p(op[i], i)) < 0) return op[i]; return op[op.length - 1]; };
   /** Quien salga de su casilla, por gusto o a la fuerza, cae en la trampa que haya en la nueva. */
-  const poner = (e: Enemigo, pos: number) => { if (pos === e.pos) return; e.pos = pos; const n = trampas.get(pos); if (n) { trampas.delete(pos); anotar('trampas pisadas'); quitar(e, n); } if (hay(pos, 'lava')) { anotar('enemigos en la lava'); quitar(e, 1); } };
+  const poner = (e: Enemigo, pos: number) => { if (pos === e.pos) return; e.pos = pos; aplicarTerreno(e, pos); const n = trampas.get(pos); if (n) { trampas.delete(pos); anotar('trampas pisadas'); quitar(e, n); } if (hay(pos, 'lava')) { anotar('enemigos en la lava'); quitar(e, 1); } };
   const quitar = (e: Enemigo, n: number) => { e.vida -= n; if (e.vida <= 0) vencer(e); };
   /** Lo que suma la marca de la Ballestera cuando ataca otra persona. */
   const marca = (h: Heroe, e: Enemigo) => (e.marca && e.marca.de !== h ? e.marca.suma : 0);
   /** Todo ataque tira su d20. A distancia contra alguien adyacente se tira con desventaja. */
-  const lanzarDado = (est: Estados, estorbo: boolean) => { const t = leerDado(tirarDado(modo(est, estorbo), azar)); if (t.falla) anotar('ataques fallados'); if (t.critico) anotar('críticos'); return t; };
+  const lanzarDado = (est: Estados, estorbo: boolean) => { const estado = estadoDeTirada(est), dado = tirarConEstados(est, estorbo, azar), t = leerDado(dado); if (estado) anotar(`${estados[estado].nombre} d20=${dado}`); if (t.falla) anotar('ataques fallados'); if (t.critico) anotar('críticos'); return t; };
   const atacar = (h: Heroe, e: Enemigo, n: number, lejos = false) => { const m = marca(h, e); if (m) { e.marca = undefined; anotar('marcas aprovechadas'); } herir(e, danoDe(n + m + (e.est.veneno ? reglas.veneno : 0), lanzarDado(h.est, lejos && dist[h.pos][e.pos] === 1))); };
   /** Quien cae sale del mapa. Si es el jefe, los bandidos huyen. */
   const vencer = (e: Enemigo) => { enemigos = enemigos.filter((x) => x !== e && !(e.tipo === 'jefe' && x.tipo === 'bandido')); };
   /** Un ataque: el escudo resta en cada uno y no se gasta. */
   const herir = (e: Enemigo, n: number) => quitar(e, trasEscudo(n, e.escudo));
-  const poner1 = (h: number, que: Terreno) => { if (que === 'vapor' && !vapor(h)) vapores++; elementos.set(h, { que, hasta: ronda + 1, turno }); };
-  const nublar = (h: number) => poner1(h, 'vapor');
-  /** Lo que ocurre en la casilla donde cae el hechizo, según lo que ya había. */
+  const nublar = (h: number) => { if (!vapor(h)) vapores++; suelo.poner(h, 'vapor', ronda, turno); };
   const dejar = (h: number, raiz: string) => {
     const cae = reglas.elementos[raiz as Raiz].deja as Elemento | null;
-    if (!cae) return;
-    const previo = elementos.get(h)?.que, que = combinar(previo, cae);
-    if (que === 'eclipse') { elementos.clear(); return; }
-    poner1(h, que);
-    if (que === previo || que === cae) return;
-    anotar(`se forma ${que}`);
-    if (que === 'incendio') { const v = [...vecinas[h]].filter((x) => !elementos.has(x) && !vivos().some((y) => y.pos === x)).sort((x, y) => Number(enemigos.some((e) => e.pos === y)) - Number(enemigos.some((e) => e.pos === x)))[0]; if (v !== undefined) poner1(v, 'fuego'); }
-    if (que === 'escarcha') { const e = enemigos.find((x) => x.pos === h) ?? vivos().find((x) => x.pos === h); if (e) e.tarde = true; }
+    if (cae) depositar(h, cae);
   };
-  /** Elemento que se puede gastar desde una casilla: cerca, del tipo que pide la carta y de un turno anterior. El vapor se deja para el final. */
-  const gastable = (desde: number, { elemento }: Gasto) => [...elementos].filter(([h, e]) => dist[desde][h] <= reglas.gastar.alcance && e.turno !== turno && sirve(e.que, elemento))
-    .sort(([, x], [, y]) => Number(x.que !== elemento) - Number(y.que !== elemento) || x.hasta - y.hasta)[0]?.[0];
-  const gastarElemento = (h: number) => { elementos.delete(h); anotar('elementos gastados'); };
+  function depositar(h: number, cae: Elemento) {
+    const que = suelo.dejar(h, cae, ronda, turno);
+    if (!que) return;
+    if (que === 'vapor') vapores++;
+    anotar(`se forma ${que}`);
+    if (que === 'fulgor' || que === 'eclipse') {
+      const ocupante = enemigos.find(e => e.pos === h) ?? vivos().find(x => x.pos === h);
+      if (ocupante) aplicarTerreno(ocupante, h, que);
+    }
+    if (que === 'incendio') { const v = [...vecinas[h]].filter((x) => !elementos.has(x) && !vivos().some((y) => y.pos === x)).sort((x, y) => Number(enemigos.some((e) => e.pos === y)) - Number(enemigos.some((e) => e.pos === x)))[0]; if (v !== undefined) suelo.poner(v, 'fuego', ronda, turno); }
+    if (que === 'escarcha') { const e = enemigos.find((x) => x.pos === h) ?? vivos().find((x) => x.pos === h); if (e) e.tarde = true; }
+  }
+  const gastable = (desde: number, { elemento }: Gasto) => suelo.gastable(turno, h => dist[desde][h] <= reglas.gastar.alcance, elemento);
+  const gastarElemento = (f: Ficha) => { suelo.quitar(f); anotar('elementos gastados'); };
   /** Olvida cartas para no recibir un golpe. Los jugadores automáticos solo lo hacen si el golpe los tumbaría. */
   function resiste(h: Heroe): boolean {
     const menosUsadas = (cs: Carta[]) => [...cs].sort((x, y) => (h.usos.get(x.nombre) ?? 0) - (h.usos.get(y.nombre) ?? 0));
@@ -159,7 +191,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
   const peligro = (h: number) => enemigos.reduce((s, e) => s + (e.tipo !== 'guardian' ? (caminos[e.pos][h] <= (e.tipo === 'jefe' ? 3 : 4) ? { eco: 1.2, bandido: 1.6, jefe: 2.2 }[e.tipo] : 0) : dist[e.pos][h] <= 4 && ve(e.pos, h) ? 3 : 0), 0) / Math.max(1, vivos().length * 0.75);
   const golpeEsperado = (h: Heroe, e: Enemigo, ataque: readonly number[], estorbo = false) => {
     let s = 0;
-    const suma = marca(h, e) + (e.est.veneno ? reglas.veneno : 0), tiros = TIROS[modo(h.est, estorbo)], igual = ataque[0] === ataque[1] && ataque[1] === ataque[2];
+    const suma = marca(h, e) + (e.est.veneno ? reglas.veneno : 0), tiros = TIROS[estadoDeTirada(h.est) ?? 'normal'][modo(h.est, estorbo)], igual = ataque[0] === ataque[1] && ataque[1] === ataque[2];
     for (let i = igual ? 2 : 0; i < 3; i++) for (const { t, p } of tiros) { const d = Math.max(0, danoDe(ataque[i] + suma, t) - e.escudo); s += (igual ? 1 : voz[i]) * p * (Math.min(d, e.vida) + (d >= e.vida ? 2.5 : 0)); }
     const calla = llamada && !igual && e.tipo === 'jefe' && !e.actuo && !e.callado ? 2.5 * (voz[1] + voz[2]) : 0;
     return calla + s * ((e.tipo === 'guardian' && mision.objetivo === 'altar') || e.tipo === 'jefe' ? 1.15 : 1);
@@ -169,27 +201,34 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
 
   /** Aleja al enemigo por la ruta que más conviene. Choca contra lápidas y otros enemigos. */
   function empujar(e: Enemigo, desde: number, pasos: number) {
-    let ruta = { fin: e.pos, pasos: 0, choca: false, otro: undefined as Enemigo | undefined }, nota = 0;
+    const camino: number[] = [];
+    let ruta = { fin: e.pos, intermedias: [] as number[], pasos: 0, choca: false, otro: undefined as Enemigo | undefined }, nota = 0;
     const seguir = (pos: number, n: number) => {
-      if (n * 0.3 > nota) { nota = n * 0.3; ruta = { fin: pos, pasos: n, choca: false, otro: undefined }; }
+      if (n * 0.3 > nota) { nota = n * 0.3; ruta = { fin: pos, intermedias: camino.slice(0, -1), pasos: n, choca: false, otro: undefined }; }
       if (n === pasos) return;
       for (let v = 0; v < CASILLAS; v++) if (dist[pos][v] === 1 && dist[desde][v] > dist[desde][pos]) {
         const otro = enemigos.find((x) => x !== e && x.pos === v), t = 2 + (otro ? 2 : 0) + n * 0.1;
-        if (muro[v] || otro) { if (t > nota) { nota = t; ruta = { fin: pos, pasos: n, choca: true, otro }; } } else if (!ocupada(v)) seguir(v, n + 1);
+        if (muro[v] || otro) { if (t > nota) { nota = t; ruta = { fin: pos, intermedias: camino.slice(0, -1), pasos: n, choca: true, otro }; } } else if (!ocupada(v)) { camino.push(v); seguir(v, n + 1); camino.pop(); }
       }
     };
     seguir(e.pos, 0);
     return ruta;
   }
+  function desplazar(e: Enemigo, ruta: { fin: number; intermedias: number[] }) {
+    for (const pos of ruta.intermedias) aplicarTerreno(e, pos);
+    poner(e, ruta.fin);
+  }
   /** Atrae a un enemigo hacia una casilla. Solo pasa por casillas libres y se detiene en las trampas. */
-  function atraer(desde: number, de: number, pasos: number): number {
+  function atraer(desde: number, de: number, pasos: number) {
+    const intermedias: number[] = [];
     let pos = de;
     for (let i = 0; i < pasos; i++) {
       const v = vecinas[pos].filter((x) => dist[desde][x] < dist[desde][pos] && !ocupada(x)).sort((x, y) => Number(trampas.has(y)) - Number(trampas.has(x)))[0];
       if (v === undefined) break;
+      if (pos !== de) intermedias.push(pos);
       pos = v; if (trampas.has(v)) break;
     }
-    return pos;
+    return { fin: pos, intermedias };
   }
   /** Casillas a las que se llega si cada paso aleja del enemigo más cercano. */
   function huir(desde: number, pasos: number): number[] {
@@ -224,7 +263,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
         const { choca, otro, pasos } = empujar(e, desde, a.empuja);
         probar(fijo(e, n + (choca ? a.choque! : 0)) + (otro ? fijo(otro, a.choque!) : 0) + 0.3 * pasos, () => {
           const r = empujar(e, h.pos, a.empuja!);
-          poner(e, r.fin); anotar(r.choca ? 'choques' : 'empujones');
+          desplazar(e, r); anotar(r.choca ? 'choques' : 'empujones');
           atacar(h, e, n + (r.choca ? a.choque! : 0)); if (r.otro) herir(r.otro, a.choque!);
         });
       } else if (a.aturde) probar(fijo(e, n) + (e.vida > n && !e.est.aturdido ? 2 : 0) - (a.olvida ? COSTO_OLVIDO : 0), () => {
@@ -247,7 +286,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     if (a.tipo === 'disparar') for (const e of enemigos) {
       if (!llega(a.alcance! + h.apunta, desde, e.pos) || !ve(desde, e.pos)) continue;
       const n = a.valor! + (a.adelanta && !e.actuo ? a.adelanta : 0), limpio = h.apunta ? { ...e, escudo: 0 } : e, sigue = e.vida > n;
-      const fin = a.atrae ? atraer(desde, e.pos, a.atrae) : e.pos;
+      const fin = a.atrae ? atraer(desde, e.pos, a.atrae).fin : e.pos;
       const extra = (a.marca && sigue && vivos().length > 1 ? 1.1 : 0) + (h.quema && sigue && !e.est.herido ? 0.8 * reglas.herida * 2 : 0) + (trampas.has(fin) && fin !== e.pos ? Math.min(trampas.get(fin)!, Math.max(0, e.vida - n)) + 0.6 : fin !== e.pos ? 0.2 : 0);
       probar(contra(h, limpio, n, dist[desde][e.pos] === 1) + extra, () => {
         if (h.apunta) { e.escudo = 0; h.apunta = 0; anotar('disparos apuntados'); }
@@ -256,7 +295,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
         atacar(h, e, n, true);
         if (!enemigos.includes(e)) return;
         if (a.marca) e.marca = { de: h, suma: a.marca };
-        if (a.atrae) { const v = atraer(h.pos, e.pos, a.atrae); if (v !== e.pos) { anotar('enemigos atraídos'); poner(e, v); } }
+        if (a.atrae) { const v = atraer(h.pos, e.pos, a.atrae); if (v.fin !== e.pos) { anotar('enemigos atraídos'); desplazar(e, v); } }
       });
     }
     if (a.tipo === 'trampa' && trampas.size < 2) for (let v = 0; v < CASILLAS; v++) {
@@ -295,13 +334,13 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     if (a.tipo === 'escudo') probar(cubrir(desde, a.valor!), () => { h.escudo = Math.max(h.escudo, a.valor!); });
     const cerca0 = vivos().filter((x) => x !== h), cerca = cerca0.filter((x) => dist[desde][x.pos] <= (a.alcance ?? 0));
     if (a.tipo === 'guiar') {
-      const elegidos = cerca.map((x) => { const d = recorrer(x.pos, a.valor!, (v) => quema(v, x.clase) || enemigos.some((e) => e.pos === v), undefined, cuesta), v = d.map((n, k) => [n, k]).filter(([n, k]) => n < 99 && k !== desde && !ocupada(k)).map(([, k]) => k).sort((p, q) => sitio(x, q) - sitio(x, p))[0]; return { x, v, gana: v === undefined ? 0 : sitio(x, v) - sitio(x, x.pos) }; }).filter((g) => g.gana > 0.05).sort((p, q) => q.gana - p.gana).slice(0, a.blancos);
-      probar(elegidos.reduce((s, g) => s + g.gana, 0), () => { for (const { x, v } of elegidos) if (!ocupada(v)) { ir(x, v); anotar('aliados guiados'); } });
+      const elegidos = cerca.map((x) => { const d = recorrer(x.pos, a.valor!, (v) => quema(v, x.clase) || enemigos.some((e) => e.pos === v), undefined, cuesta), v = d.map((n, k) => [n, k]).filter(([n, k]) => n < 99 && k !== desde && !ocupada(k)).map(([, k]) => k).sort((p, q) => sitio(x, q) - sitio(x, p))[0]; return { x, v, d, gana: v === undefined ? 0 : sitio(x, v) - sitio(x, x.pos) }; }).filter((g) => g.gana > 0.05).sort((p, q) => q.gana - p.gana).slice(0, a.blancos);
+      probar(elegidos.reduce((s, g) => s + g.gana, 0), () => { for (const { x, v, d } of elegidos) if (!ocupada(v)) { cruzar(x, v, d); ir(x, v); anotar('aliados guiados'); } });
     }
     if (a.tipo === 'humear') for (const v of new Set([desde, ...vivos().filter((x) => x !== h).map((x) => x.pos), ...enemigos.filter((e) => e.tipo === 'guardian').map((e) => e.pos)])) {
       if (dist[desde][v] > a.alcance! || vapor(v)) continue;
       const donde = vivos().map((x) => (x === h ? desde : x.pos)), total = () => donde.reduce((s, x) => s + peligro(x), 0), antes = total(), habia = elementos.get(v);
-      elementos.set(v, { que: 'vapor', hasta: ronda + 1, turno }); const gana = antes - total(); if (habia) elementos.set(v, habia); else elementos.delete(v);
+      suelo.poner(v, 'vapor', ronda, turno); const gana = antes - total(); if (habia) elementos.set(v, habia); else elementos.delete(v);
       const ciego = vivos().some((x) => x.pos === v && x !== h && CAUTELA[x.clase][1] > 1) ? 0.6 : 0;
       probar(gana * 0.7 - ciego, () => nublar(v));
     }
@@ -326,7 +365,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
       /** Un hechizo normal o potente no deja que el jefe llame a su banda. */
       const acallar = (e: Enemigo, firme: boolean) => { if (firme) e.callado = true; };
       const curar = (n: number) => { const x = vivos().filter((y) => y === h || dist[h.pos][y.pos] === 1).sort((p, q) => (q.max - q.vida) - (p.max - p.vida))[0]; curarA(x, n); };
-      const empuja = (e: Enemigo, n: number) => { if (!enemigos.includes(e)) return; const { fin } = empujar(e, h.pos, n); if (fin !== e.pos) { poner(e, fin); anotar('empujones'); } };
+      const empuja = (e: Enemigo, n: number) => { if (!enemigos.includes(e)) return; const ruta = empujar(e, h.pos, n); if (ruta.fin !== e.pos) { desplazar(e, ruta); anotar('empujones'); } };
       /** El bono de la raíz al atacar, aparte del daño. */
       const premiar = (e: Enemigo, bono: number) => { if (raiz === 'nelua') curar(bono); if (raiz === 'dogrum') h.escudo = Math.max(h.escudo, bono); if (raiz === 'fisei' && bono) empuja(e, bono); };
       const deja = raiz === 'palem' ? 0 : VALOR_ELEMENTO;
@@ -402,7 +441,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     if (inf.tipo === 'cambiar') {
       const quieto = mejor(h, sup, h.pos), x = vivos().find((y) => y !== h && dist[h.pos][y.pos] <= inf.alcance!), solo = { valor: quieto.valor + sitio(h, h.pos), hacer: quieto.hacer };
       if (!x) return solo;
-      const cambio = sitio(h, x.pos) + sitio(x, h.pos) - sitio(x, x.pos), cambiar = () => { const pos = h.pos; ir(h, x.pos); x.pos = pos; anotar('cambios de lugar'); };
+      const cambio = sitio(h, x.pos) + sitio(x, h.pos) - sitio(x, x.pos), cambiar = () => { const pos = h.pos; ir(h, x.pos); ir(x, pos); anotar('cambios de lugar'); };
       const antes = { valor: mejor(h, sup, x.pos).valor + cambio, hacer: () => { cambiar(); mejor(h, sup, h.pos).hacer(); } }, despues = { valor: quieto.valor + cambio, hacer: () => { quieto.hacer(); cambiar(); } };
       return [solo, antes, despues].sort((p, q) => q.valor - p.valor)[0];
     }
@@ -415,13 +454,15 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     const conEnemigo = (v: number) => enemigos.some((e) => e.pos === v), evita = (v: number) => quema(v, h.clase) || conEnemigo(v);
     const d = inf.tipo === 'lapida' ? dist[h.pos].map((n, v) => (v === h.pos ? 0 : n <= inf.alcance! && !muro[v] && muro.some((x, k) => x && dist[k][v] === 1) ? 1 : 99))
       : inf.aleja ? huir(h.pos, inf.valor!) : inf.vapor && vapor(h.pos) ? recorrer(h.pos, inf.vapor, evita, undefined, cuesta) : inf.carga ? enLinea(h.pos, inf.valor!) : recorrer(h.pos, inf.valor!, (v) => quema(v, h.clase) || (!inf.cruza && conEnemigo(v)), undefined, cuesta);
-    const aqui = (v: number) => elementos.has(v) && elementos.get(v)!.turno !== turno;
-    const gastar = () => { if (inf.absorbe && h.vida < h.max && aqui(h.pos)) { gastarElemento(h.pos); curarA(h, inf.absorbe); }
+    const aqui = (v: number) => elementos.get(v)?.find(f => f.turno !== turno);
+    const gastar = () => { const ficha = aqui(h.pos); if (inf.absorbe && h.vida < h.max && ficha) { gastarElemento(ficha); curarA(h, inf.absorbe); }
       if (inf.abriga) for (const x of vivos()) if (x !== h && dist[h.pos][x.pos] === 1) { x.escudo = Math.max(x.escudo, inf.abriga); h.escudo = Math.max(h.escudo, inf.abriga); anotar('escudos por estar juntos'); break; }
       if (inf.gasta?.quema && !h.quema) { const de = gastable(h.pos, inf.gasta); if (de !== undefined) { gastarElemento(de); h.quema = true; } } };
     const llevado = inf.lleva ? vivos().find((x) => x !== h && dist[h.pos][x.pos] === 1) : undefined;
     const llevar = (v: number) => (llevado ? vecinas[v].filter((k) => k !== v && (!ocupada(k) || k === h.pos || k === llevado.pos)).sort((p, q) => sitio(llevado, q) - sitio(llevado, p))[0] : undefined);
-    const mover1 = (v: number) => { const k = v === h.pos ? undefined : llevar(v); ir(h, v); if (k !== undefined && sitio(llevado!, k) > sitio(llevado!, llevado!.pos)) { ir(llevado!, k); anotar('aliados llevados'); } gastar(); };
+    const mover1 = (v: number) => { const k = v === h.pos ? undefined : llevar(v);
+      if (inf.tipo !== 'lapida') cruzar(h, v, d, inf.carga ? 'carga' : inf.aleja ? 'huida' : 'normal');
+      ir(h, v); if (k !== undefined && sitio(llevado!, k) > sitio(llevado!, llevado!.pos)) { ir(llevado!, k); anotar('aliados llevados'); } gastar(); };
     const extra = (v: number) => { const k = v === h.pos ? undefined : llevar(v);
       return (k !== undefined ? Math.max(0, sitio(llevado!, k) - sitio(llevado!, llevado!.pos)) : 0) + (inf.abriga ? Math.max(0, ...vivos().filter((x) => x !== h && dist[v][x.pos] === 1).map((x) => 0.6 * Math.min(1, peligro(x.pos)) + 0.6 * Math.min(1, peligro(v)))) : 0) + (inf.gasta?.quema && !h.quema && gastable(v, inf.gasta) !== undefined ? 0.5 : 0); };
     let m: Jugada = { valor: -1e9, hacer: () => {} };
@@ -461,7 +502,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     const quedan = enemigos.filter((x) => x.tipo === 'bandido');
     for (const x of quedan) if (enemigos.includes(x)) turnoEnemigo(x, { nombre: 'Llamado', iniciativa: 0, mover, golpe, alcance: 1 });
     const pos = tumbaCerca(vivos());
-    if (quedan.length < banda && !ocupada(pos)) { enemigos.push({ tipo: 'bandido', rango: 'normal', pos, vida: tipos.bandido.vida, escudo: 0, est: {}, actuo: true }); anotar('bandidos que llegan'); }
+    if (quedan.length < banda && !ocupada(pos)) { refuerzo({ tipo: 'bandido', rango: 'normal', pos, vida: tipos.bandido.vida, escudo: 0, est: {}, actuo: true }); anotar('bandidos que llegan'); }
   }
   function turnoEnemigo(e: Enemigo, c: AccionEnemiga): void {
     if (c.voz && e.est.silencio) { anotar('gritos silenciados'); return; }
@@ -481,7 +522,9 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
       const fin = (libres.filter(([, v]) => alcanza(v)).sort((x, y) => x[0] - y[0])[0] ?? libres.sort((x, y) => caminos[x[1]][blanco.pos] - caminos[y[1]][blanco.pos] || x[0] - y[0])[0])[1], de = e.pos;
       // Los enemigos no esquivan las trampas: si una está en el camino más corto, se detienen ahí.
       const pisa = (v: number): number | undefined => { if (v === de) return undefined; for (const u of vecinas[v]) if (d[u] === d[v] - cuesta(v)) { const t = pisa(u); if (t !== undefined) return t; } return trampas.has(v) && !enemigos.some((x) => x !== e && x.pos === v) ? v : undefined; };
-      poner(e, trampas.size ? pisa(fin) ?? fin : fin);
+      const destino = trampas.size ? pisa(fin) ?? fin : fin;
+      cruzar(e, destino, d);
+      poner(e, destino);
       if (!enemigos.includes(e)) return;
       if (e.pos !== de) { const t = vivos().find((h) => h.acecha && llega(h.acecha.alcance! + h.apunta, h.pos, e.pos) && ve(h.pos, e.pos)); if (t) { const n = t.acecha!.valor!; t.acecha = null; if (t.apunta) { e.escudo = 0; t.apunta = 0; } anotar('disparos al acecho'); atacar(t, e, n, true); if (!enemigos.includes(e)) return; } }
     }
@@ -514,14 +557,19 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
   /** Mueve a la fuerza a un héroe, casilla por casilla, mientras haya lugar. */
   function llevar(h: Heroe, pasos: number, sirve: (de: number, a: number) => boolean, que: string): void {
     let pos = h.pos;
-    for (let i = 0; i < pasos; i++) pos = vecinas[pos].find((v) => sirve(pos, v) && !ocupada(v)) ?? pos;
+    for (let i = 0; i < pasos; i++) {
+      const siguiente = vecinas[pos].find(v => sirve(pos, v) && !ocupada(v));
+      if (siguiente === undefined) break;
+      if (pos !== h.pos) aplicarTerreno(h, pos);
+      pos = siguiente;
+    }
     if (pos !== h.pos) { ir(h, pos); anotar(que); }
   }
   /** Le quita vida a un héroe. Devuelve falso si anuló el golpe. */
   function danar(recibe: Heroe, golpe: number, e: Enemigo, lejos = false): boolean {
     const n = danoDe(golpe + (recibe.est.veneno ? reglas.veneno : 0), lanzarDado(e.est, lejos && dist[e.pos][recibe.pos] === 1)), a = Math.min(recibe.escudo, n);
     if (recibe.escudo > 0 && recibe.espinas) { quitar(e, recibe.espinas); anotar('represalias'); }
-    if (recibe.escudo > 0 && recibe.empuje && enemigos.includes(e)) { const { fin } = empujar(e, recibe.pos, recibe.empuje); poner(e, fin); }
+    if (recibe.escudo > 0 && recibe.empuje && enemigos.includes(e)) { desplazar(e, empujar(e, recibe.pos, recibe.empuje)); }
     recibe.absorbido += a;
     if (n - a >= recibe.vida && resiste(recibe)) return false;
     recibe.vida -= n - a; danoHeroes += n - a;
@@ -543,6 +591,14 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
 
   while (ronda < 25) {
     ronda++; turno++; provocador = null; traicion = llamada = false; for (const e of enemigos) e.actuo = e.callado = false;
+    // Las primeras misiones no generan luz ni oscuridad. CAMBIOS permite ensayarlas sin alterar sus mazos.
+    if (ronda === 1) for (const { casilla: [x, y], elementos: iniciales } of mision.terrenos ?? []) {
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= ANCHO || y < 0 || y >= ALTO || muro[casilla(x, y)]) throw new Error(`Casilla de terreno inválida: ${x},${y}`);
+      for (const cae of iniciales) {
+        if (!SIMPLES.includes(cae)) throw new Error(`Elemento desconocido: ${cae}`);
+        depositar(casilla(x, y), cae);
+      }
+    }
     const turnos: { iniciativa: number; de?: Heroe; hacer: () => void }[] = [];
     for (const h of vivos()) {
       h.guardado = h.absorbido; h.enJuego = [];
@@ -575,7 +631,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
         const alza = [a, b].find((c) => c.inferior.levanta); // sin una carta que lo diga, quien cae queda fuera
         if (caido && alza) {
           const d = recorrer(h.pos, h.est.inmovil ? 0 : alza.inferior.valor!, (v) => quema(v, h.clase) || enemigos.some((e) => e.pos === v), undefined, cuesta), junto = [h.pos, ...vecinas[caido.pos]].filter((v) => d[v] < 99 && dist[v][caido.pos] === 1 && (v === h.pos || !ocupada(v)));
-          if (junto.length) { ir(h, junto[0]); caido.vida = reglas.levantar; caido.levantado = true; anotar('aliados levantados con la campanada'); mejor(h, (alza === a ? b : a).superior, h.pos).hacer(); return; }
+          if (junto.length) { cruzar(h, junto[0], d); ir(h, junto[0]); caido.vida = reglas.levantar; caido.levantado = true; anotar('aliados levantados con la campanada'); mejor(h, (alza === a ? b : a).superior, h.pos).hacer(); return; }
         }
         mejorPlan(h, a, b).hacer();
         if (h.postura?.superior.tipo === 'postura') h.escudo = Math.max(h.escudo, h.postura.superior.valor!);
@@ -596,7 +652,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     const enPie = vivos();
     const gana = mision.objetivo === 'vencer' ? !enemigos.length : mision.objetivo === 'jefe' ? !enemigos.some((e) => e.tipo === 'jefe') : !enemigos.some((e) => e.tipo === 'guardian') && enPie.length > 0 && enPie.every((h) => dist[h.pos][ALTAR] <= 1);
     if (enPie.length && gana) return { gana: true, ronda, caidas, vapores, danoHeroes, usos: heroes.map((h) => h.usos) };
-    for (const [h, e] of elementos) if (e.hasta <= ronda) elementos.delete(h);
+    suelo.terminarRonda(ronda);
     for (const e of enemigos) e.escudo = escudoDe(e);
     // Con menos de 2 cartas se descansa. Los jugadores automáticos eligen el largo si les falta vida y no corren peligro.
     for (const h of enPie) if (h.mano.length < 2) {
@@ -605,7 +661,7 @@ function partida(cual: Mision, voz: readonly number[], azar: () => number, grupo
     }
     if (mision.refuerzos && ronda % mision.refuerzos.cada === 0 && enemigos.filter((e) => e.tipo === 'eco').length < mision.refuerzos.tope) {
       const cerca = tumbaCerca(enPie);
-      if (![...enemigos, ...enPie].some((u) => u.pos === cerca)) enemigos.push({ tipo: 'eco', rango: 'normal', pos: cerca, vida: tipos.eco.vida, escudo: 0, est: {} });
+      if (![...enemigos, ...enPie].some((u) => u.pos === cerca)) refuerzo({ tipo: 'eco', rango: 'normal', pos: cerca, vida: tipos.eco.vida, escudo: 0, est: {} });
     }
     if (!vivos().length) return { gana: false, ronda, caidas, vapores, danoHeroes, usos: heroes.map((h) => h.usos) };
   }

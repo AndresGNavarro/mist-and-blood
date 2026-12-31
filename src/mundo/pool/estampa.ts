@@ -4,7 +4,7 @@ import { limitar, suave } from '../ruido.ts';
 import { TAU, rafaga, v3 } from './base.ts';
 import { broquel, circulo, corazonGrabado, cuerda, estrella, fauces, grietaGrabada, losas, loseta, paso, pincel, recortes, ronda, siembra, sol, trazo } from './grabado.ts';
 import type { Pool } from './pool.ts';
-import { anicos, bloque, bombas, cadena, carbones, columna, crisol, dagas, dardos, derrumbe, devuelta, medalla, pinchos, rocaEnMaza, rodela, testigos } from './tallas.ts';
+import { anicos, armarRoca, bloque, bombas, cadena, carbones, columna, dagas, dardos, derrumbe, devuelta, medalla, pinchos, rocaEnMaza, rodela, testigos } from './tallas.ts';
 
 /** Tinta, papel y fuego: el elemento es un grabado que cobra vida. */
 export const estampa: Pool = {
@@ -167,10 +167,7 @@ export const estampa: Pool = {
   },
   sujeta(c, m, elemento, dura) { const sigue = () => m.raiz.position; cadena(c, sigue, elemento, dura, elemento === 'lava' ? .9 : 0); c.despues(.24, () => { estrella(c, sigue().clone().setY(.8), .95, elemento, .34, 11); circulo(c.efectos, sigue().clone(), .95, .35, .22, elemento); }); },
   rocaEnMaza,
-  vierte(c, pie, nivel, dura) {
-    const { efectos: e } = c, tinte = (['ceniza', 'fuego', 'lava'] as const)[nivel - 1]; crisol(c, pie, nivel, dura);
-    c.despues(.36, () => { estrella(c, pie.clone().setY(nivel === 1 ? .9 : .5), .85 + .22 * nivel, tinte, .4, 9 + 2 * nivel); if (nivel > 1) { rafaga(e, pie.clone().setY(1), BRASA, 1.9 + .3 * nivel, .3, .5); e.alumbrar(pie.clone().setY(1.2), BRASA, 10 * nivel, .8); } else recortes(e, pie, 'nube', ronda(4, .9, .5, .42, 15, { va: .35 }), 'ceniza', .8); if (nivel === 3) recortes(e, pie, 'colada', ronda(7, 1.0, 1.0, .40, 26, { va: .18 }), 'lava', .8); });
-  },
+  armarRoca,
   recupera(c, i, dura) {
     const { yo, efectos: e } = c, de = yo.escudo; devuelta(c, i, dura);
     estrella(c, de, .75, 'fuego', .3, 11); recortes(e, de.clone(), 'nube', ronda(3, .25, .3, .26, 4, { va: 1.2 }), 'ceniza', .5); c.despues(dura - .04, () => circulo(e, yo.raiz.position.clone(), 1.0, .4, .2, 'ceniza', .4));

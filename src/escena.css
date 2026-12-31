@@ -18,6 +18,10 @@ header > button { margin-block-start: 0.9rem; border-color: var(--hierro-claro);
 .mandos button:not(.principal, [aria-pressed='true']) { color: var(--niebla); }
 .mandos #sola { margin-inline: auto 0.4rem; }
 .mandos [aria-pressed='true'] { border-color: var(--hueso); background: none; color: var(--hueso); }
+@media (width < 40rem) {
+  .relato { padding-block-end: 4.4rem; }
+  .mandos button { padding-inline: 0.55rem; font-size: 0.95rem; white-space: nowrap; }
+}
 .en-escena .frase { max-inline-size: min(26rem, calc(100vw - 1.5rem)); padding: 0.75rem 1.15rem 0.9rem; font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.4375rem); }
 .en-escena .frase strong { font-size: 1.05em; }
 @media (prefers-reduced-motion: reduce) { .escena, .relato.entra { animation: none; } }

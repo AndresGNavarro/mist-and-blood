@@ -19,7 +19,7 @@ El mismo acero potencia la magia. Por eso quien lo controla decide quién viaja,
 - Cubre todo lo que hay entre un pueblo y otro. La gente la ve como un fenómeno natural, igual que la lluvia.
 - Quien entra sin acero y sin cuerda se pierde.
 - Dentro hay criaturas peligrosas. Por eso viajar es tan difícil, y nadie sabe bien qué son.
-- Las primeras que conocen los jugadores son los **Ecos**, que imitan la voz de quien se ha perdido en ella.
+- La primera que conocen los jugadores es **El Farolero**, que de lejos parece un viajero con su luz. Después vienen los **Ecos**, que imitan la voz de quien se ha perdido en ella.
 
 **El acero resonante**
 
@@ -80,7 +80,7 @@ Los jugadores lo descubren al final del Libro I. Desde ahí, la pregunta de la c
 
 ### Las criaturas de la niebla
 
-*Reservado para más adelante. En el Libro I solo se insinúa que hay más, además de los Ecos y el Silenciador.*
+*Reservado para más adelante. En el Libro I solo se insinúa que hay más, además de los Faroleros, los Ecos y el Silenciador.*
 
 Qué son y de dónde vienen se descubrirá poco a poco. Falta desarrollarlo.
 
@@ -145,9 +145,11 @@ Había una quinta luz en la cocina. Mencía le echó un trapo encima.
 
 Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle.
 
-—Desde el puente se ven cuatro luces —dijo alguien—. También me llevo ese acero. Déjenlo en la plazoleta. Si no, corto las amarras.
+—Desde el puente se ven cuatro luces —dijo alguien—. También me llevo ese acero. Los espero en la plazoleta. Si no me lo llevan, corto las cuerdas que salen del pueblo.
 
-—Sin amarras, el lago nos lleva —dijo Mencía—. Y aquí está medio pueblo.
+Los pasos se alejaron por el muelle.
+
+—Sin esas cuerdas no se llega a ningún otro pueblo —dijo Mencía—. Nos quedaríamos solos en la niebla.
 
 —Entonces iremos a la plazoleta —dijo la Ballestera.
 
@@ -157,15 +159,23 @@ Mencía fue a atrancar la puerta. Del otro lado se oyeron pasos en el muelle.
 
 ## 7. La trama del Libro I
 
-Son cuatro misiones. La primera es la de los bandidos; las otras tres ya estaban en el plan.
+Son cuatro misiones. La primera es el prólogo; las otras tres ya estaban en el plan. Desde el 31 de diciembre de 2026, el camino sigue por el bosque al terminar el prólogo, así que la segunda está por ajustar.
 
-### Misión 1. Los bandidos · La Junquera
+### Misión 1. Prólogo: los bandidos y la niebla · La Junquera
 
-El carro se va con el acero, pero el jefe regresa con parte de la banda. Desde el puente ha visto brillar cuatro luces en la taberna y también quiere ese acero. Va hasta la puerta y exige que se lo dejen en la plazoleta; si no, cortará las amarras y el lago se llevará la taberna con medio pueblo adentro. Los héroes salen a enfrentarlo.
+El carro se va con el acero, pero el jefe regresa con parte de la banda. Desde el puente ha visto brillar cuatro luces en la taberna y también quiere ese acero. Va hasta la puerta y exige que se lo lleven a la plazoleta; si no, cortará las cuerdas que salen del pueblo y La Junquera quedará aislada en la niebla. Los héroes salen a enfrentarlo.
 
-Cuando cae el jefe, los demás huyen. En la bolsa del jefe hay un pago por adelantado: alguien les encargó la campana. Nada dice quién. Las huellas del carro siguen el camino que los héroes ya iban a tomar.
+El jefe no pelea: manda a los suyos. Cuando los héroes derrotan al último, se enciende una luz en la niebla. Parece un vecino que vuelve con su farol. Es un Farolero, y mata al bandido delante de todos. Llegan más.
+
+Al vencerlos, se oye la carreta con la campana al otro lado del puente. Los héroes intentan alcanzarla, y entonces los bandidos vuelven **junto con los Faroleros**. Nadie sabe por qué las criaturas van con ellos.
+
+Cuando terminan de abrirse paso, el jefe y el resto de la banda ya han huido con la campana. Dejan atrás un cofre con un pago por adelantado: alguien se la encargó. Nada dice quién. Las huellas se meten en el bosque, el camino que los héroes ya iban a tomar. El pueblo se queda en la taberna, al cuidado del acero de Mencía.
+
+El guion está en [Prólogo en tres fases](Prologo_tres_fases.md).
 
 ### Misión 2. Los Ecos · La Junquera
+
+*Por ajustar: ahora, después del prólogo se va al bosque. Falta decidir si los Ecos se mudan ahí.*
 
 El ruido de la pelea atrae a los Ecos, que entraron al pueblo con la niebla. Uno tiene la voz de Lope y toca a la puerta de la taberna para que Mencía le abra. Los héroes los enfrentan mientras los vecinos salen de sus casas y corren a refugiarse en la taberna. Al vencer, el pueblo entero queda a salvo, pero apretado en una barcaza y sin poder volver a sus casas.
 
@@ -217,6 +227,7 @@ Mencía mira las hogueras un rato y manda sacar más cuencos.
 ## 9. Preguntas para capítulos siguientes
 
 - ¿Quién compra el acero robado?
+- ¿Por qué los Faroleros iban con los bandidos?
 - ¿Quién puso las tapas?
 - ¿Cómo sobreviven los once pueblos sin acero?
 - ¿Salvedra y Nivaria saben lo que hay debajo de sus objetos?

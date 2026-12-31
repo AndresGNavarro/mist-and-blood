@@ -3,7 +3,7 @@ import { danoDe, leerDado } from './combate.ts';
 import { casillasDe, clave, distancia, vecinas, centro, type Celda } from './hexagonos.ts';
 import { caer, type Simple, type Terreno } from './losetas.ts';
 
-/** Las diez cartas del Cronista. Los números y los elementos se leen del mazo que se edita para imprimir, que está en latín: «Percute» es golpear; «Iactus», alcance, y «Vade», mover. */
+/** Las diez cartas del Cronista. Los números y los elementos se leen del mazo que se edita para imprimir. */
 export const mazoCronista = mazo.cartas;
 export type CartaCronista = (typeof mazoCronista)[number];
 export type MitadCronista = 'superior' | 'inferior';
@@ -17,7 +17,7 @@ const NOMBRES = {
 } as const;
 export type IdCarta = keyof typeof NOMBRES;
 export const idsCronista = Object.keys(NOMBRES) as IdCarta[];
-export const cartaDe = (id: IdCarta): CartaCronista => mazoCronista.find((c) => c.castellano === NOMBRES[id])!;
+export const cartaDe = (id: IdCarta): CartaCronista => mazoCronista.find((c) => c.nombre === NOMBRES[id])!;
 export const mediaDe = (id: IdCarta, mitad: MitadCronista): Media => cartaDe(id)[mitad] as Media;
 
 /** Una entrada por versión que se puede ensayar, en el orden del patio. */
@@ -36,15 +36,15 @@ export function conjuroDe(id: IdCarta, mitad: MitadCronista, pedido: Nivel) {
   const extra = (palabra: string) => Number(new RegExp(`${palabra} (\\d+)`).exec(dice.texto)?.[1] ?? 0);
   return {
     nivel, versos: niveles.slice(0, nivel), verso: dice.verso, valor: dice.valor, elemento: elementoDe(dice.elemento), elige: dice.elemento === 'eleccion',
-    alcance: numero(m, 'Iactus') + Number(/\+(\d+) iactus/.exec(dice.texto)?.[1] ?? 0), objetivos: Math.max(1, extra('Hostes')),
-    empuja: extra('Pelle'), ignora: Number(/Sperne (\d+)/.exec(dice.texto)?.[1] ?? 0), aturde: dice.texto.includes('Stupefac'), hiere: dice.texto.includes('Vulnera'), elecciones: extra('Elige'),
+    alcance: numero(m, 'Alcance') + Number(/\+(\d+) de alcance/.exec(dice.texto)?.[1] ?? 0), objetivos: Math.max(1, extra('Objetivos')),
+    empuja: extra('Empujar'), ignora: Number(/Ignora (\d+)/.exec(dice.texto)?.[1] ?? 0), aturde: dice.texto.includes('Aturdir'), hiere: dice.texto.includes('Herir'), elecciones: extra('Elige'),
     experiencia: m.experiencia.tipo === 'fija' || (m.experiencia.tipo === 'resonante' && nivel > 1) ? m.experiencia.valores[0] ?? 0 : 0,
   };
 }
 /** Lo que hace una acción: sin versos ni niveles. */
 export function accionDe(id: IdCarta, mitad: MitadCronista) {
   const m = mediaDe(id, mitad);
-  return { ataque: numero(m, 'Percute'), alcance: numero(m, 'Iactus'), pasos: numero(m, 'Vade'), atrae: numero(m, 'Trahe'), inmoviliza: !!m.texto?.includes('Ligatus'), elemento: elementoDe(m.elemento), experiencia: m.experiencia.tipo === 'fija' ? m.experiencia.valores[0] ?? 0 : 0, olvida: m.olvida };
+  return { ataque: numero(m, 'Golpear'), alcance: numero(m, 'Alcance'), pasos: numero(m, 'Mover'), atrae: numero(m, 'Atraer'), inmoviliza: !!m.texto?.includes('inmovilizado'), elemento: elementoDe(m.elemento), experiencia: m.experiencia.tipo === 'fija' ? m.experiencia.valores[0] ?? 0 : 0, olvida: m.olvida };
 }
 
 const recta = (a: Celda, b: Celda) => { const [ax, az] = centro(a), [bx, bz] = centro(b); return Math.hypot(ax - bx, az - bz); };
@@ -104,16 +104,16 @@ export function resolverPagina(nivel: Nivel, uno: Simple, otro: Simple) {
 /** *Rosa de los vientos*: cada viento elegido agrega lo suyo. Todos caen bajo cada enemigo y dos se combinan. */
 export function resolverRosa(nivel: Nivel, elegidos: Simple[], yo: Celda, enemigos: Celda[]) {
   const r = conjuroDe('rosa', 'superior', nivel), vientos = [...new Set(elegidos)].slice(0, r.elecciones), comun = mediaDe('rosa', 'superior').comun!, dice = (patron: RegExp) => Number(patron.exec(comun)?.[1] ?? 0);
-  const con = (e: Simple) => vientos.includes(e), blancos = enemigos.slice(0, con('tierra') ? dice(/Hostes (\d+)/) : 1), empuja = con('aire') ? dice(/Pelle (\d+)/) : 0, rutas = empujar(yo, blancos, empuja);
-  return { ...r, vientos, blancos, empuja, aturde: con('agua'), dano: r.valor + (con('fuego') ? dice(/\+(\d+) dampni/) : 0), rutas, quedan: blancos.map((c, i) => rutas[i].at(-1) ?? c),
+  const con = (e: Simple) => vientos.includes(e), blancos = enemigos.slice(0, con('tierra') ? dice(/Objetivos (\d+)/) : 1), empuja = con('aire') ? dice(/Empujar (\d+)/) : 0, rutas = empujar(yo, blancos, empuja);
+  return { ...r, vientos, blancos, empuja, aturde: con('agua'), dano: r.valor + (con('fuego') ? dice(/\+(\d+) de daño/) : 0), rutas, quedan: blancos.map((c, i) => rutas[i].at(-1) ?? c),
     elemento: (vientos.length === 2 ? caer([{ terreno: vientos[0], ultima: false }], vientos[1]).terreno : vientos[0] ?? null) as Terreno | null };
 }
 /** Un camino recitado. *Tablilla* no deja nada donde termina; *Lengua de fuego*, en todo el recorrido. */
 export function resolverCamino(id: 'tablilla' | 'lengua', nivel: Nivel, ruta: Celda[]) {
-  const r = conjuroDe(id, 'inferior', nivel), pisa = ruta.slice(0, r.valor), menosFinal = !!mediaDe(id, 'inferior').comun?.includes('excepto ubi desinis');
+  const r = conjuroDe(id, 'inferior', nivel), pisa = ruta.slice(0, r.valor), menosFinal = !!mediaDe(id, 'inferior').comun?.includes('menos donde terminas');
   return { ...r, ruta: pisa, siembra: r.elemento ? (menosFinal ? pisa.slice(0, -1) : pisa) : [] };
 }
 /** La persistente de *Página en blanco*: gastar un elemento da +1 a todo el ataque, una vez por ataque. */
-export const bonoPagina = Number(/\+(\d+) toti/.exec(mediaDe('pagina', 'inferior').texto!)![1]);
+export const bonoPagina = Number(/\+(\d+) a todo/.exec(mediaDe('pagina', 'inferior').texto!)![1]);
 /** La de *Rosa de los vientos*: hasta dónde llega el elemento que deja y cuánto resta a sus ataques. */
-export const alcanceRosa = Number(/intra (\d+) loca/.exec(mediaDe('rosa', 'inferior').texto!)![1]), penaRosa = Number(/[−-](\d+) omnibus/.exec(mediaDe('rosa', 'inferior').texto!)![1]);
+export const alcanceRosa = Number(/a (\d+) casillas/.exec(mediaDe('rosa', 'inferior').texto!)![1]), penaRosa = Number(/[−-](\d+) a todos/.exec(mediaDe('rosa', 'inferior').texto!)![1]);

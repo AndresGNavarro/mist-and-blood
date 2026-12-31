@@ -157,8 +157,6 @@ function comprobarMazo(entrada) {
       inferior = mitad(c?.inferior, 'inferior');
     const resultado = {
       nombre: letra(c.nombre, 'el nombre'),
-      // El nombre en español: por él buscan la carta las reglas del juego.
-      ...(c.castellano && { castellano: letra(c.castellano, 'el nombre en español') }),
       iniciativa: num(c.iniciativa, 1, 'la iniciativa'),
       superior,
       inferior,
@@ -184,7 +182,6 @@ function presentar(ficha) {
     id: heroe.id,
     hero: heroe.nombre,
     nombre: ficha.nombre || 'Nombre de carta',
-    castellano: ficha.castellano || '',
     ini: ficha.iniciativa ?? '–',
     arte: ficha.ilustracion || recursos.arte,
     simbolo: emblema,

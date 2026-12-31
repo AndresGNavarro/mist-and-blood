@@ -8,13 +8,13 @@ const monedas = [destino, ...alrededor, lejos].map((c) => ({ ...c, visible: true
 
 test('la iniciativa, los versos acumulados y los bonos coinciden con la carta de Furia', () => {
   expect(cosecha.iniciativa).toBe(41);
-  expect(cosecha.inferior.titulo).toBe(`Vade ${pasosCosecha}`);
+  expect(cosecha.inferior.titulo).toBe(`Mover ${pasosCosecha}`);
   const niveles = ([1, 2, 3] as const).map(conjuroCosecha);
   expect(niveles.map((n) => [n.versos.length, n.escudo, n.pasos, n.dano, n.elemento])).toEqual([
     [1, 1, 0, 0, ''], [2, 2, 3, 0, 'tierra'], [3, 3, 3, 1, 'lava'],
   ]);
   expect(niveles[2].versos.slice(0, 2)).toEqual(niveles[1].versos);
-  expect(niveles[2].texto).toBe('+ Vade 3\n+ Dampnum 1 in circuitu');
+  expect(niveles[2].texto).toBe('+ Mover 3\n+ Daño 1 en área');
 });
 
 test('Recoger 1 parte del destino e incluye su casilla y toda moneda visible adyacente', () => {
@@ -31,7 +31,7 @@ test('el elemento queda en cada casilla que pisa, y en la suya si no se mueve', 
   expect(rastro(2, recorrido)).toEqual(recorrido);
   expect(rastro(3, recorrido)).toEqual(recorrido);
   expect(rastro(3)).toEqual([destino]);
-  expect(cosecha.superior.comun).toContain('Elementum in via tua manet.');
+  expect(cosecha.superior.comun).toContain('El elemento queda en tu recorrido.');
 });
 
 test('dos o más monedas dan un punto de Furia por conjuro, hasta tres', () => {

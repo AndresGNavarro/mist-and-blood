@@ -1,6 +1,6 @@
 # El Farolero
 
-Primer monstruo de la niebla. Tiene modelo, textura de tinta y cinco movimientos. El cuerpo está aprobado; la cabeza se rehízo y está **por aprobar**. Todavía no tiene reglas ni aparece en una misión. Se puede ver en el [patio de habilidades](http://localhost:5173/habilidades.html#farolero).
+Primer monstruo de la niebla. Tiene modelo, textura de tinta y cinco movimientos. Su diseño está **aprobado** desde el 30 de diciembre de 2026. Aparece por primera vez en el [prólogo](Prologo_tres_fases.md), donde están sus primeras reglas, en prueba. Se puede ver en el [patio de habilidades](http://localhost:5173/habilidades.html#farolero).
 
 ![Al acecho](farolero/acecho.jpg)
 
@@ -43,8 +43,20 @@ La lámina es `arte3d/referencias/enemigos/El farolero de la niebla.png`.
 
 ![El picotazo](farolero/picotazo.jpg)
 
+## Cómo suena
+
+Sus sonidos se hicieron con ElevenLabs y están **aprobados** desde el 30 de diciembre de 2026.
+
+| | Qué se oye |
+| --- | --- |
+| **Al acecho** | Respiración ronca, chasquidos de garganta y el farol que rechina, todo muy bajo |
+| **Caminar** | Cada pisada de sus garras |
+| **Señuelo** | Un arrullo grave, casi amable, y el farol que se mece |
+| **Desplegar alas** | El golpe de aire de las alas y un chillido sobre un gruñido |
+| **Picotazo** | Las alas, el pico que se cierra como hueso y un chillido corto |
+
 ## Por decidir
 
-- Sus reglas: vida, acciones, iniciativas y tabla por nivel.
-- En qué misión aparece y qué obliga a hacer al grupo.
+- Si se quedan las reglas propuestas: vida, acciones, iniciativas y tabla por nivel.
+- Por qué va con los bandidos al final del prólogo.
 - Si apagar una luz o guardar silencio, como dice la frase, sirve de algo contra él.

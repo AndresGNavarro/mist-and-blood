@@ -1,4 +1,4 @@
-// Publicación en Cloudflare: archivos estáticos, y un Worker que solo entrega el modelo de voz y su motor desde R2. Se sube con `npm run publicar`.
+// Publicación en Cloudflare: un Worker que pide código de invitación antes de entregar cualquier archivo, y el modelo de voz desde R2. Se sube con `npm run publicar`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mist-and-blood", // la dirección es mist-and-blood.<tu subdominio>.workers.dev
@@ -6,7 +6,10 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false, // en pausa: sin dirección pública. Para reactivarlo, cambia a true
   "preview_urls": false,
-  "main": "servidor/voz.ts",
-  "assets": { "directory": "./dist-web" },
-  "r2_buckets": [{ "binding": "VOZ", "bucket_name": "mist-and-blood-voz" }]
+  "main": "servidor/juego.ts",
+  "assets": { "directory": "./dist-web", "binding": "ASSETS", "run_worker_first": true }, // `true` es el candado: sin eso, los archivos se entregan sin pedir código,
+  "r2_buckets": [{ "binding": "VOZ", "bucket_name": "mist-and-blood-voz" }],
+  // Las salas en línea. `new_sqlite_classes` es la única clase que admite la capa gratuita.
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Mesa" }] },
+  "migrations": [{ "tag": "salas", "new_sqlite_classes": ["Mesa"] }]
 }

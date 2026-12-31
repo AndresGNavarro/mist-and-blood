@@ -1,6 +1,7 @@
 import { botonCaptura } from './mundo/captura.ts';
 import { crearBosque } from './mundo/bosque.ts';
 import { datos } from './mundo/terrenoBosque.ts';
+import { ayudaZoom } from './mapa.ts';
 
 const elemento = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const niebla = elemento<HTMLButtonElement>('#niebla'),
@@ -9,24 +10,23 @@ const niebla = elemento<HTMLButtonElement>('#niebla'),
 const ayuda = elemento('#ayuda'),
   hex = elemento('#hex'),
   carga = elemento('#carga');
+const tactil = matchMedia('(pointer: coarse)').matches;
+const alejar = tactil ? 'Junta dos dedos para ver el mapa' : 'Aléjate con la rueda hasta ver el mapa';
 
 async function abrir() {
   const bosque = await crearBosque(elemento('canvas'), refrescar);
   function refrescar() {
+    document.body.classList.toggle('en-mapa', bosque.toma === 'mapa');
+    elemento('#mapa').textContent = bosque.toma === 'mapa' ? 'Volver' : 'Mapa';
     for (const boton of document.querySelectorAll('nav button, #grupo')) boton.setAttribute('aria-pressed', String(boton.id === bosque.toma));
     hex.setAttribute('aria-pressed', String(bosque.cuadricula));
     niebla.textContent = bosque.niebla ? 'Volver al alba' : 'Invocar la niebla';
     recorrer.textContent = bosque.andando ? (bosque.parada ? 'Continuar' : 'Pausar') : bosque.esMeta() ? 'Regresar' : 'Recorrer';
-    ayuda.textContent =
-      bosque.toma === 'mapa'
-        ? 'Oro · Tu grupo     /     Rojo · Enemigos     /     Toca un destino para caminar'
-        : bosque.toma !== 'grupo'
-          ? 'Arrastra para explorar · Q y E para girar · Rueda para acercarte'
-          : bosque.andando
-            ? bosque.parada
-              ? 'Recorrido en pausa'
-              : 'El grupo avanza por el sendero'
-            : (bosque.esMeta() ? 'Llegaste al santuario · ' : '') + 'Toca una casilla para caminar · Arrastra para explorar';
+    if (bosque.toma === 'mapa') ayuda.textContent = 'Oro · Tu grupo     /     Rojo · Enemigos     /     Toca para caminar · ' + ayudaZoom;
+    else if (bosque.toma === 'zona') ayuda.textContent = 'Arrastra para explorar · Pulsa Grupo para seguir a los héroes';
+    else if (bosque.toma !== 'grupo') ayuda.textContent = 'Arrastra para explorar · Q y E para girar · ' + alejar;
+    else if (bosque.andando) ayuda.textContent = bosque.parada ? 'Recorrido en pausa' : 'El grupo avanza por el sendero';
+    else ayuda.textContent = (bosque.esMeta() ? 'Llegaste al santuario · ' : '') + 'Toca una casilla para caminar · ' + alejar;
   }
   for (const { id, nombre } of datos.vistas) {
     const b = document.createElement('button');

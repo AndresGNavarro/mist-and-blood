@@ -1,6 +1,6 @@
 # Mazo del Cronista: propuesta
 
-> **31 de diciembre de 2026:** las cartas pasaron al latín medieval y las runas cambiaron de nombre. Aquí siguen en español y con las runas anteriores; las equivalencias están en la [tabla bilingüe](../Cartas_en_latin.md).
+> **31 de diciembre de 2026:** las runas pasaron a ser palabras del latín medieval. Los versos de aquí llevan las anteriores; los vigentes están en la [tabla de runas y versos](../Runas_y_versos_en_latin.md).
 
 Adapta las diez cartas de nivel 1 del Elementalist al Cronista con las reglas del [manual 1.37](../../impresion/manual-de-reglas-1.37.pdf). El hielo de las originales es agua y la planta, tierra; el fuego y el aire no cambian. Los nombres, los textos y los versos son nuevos.
 

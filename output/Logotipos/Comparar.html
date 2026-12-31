@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mist &amp; Blood · Tres propuestas de logotipo</title>
+<style>
+*{box-sizing:border-box}
+body{background:#091419;color:#f8ecda;margin:0 auto;padding:3vw 3.3vw;font:clamp(15px,1.15vw,21px)/1.5 'Segoe UI',sans-serif;max-width:1900px}
+header,h2{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid #456060;padding-bottom:1.2em;gap:1em}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.18;margin:0}
+h1{font-size:2.4em}
+small,span,a{font:600 .8em 'Segoe UI',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a7c8c7}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+h2{font-size:clamp(21px,1.88vw,36px);gap:.65em;margin:1em 0 .75em}
+span{font-size:.55em;color:#f4765f}
+button{display:flex;align-items:center;justify-content:center;width:100%;border:0;padding:0;cursor:zoom-in;color:inherit;background:#102127}
+button:focus-visible,button:hover{outline:2px solid #efdeba;outline-offset:2px}
+.tinta,.cielo{aspect-ratio:16/9}
+.tinta img{width:86%;max-height:88%;object-fit:contain}
+.cielo{background:url('../Interfaz/fuente/lugar-portada.webp') center/cover;align-items:flex-start;justify-content:flex-start;padding:2.53% 4%;margin-top:.6em}
+.cielo img{width:50%;height:auto}
+p{color:#c5d1ce;margin:1em 0;max-width:48ch}
+a{text-decoration-color:#56716d;text-underline-offset:5px}
+dialog{width:min(94vw,156vh);padding:0;border:0;background:#102127;color:inherit}
+dialog::backdrop{background:#040a0ded}
+dialog button{cursor:zoom-out;margin:0!important}
+dialog button:hover{outline:none}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:1em}header{flex-wrap:wrap}body{max-width:610px;padding:5vw}h2{font-size:1.6em}h1{font-size:2em}}
+</style>
+<header><h1>Mist &amp; Blood</h1><small>Véspera &nbsp; / &nbsp; Tres propuestas de logotipo</small></header>
+<main>
+<article>
+<h2><span>01</span>La campana rota</h2>
+<button type="button" class="tinta" aria-label="Ampliar La campana rota"><img src="01-la-campana-rota.png" alt="Mist &amp; Blood"></button>
+<button type="button" class="cielo" aria-label="Ver La campana rota en portada"><img src="01-la-campana-rota.png" alt=""></button>
+<p>La grieta atraviesa la campana de Véspera. Una gota de sangre ocupa el lugar del badajo.</p>
+<a href="01-la-campana-rota.png" download>Descargar PNG ↓</a>
+</article>
+<article>
+<h2><span>02</span>El lazo de sangre</h2>
+<button type="button" class="tinta" aria-label="Ampliar El lazo de sangre"><img src="02-el-lazo-de-sangre.png" alt="Mist &amp; Blood"></button>
+<button type="button" class="cielo" aria-label="Ver El lazo de sangre en portada"><img src="02-el-lazo-de-sangre.png" alt=""></button>
+<p>La cuerda que guía a los viajeros entre pueblos forma el signo «&» y une las dos palabras.</p>
+<a href="02-el-lazo-de-sangre.png" download>Descargar PNG ↓</a>
+</article>
+<article>
+<h2><span>03</span>La voz de Belforte</h2>
+<button type="button" class="tinta" aria-label="Ampliar La voz de Belforte"><img src="03-la-voz-de-belforte.png" alt="Mist &amp; Blood"></button>
+<button type="button" class="cielo" aria-label="Ver La voz de Belforte en portada"><img src="03-la-voz-de-belforte.png" alt=""></button>
+<p>Bajo las torres de Belforte, el trazo dorado evoca la voz que da vida a los hechizos.</p>
+<a href="03-la-voz-de-belforte.png" download>Descargar PNG ↓</a>
+</article>
+</main>
+<dialog aria-label="Vista ampliada"></dialog>
+<script>
+const modal=document.querySelector('dialog')
+document.querySelectorAll('article button').forEach(btn=>btn.onclick=()=>{
+ const vista=btn.cloneNode(true)
+ vista.setAttribute('aria-label','Cerrar vista ampliada')
+ modal.replaceChildren(vista)
+ modal.showModal()
+})
+modal.onclick=()=>modal.close()
+</script>
+</html>

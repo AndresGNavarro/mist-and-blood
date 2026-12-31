@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Mezcla del tráiler</title>
+<script type="module">
+// La misma mesa del juego (src/musica.ts): dos ecos, un freno y un redondeo. Aquí se calcula de una vez, sin esperar.
+window.mezclar = async (carpeta) => {
+  const M = await (await fetch('/trailer/montaje.json', { cache: 'no-store' })).json(), sr = 48000, ctx = new OfflineAudioContext(2, M.seg * sr, sr), guardados = new Map();
+  const trae = (ruta) => { if (!guardados.has(ruta)) guardados.set(ruta, fetch(ruta, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('falta ' + ruta); return r.arrayBuffer(); }).then((d) => ctx.decodeAudioData(d))); return guardados.get(ruta); };
+  const G = (v, a) => { const g = new GainNode(ctx, { gain: v }); if (a) g.connect(a); return g; }, sale = G(1, ctx.destination), fx = G(.62, sale), voz = G(.9, sale), agacha = G(1, sale), baja = G(1, agacha), musica = G(.52, baja);
+  let semilla = 5; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const sala = (cola, tarda, brillo) => { const n = Math.round(sr * (cola + tarda)), aire = ctx.createBuffer(2, n, sr), d = Math.round(sr * tarda); for (const l of [0, 1]) { const y = aire.getChannelData(l); let v = 0; for (let i = d; i < n; i++) { const t = (i - d) / sr; v += (azar() * 2 - 1 - v) * (brillo * Math.exp(-t * 1.6 / cola) + .03); y[i] = v * Math.min(1, t / .02) * Math.exp(-t * 6.9 / cola); } } return new ConvolverNode(ctx, { buffer: aire }); };
+  const freno = new DynamicsCompressorNode(ctx, { threshold: -7, knee: 6, ratio: 3.5, attack: .008, release: .16 }), redondeo = new WaveShaperNode(ctx, { oversample: '2x', curve: Float32Array.from({ length: 2049 }, (_, i) => .96 * Math.tanh((i / 1024 - 1) * 1.62)) });
+  freno.connect(G(1.1)).connect(G(1 / 1.5)).connect(redondeo).connect(fx); const eco = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 160 }), valle = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 90 });
+  eco.connect(sala(1.2, .012, .5)).connect(freno); valle.connect(sala(3.6, .045, .3)).connect(freno);
+  const capa = async (n, t, { fuerza = 1, rapidez = 1, eco: e = .15, valle: v = 0, termina = 0, hasta = 0 } = {}) => {
+    const buffer = await trae(`/sonidos/capas/${n}.mp3`), dura = buffer.duration / rapidez, salta = termina ? Math.max(0, dura - termina) * rapidez : 0, cuando = t + (termina ? Math.max(0, termina - dura) : 0), g = G(0, freno), f = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rapidez });
+    f.connect(g); if (e) g.connect(G(e)).connect(eco); if (v) g.connect(G(v)).connect(valle); g.gain.setValueAtTime(salta ? 0 : fuerza, cuando); if (salta) g.gain.linearRampToValueAtTime(fuerza, cuando + .08); if (hasta) g.gain.setTargetAtTime(0, cuando + hasta, .12); f.start(cuando, salta);
+  };
+  const suelto = async (n, t, { fuerza = 1, rapidez = 1, desde = 0, hasta = 0, vuelve = false }) => {
+    const buffer = await trae(`/sonidos/${n}.mp3`), g = G(fuerza, fx), pon = (en, corto) => { const f = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rapidez }); let d = g; if (vuelve) { d = G(0, g); const largo = buffer.duration; d.gain.setValueAtTime(0, en); d.gain.linearRampToValueAtTime(1, en + 1.5); d.gain.setValueAtTime(1, en + largo - 1.5); d.gain.linearRampToValueAtTime(0, en + largo); } f.connect(d); f.start(en, desde); };
+    if (hasta) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(fuerza, t + .8); g.gain.setTargetAtTime(0, t + hasta - .3, .12); } if (vuelve) for (let en = t; en < t + hasta; en += buffer.duration - 1.5) pon(en); else pon(t);
+  };
+  const cuenta = [], automata = []; // automata: cuándo se agacha la música
+  // Lo que sonó al grabar cada plano, corrido a su lugar.
+  for (const [i, p] of M.planos.entries()) { if (p.id === 'negro' || p.id === 'velas') continue; const fin = M.planos[i + 1]?.t ?? M.seg, d = await (await fetch(`/${carpeta}/${p.id}.json`, { cache: 'no-store' })).json();
+    for (const s of d.sonidos) { let t = p.t + s.t - d.antes - p.de; const c = { ...s.como }; if (c.termina && t < p.t && t + c.termina > p.t + .2) { c.termina -= p.t - t; t = p.t; } if (t < p.t - .02 || t >= fin - .02) continue; t = Math.max(0, t);
+      if (s.tipo === 'capa') await capa(s.n, t, c); else if (s.tipo === 'suelto') await suelto(s.n, t, { ...s, fuerza: (s.fuerza ?? 1) * (p.suena ?? 1) }); else if (s.tipo === 'agacha') automata.push([t, s.queda, s.dura, .015, .45]); cuenta.push(`${t.toFixed(2)} ${p.id} ${s.n ?? s.tipo}`); } }
+  for (const s of M.sonidos) { if (s.capa) await capa(s.n, s.t, s); else await suelto(s.n, s.t, s); }
+  for (const m of M.musica) { const buffer = await trae(m.ruta), g = G(0, musica), f = new AudioBufferSourceNode(ctx, { buffer }); f.connect(g); g.gain.setValueAtTime(0, m.t); let nivel = m.sube?.[0][1] ?? m.fuerza; g.gain.linearRampToValueAtTime(nivel, m.t + m.entra); for (const [t, v] of m.sube ?? []) { g.gain.linearRampToValueAtTime(v, t); nivel = v; } g.gain.setValueAtTime(nivel, m.hasta - m.sale); g.gain.linearRampToValueAtTime(0, m.hasta); f.start(m.t, m.de, m.hasta - m.t + .05); }
+  for (const v of M.voces) { const buffer = await trae(v.ruta), f = new AudioBufferSourceNode(ctx, { buffer }); f.connect(G(v.fuerza ?? 1.08, voz)); f.connect(G(.06)).connect(eco); f.start(v.t); baja.gain.setTargetAtTime(.42, v.t - .05, .12); baja.gain.setTargetAtTime(1, v.t + buffer.duration - .15, .35); fx.gain.setTargetAtTime(.62 * .42, v.t - .05, .1); fx.gain.setTargetAtTime(.62, v.t + buffer.duration - .15, .3); }
+  for (const v of M.versos) { const buffer = await trae(`/trailer/voces/v${v.n}.mp3`), f = new AudioBufferSourceNode(ctx, { buffer }), g = G(.62, voz); f.connect(g); f.connect(G(.55)).connect(valle); f.connect(G(.3)).connect(eco); f.start(v.t); baja.gain.setTargetAtTime(.55, v.t - .05, .12); baja.gain.setTargetAtTime(1, v.t + buffer.duration - .1, .3); }
+  for (const [t, queda, dura, cae, sube] of automata.sort((a, b) => a[0] - b[0])) { agacha.gain.setTargetAtTime(Math.max(.25, queda), t, cae); agacha.gain.setTargetAtTime(1, t + dura, sube); }
+  const r = await ctx.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), y = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { y[2 * i] = L[i]; y[2 * i + 1] = R[i]; }
+  window.__y = new Uint8Array(y.buffer); return { largo: __y.length, cuenta };
+};
+window.trozo = (a, n) => { let s = ''; const b = __y.subarray(a, a + n); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+window.lista = true;
+</script>

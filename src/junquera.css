@@ -30,6 +30,7 @@ body { margin: 0; block-size: 100svh; overflow: hidden; }
 main {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   block-size: 100%;
   pointer-events: none;
@@ -40,7 +41,7 @@ header { padding: 1.5rem 1.75rem 4rem; background: linear-gradient(to bottom, rg
 h1 { margin: 0; font: 400 2.5rem/1 'IM Fell Double Pica', 'Palatino Linotype', serif; }
 .texto { margin: 0.5rem 0 0; max-inline-size: 34rem; text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); }
 .guia { margin: 0.25rem 0 0; max-inline-size: 34rem; font-size: 0.9375rem; color: var(--niebla); text-shadow: 0 1px 6px rgb(12 15 19 / 0.8); transition: opacity 400ms ease-out; }
-.guia.vista, body:has(#heroes [aria-current]) .guia { opacity: 0; }
+.guia.vista, .en-taller:has(#heroes [aria-current]) .guia { opacity: 0; }
 footer { grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.75rem 1rem; background: rgb(18 22 27 / 0.9); pointer-events: auto; }
 nav, .opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 
@@ -57,6 +58,7 @@ button, a {
   transition: background-color 150ms ease-out;
 }
 #heroes button { display: inline-flex; align-items: center; gap: 0.4rem; }
+#heroes button[hidden] { display: none; }
 .simbolo { flex: none; inline-size: 1.35rem; color: var(--hilo); }
 button:hover, a:hover { background: var(--hierro); }
 button:active { background: #353d47; }
@@ -85,7 +87,63 @@ button:active { background: #353d47; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
+/* Quien juega no ve las herramientas de trabajo: solo salen con `?taller`. El mapa se abre al alejarse, y ahí sí hace falta el botón para volver. */
+body:not(.en-taller) [data-taller], body:not(.en-taller, .en-mapa) #mapa { display: none !important; }
+body:not(.en-taller) .opciones { position: static; }
+body:not(.en-taller, .en-mapa):has(#pueblo) footer { display: none; }
+
 /* Barra de volumen de la música */
 .volumen { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 2.5rem; padding-inline: 0.7rem; border-radius: 3px; }
 .volumen input { inline-size: 6.5rem; accent-color: var(--hilo); cursor: pointer; }
 @media (width >= 64rem) { .opciones .volumen { background: rgb(18 22 27 / 0.75); } }
+
+/* El plano ocupa un cuadrado centrado. Dejamos libres las orillas para elegir destino. */
+.clave-mapa, .en-mapa :is(#texto, #guia, #historia, #mision, #lugares, #heroes), .en-mapa #opciones > :not(#mapa, #hexagonos) { display: none; }
+.en-mapa header { padding: 3vh 3vw; background: none; text-shadow: 0 2px 6px #071116; }
+.en-mapa h1 { font-size: clamp(1.5rem, 2.65vw, 2.8rem); }
+.en-mapa .clave-mapa { display: block; max-inline-size: 15rem; margin: 0.7rem 0 0; line-height: 1.6; color: var(--niebla); }
+.clave-mapa span { color: #ffdf76; font-weight: 700; }
+.clave-mapa span::before { content: '⬡'; margin-inline-end: .3em; }
+.clave-mapa span + span { display: none; color: #ff826a; margin-inline-start: 1em; }
+.en-mision .clave-mapa span + span { display: inline; }
+.en-mapa footer {
+  justify-self: center; flex-wrap: nowrap; gap: 0; padding: 0; margin-bottom: max(1.8vh,env(safe-area-inset-bottom));
+  background: #07161bf5; border: 1px solid #cfb37a80; box-shadow: 0 4px 16px #07111677; border-radius: 4px;
+}
+.en-mapa #opciones { position: static; max-inline-size: none; gap: 0; flex-wrap: nowrap; }
+.en-mapa #opciones button, .en-mapa #guardar { border: none; border-radius: 0; background: none; }
+.en-mapa #opciones [aria-pressed='true'] { color: #ffda92; box-shadow: inset 0 -2px var(--hilo); }
+.en-mapa #opciones button:hover, .en-mapa #guardar:hover { background-color: var(--hierro); }
+@media (min-aspect-ratio: 17/10) {
+  .en-mapa .subtitulo {
+    position: absolute; inset: 3vh 1.25vw auto auto; max-inline-size: calc(48vw - 50vh);
+    padding: 1rem; font-size: clamp(1rem, 1.4vw, 1.3rem);
+  }
+}
+@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 17/10) {
+  .en-mapa .clave-mapa { display: none; }
+  .en-mapa header { padding-block: 1.6vh; }
+}
+@media (max-height: 540px) {
+  .en-mapa header { display: none; }
+  .en-mapa footer button { font-size: .85rem; min-block-size: 2rem; padding: .25rem .55rem; }
+}
+/* En una pantalla estrecha las listas se recorren de lado para que quede espacio para el gesto de zoom. */
+@media (width < 64rem) {
+  body:not(.en-mapa) footer { min-inline-size: 0; gap: .25rem; padding: .4rem; }
+  body:not(.en-mapa) footer :is(nav, .opciones) {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; white-space: nowrap; max-inline-size: 100%;
+  }
+  body:not(.en-mapa) footer #heroes { max-inline-size: calc(100% - 3.5rem); }
+  body:not(.en-mapa) footer button, body:not(.en-mapa) footer a { flex-shrink: 0; }
+}
+@media (height < 540px) and (width < 64rem) {
+  body:not(.en-mapa) header { padding: .6rem; }
+  body:not(.en-mapa) .guia { display: none; }
+  body:not(.en-mapa) footer { font-size: .85rem; }
+  body:not(.en-mapa) footer :is(button, a, .volumen) { min-block-size: 2rem; padding: .25rem .5rem; }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 5/3) {
+  .en-mapa footer { position: absolute; inset: auto 1vw 0 auto; flex-direction: column; }
+  .en-mapa #opciones { flex-direction: column; }
+}

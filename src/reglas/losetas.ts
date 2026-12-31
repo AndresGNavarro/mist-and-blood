@@ -1,5 +1,8 @@
-import { combinaciones, pila, solos } from '../datos/vigente/combinaciones.json' with { type: 'json' };
+import datos from '../datos/vigente/combinaciones.json' with { type: 'json' };
 import { esInmune } from './elementos.ts';
+import type { Estado } from './estados.ts';
+
+const { combinaciones, pila, solos } = datos;
 
 /** Una casilla con elementos según el manual vigente. Los compuestos se acumulan hasta llenarla y, si sobra un elemento, espera pareja. Cada uno lleva su propia cuenta. */
 
@@ -43,7 +46,7 @@ export const quitar = (l: Loseta, t: Terreno): Loseta => l.filter((f) => f.terre
 
 export type Momento = 'alFormarse' | 'alEntrar' | 'alTerminar';
 /** Lo que un terreno le hace a alguien. */
-export type Golpe = { de: Terreno; dano?: number; chispas?: number; seApaga?: boolean; quita?: string; estado?: string; actua?: string; extiende?: Simple; cura?: number; lanza?: number };
+export type Golpe = { de: Terreno; dano?: number; chispas?: number; seApaga?: boolean; quita?: string; estado?: Estado; actua?: string; extiende?: Simple; cura?: number; lanza?: number };
 type Dato = { id: string; costo?: number; loRodean?: boolean; dentro?: { ataca?: string; loAtacan?: string; escudo?: number; brecha?: number; recita?: boolean } } & Partial<Record<Momento, Omit<Golpe, 'de'>>>;
 const DATOS = new Map(([...solos, ...combinaciones] as Dato[]).map((d) => [d.id, d])), turno = (g: Golpe) => pila.orden.findIndex((k) => k in g);
 /** Lo que pasa en ese momento, en su orden: daño, estados, curación y, al final, el Remolino. Al formarse solo cuenta el compuesto nuevo. */

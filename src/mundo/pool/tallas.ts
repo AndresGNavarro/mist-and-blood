@@ -4,20 +4,16 @@ import type { Campo } from '../campo.ts';
 import { limitar, sembrar, suave } from '../ruido.ts';
 import { grabar } from '../sellos.ts';
 import { TAU, macizo, v3 } from './base.ts';
-import { BURIL, paso, tintes, type Tinte } from './grabado.ts';
+import { BURIL, paso, recortes, ronda, tintes, type Tinte } from './grabado.ts';
 import type { Insignia } from './pool.ts';
 
 /** Piezas de bulto de Estampa: piedras, púas, lingotes y eslabones tallados, y las medallas que dicen el estado de alguien. */
-export type Molde = 'roca' | 'punta' | 'lingote' | 'eslabon' | 'crisol';
+export type Molde = 'roca' | 'punta' | 'lingote' | 'eslabon';
 
 /** Las caras de una piedra: hacia dónde miran y a qué distancia del centro están. */
 const PLANOS = (() => { const azar = sembrar(23); return Array.from({ length: 11 }, (_, i) => { const y = 1 - 2 * (i + .5) / 11, a = i * 2.4 + azar() * .9, r = Math.sqrt(1 - y * y), n = v3(Math.cos(a) * r, y + (azar() - .5) * .3, Math.sin(a) * r).normalize(); return new THREE.Vector4(n.x, n.y, n.z, .66 + .24 * azar()); }); })();
 
 function molde(m: Molde): THREE.BufferGeometry {
-  if (m === 'crisol') {
-    const perfil = [[0, 0], [.26, .02], [.42, .16], [.50, .40], [.48, .62], [.60, .66], [.60, .78], [.44, .78], [.40, .60], [0, .50]].map(([x, y]) => new THREE.Vector2(x, y));
-    return new THREE.LatheGeometry(perfil, 18).toNonIndexed();
-  }
   if (m === 'eslabon') return new THREE.TorusGeometry(.5, .17, 6, 12).scale(1, .66, 1).toNonIndexed();
   if (m === 'lingote') {
     const g = new THREE.BoxGeometry(1, .42, .56).toNonIndexed(), p = g.getAttribute('position');
@@ -36,20 +32,15 @@ export function tallas({ efectos: e }: Campo, forma: Molde, n: number, tinte: Ti
   const g = molde(forma), pos = g.getAttribute('position'), liso = new Float32Array(pos.count * 3), q = v3(); g.computeVertexNormals();
   for (let i = 0; i < pos.count; i++) { q.fromBufferAttribute(pos, i); if (forma === 'punta') q.setY(0); q.normalize().toArray(liso, i * 3); }
   g.setAttribute('liso', new THREE.BufferAttribute(liso, 3)); g.setAttribute('canto', new THREE.BufferAttribute(new Float32Array(pos.count * 3).map((_, i) => Number(Math.floor(i / 3) % 3 === i % 3)), 3));
-  const mat = macizo(/* glsl */ `attribute vec3 liso, canto; varying vec3 v, vN, vC, vL; varying float vF; flat varying float vS; varying mat3 vM;
-    void main(){ v=position; vL=normal; vC=canto; vS=float(gl_InstanceID); mat3 m=mat3(modelMatrix)*mat3(instanceMatrix); vN=normalize(m*normal); vM=m; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vec3 r=mat3(viewMatrix)*m*liso; vF=dot(r,r)<.0000001?1.:abs(dot(normalize(r),normalize(p.xyz))); gl_Position=projectionMatrix*p; }`, `${BURIL}${/* glsl */ `
-    uniform float t, brasa, corte, junta, arista, labrada, cuenco; uniform vec4 planos[11]; uniform vec3 nucleo, ascua; varying vec3 v, vN, vC, vL; varying float vF; flat varying float vS; varying mat3 vM;
+  const mat = macizo(/* glsl */ `attribute vec3 liso, canto; varying vec3 v, vN, vC; varying float vF; flat varying float vS; varying mat3 vM;
+    void main(){ v=position; vC=canto; vS=float(gl_InstanceID); mat3 m=mat3(modelMatrix)*mat3(instanceMatrix); vN=normalize(m*normal); vM=m; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vec3 r=mat3(viewMatrix)*m*liso; vF=dot(r,r)<.0000001?1.:abs(dot(normalize(r),normalize(p.xyz))); gl_Position=projectionMatrix*p; }`, `${BURIL}${/* glsl */ `
+    uniform float t, brasa, corte, junta, arista, labrada; uniform vec4 planos[11]; uniform vec3 nucleo, ascua; varying vec3 v, vN, vC; varying float vF; flat varying float vS; varying mat3 vM;
     void main(){
       // Cada cara lleva un solo tono y los cantos van a tinta. Encendida, los cantos son las grietas.
       vec3 n=normalize(vN); float e=min(vC.x,min(vC.y,vC.z)), id=dado(floor(n*9.+.5)+vS);
       if(labrada>.5){ float d1=9., d2=9.; int k=0; for(int i=0;i<11;i++){ float d=planos[i].w-dot(planos[i].xyz,v); if(d<d1){ d2=d1; d1=d; k=i; } else if(d<d2) d2=d; } e=d2-d1; n=normalize(vM*planos[k].xyz); id=dado(vec3(float(k),vS,2.)); }
       float luz=.32+.10*step(.05,brasa)+.40*dot(n,normalize(vec3(.5,.62,.6)))+.14*(id-.5)-.17*seco*labrada*step(brasa,.05), ancho=.040+.075*brasa*(.8+.2*sin(t*6.+vS*2.)); vec3 c=graba(clamp(luz,0.,1.),dot(v,vec3(5.,8.,3.))*junta);
       if(arista>0.){ c=mix(tinta,c,filo(ancho+.05*step(.05,brasa),e)); if(brasa>.05){ c=mix(ascua,c,filo(ancho,e)); c=mix(nucleo,c,filo(ancho*.45,e)); } }
-      else if(cuenco>.5){ // el crisol: por dentro arde, por fuera es hierro con dos aros
-        bool dentro=v.y>.45&&dot(vL.xz,v.xz)<.02&&length(v.xz)<.46; float y=v.y;
-        if(dentro) c=brasa>.05?mix(nucleo,ascua,filo(.5,abs(fract(length(v.xz)*7.-t*1.5)-.5)*2.)):hondo;
-        else { if(y>.64) c=mix(papel,vivo,filo(.70,y)); if(brasa>.05&&abs(y-.34)<.035) c=ascua; float l=min(min(abs(y-.64),abs(y-.29)),abs(y-.39)); c=mix(tinta,c,filo(.014,l)); }
-      }
       else if(brasa>.05){ vec2 j=placas(v*junta*2.+vS*3.1); c=mix(tinta,c,filo(.13*brasa+.05,j.x)); c=mix(ascua,c,filo(.13*brasa,j.x)); c=mix(nucleo,c,filo(.06*brasa,j.x)); }
       ${fundible ? /* glsl */ `
       // Las vetas nacen en las aristas de la piedra. La costra se abre desde dentro
@@ -61,7 +52,7 @@ export function tallas({ efectos: e }: Campo, forma: Molde, n: number, tinte: Ti
       c=mix(basalto,lava(calor),smoothstep(.04,.16,calor));
       ` : ''}
       c=mix(tinta,c,filo(corte,vF)); gl_FragColor=vec4(c,1.);
-    }`}`, { ...tintes(tinte, e.corteDeTinta), brasa: { value: brasa }, nucleo: { value: tintes(nucleo).papel.value }, ascua: { value: tintes(nucleo).vivo.value }, labrada: { value: Number(forma === 'roca') }, cuenco: { value: Number(forma === 'crisol') }, planos: { value: PLANOS }, arista: { value: forma === 'roca' || forma === 'punta' ? 1 : 0 }, corte: { value: { roca: .16, punta: .06, lingote: 0, eslabon: 0, crisol: .1 }[forma] }, junta: { value: { roca: 1, punta: .8, lingote: 1, eslabon: 1.6, crisol: 1.3 }[forma] } });
+    }`}`, { ...tintes(tinte, e.corteDeTinta), brasa: { value: brasa }, nucleo: { value: tintes(nucleo).papel.value }, ascua: { value: tintes(nucleo).vivo.value }, labrada: { value: Number(forma === 'roca') }, planos: { value: PLANOS }, arista: { value: forma === 'roca' || forma === 'punta' ? 1 : 0 }, corte: { value: { roca: .16, punta: .06, lingote: 0, eslabon: 0 }[forma] }, junta: { value: { roca: 1, punta: .8, lingote: 1, eslabon: 1.6 }[forma] } });
   const m = new THREE.InstancedMesh(g, mat, n), o = new THREE.Object3D(); m.frustumCulled = false; o.rotation.order = 'YXZ';
   e.agregar(m, dura, (_, s) => {
     mat.uniforms.t.value = paso(s);
@@ -125,21 +116,6 @@ export function rodela(c: Campo, sigue: () => THREE.Vector3, hacia: THREE.Vector
     m.position.copy(sigue()).addScaledVector(d, .60 - .16 * Math.exp(-va.golpe * 9) * Math.cos(va.golpe * 22)); m.position.y = .92; m.rotation.y = Math.atan2(d.x, d.z); m.scale.setScalar(.56 * suave(0, .18, p) * suave(0, .2, dura - p) + .0001); mat.uniforms.t.value = p; mat.uniforms.pasa.value = abre;
   });
   return va;
-}
-
-/** El chorro que cae del crisol, con escamas que bajan. */
-export function chorro(c: Campo, de: () => THREE.Vector3, abajo: number, tinte: Tinte, dura: number, ancho: number): void {
-  const mat = macizo('varying vec2 v; void main(){ v=vec2(position.x*2.,position.y+.5); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }', `${BURIL}${/* glsl */ `
-    uniform float t, baja, corta, alto; varying vec2 v;
-    void main(){
-      float y=1.-v.y; if(y>baja||y<corta) discard; float w=.62+.30*y*y+.10*sin(y*11.-t*15.)+.38*smoothstep(.09,.0,baja-y)*step(baja,.99), x=abs(v.x)/w; if(x>1.) discard;
-      vec2 q=vec2(v.x*1.6,y*alto*2.6-t*5.2); float m=9.; for(int i=2;i>=-1;i--){ float f=floor(q.y*2.)+float(i); vec2 o=vec2(floor(q.x-mod(f,2.)*.5+.5)+mod(f,2.)*.5,f*.5); float k=length(q-o); if(k<.56) m=k; }
-      float an=m/.56; vec3 c=papel; c=mix(c,vivo,filo(.42,an)); c=mix(c,tinta,filo(.86,an)); c=mix(c,vivo,filo(.62,x)); c=mix(c,hondo,filo(.78,x)); c=mix(c,tinta,filo(.90,x));
-      if(seco>.5){ float onda=fract(y*alto*1.25-t*3.1+.55*x), k=abs(onda-.5); c=papel*1.2; c=mix(c,vivo*1.15,filo(.44+.18*k,x)); c=mix(c,hondo,filo(.74+.10*k,x)); c=mix(c,tinta,(1.-filo(.055,k))*filo(.16,x)); c=mix(c,tinta,filo(.90,x)); } // cuñas que bajan, sin escamas
-      gl_FragColor=vec4(c,1.);
-    }`}`, { ...tintes(tinte, c.efectos.corteDeTinta), baja: { value: 0 }, corta: { value: 0 }, alto: { value: 1 } });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.frustumCulled = false;
-  c.efectos.agregar(m, dura, (_, s) => { const p = de(), alto = p.y - abajo, q = vuelo(s); m.position.copy(p).setY(abajo + alto / 2); m.rotation.y = Math.atan2(c.camara.position.x - p.x, c.camara.position.z - p.z); m.scale.set(ancho, alto, 1); const u = mat.uniforms; u.t.value = paso(s); u.alto.value = alto; u.baja.value = limitar(q / .16); u.corta.value = suave(dura - .22, dura, q); });
 }
 
 /** Una carta del mazo, por el dorso: papel, marco y el emblema del Baluarte. */
@@ -286,12 +262,62 @@ export function rocaEnMaza(c: Campo, pie: THREE.Vector3, dura: number, avance: (
   }, { brasa: .28, fundible: true }).brasa;
 }
 
-/** El crisol aparece sobre un enemigo y se vuelca: piedras, fuego o Lava. */
-export function crisol(c: Campo, pie: THREE.Vector3, nivel: number, dura: number): void {
-  const esc = .74 + .16 * nivel, tinte = (['ceniza', 'fuego', 'lava'] as const)[nivel - 1], lado = v3(1, 0, 0).applyQuaternion(c.camara.quaternion).setY(0).normalize(), frente = c.camara.position.clone().sub(pie).setY(0).normalize(), alto = 2.42, boca = pie.clone().addScaledVector(frente, .42).setY(alto);
-  tallas(c, 'crisol', 1, nivel === 1 ? 'ceniza' : 'carbon', dura, (o, _, s) => { const p = vuelo(s), nace = suave(0, .14, p) * suave(0, .22, dura - s), v = 1.22 * suave(.10, .24, p) * (1 - suave(dura - .4, dura - .2, p)); o.position.copy(boca).addScaledVector(lado, .92 * esc).setY(alto + .30 * esc + .5 * (1 - nace)); o.quaternion.setFromAxisAngle(frente, v); o.scale.setScalar(esc * nace); }, { brasa: [0, .7, 1.1][nivel - 1], nucleo: nivel === 3 ? 'lava' : 'fuego' });
-  if (nivel === 1) c.despues(.22, () => derrumbe(c, pie, 7, .24, 'ceniza', dura - .1, { alto: 2.2, semilla: 8, abre: .6 })); else c.despues(.22, () => chorro(c, () => boca, .06, tinte, dura - .5, .34 + .20 * nivel));
+/** Las esquirlas llegan a la maza desde abajo. Al romperse conservan la posición del impacto,
+ * aunque el Baluarte ya esté recogiendo el brazo. En Resonante la roca arde entre martillazos. */
+export function armarRoca(c: Campo, dura: number, enciende?: number) {
+  const azar = sembrar(54), centro = v3(), inicio = c.yo.raiz.position.clone().setY(.08);
+  const radio = enciende ? .50 : .40, carga = enciende ?? dura;
+  const trozos = Array.from({ length: 12 }, (_, i) => {
+    const a = (i + azar() * .65) * TAU / 12;
+    return { x: Math.cos(a), z: Math.sin(a), alto: azar() - .5, tam: .09 + azar() * .12,
+      impulso: 1 + azar() * 2.2, velocidad: 1.1 + azar() * 1.35, giro: azar() * TAU };
+  });
+  let rota = false, choque = -1;
+  const piedra = tintes('ceniza'), carbon = tintes('carbon');
+  const material = tallas(c, 'roca', trozos.length + 1, 'ceniza', dura + 1.25, (o, i, s) => {
+    const une = suave(.02, carga * .72, s);
+    if (i === 0) {
+      if (choque < 0) centro.copy(c.yo.maza);
+      if (rota && choque < 0) choque = s;
+      if (enciende && s >= enciende) {
+        const calor = suave(enciende, enciende + .18, s);
+        material.brasa.value = calor * (1 - suave(dura + .12, dura + .68, s));
+        for (const tono of ['hondo', 'vivo', 'papel']) material[tono].value.lerpColors(piedra[tono].value, carbon[tono].value, calor);
+      }
+      o.position.copy(centro);
+      o.rotation.set(.3, 1.4 * une, -.45);
+      o.scale.setScalar(rota ? 0 : radio * une);
+      return;
+    }
+    const p = trozos[i - 1];
+    if (!rota) {
+      const r = .84 * (1 - une) + .74 * radio * une;
+      o.position.lerpVectors(inicio, centro, une);
+      o.position.x += p.x * r; o.position.z += p.z * r;
+      o.position.y += radio * p.alto * une + .32 * Math.sin(Math.PI * une);
+      o.rotation.set(p.giro + une * 3, p.giro, .5);
+      o.scale.setScalar(p.tam * suave(0, .15, s));
+      return;
+    }
+    const t = s - choque, suelo = p.tam * .48, y = Math.max(suelo, centro.y + radio * p.alto);
+    const cae = (p.impulso + Math.sqrt(p.impulso ** 2 + 32 * (y - suelo))) / 16;
+    const rebote = limitar((t - cae) / .19), viaje = Math.min(t, cae) + .08 * rebote;
+    const r = .74 * radio + viaje * p.velocidad;
+    o.position.set(centro.x + p.x * r, t < cae ? y + p.impulso * t - 8 * t * t : suelo + .10 * Math.sin(Math.PI * rebote), centro.z + p.z * r);
+    o.rotation.set(p.giro + 3 + viaje * 8, p.giro - viaje * 5, .5 + viaje * 6);
+    o.scale.setScalar(p.tam * (1 - suave(cae + .14, cae + .39, t)));
+  }, { nucleo: 'fuego' });
+  if (enciende) {
+    const sigue = () => c.yo.maza;
+    c.despues(enciende, () => {
+      const arde = dura - enciende;
+      recortes(c.efectos, sigue(), 'llama', ronda(7, .39, 1.19, .42, 37), 'fuego', arde, .16, sigue);
+      c.efectos.arder(sigue, new THREE.Color('#ff681a'), 9, arde, .12, .08);
+    });
+  }
+  return { rompe() { rota = true; } };
 }
+
 /** Una carta sale del escudo, se muestra arriba y entra a su pecho. */
 export function devuelta(c: Campo, i: number, dura: number): void {
   const { yo } = c, de = yo.escudo, lado = v3(1, 0, 0).applyQuaternion(c.camara.quaternion).setY(0).normalize(), alto = yo.raiz.position.clone().addScaledVector(lado, i ? .62 : -.62).setY(2.5);

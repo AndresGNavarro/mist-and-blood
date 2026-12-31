@@ -2,7 +2,7 @@ import type { Arco } from './cosecha.ts';
 import { limitarFuria, mazoFuria } from './furia.ts';
 import { vecinas, type Celda } from './hexagonos.ts';
 
-export const temblor = mazoFuria.find((c) => c.castellano === 'Temblor')!;
+export const temblor = mazoFuria.find((c) => c.nombre === 'Temblor')!;
 export const topeDolor = 4;
 export const pasosTemblor = 2;
 
@@ -17,7 +17,7 @@ export const topeTemblor = temblor.inferior.niveles!.length as Arco;
 export function conjuroTemblor(pedido: Arco) {
   const nivel = Math.min(pedido, topeTemblor);
   const versos = temblor.inferior.niveles!.slice(0, nivel), { valor, elemento, texto } = versos[nivel - 1];
-  return { versos, dano: valor!, elemento, texto, ventaja: texto.includes('Avantagium'), propio: 1 };
+  return { versos, dano: valor!, elemento, texto, ventaja: texto.includes('Ventaja'), propio: 1 };
 }
 
 /** Primero se mueve y luego tiembla. El elemento queda en su casilla, porque es un hechizo de área, y no en el recorrido.

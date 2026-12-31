@@ -1,5 +1,140 @@
 # Guía de efectos del patio
 
+## El patio responde
+
+**Filosofía elegida el 30 de diciembre de 2026.** Los efectos nuevos siguen esta sección. Conserva la línea, los colores y los tiempos de Corte de tinta, que se describe más abajo, y cambia de qué está hecho el hechizo.
+
+**La idea:** el hechizo ocupa un lugar en el patio y el patio lo resiente. No es un dibujo puesto encima de la escena.
+
+![La Erupción: hoy y las tres propuestas. La elegida es la fila de abajo](../../output/Propuestas-efectos/Erupcion.jpg)
+
+### Principios
+
+1. **Lo principal tiene cuerpo.** Lava, agua, viento, humo y piedra son figuras 3D con volumen, contorno negro y sombras de tinta en planos.
+2. **El escenario reacciona.** Cada hechizo toca algo de alrededor: levanta el empedrado, dobla el aire, tizna o moja el suelo. Basta con una o dos reacciones, las que correspondan al elemento.
+3. **Las partículas acompañan.** Effekseer pone pavesas, polvo y rocío alrededor de la figura. No la reemplaza: la ola y el torbellino hechos solo con partículas no convencieron.
+4. **La fuerza está en la escena, no en la pantalla.** Las líneas de velocidad bajan a .22 (`c.corte.rayas`). Se conserva el fotograma de siluetas en los golpes fuertes.
+5. **El héroe se ve siempre completo.** Las columnas y el humo nacen detrás de él, y lo de enfrente va más bajo.
+6. **Lo que ensucia el suelo se borra.** El hollín y el agua se van en unos segundos, para no confundirse con un elemento que sí está en la casilla.
+7. **El nivel también cambia la reacción,** no solo el tamaño de la figura.
+8. **Siguen vigentes** los colores por elemento, pocas figuras y grandes, una cosa a la vez, nada con forma de flor y unos 5 milisegundos por cuadro.
+
+### Qué hace cada elemento al patio
+
+Sale de los cuatro hechizos de muestra. Los elementos y compuestos del suelo están más abajo.
+
+| Elemento | Cuerpo | Reacción | Partículas |
+| --- | --- | --- | --- |
+| Fuego | Chorro de lava, corona de basalto, hongo de humo | El empedrado se abomba y salta, el aire hierve, quedan grietas encendidas y hollín | Pavesas |
+| Tierra | Losas y piedras sueltas | Las casillas vecinas se levantan con su propio empedrado y sale una onda | Ninguna: el polvo es de bulto |
+| Aire | Embudo de cintas anchas con piedras adentro | El aire se dobla y las piedras del piso se zafan | Polvareda |
+| Agua | Ola con cresta, espuma y rocas | El suelo queda mojado y se seca hacia el centro | Rocío fino |
+
+### Cómo va
+
+| Parte | Estado |
+| --- | --- |
+| *Erupción*, *Temblor*, *Vendaval* y *Crecida* | Muestra hecha en la [página de propuestas](http://localhost:5173/propuestas.html), estilo C. Las tres cartas se muestran en una sola mitad y en Resonante; faltan sus otras versiones |
+| Las demás cartas del Baluarte y del Cronista | En Corte de tinta. Falta pasarlas |
+| Efectos del suelo: los 6 elementos | **Aprobados** el 31-dic-2026. Muestra en la página de propuestas |
+| Efectos del suelo: los 6 compuestos básicos | **Aprobados** el 31-dic-2026. Ver abajo |
+| Efectos del suelo: los 9 con Luz u Oscuridad | **Aprobados** el 31-dic-2026. Ver abajo |
+| Patio de práctica y prueba de voz | Ya usan los 21 suelos, con Corte de tinta. Estampa conserva su dibujo plano |
+| Combate de las misiones | Todavía no pone elementos en las casillas: sigue con las reglas 1.0. Cuando los tenga, usará estos suelos |
+
+### Efectos del suelo: los seis elementos (aprobados)
+
+Se trabajan por separado porque se quedan en la casilla durante rondas, conviven hasta seis y alguien se para encima. Un hechizo dura segundos.
+
+![Los seis elementos: hoy y nuevo](../../output/Propuestas-efectos/Suelo-seis-elementos.jpg)
+
+La idea: **el empedrado de esa casilla se parte en losas y el elemento sale por las juntas.** Son las mismas piedras del patio, no una placa puesta encima. En el centro queda una losa quieta para quien esté parado ahí.
+
+| Elemento | Qué le pasa al empedrado | Qué sale |
+| --- | --- | --- |
+| Fuego | Las losas se chamuscan | Lava por debajo y llamas en las juntas |
+| Agua | Las losas se hunden y asoman | Agua con espuma en la orilla y olas chicas que dan la vuelta |
+| Tierra | Las losas se levantan y se ladean | Un borde de tierra con cantos rodados |
+| Aire | Una ráfaga da la vuelta y levanta las losas a su paso | Tres cintas anchas que suben y terminan en voluta, verde pálido para no confundirse con el Agua, y piedritas |
+| Luz | Las losas flotan | Cortinas de luz que suben por las grietas, un contraluz de rayos detrás de quien esté parado y pocas estrellas de cuatro puntas |
+| Oscuridad | Las losas se hunden hacia el centro | Un pozo hondo con estrellas y jirones que se curvan |
+
+Conservan lo ya decidido: caen, se reparten la casilla en dos mitades antes de combinarse, esperan junto a los compuestos, se renuevan, quedan más bajos, oscuros y con el marco roto en su última ronda, y se gastan. Lo que queda entre la cámara y quien está parado va más bajo.
+
+La primera versión de Luz y Aire se quedaba corta ([antes y ahora](../../output/Propuestas-efectos/Suelo-luz-y-aire.jpg)). La luz fuerte va detrás o a los lados, nunca delante: de frente lava los colores del héroe.
+
+Los seis juntos toman unos 5 ms por cuadro a 1080p, contra 4.4 de los de hoy, y no se traban al caer.
+
+Criterios de trabajo: tranquilo en reposo, se reconoce sin leer y se mide con varias casillas a la vez. **Orden:** los seis elementos, luego los seis compuestos básicos y al final los nueve con Luz u Oscuridad.
+
+### Efectos del suelo: los seis compuestos básicos (aprobados)
+
+![Los seis compuestos básicos: hoy y nuevo](../../output/Propuestas-efectos/Suelo-seis-compuestos.jpg)
+
+La idea: **un elemento solo se asoma por las juntas; un compuesto ya se quedó con la casilla.** Por eso transforma las losas, no solo las mueve.
+
+| Compuesto | Qué le pasa al empedrado | Qué sale |
+| --- | --- | --- |
+| Vapor | Las losas saltan como tapas sobre agua que hierve | Nubes que suben por las juntas y hebras de vaho que se enroscan hacia afuera |
+| Remolino | El viento arranca las losas y se las lleva dando vueltas | Un solo embudo de rachas sueltas, como pinceladas, con nubes de polvo y piedras que giran con él |
+| Incendio | Las losas se vuelven carbón con grietas encendidas | Llamas altas y amarillas que se inclinan y giran juntas |
+| Lava | Se funde; quedan unas losas oscuras flotando | Un borde de roca, borbotones y gotas |
+| Lodo | El barro se traga las losas, que asoman ladeadas | Pompas gruesas que se hinchan y revientan por arriba |
+| Escarcha | El hielo cubre las losas | Cristales de caras planas en la orilla y pocos copos |
+
+- **Incendio amarillo, Lava roja y naranja, Brasa casi negra.** El Incendio era naranja y se confundía con la Lava.
+- **Remolino:** es el segundo modelo; el primero, de cintas gruesas, no convenció. Por detrás sube entero y por delante solo pasa por los pies, para que siempre se vea a quien está adentro. Si comparte casilla con otro compuesto es un embudo chico y cerrado en su gajo.
+- **Los altos, con hueco al frente.** Se comprobaron solos, de dos a seis por casilla, con un elemento en espera, en su última ronda y al gastarse.
+- Los seis juntos toman unos 4.5 ms por cuadro a 1080p, contra 4.0 de los de hoy, y no se traban al formarse.
+
+### Efectos del suelo: los nueve con Luz u Oscuridad (aprobados)
+
+![Los nueve con Luz u Oscuridad: hoy y nuevo](../../output/Propuestas-efectos/Suelo-nueve-luz-y-oscuridad.jpg)
+
+Cada uno conserva la idea de su dibujo plano. **Con Luz, las losas suben o brillan; con Oscuridad, se hunden, se apagan o flotan despacio.**
+
+| Compuesto | Qué le pasa al empedrado | Qué sale |
+| --- | --- | --- |
+| Fulgor (Luz + Fuego) | Las losas flotan con grietas de oro | Cortinas de luz detrás y una aureola en llamas sobre la cabeza |
+| Manantial (Luz + Agua) | Quedan como piedras de río, con la red de luz del agua encima | Chorros claros que saltan por la orilla, contraluz pálido detrás y destellos |
+| Cristal (Luz + Tierra) | Se vuelven gema tallada | Joyas rosas en la orilla, las grandes atrás |
+| Claridad (Luz + Aire) | Suben con cada repique | Campanas que suenan y una onda que se abre |
+| Brasa oculta (Oscuridad + Fuego) | Negras de tizne, con rescoldo en las juntas | Tres montones de carbón de leña, uno por chispa: trozos de caras planas, con ceniza en los cantos y el fuego respirando por debajo |
+| Ponzoña (Oscuridad + Agua) | Un charco veteado las corroe: hoyos y baba que escurre | Burbujas con reflejos, espuma en la orilla, salpicaduras y un vaho verde |
+| Fosa (Oscuridad + Tierra) | Se hunden hacia el hoyo | Dedos romos de piedra que se cierran encima |
+| Silencio (Oscuridad + Aire) | Flotan muy despacio | Campanas vendadas que se mecen lentas y pesadas, sin sonar, con las puntas de la venda sueltas |
+| Eclipse (Luz + Oscuridad) | Flotan sobre la sombra | La luna tapa al sol, detrás de quien esté ahí |
+
+- **Brasa oculta: carbones, no burbujas.** La primera versión usaba piedras redondas con grietas en red y parecía burbujear. Aquí van caras planas, cantos vivos y negro; el fuego solo abajo y en las rajas.
+- **La Fosa gustó como está.** No tocarla.
+- **La luna y las cortinas van siempre detrás**, según dónde esté la cámara. Nunca tapan la cabeza.
+- **Mismo programa entera o compartida.** Si una figura cambia de código al apretarse en su gajo, el juego se traba al compilarla. Lo cuida `pruebas/suelo.test.ts`.
+- Los nueve juntos toman unos 4.4 ms por cuadro a 1080p, contra 4.0 de los de hoy.
+
+### Piezas
+
+Los suelos ya están en `src/mundo/pool/suelos/` y sus figuras, en `src/mundo/pool/cuerpo.ts`. Lo demás sigue en `src/mundo/propuestas/` y se moverá cuando sus cartas pasen al patio.
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `cuerpo.ts` | Las figuras: `nubes`, `chorro`, `gotas`, `corona`, `olaViva`, `embudo`, `piedras`, `prisma`, `brocal`, `terrones`, `venas` y `golpeDeAire` |
+| `suelo.ts` | Los suelos de los seis elementos y lo que comparten todos: `losas`, `cuerpos`, `reparte` y `armar`. Cada suelo es una `Casilla`: colores, lo que asoma por las juntas y sus figuras |
+| `compuestos.ts` | Los seis compuestos básicos |
+| `penumbra.ts` | Los nueve con Luz u Oscuridad |
+| `casillas.ts` | `suelosVivos`, la lista completa. Se activa con `campo.efectos.suelos = suelosVivos` y Corte de tinta; con `null` queda el dibujo plano. Las losas salen de `campo.piso` |
+| `bulto.ts` | Los momentos armados con esas figuras: `hongo`, `rodada`, `penascos`, `casillaDeTierra` y `recitar` |
+| `patio.ts` | La reacción del escenario: `onda` y `calor` doblan la imagen, `mancha` tizna o moja, y `terrones` con `piso` levanta el empedrado real |
+| `viva.ts` | `viva` lanza un efecto de Effekseer |
+| `tinta-viva/` (junto a esta guía) | `dibujos.py` pinta las texturas y `efectos.py` compila los efectos por consola |
+
+**Cuidados al hacer uno nuevo:**
+
+- **Los tonos van oscuros en el código.** La luz del patio los aclara mucho.
+- **Todo se prepara al cargar.** Un material o un pase que se compila en su primer uso traba el juego hasta un cuarto de segundo.
+- **Se revisa cuadro por cuadro** que nada tape la cabeza del héroe.
+
+**Lo que se probó y no se eligió:** A, solo las figuras 3D, y B, solo Effekseer. Siguen en la página de propuestas para comparar. También hay [videos](../../output/Propuestas-efectos/) de los cuatro hechizos.
+
 ## Corte de tinta
 
 El patio abre con **Corte de tinta**. Se puede volver a **Estampa** en Efectos y comparar la misma pila sin reiniciar las rondas de sus componentes. Cubre los rastros, las losetas, las nueve cartas del mazo de Furia y la Erupción. Los tiempos, las reglas y los sonidos son los mismos en los dos estilos. La revisión técnica cubre 41 casos del Baluarte. Queda pendiente el visto bueno artístico.
@@ -56,7 +191,7 @@ Los gestos `escribe`, `rosa`, `desata`, `tira` y `aferra` están en `arte3d/habi
 
 ## Estampa
 
-**Estilo aprobado el 29 de diciembre de 2026.** Los efectos de las demás cartas se hacen con esta guía. Ya la siguen las nueve cartas del mazo de Furia y la Erupción. Solo *Cosecha de ceniza* y *Corazón de magma* están aprobadas; las demás esperan revisión.
+**Estilo aprobado el 29 de diciembre de 2026.** Desde el 30, los efectos nuevos siguen [El patio responde](#el-patio-responde); Estampa se conserva para comparar. Ya la siguen las nueve cartas del mazo de Furia y la Erupción. Solo *Cosecha de ceniza* y *Corazón de magma* están aprobadas; las demás esperan revisión.
 
 ![Los nueve momentos de Estampa](estampa.jpg)
 
@@ -69,6 +204,8 @@ Los gestos `escribe`, `rosa`, `desata`, `tira` y `aferra` están en `arte3d/habi
 Verlo en el patio: [Cosecha de ceniza](http://localhost:5173/habilidades.html?carta=cosecha#baluarte), [Corazón de magma](http://localhost:5173/habilidades.html?carta=magma#baluarte), [Temblor](http://localhost:5173/habilidades.html?carta=temblor#baluarte), [Boca del cráter](http://localhost:5173/habilidades.html?carta=crater#baluarte), [Alud de piedra](http://localhost:5173/habilidades.html?carta=alud#baluarte), [Paso de brasas](http://localhost:5173/habilidades.html?carta=brasas#baluarte), [Púas de obsidiana](http://localhost:5173/habilidades.html?carta=puas#baluarte), [Carbón y piedra](http://localhost:5173/habilidades.html?carta=carbon#baluarte) y [Roca fundida](http://localhost:5173/habilidades.html?carta=roca#baluarte). La Erupción está en el botón **Ver Erupción**. El código está en `src/mundo/pool/`.
 
 ## Reglas del estilo
+
+Son las de Estampa y Corte de tinta. Si alguna choca con [El patio responde](#el-patio-responde), manda la segunda.
 
 1. **Tres colores por elemento, más tinta.** Uno hondo, uno vivo y uno claro, sin degradados. Las sombras se hacen con líneas.
 2. **Contorno negro en todo lo que se levanta.** Así pertenece al mismo dibujo que los personajes.
@@ -86,7 +223,7 @@ Verlo en el patio: [Cosecha de ceniza](http://localhost:5173/habilidades.html?ca
 | --- | --- | --- | --- | --- | --- |
 | Fuego | `#8d0f0b` | `#ee5a12` | `#ffd27a` | Coronas de llamas que giran | Llamas |
 | Agua | `#0b3174` | `#2f86de` | `#def4fc` | Franjas de oleaje | Olas que rompen |
-| Tierra | `#26180f` | `#7a5230` | `#c9a873` | Placas partidas | Peñas |
+| Tierra | `#26180f` | `#7a5230` | `#c9a873` | Placas partidas | Cantos rodados |
 | Aire | `#4f8f86` | `#bfe8d8` | `#ffffff` | Espirales de viento | Ráfagas enroscadas |
 | Luz | `#d79a12` | `#ffe25e` | `#fffef2` | Rayos rectos hasta la orilla y una estrella de cuatro puntas | Destellos |
 | Oscuridad | `#120b26` | `#33226b` | `#9d89e6` | Luna y estrellas | Jirones negros |
@@ -176,7 +313,7 @@ En una casilla caben **hasta seis compuestos**, y un elemento puede esperar pare
 | Escudo enemigo | `rodela` | Una rodela de madera. Aguanta, se raja o se parte según lo que se ignore |
 | Cegar con humo | `humo` | Nubes alrededor de la cabeza del enemigo |
 | Inmovilizar | `sujeta` | Una cadena del elemento lo aprieta |
-| Verter roca | `vierte` | Un crisol vuelca piedra en Base y fuego en Resonante |
+| Roca fundida Base y Resonante | `armarRoca` | En Base la piedra se quiebra al golpear. En Resonante el primer golpe la enciende y el segundo deja Fuego bajo el enemigo |
 | Roca fundida arcana | `rocaEnMaza` | Las piedras se juntan en la maza durante el salto, se agrietan y se funden al impactar. La Lava aparece bajo el enemigo en ese mismo instante |
 | Tomar cartas usadas | `recupera` | La carta sale del escudo y vuelve a su mano |
 | Erupción | `comprime` y `erupcion` | Todo se junta bajo él y luego estalla: columna de fuego, nube y una bomba por enemigo |
@@ -206,13 +343,13 @@ El grabado plano está en `grabado.ts`, y lo que tiene volumen, en `tallas.ts`. 
 | `torbellino` y `aureola` | Remolino y Fulgor: una sola figura del tamaño de la casilla |
 | `fauces` | Anillo de colmillos, como corona o como mordida |
 | `cuerda` | Cuerda trenzada entre dos puntos |
-| `tallas` | Cuerpos labrados con tinta en los cantos: roca, púa, lingote, eslabón y crisol. Pueden llevar grietas de brasa |
+| `tallas` | Cuerpos labrados con tinta en los cantos: roca, púa, lingote y eslabón. Pueden llevar grietas de brasa |
 | `derrumbe`, `anicos` y `vuelo` | Tallas que caen, que saltan en pedazos o que van de un punto a otro |
 | `pinchos` | Púas que salen del suelo alrededor de alguien |
 | `cadena` | Eslabones que se cierran |
 | `medalla` | Un estado, con su dibujo |
 | `rodela` y `naipe` | Escudo de un enemigo y carta en el aire |
-| `chorro` y `columna` | Lo que cae del crisol y lo que sube en la Erupción |
+| `columna` | La columna de la Erupción |
 
 ## Hacer los de otra carta
 

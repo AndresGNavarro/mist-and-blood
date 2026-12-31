@@ -5,9 +5,9 @@ import { clavar, danoEsquirla, esquirlas, furiaPuas, golpePuas, pasosPuas, puas,
 
 const yo = { x: 0, y: 0 };
 test('los números de Púas de obsidiana salen de su carta', () => {
-  expect(puas.iniciativa).toBe(65); expect(puas.superior.titulo).toBe(`Percute ${golpePuas}`); expect(puas.inferior.titulo).toBe(`Vade ${pasosPuas}`);
-  expect(puas.superior.texto).toBe(`Hostis vulneratus manet nec sanari potest. | Cumula ${furiaPuas} furoris et, cum moritur, iterum cumula furorem.`);
-  expect(puas.inferior.texto).toBe(`| 1 hostis vicinus ${danoEsquirla} dampni accipit, et alius pro singulis punctis furoris que habes.`);
+  expect(puas.iniciativa).toBe(65); expect(puas.superior.titulo).toBe(`Golpear ${golpePuas}`); expect(puas.inferior.titulo).toBe(`Mover ${pasosPuas}`);
+  expect(puas.superior.texto).toBe(`El enemigo queda herido y no puede curarse. | Acumula ${furiaPuas} de furia y, cuando muera, acumula furia otra vez.`);
+  expect(puas.inferior.texto).toBe(`| 1 enemigo adyacente recibe ${danoEsquirla} de daño, y otro más por cada punto de furia que tengas.`);
 });
 test('clava, hiere, y da la tercera Furia cuando el enemigo muere', () => {
   const r = clavar(0, 8); expect(r).toEqual({ dano: 5, vida: 3, herido: true, puedeCurarse: false, furia: 2, experiencia: 2, olvidada: false });

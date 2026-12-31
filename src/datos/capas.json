@@ -1,4 +1,83 @@
 {
+  "ladron_cascabel": {"segundos": 1, "corte": [160, 5200], "usa": [1, 2], "pide": [
+    "Two small bronze hand bells wrapped tightly in cloth rags knocking together once on a leather belt, dull muffled metallic clunk with barely any ring, instant start, one-shot, close, dry, no music, no human voice",
+    "Stolen bronze bells muffled with tied rags jostling as someone crouches, two soft dead clanks and a short choked ring, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "ladron_harapos": {"segundos": 1, "corte": [180, 12000], "usa": [1, 2], "pide": [
+    "Quick rustle of torn heavy cloth strips and worn leather as a thief lunges, instant start, one-shot, close, dry, no music, no human voice",
+    "Ragged cloak and leather boots shifting in one fast stealthy step, frayed fabric flapping briefly, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "ladron_tajo": {"segundos": 1, "corte": [90, 14000], "cumbre": 0.06, "usa": [1, 2], "pide": [
+    "Short curved iron billhook slashing fast and cutting through thick leather and cloth, sharp gritty rip with a metallic edge, instant start, one-shot, close, dry, no music, no human voice",
+    "Heavy sickle blade stabbing down hard into padded armor, blunt thud and tearing fabric, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "ladron_cuerda": {"segundos": 2, "corte": [130, 11000], "usa": [1, 2], "pide": [
+    "Thick rope with an iron hook whirling overhead in fast circles, rhythmic heavy whooshes getting faster and faster, instant start, close, dry, no music, no human voice",
+    "Grappling hook on a hemp rope swung in circles through the air, accelerating deep whoosh whoosh whoosh with rope creak, instant start, close, dry, no music, no human voice"
+  ] },
+  "ladron_garfio": {"segundos": 1, "corte": [100, 13000], "cumbre": 0.06, "usa": [1, 2], "pide": [
+    "Iron grappling hook catching hard on leather and mail, metal clank and the rope snapping taut with a strained creak, instant start, one-shot, close, dry, no music, no human voice",
+    "Thick hemp rope pulled tight with a sudden jerk, fibers groaning, iron hook scraping on chain mail, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "ladron_jadeo": {"segundos": 1, "corte": [120, 9000], "usa": [1, 2], "pide": [
+    "Man grunting with effort through a thick cloth mask, short muffled aggressive exhale while striking, no words, instant start, one-shot, close, dry, no music",
+    "Muffled strained grunt of a man hauling something heavy, mouth covered by cloth, no words, instant start, one-shot, close, dry, no music"
+  ] },
+  "bestia_acecho": {"segundos": 3, "corte": [45, 12000], "usa": [1, 2], "pide": [
+    "Huge bird-like monster lurking in fog, slow hollow throat clicks and a very low wet rattling breath, close, dry, eerie, no music, no human voice",
+    "Giant shoebill stork creature breathing slowly in the dark, deep guttural croak ending in a few dry bony clicks, close, menacing, no music, no human voice"
+  ] },
+  "bestia_garra": {"segundos": 1, "corte": [50, 12000], "usa": [1, 2], "pide": [
+    "One slow step of a very large clawed bird foot pressing into wet ground, soft heavy thud, talons scraping, close, dry, one-shot",
+    "Single heavy talon footstep on damp dirt and gravel, long claws closing, close, dry, one-shot"
+  ] },
+  "bestia_farol": {"segundos": 3, "corte": [180, 14000], "usa": [1], "pide": [
+    "Old iron lantern swaying slowly on a hook, two lonely creaks and a faint metal rattle, quiet foggy night, close, no music, no voice"
+  ] },
+  "bestia_arrullo": {"segundos": 4, "corte": [50, 11000], "usa": [1, 2], "pide": [
+    "Monster luring its prey, soft low hypnotic purring coo from deep inside a huge hollow bird throat, almost gentle, unsettling, slowly swelling, no music, no human voice",
+    "Deep eerie dove-like cooing of a giant creature hidden in fog, slow, warm at first and then wrong, throaty vibration, no music, no human voice"
+  ] },
+  "bestia_alas": {"segundos": 2, "corte": [40, 14000], "cumbre": 0.25, "usa": [1, 2], "pide": [
+    "Enormous feathered wings snapping open in one violent burst, deep whump of air and heavy feathers flapping, very close, one-shot, no voice, no music",
+    "Giant bird monster unfolding huge wings at once, thick leathery whoosh, strong gust of wind and rustling plumage, one-shot, no voice, no music"
+  ] },
+  "bestia_chillido": {"segundos": 3, "corte": [60, 14000], "usa": [1, 2], "pide": [
+    "Terrifying shriek of a giant bird-like fog monster, raw rasping screech layered over a deep guttural roar, cinematic creature, no music, no human voice",
+    "Colossal heron creature attack scream, hoarse, torn and dissonant, low growl underneath, cinematic horror, no music, no human voice"
+  ] },
+  "bestia_pico": {"segundos": 1, "corte": [70, 16000], "usa": [1, 2], "pide": [
+    "One giant bone beak snapping shut with brutal force, sharp hollow clack and a wet crunch, very close, dry, one-shot",
+    "Huge beak stabbing down hard like a spear into leather and wood, hard bony crack, very close, dry, one-shot"
+  ] },
+  "surca_aliento": {"segundos": 3, "corte": [110, 12000], "usa": [1, 2], "pide": [
+    "Huge blind fog beast breathing through a long hollow bone snout pressed close to wet ground, slow heavy wet exhale and a searching sniff, close, dry, menacing, no music, no human voice",
+    "Giant tusked creature smelling damp earth in the dark, deep nasal rumble, slow wet snuffling breath, quiet and patient, close, no music, no human voice"
+  ] },
+  "surca_filamentos": {"segundos": 2, "corte": [200, 15000], "usa": [1, 2], "pide": [
+    "Dozens of thin wet tendrils brushing and tapping over stone, soft fast organic rustle like many insect legs, close, dry, eerie, no music, no human voice",
+    "Bundle of moist root-like feelers dragging lightly over dirt and pebbles, delicate skittering and faint sticky ticks, very close, no music, no human voice"
+  ] },
+  "surca_arrastre": {"segundos": 4, "corte": [45, 13000], "usa": [1, 2], "pide": [
+    "Two heavy tusks ploughing slowly through mud and gravel, steady grinding drag that sounds almost like the wheels of an old wooden cart, continuous, close, no horses, no music, no human voice",
+    "Heavy continuous scraping of two bone points carving parallel grooves in wet dirt road, low creak like a loaded wagon rolling by, constant speed, no horses, no music, no human voice"
+  ] },
+  "surca_pata": {"segundos": 1, "corte": [65, 12000], "usa": [1, 2], "pide": [
+    "One heavy step of a large clawed beast sinking into mud, deep soft thud and wet suction, long claws scraping, close, dry, one-shot",
+    "Single weighty paw with two huge claws digging into damp gravel road, dull thump and grit, close, dry, one-shot"
+  ] },
+  "surca_alerta": {"segundos": 2, "corte": [50, 14000], "usa": [1, 2], "pide": [
+    "Large monster suddenly sensing prey, one sharp wet inhale through bone, then a very low rattling growl held still, close, tense, no music, no human voice",
+    "Blind beast freezing on the spot, abrupt snort, bony clicks and a deep vibrating growl fading into silence, close, no music, no human voice"
+  ] },
+  "surca_bramido": {"segundos": 3, "corte": [40, 14000], "usa": [1, 2], "pide": [
+    "Enormous tusked fog monster charging attack bellow, instant start, hoarse deep roar like a wild boar crossed with a bull, torn and hollow, cinematic creature, no music, no human voice",
+    "Colossal beast goring its prey, violent guttural bellow through a hollow bone skull, raw and distorted, instant start, cinematic horror, no music, no human voice"
+  ] },
+  "surca_cornada": {"segundos": 1.5, "corte": [55, 15000], "usa": [1, 2], "pide": [
+    "Two giant tusks ripping upward out of the earth and slamming into an armored body, dirt spraying, brutal bone crunch, instant hit, cinematic, one-shot",
+    "Massive bone tusk goring upward into leather and wood, one savage hollow crack with flying mud and stones, very close, instant hit, one-shot"
+  ] },
   "carga": {"segundos": 2, "corte": [35, 6000], "sube": true, "usa": [2, 1], "pide": [
     "Thick molten lava swelling and bubbling up inside a stone furnace, deep rumble rising steadily in intensity and stopping at its peak, close, dry, no music, no voice",
     "Roaring underground fire being sucked in, low volcanic pressure building fast toward a peak, riser made only of fire and rock, dry, no music, no voice",

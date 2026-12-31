@@ -9,8 +9,10 @@ export type Aspecto = { tinte: [hondo: string, vivo: string, papel: string]; mot
 export const FIGURAS = {
   llama: `float s=vS*2.7; d=max(lengua(v,.42,.96,s),max(lengua(v+vec2(.42,0.),.25,.60,s+2.),lengua(v-vec2(.44,0.),.24,.52,s+4.)));
     tono=d*2.7-v.y*.34+.10; linea=v.x*9.+v.y*5.+sin(v.y*7.-t*6.)*.8;`,
-  pena: `float q=fract(vS*.37)*.5-.25, x=v.x-q*v.y*1.4; float a=min(.60-.24*v.y-.10*step(.55,v.y)-abs(x),(.96-.34*abs(x+.18)-v.y)*1.2), b=min(.34-.12*v.y-abs(v.x+.55),.50-.3*abs(v.x+.45)-v.y), g=min(.30-abs(v.x-.62),.30-.2*abs(v.x-.6)-v.y); d=max(max(a,b),g)-.02;
-    float cara=a>b?step(.02+.10*sin(v.y*7.+vS),x):step(-.50,v.x), cima=a>b?step(.74-.30*abs(x+.18),v.y):0.; tono=mix(.62,.26,cara)+.40*cima-.10*step(.5,fract(v.y*1.9+x*.5+vS*.3))*(1.-cima); linea=mix(v.y*13.-x*8.,v.y*18.+x*15.,cara); d=min(d,min(abs(x-.02-.10*sin(v.y*7.+vS))+.012+step(max(b,g),a)*0.+(a>b?0.:1.),d));`,
+  // Tres cantos rodados: uno grande y dos chicos por delante. La orilla es redonda; la luz les cae de la izquierda y arriba.
+  pena: `float lado=mod(vS,2.)>.5?-1.:1., delante=9.; tono=.5; for(int i=0;i<3;i++){ vec2 o=i<1?vec2(-.06,0.):i<2?vec2(.52,0.):vec2(-.56,0.), m=i<1?vec2(.50,.90-.10*fract(vS*.37)):i<2?vec2(.38,.50):vec2(.32,.34); vec2 q=(v-vec2(o.x*lado,0.))/m; q.x-=.16*lado*q.y; vec2 w=pow(abs(q)+.0001,vec2(2.5)); float e=(1.-pow(w.x+w.y,.4))*m.x;
+      if(e<-.02) continue; if(d>.0&&i>0) delante=min(delante,abs(e)); if(e>0.){ delante=i>0?e:9.; d=max(e,.0); tono=.50-.36*q.x+.40*(q.y-.45)-.16*pow(abs(q.x),3.); float veta=abs(q.y-.62-.16*q.x+.05*sin(q.x*6.+vS*2.)); if(i<1&&veta<.022&&q.x>-.35) tono=.0; linea=v.y*12.+q.x*q.x*4.; } else if(d<0.) d=e; }
+    if(delante<.030&&d>.0) k=tinta;`,
   // Un salpicón: loma, tres lenguas y la gota que se les desprende.
   colada: `float pulso=.5+.5*sin(t*5.+vS*2.1), loma=.36*sqrt(max(0.,1.-v.x*v.x*1.25))-v.y; d=loma;
     for(int i=0;i<3;i++){ float f=float(i)-1., h=(.62-.20*abs(f))*(.72+.28*sin(t*5.+vS*2.1+f*1.7)), y=v.y/h, x=v.x-f*(.26+.30*y*y)-.07*sin(y*4.+vS+f*2.)*y; d=max(d,y<1.?.25*pow(1.-y,.75)-abs(x):-1.);
@@ -77,7 +79,7 @@ export const ASPECTOS: Record<Terreno, Aspecto> = {
   fuego: { tinte: ['#8d0f0b', '#ee5a12', '#ffd27a'], luz: 7, figura: 'llama', ronda: [6, .70, 1.05, .40, 4], motivo: CORONAS('a+(mod(f,2.)*2.-1.)*t*.22', 'orden<1.5?vivo:orden<2.5?papel:orden<3.5?vivo:hondo', 'hondo') },
   agua: { tinte: ['#0b3174', '#2f86de', '#def4fc'], figura: 'ola', ronda: [6, .70, .84, .46, 5],
     motivo: `float y=v.y*3.1+.26*sin(v.x*3.6+t*1.5)+.10*sin(v.x*8.-t*1.1), i=floor(y), f=y-i; c=mod(i,2.)>.5?vivo:hondo; c=mix(papel,c,filo(.24,f)); c=mix(tinta,c,filo(.035,abs(f-.24))); c=mix(tinta,c,filo(.04,min(f,1.-f)));` },
-  tierra: { tinte: ['#26180f', '#7a5230', '#c9a873'], luz: 3, figura: 'pena', ronda: [6, .70, .92, .36, 5],
+  tierra: { tinte: ['#26180f', '#7a5230', '#c9a873'], luz: 3, figura: 'pena', ronda: [6, .70, .60, .40, 5],
     motivo: `vec2 j=placas(vec3(v*2.4,2.)); float n=hexa(v)*5.; float tono=.25+.75*j.y; c=graba(tono,dot(v,vec2(cos(j.y*6.),sin(j.y*6.)))*11.); c=mix(tinta,c,filo(.05,j.x)); float marco=abs(fract(n)-.5); if(n>4.) c=mix(papel,vivo,step(.25,marco));` },
   aire: { tinte: ['#4f8f86', '#bfe8d8', '#ffffff'], figura: 'voluta', ronda: [6, .68, .98, .55, 8],
     motivo: `float m=9., n=9.; vec2 w=v; for(int i=0;i<4;i++){ float b=float(i)*TAU/3.+.5; vec2 o=i<3?.60*vec2(cos(b),sin(b)):vec2(0.); float k=length(v-o); if(k<m){ n=m; m=k; w=v-o; } else n=min(n,k); } float k=fract(m*3.6-atan(w.y,w.x)/TAU-t*.4); c=k<.5?papel:vivo; c=mix(hondo,c,filo(.07,min(abs(k-.5),min(k,1.-k)))); c=mix(hondo,c,filo(.05,n-m));` },

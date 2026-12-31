@@ -1,5 +1,6 @@
 {
   "nombre": "La Junquera",
+  "mapa": { "x": -7, "z": -12, "lado": 100 },
   "limites": {
     "x": [-46, 32],
     "z": [-51, 27]

@@ -1,0 +1,20 @@
+{
+  "narrador": { "voz": "S3IzZfySI0ew2bHauy7G", "estabilidad": 0.4, "frases": {
+    "n1": "[ominous] Entre un pueblo y otro... solo hay niebla.",
+    "n2": "[ominous] Quien viaja se agarra a una cuerda. Quien la suelta... se pierde.",
+    "n3": "[whispers] Y la niebla... no está vacía.",
+    "n4": "[solemn] A cada pueblo lo guarda una campana de acero. Mientras siga colgada, la niebla no cruza el puente.",
+    "n5": "[tense] Esta noche... se la robaron.",
+    "n6": "[ominous] Y la niebla cruzó.",
+    "n7": "[tense] Pero en la taberna había cuatro forasteros... con acero bajo la capa.",
+    "n8": "[solemn] No se conocían. Les tocó pelear juntos.",
+    "n9": "[commanding] Elige tus cartas.",
+    "n10": "[commanding] Di el hechizo... en voz alta.",
+    "n11": "[whispers] No sueltes la cuerda."
+  } },
+  "guerrero": { "voz": "CE9m1PQE2E76CKUkNL7C", "estabilidad": 0.3, "frases": {
+    "v1": "[commanding] ¡Múre, sume sínerem, fac scútum!",
+    "v2": "[intense] ¡Térra, porta me per púlverem, per prata, per petras!",
+    "v3": "[shouting] ¡Ígnis, tole sínerem! ¡Sinis cádat, campus árdeat! ¡Campána, tona!"
+  } }
+}

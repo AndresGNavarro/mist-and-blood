@@ -15,6 +15,8 @@ export function crearCorte() {
   }
   const enPausa = () => paso.enabled && contacto && s < 0.035;
   return {
+    /** Cuánto se ven las rayas de velocidad a pantalla completa, de 0 a 1. El fotograma de siluetas no cambia. */
+    rayas: 1,
     paso,
     cancelar,
     enPausa,
@@ -77,9 +79,9 @@ export function crearCorte() {
       u.tiempo.value = s;
       u.aspecto.value = camara.aspect;
       u.pausa.value = Number(enPausa());
-      u.prepara.value = suave(-0.87, -0.22, s) * suave(0, -0.11, s) * intensidad;
-      u.pico.value = contacto ? suave(0.33, 0.06, s) * intensidad : 0;
-      u.eco.value = suave(0.04, 0.17, s) * suave(0.84, 0.18, s) * intensidad;
+      u.prepara.value = suave(-0.87, -0.22, s) * suave(0, -0.11, s) * intensidad * this.rayas;
+      u.pico.value = contacto ? suave(0.33, 0.06, s) * intensidad * this.rayas : 0;
+      u.eco.value = suave(0.04, 0.17, s) * suave(0.84, 0.18, s) * intensidad * this.rayas;
       imprimir(escena, ocultar, dibujar);
     },
   };

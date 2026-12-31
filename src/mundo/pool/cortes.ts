@@ -132,7 +132,8 @@ const piel = /* glsl */ `
       gl_FragColor=vec4(mix(papel*1.8,vivo,estado),1.);
       return;
     }
-    float d=v.y+.11*sin(v.x*15.)+.04*sin(v.x*44.);
+    // La tierra lleva la orilla ondulada; los demás tajos, desgarrada.
+    float d=v.y+(mineral>.5?.06*sin(v.x*7.+1.):.11*sin(v.x*15.)+.04*sin(v.x*44.));
     vec3 c=mix(vivo*1.38,papel*1.36,step(.54,d));
     if(d<.19||d>.84)c=tinta;
     if(d>.72&&v.x<.37&&fract(52.*v.y+v.x*3.)<.54)discard;

@@ -2,23 +2,27 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {Heroe} from '/src/mundo/heroe.ts'
 import {dibujarConTinta,entintar} from '/src/mundo/tinta.ts'
-import {GRUPO} from '/src/mundo/grupo.ts'
+import {BANDA,GRUPO,NIEBLA} from '/src/mundo/grupo.ts'
 const el=id=>document.getElementById(id)
 async function iniciar(){
  const datos=JSON.parse(el('datos').textContent)
  const glb=nombre=>'data:model/gltf-binary;base64,'+(datos[nombre].archivo??datos[nombre])
+ const deGrupo=GRUPO.find(p=>p.marca===datos.id),ficha=deGrupo??BANDA[datos.id]??NIEBLA[datos.id]
  dibujarConTinta()
  const r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
  r.setPixelRatio(Math.min(2,window.devicePixelRatio))
  r.toneMapping=T.NeutralToneMapping
  r.toneMappingExposure=1.32
  el('modelo').appendChild(r.domElement)
- const [h,tex]=await Promise.all([Heroe.cargar(glb('heroe'),GRUPO.find(p=>p.marca===datos.id)?.proporcion??{}),new T.TextureLoader().loadAsync('data:image/webp;base64,'+datos.tinta)])
+ const [h,tex]=await Promise.all([Heroe.cargar(glb('heroe'),ficha?.proporcion??{}),new T.TextureLoader().loadAsync('data:image/webp;base64,'+datos.tinta)])
  for(const n of ['sentado','alerta'])if(datos[n])for(const gesto of datos[n].clips)await h.aprender(gesto,glb(n))
  tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=8
  entintar(h.modelo,tex,true)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(22,1,.02,50)
+ h.modelo.scale.multiplyScalar(ficha?.tam??1)
  scene.add(h.modelo)
+ // Los héroes ya tienen su encuadre; a los demás se les mide, porque cambian mucho de tamaño
+ const mide=deGrupo?null:medir()
  const control=new OrbitControls(cam,r.domElement)
  control.minDistance=.74;control.maxDistance=12;control.maxPolarAngle=Math.PI*.53;control.autoRotateSpeed=1.65
  control.enableDamping=true;control.dampingFactor=.12
@@ -30,13 +34,28 @@ async function iniciar(){
  g.addColorStop(0,'#07050be0');g.addColorStop(.45,'#0b0a1290');g.addColorStop(1,'#0b0a1200')
  ctx.fillStyle=g;ctx.fillRect(0,0,256,256)
  const contacto=new T.Mesh(new T.PlaneGeometry(1.72,1.28),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(sombra),depthWrite:false}))
+ contacto.scale.setScalar(mide?mide.alto/1.85:1)
  contacto.rotation.x=-Math.PI/2;contacto.position.set(.055,0,-.09);scene.add(contacto)
  const clip=el('clip'),barra=el('progreso'),boton=el('play'),tiempo=el('tiempo')
- const rotulo=n=>n==='golpe'?(GRUPO.find(p=>p.marca===datos.id)?.accion??'Golpe'):n[0].toUpperCase()+n.slice(1).replaceAll('_',' ').replace(' debil',' débil')
+ const rotulo=n=>n==='golpe'?(deGrupo?.accion??'Golpe'):n[0].toUpperCase()+n.slice(1).replaceAll('_',' ').replace(' debil',' débil').replace('Senuelo','Señuelo')
  for(const n of h.acciones.keys())clip.append(new Option(rotulo(n),n))
  clip.value=datos.inicio
  let accion,activo=false,duracion=0,angulo=-5,detalle=false,dirty=true
+ function medir(){
+  h.mezclador.stopAllAction();h.acciones.get('reposo')?.reset().play();h.mezclador.update(0);h.modelo.updateMatrixWorld(true)
+  const caja=new T.Box3(),p=new T.Vector3()
+  h.modelo.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.geometry.attributes.position.count;for(let i=0;i<n;i+=7)caja.expandByPoint(o.getVertexPosition(i,p).applyMatrix4(o.matrixWorld))})
+  const cabeza=h.modelo.getObjectByName('cabeza')?.getWorldPosition(new T.Vector3())
+  return {caja,cabeza,alto:caja.max.y-caja.min.y}
+ }
  function vista(){
+  if(mide){
+   const quieto=['reposo','caminar'].includes(clip.value),fr=mide.alto*(detalle?.42:quieto?1.26:1.7)
+   const foco=detalle&&mide.cabeza?mide.cabeza.clone():mide.caja.getCenter(new T.Vector3()).setY(mide.caja.min.y+mide.alto/2)
+   control.maxDistance=mide.alto*7;control.target.copy(foco)
+   cam.position.setFromSphericalCoords(fr*Math.max(1,.79/cam.aspect)/2/Math.tan(11*Math.PI/180),Math.PI*.479,angulo*Math.PI/180).add(foco)
+   control.update();dirty=true;return
+  }
   const sent=['sentado','alerta'].includes(clip.value)
   const alto=['circulo','librazo'].some(n=>clip.value.startsWith(n))
   const fr=detalle?.827:sent?1.62:alto?2.39:clip.value==='golpe'?2.11:2.15

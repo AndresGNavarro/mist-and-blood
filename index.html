@@ -8,35 +8,37 @@
   <link rel="stylesheet" href="/src/junquera.css">
   <link rel="stylesheet" href="/src/escena.css">
   <link rel="stylesheet" href="/src/portada.css">
+  <link rel="stylesheet" href="/src/panel.css">
 </head>
 <body class="en-portada">
-  <script>if (['#junquera', '#muelle', '#niebla'].includes(location.hash)) document.body.className = '';</script>
+  <script>if (['#junquera', '#muelle', '#niebla', '#bandidos'].includes(location.hash) || new URLSearchParams(location.search).get('vista') === 'mapa') document.body.className = '';</script>
   <canvas id="pueblo" role="img" aria-label="El pueblo de La Junquera en 3D: molino, puente, casas de paja, capilla y lago"></canvas>
   <div id="senales" aria-hidden="true"></div>
   <main>
     <header>
       <h1 id="titulo">La Junquera</h1>
       <p id="texto" class="texto"></p>
-      <p id="guia" class="guia">Pon el puntero sobre la gente para saber qué dice o qué piensa. Haz clic en el suelo para caminar y en un personaje para verlo atacar. Arrastra para mirar alrededor y acércate o aléjate con la rueda. En las demás vistas puedes girar con Q y E o con el botón derecho.</p>
+      <p id="guia" class="guia">Pon el puntero sobre la gente para leer lo que dice o piensa. Toca el suelo para caminar y un héroe para verlo atacar. Arrastra para explorar y aléjate con la rueda hasta ver el mapa completo.</p>
       <section id="mision" class="mision" aria-labelledby="titulo" hidden>
         <ul id="rivales"></ul>
-        <p>El combate todavía no se juega aquí: es lo siguiente por construir.</p>
+        <p>El combate todavía no se juega. Hasta aquí llega la historia por ahora.</p>
         <nav aria-label="La misión">
-          <a class="principal" href="./habilidades.html#jefe">Ver sus habilidades</a>
+          <a class="principal" data-taller href="./habilidades.html#jefe">Ver sus habilidades</a>
           <button id="repetir" type="button">Repetir el encuentro</button>
         </nav>
       </section>
     </header>
     <p id="subtitulo" class="subtitulo" aria-live="polite"></p>
     <footer>
-      <nav id="lugares" aria-label="Lugares del pueblo"></nav>
-      <nav id="heroes" aria-label="Personajes"></nav>
+      <nav id="lugares" data-taller aria-label="Lugares del pueblo"></nav>
+      <nav id="heroes" data-taller aria-label="Personajes"></nav>
       <div id="opciones" class="opciones">
-        <button id="golpe" type="button">Golpear</button>
-        <button id="hexagonos" type="button" aria-pressed="false">Ver hexágonos</button>
-        <a id="volver" href="./taberna.html">Taberna</a>
-        <a href="./habilidades.html">Habilidades</a>
-        <button id="inicio" type="button">Inicio</button>
+        <button id="mapa" type="button" aria-pressed="false">Mapa</button>
+        <button id="golpe" data-taller type="button">Golpear</button>
+        <button id="hexagonos" data-taller type="button" aria-pressed="false">Ver hexágonos</button>
+        <a id="volver" data-taller href="./taberna.html">Taberna</a>
+        <a data-taller href="./habilidades.html">Habilidades</a>
+        <button id="inicio" data-taller type="button">Inicio</button>
       </div>
     </footer>
   </main>
@@ -46,16 +48,41 @@
     <div class="mandos"><button id="saltar" type="button">Saltar la escena</button><button id="seguir" class="principal" type="button" hidden>Seguir</button></div>
   </section>
   <section id="portada" class="portada" aria-labelledby="nombre">
-    <h1 id="nombre"><img src="/titulo.svg" alt="Mist &amp; Blood" width="474" height="188" fetchpriority="high"></h1>
+    <h1 id="nombre"><img src="/titulo.webp" alt="Mist &amp; Blood" width="1609" height="977" fetchpriority="high"></h1>
     <button id="entrar" class="entrar" type="button" hidden>Pulsa cualquier tecla</button>
     <div id="menu" class="menu" hidden>
       <nav aria-label="Menú principal">
-        <button id="jugar" type="button">Jugar</button>
-        <a href="./bosque.html">Camino del bosque</a>
-        <a href="./habilidades.html">Habilidades</a>
+        <button id="jugar" type="button">Iniciar</button>
         <a href="./voz.html">Prueba de voz</a>
       </nav>
-      <div id="ajustes" class="ajustes"><button id="completa" type="button" hidden>Pantalla completa</button></div>
+    </div>
+  </section>
+  <section id="panel" class="panel" aria-labelledby="p-titulo" hidden>
+    <div aria-hidden="true"><div class="lugar l-inicio"></div><div class="lugar l-taberna"></div><div class="lugar l-niebla"></div><div class="velo"></div></div>
+    <div class="pantalla">
+      <div class="columna">
+        <div class="cabeza"><h1 id="p-titulo" tabindex="-1">Partidas</h1><button id="a-portada" class="llano" type="button">Inicio</button></div>
+        <nav aria-label="Partidas guardadas"><ul id="lista"></ul></nav>
+        <nav class="abajo" aria-label="Otra partida"><ul>
+          <li><button class="fila" type="button" data-ver="nueva"><b>Partida nueva</b></button></li>
+          <li><button class="fila" type="button" data-ver="unirse"><b>Unirse con un código</b></button></li>
+        </ul></nav>
+      </div>
+      <div id="detalle" class="detalle" aria-live="polite"></div>
+    </div>
+    <dialog id="borrar" class="borrar" closedby="any" aria-labelledby="b-titulo"><form method="dialog"><h2 id="b-titulo"></h2><p id="b-texto"></p><div class="acciones"><button class="otro" value="no" autofocus>Conservarla</button><button class="fuerte" value="si">Borrar partida</button></div></form></dialog>
+  </section>
+  <section id="grupo" class="grupo" aria-labelledby="g-nombre" hidden>
+    <div aria-hidden="true"><div id="sombra" class="sombra"></div><div class="velo"></div></div>
+    <div class="pantalla">
+      <div class="columna">
+        <div class="cabeza"><h1 id="g-nombre" tabindex="-1"></h1><button id="a-partidas" class="llano" type="button">Partidas</button></div>
+        <div id="s-codigo" class="codigo" hidden><p>Código para invitar</p><strong id="s-letras"></strong><span class="copia"><button id="s-copiar" type="button">Copiar</button><span id="s-copiado" role="status"></span></span></div>
+        <ul id="s-gente" class="gente" aria-label="Quién está" hidden></ul>
+        <p class="voz">Los hechizos se recitan en voz alta. <a id="g-voz" class="llano" href="./voz.html#grupo">Probar mi voz</a></p>
+        <div class="abajo"><p id="falta" class="falta" role="status"></p><button id="empezar" class="fuerte empezar" type="button">Empezar</button></div>
+      </div>
+      <div id="puestos" class="puestos"></div>
     </div>
   </section>
   <p id="cargando" class="cargando" role="status">Construyendo el pueblo…</p>

@@ -1,12 +1,12 @@
 import {readFileSync as leer, writeFileSync, mkdirSync, existsSync, copyFileSync, mkdtempSync} from 'node:fs'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawnSync} from 'node:child_process'
 import {join, resolve, relative} from 'node:path'
 import {createRequire} from 'node:module'
 import assert from 'node:assert/strict'
-const [modo,id,nombre,inicio,fraccion='0.4']=process.argv.slice(2)
+const [modo,id,nombre,inicio,fraccion='0.4',dibujo]=process.argv.slice(2)
 const sesion=process.env.LA_SESION || 'modelos-3d'
 const valido=s=>s && /^[a-z0-9_-]+$/.test(s)
-assert(valido(id)&&valido(sesion)&&['antes','posturas','verificar','visor'].includes(modo),'Uso: node modelo.mjs antes|posturas|verificar|visor clave [título clip fracción]')
+assert(valido(id)&&valido(sesion)&&['antes','partes','posturas','verificar','visor'].includes(modo),'Uso: node modelo.mjs antes|posturas|verificar clave, partes clave funciones [vistas=… foco=… postura=…], visor clave [título clip fracción lámina]')
 const raiz='public/heroes',tmp=join('tmp',sesion,id),base=join(tmp,'antes')
 const glb=id+'.glb',tinta=id+'_tinta.webp',piezas=[glb,'sentado_'+glb,'apertura_'+glb]
 const ruta=f=>join(raiz,f)
@@ -27,6 +27,12 @@ if(modo==='antes'){
   if(existsSync(p))copyFileSync(p,join(base,p.split(/[\\/]/).pop()))
  }
  console.log(base)
+}else if(modo==='partes'){
+ assert(nombre,'Falta decir qué funciones del generador se arman, separadas por comas, o todo')
+ assert(existsSync('arte3d/'+(['bandido','jefe'].includes(id)?'bandidos':id)+'.py'),'No existe el generador arte3d/'+id+'.py')
+ const {status,stdout,stderr}=spawnSync(process.execPath,['arte3d/exportar.mjs',relative('arte3d',join(import.meta.dirname,'partes')),id,...process.argv.slice(4)],{encoding:'utf8',maxBuffer:1<<26})
+ if(status){console.error(/^FALTA (.*)$/m.exec(stderr)?.[1]??stderr.trim());process.exit(1)}
+ console.log(stdout.trim())
 }else if(modo==='posturas'){
  assert(existsSync(join(base,glb)),'Guarda primero la copia con antes.')
  const local=mkdtempSync(join(tmp,'posturas-'))
@@ -51,6 +57,15 @@ if(modo==='antes'){
  assert.equal(leer(ruta(tinta)).toString('ascii',8,12),'WEBP')
  if(modo==='visor')await visor(nombres)
 }
+/** La lámina: la que se pida, la que se llame como el personaje o la que nombre su generador («Su lámina: referencias/…»). */
+function lamina(){
+ if(dibujo){assert(existsSync(dibujo),'No existe la lámina '+dibujo);return dibujo}
+ const propia=['arte3d/referencias/heroes/','arte3d/referencias/enemigos/','public/arte/'].flatMap(d=>['webp','png','jpg'].map(x=>d+id+'.'+x)).find(existsSync)
+ const generador='arte3d/'+id+'.py',nota=existsSync(generador)&&/lámina:?\s*(?:arte3d\/)?(referencias\/[^\n"]+?\.(?:webp|png|jpe?g))/i.exec(leer(generador,'utf8'))
+ const ref=propia??(nota&&'arte3d/'+nota[1])
+ assert(ref&&existsSync(ref),'Falta la lámina: ponla al final del comando')
+ return ref
+}
 async function visor(nombres){
  const titulo=nombre||id[0].toUpperCase()+id.slice(1)
  assert(/^[\p{L} 0-9-]+$/u.test(titulo)&&Number(fraccion)>=0&&Number(fraccion)<=1)
@@ -68,10 +83,11 @@ async function visor(nombres){
  const codigo=(Array.isArray(versiones)?versiones[0]:versiones).output.find(o=>o.type==='chunk').code
  const datos={id,inicio:primer,fraccion:Number(fraccion),heroe:b64(ruta(glb)),tinta:b64(ruta(tinta))}
  for(const [i,k] of ['sentado','alerta'].entries())if(existsSync(ruta(piezas[i+1])))datos[k]={archivo:b64(ruta(piezas[i+1])),clips:Object.keys(medir(ruta(piezas[i+1])).clips)}
- const ref=['arte3d/referencias/heroes/','arte3d/referencias/enemigos/','public/arte/'].map(d=>d+id+'.webp').find(existsSync)
- assert(ref,'Falta la lámina WebP')
+ const ref=lamina()
+ const tipo={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ref.split('.').pop().toLowerCase()]
+ assert(tipo,'La lámina debe ser WebP, PNG o JPG')
  const info=['alegreya-sans','im-fell-double-pica'].map(n=>texto('node_modules/@fontsource/'+n+'/LICENSE')).concat(texto('node_modules/three/LICENSE')).join('\n')
- const html=texto(join(import.meta.dirname,'visor.html')).replaceAll('__NOMBRE__',titulo).replace('__FELL__',fuente('im-fell-double-pica',400)).replace('__SANS__',fuente('alegreya-sans',500)).replace('__SIMBOLO__',JSON.parse(texto('src/datos/simbolos.json'))[id]??'').replace('__LAMINA__',b64(ref)).replace('__DATOS__',()=>JSON.stringify(datos)).replace('__SCRIPT__',()=>codigo.replaceAll('</script>','<\\/script>')).replace('</body>',()=>'<script type="text/plain" id="licencias">'+info+'</script></body>')
+ const html=texto(join(import.meta.dirname,'visor.html')).replaceAll('__NOMBRE__',titulo).replace('__FELL__',fuente('im-fell-double-pica',400)).replace('__SANS__',fuente('alegreya-sans',500)).replace('__SIMBOLO__',JSON.parse(texto('src/datos/simbolos.json'))[id]??'').replace('__TIPO__',tipo).replace('__LAMINA__',b64(ref)).replace('__DATOS__',()=>JSON.stringify(datos)).replace('__SCRIPT__',()=>codigo.replaceAll('</script>','<\\/script>')).replace('</body>',()=>'<script type="text/plain" id="licencias">'+info+'</script></body>')
  mkdirSync(salida,{recursive:true})
  const p=salida+'/'+salida.split('/')[1]+'-3D.html'
  writeFileSync(p,html)

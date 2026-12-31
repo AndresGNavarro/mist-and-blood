@@ -57,7 +57,7 @@ npm test -- pruebas/taberna.test.ts pruebas/apertura.test.ts pruebas/encuentro.t
 |---|---|
 | [Plano](plano.mjs) | Diferencias entre el SVG guardado y los datos actuales. Calcula las dos rutas, comprueba el umbral y enumera los centros libres. |
 | [Escenario](../../pruebas/escenario.test.ts) | Conversión de casillas, modelos, caminos, rutas de habitantes, cruces, casco de La Barcaza, pasarela y conexión obligatoria por el puente. |
-| [Vista](../../pruebas/vista.test.ts) | Portada, formatos de pantalla, rueda, gesto táctil, giro, altura ante casas, seguimiento y retorno desde el aire. |
+| [Vista](../../pruebas/vista.test.ts) | Portada, formatos de pantalla, rueda, gesto táctil, giro y altura ante casas. Desde el mapa, comprobar enfoque bajo el cursor, relieve, bordes, retorno por botón y seguimiento del grupo. |
 | [Paisaje](../../pruebas/paisaje.test.ts) | Orientación, distribución y tamaño de las máscaras, exclusiones de flores, posición de las marcas interiores y vuelta a materiales originales. |
 | [Invasión](../../pruebas/invasion.test.ts) | Canales de raíces, carga única, luces, avance, uniformes de aceros y partículas, movimiento reducido y ausencia de la máscara. |
 | [Taberna](../../pruebas/taberna.test.ts), [apertura](../../pruebas/apertura.test.ts) y [encuentro](../../pruebas/encuentro.test.ts) | Asientos, rutas a la puerta, diálogos, gestos, sonidos, orden de la escena y posiciones al llegar a la misión. |

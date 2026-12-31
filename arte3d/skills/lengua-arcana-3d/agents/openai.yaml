@@ -1,4 +1,4 @@
 interface:
-  display_name: "Lengua Arcana 3D"
-  short_description: "Modela y verifica personajes a partir de su lámina"
+  display_name: "Mist & Blood 3D"
+  short_description: "Modela, anima y da sonido a héroes y criaturas desde su lámina"
   default_prompt: "Usa $lengua-arcana-3d para modelar este personaje con su ilustración e integrarlo en el juego."

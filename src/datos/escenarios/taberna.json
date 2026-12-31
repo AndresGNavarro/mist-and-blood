@@ -1,5 +1,6 @@
 {
   "nombre": "La Barcaza",
+  "mapa": { "x": 0, "z": 0, "lado": 22 },
   "texto": "Por cada vecino que está fuera, ponen un cuenco boca abajo en la mesa larga. Hoy hay nueve.",
   "cuarto": { "ancho": 17, "fondo": 11.4, "alto": 3.3 },
   "limites": { "x": [-8.15, 8.15], "z": [-5.35, 5.35] },
@@ -59,7 +60,7 @@
     {
       "quien": "marinero", "nombre": "Cordelero viejo", "hace": "trenzar", "x": 3.2, "z": -2.75, "giro": 118, "asiento": "taburete",
       "frases": [["dice", "La cuerda buena es la que nadie nota."], ["piensa", "Esta es para Lope. Que la encuentre hecha cuando vuelva."]],
-      "tras": [["dice", "Toda la vida oí esa campana. Mañana no va a sonar."], ["piensa", "Esas amarras las hice yo. Aguantan todo, menos un cuchillo."]]
+      "tras": [["dice", "Toda la vida oí esa campana. Mañana no va a sonar."], ["piensa", "Esas cuerdas las hice yo. Aguantan todo, menos un cuchillo."]]
     },
     {
       "quien": "mozo", "nombre": "Jugador", "hace": "dados", "x": 2.05, "z": 3.02, "giro": 35, "asiento": "taburete",

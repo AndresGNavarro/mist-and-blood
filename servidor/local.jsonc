@@ -1,0 +1,11 @@
+// Las salas al desarrollar, solo en este equipo. Nunca se publica: `npm run publicar` usa `wrangler.jsonc`.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "mist-and-blood-salas-local",
+  "compatibility_date": "2026-12-01",
+  "main": "local.ts",
+  "workers_dev": false,
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Mesa" }] },
+  "migrations": [{ "tag": "salas", "new_sqlite_classes": ["Mesa"] }]
+}

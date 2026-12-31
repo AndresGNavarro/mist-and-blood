@@ -1,74 +1,5 @@
 {
-  "Última campanada": {
-    "superior": [
-      [
-        "Golpear 4",
-        "Golpea a un enemigo adyacente. Queda aturdido.",
-        "Olvida esta carta hasta el fin de la partida.",
-        "",
-        []
-      ]
-    ]
-  },
-  "Furia": {
-    "texto": [
-      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti. La que tú formas no te daña al aparecer.",
-      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti y no te daña al aparecer.",
-      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. El fuego queda bajo ti."
-    ],
-    "elemento": "lava",
-    "nombre": [
-      "Furia"
-    ],
-    "regla": [
-      "«Acumula furia» te da 1 punto. Se conserva entre rondas y lo que pase del máximo se pierde."
-    ],
-    "rasgo": [
-      "La Lava no te hace daño."
-    ]
-  },
-  "versos": [
-    "Térrum, tene pedes; stet hostis, stet hasta, nemo se moveat!",
-    "Múrox, sume cinerem, fac scutum!",
-    "Térrum, porta me per pulverem, per prata, per petras!",
-    "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
-    "Klángor, dolor meus, dolor omnium!",
-    "Térrum, firma pedes, firma manus, firma ferrum!",
-    "Ignar, hostem ure; vitam rape, vitam redde!",
-    "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
-    "Ignar, arde in armis; ardeat hostis!",
-    "Térrum, treme; terra tremat, terra tonet, terra tundat!",
-    "Ignar, funde ferrum, finde scuta, fer flammas!",
-    "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
-    "Fumus, vola; vela viam!",
-    "Térrum, tene pedes; stet hostis, stet hasta!",
-    "Ignar, morde carnem; hostis ardeat, humus ardeat!",
-    "Ignar, ure vulnus, ure venas, ure vires!",
-    "Térrum, leva me super hostes; cade, scutum, sicut saxum!"
-  ],
-  "nombres": {
-    "Cosecha de ceniza": "Messis cineris",
-    "Corazón de fragua": "Cor igneum",
-    "Corazón de magma": "Cor igneum",
-    "Mal de muchos": "Terremotus",
-    "Temblor": "Terremotus",
-    "Aliento robado": "Os crateris",
-    "Boca del cráter": "Os crateris",
-    "Sin cuartel": "Ruina saxorum",
-    "Alud de piedra": "Ruina saxorum",
-    "Paso de brasas": "Gressus prunarum",
-    "Pesadilla de acero": "Spine obsidiane",
-    "Púas de obsidiana": "Spine obsidiane",
-    "Carbón y piedra": "Carbo et petra",
-    "Golpe de forja": "Saxum liquefactum",
-    "Roca fundida": "Saxum liquefactum",
-    "Erupción": "Eruptio",
-    "Furia desatada": "Eruptio"
-  },
-  "iconos": {
-    "Os crateris": "cura"
-  },
-  "Messis cineris": {
+  "Cosecha de ceniza": {
     "superior": [
       [
         "",
@@ -154,7 +85,7 @@
         "",
         "",
         "",
-        "Recoger 1. Con 2 monedas o más, acumula furia. | El elemento queda en tu recorrido.",
+        "Collige 1. Cum 2 nummis vel pluribus, cumula furorem. | Elementum in via tua manet.",
         [
           [
             1,
@@ -162,11 +93,11 @@
           ],
           [
             2,
-            "+ Mover 3"
+            "+ Vade 3"
           ],
           [
             3,
-            "+ Mover 3\n+ Daño 1 en área"
+            "+ Vade 3\n+ Dampnum 1 in circuitu"
           ]
         ]
       ]
@@ -187,15 +118,15 @@
         []
       ],
       [
-        "Mover 3",
-        "| Esta ronda, cada vez que un enemigo muera junto a ti, cúrate 1.",
+        "Vade 3",
+        "| Hoc orbe, quotiens hostis iuxta te moritur, sana te 1.",
         "",
         "",
         []
       ]
     ]
   },
-  "Cor igneum": {
+  "Corazón de magma": {
     "superior": [
       [
         "Golpear 2",
@@ -205,8 +136,8 @@
         []
       ],
       [
-        "Golpear 2 Alcance 2",
-        "+1 por cada punto de furia que tengas.",
+        "Percute 2 Iactus 2",
+        "+1 pro singulis punctis furoris que habes.",
         "",
         "",
         []
@@ -221,15 +152,15 @@
         []
       ],
       [
-        "Persistente",
-        "Al empezar tu turno, cúrate 2. | Las próximas 3 veces que recibas daño, acumula furia.",
+        "Manens",
+        "In principio vicis tue, sana te 2. | Proximis 3 vicibus quibus dampnum accipis, cumula furorem.",
         "",
         "",
         []
       ]
     ]
   },
-  "Terremotus": {
+  "Temblor": {
     "superior": [
       [
         "Sacrificio",
@@ -240,7 +171,7 @@
       ],
       [
         "",
-        "Tú y un enemigo adyacente pierden hasta 4 de vida. | Acumula furia por punto que pierdas.",
+        "Tu et unus hostis vicinus usque ad 4 vite perditis. | Pro singulis punctis que perdis, cumula furorem.",
         "",
         "",
         []
@@ -351,7 +282,7 @@
         "",
         "",
         "",
-        "Mover 2. Tú también recibes 1 de daño.",
+        "Vade 2. Tu quoque 1 dampni accipis.",
         [
           [
             1,
@@ -359,13 +290,13 @@
           ],
           [
             1,
-            "+ Ventaja"
+            "+ Avantagium"
           ]
         ]
       ]
     ]
   },
-  "Os crateris": {
+  "Boca del cráter": {
     "superior": [
       [
         "",
@@ -391,7 +322,7 @@
         "",
         "",
         "",
-        "El elemento cae bajo un enemigo dañado.",
+        "Elementum sub hoste leso cadit.",
         [
           [
             4,
@@ -399,11 +330,11 @@
           ],
           [
             5,
-            "+ Daño 1 a un enemigo adyacente"
+            "+ Dampnum 1 uni hosti vicino"
           ],
           [
             6,
-            "+ Daño 1 a 2 enemigos adyacentes"
+            "+ Dampnum 1 ad 2 hostes vicinos"
           ]
         ]
       ]
@@ -417,15 +348,15 @@
         []
       ],
       [
-        "Atraer 2",
-        "A un enemigo a 3 casillas o menos. | Cúrate 2.",
+        "Trahe 2",
+        "Unum hostem intra 3 loca. | Sana te 2.",
         "",
         "",
         []
       ]
     ]
   },
-  "Ruina saxorum": {
+  "Alud de piedra": {
     "inferior": [
       [
         "Persistente",
@@ -435,8 +366,8 @@
         []
       ],
       [
-        "Persistente",
-        "+1 a todos tus ataques. | Las próximas 3 veces que venzas a un enemigo atacando, acumula furia.",
+        "Manens",
+        "+1 omnibus ictibus tuis. | Proximis 3 vicibus quibus hostem ictu vincis, cumula furorem.",
         "",
         "",
         []
@@ -451,15 +382,15 @@
         []
       ],
       [
-        "Golpear 2",
-        "+2 contra quien tenga 3 de vida o menos.",
+        "Percute 2",
+        "+2 in eum qui 3 vite vel minus habet.",
         "",
         "",
         []
       ]
     ]
   },
-  "Gressus prunarum": {
+  "Paso de brasas": {
     "superior": [
       [
         "Persistente",
@@ -469,8 +400,8 @@
         []
       ],
       [
-        "Persistente",
-        "Al final de tu turno, Mover 2 y Golpear 1. | Las próximas 3 veces que te muevas en tu turno, acumula furia.",
+        "Manens",
+        "In fine vicis tue, Vade 2 et Percute 1. | Proximis 3 vicibus quibus in vice tua te moves, cumula furorem.",
         "",
         "",
         []
@@ -581,7 +512,7 @@
         "",
         "",
         "",
-        "El elemento queda en tu recorrido.",
+        "Elementum in via tua manet.",
         [
           [
             2,
@@ -589,17 +520,17 @@
           ],
           [
             2,
-            "+ Esta ronda, represalia 1"
+            "+ Hoc orbe, talio 1"
           ],
           [
             3,
-            "+ Golpear 2"
+            "+ Percute 2"
           ]
         ]
       ]
     ]
   },
-  "Spine obsidiane": {
+  "Púas de obsidiana": {
     "superior": [
       [
         "Golpear 5",
@@ -616,8 +547,8 @@
         []
       ],
       [
-        "Golpear 5",
-        "El enemigo queda herido y no puede curarse. | Acumula 2 de furia y, cuando muera, acumula furia otra vez.",
+        "Percute 5",
+        "Hostis vulneratus manet nec sanari potest. | Cumula 2 furoris et, cum moritur, iterum cumula furorem.",
         "",
         "",
         []
@@ -632,15 +563,15 @@
         []
       ],
       [
-        "Mover 3",
-        "| 1 enemigo adyacente recibe 1 de daño, y otro más por cada punto de furia que tengas.",
+        "Vade 3",
+        "| 1 hostis vicinus 1 dampni accipit, et alius pro singulis punctis furoris que habes.",
         "",
         "",
         []
       ]
     ]
   },
-  "Carbo et petra": {
+  "Carbón y piedra": {
     "superior": [
       [
         "",
@@ -726,7 +657,7 @@
         "",
         "",
         "",
-        "| Por enemigo: furia y experiencia 1",
+        "| Pro singulis hostibus: furor et experientia 1",
         [
           [
             4,
@@ -734,11 +665,11 @@
           ],
           [
             4,
-            "+ Ignora 2 de escudo"
+            "+ Sperne 2 scuti"
           ],
           [
             4,
-            "+ Ignora 4 de escudo"
+            "+ Sperne 4 scuti"
           ]
         ]
       ]
@@ -802,7 +733,7 @@
         "",
         "",
         "",
-        "El elemento queda en tu recorrido. | Desventaja a un enemigo. Alcance 2.",
+        "Elementum in via tua manet. | Disavantagium uni hosti. Iactus 2.",
         [
           [
             3,
@@ -810,17 +741,17 @@
           ],
           [
             3,
-            "+ Inmovilizar"
+            "+ Liga"
           ],
           [
             3,
-            "+ Inmovilizar\n+ Herir"
+            "+ Liga\n+ Vulnera"
           ]
         ]
       ]
     ]
   },
-  "Saxum liquefactum": {
+  "Roca fundida": {
     "superior": [
       [
         "",
@@ -866,7 +797,7 @@
         "",
         "",
         "",
-        "Mover 1. El elemento queda bajo el enemigo.",
+        "Vade 1. Elementum sub hoste manet.",
         [
           [
             3,
@@ -874,11 +805,11 @@
           ],
           [
             3,
-            "+ Herir"
+            "+ Vulnera"
           ],
           [
             3,
-            "+ Herir\n+1 a Mover\n+ Saltar"
+            "+ Vulnera\n+1 gressus\n+ Sali"
           ]
         ]
       ]
@@ -892,12 +823,81 @@
         []
       ],
       [
-        "Persistente",
-        "Toma 2 de tus cartas usadas. | Las próximas 3 veces que lances un conjuro, acumula furia.",
+        "Manens",
+        "Recipe 2 ex chartis tuis iam usis. | Proximis 3 vicibus quibus carmen dicis, cumula furorem.",
         "",
         "",
         []
       ]
     ]
+  },
+  "Última campanada": {
+    "superior": [
+      [
+        "Golpear 4",
+        "Golpea a un enemigo adyacente. Queda aturdido.",
+        "Olvida esta carta hasta el fin de la partida.",
+        "",
+        []
+      ]
+    ]
+  },
+  "Furia": {
+    "texto": [
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti. La que tú formas no te daña al aparecer.",
+      "En tu turno, sin usar carta: ataca a cada enemigo adyacente. La Lava queda bajo ti y no te daña al aparecer.",
+      "In vice tua, sine charta: percute omnes hostes vicinos. Ignis sub te manet."
+    ],
+    "elemento": "lava",
+    "nombre": [
+      "Furor"
+    ],
+    "regla": [
+      "«Cumula furorem» tibi 1 punctum dat. Inter orbes manet; quod summum superat, perit."
+    ],
+    "rasgo": [
+      "Petra ardens tibi non nocet."
+    ]
+  },
+  "versos": [
+    "Térrum, tene pedes; stet hostis, stet hasta, nemo se moveat!",
+    "Múrox, sume cinerem, fac scutum!",
+    "Térrum, porta me per pulverem, per prata, per petras!",
+    "Ignar, tolle cinerem; cinis cadat, campus ardeat; Klángor, tona!",
+    "Klángor, dolor meus, dolor omnium!",
+    "Térrum, firma pedes, firma manus, firma ferrum!",
+    "Ignar, hostem ure; vitam rape, vitam redde!",
+    "Térrum, corpus tene; Lúpar, lupus mordet, lupus bibit!",
+    "Ignar, arde in armis; ardeat hostis!",
+    "Térrum, treme; terra tremat, terra tonet, terra tundat!",
+    "Ignar, funde ferrum, finde scuta, fer flammas!",
+    "Térrum, tunde; saxa cadant, scuta crepent, nemo maneat!",
+    "Fumus, vola; vela viam!",
+    "Térrum, tene pedes; stet hostis, stet hasta!",
+    "Ignar, morde carnem; hostis ardeat, humus ardeat!",
+    "Ignar, ure vulnus, ure venas, ure vires!",
+    "Térrum, leva me super hostes; cade, scutum, sicut saxum!"
+  ],
+  "nombres": {
+    "Corazón de fragua": "Corazón de magma",
+    "Mal de muchos": "Temblor",
+    "Aliento robado": "Boca del cráter",
+    "Sin cuartel": "Alud de piedra",
+    "Pesadilla de acero": "Púas de obsidiana",
+    "Golpe de forja": "Roca fundida",
+    "Furia desatada": "Erupción",
+    "Messis cineris": "Cosecha de ceniza",
+    "Cor igneum": "Corazón de magma",
+    "Terremotus": "Temblor",
+    "Os crateris": "Boca del cráter",
+    "Ruina saxorum": "Alud de piedra",
+    "Gressus prunarum": "Paso de brasas",
+    "Spine obsidiane": "Púas de obsidiana",
+    "Carbo et petra": "Carbón y piedra",
+    "Saxum liquefactum": "Roca fundida",
+    "Eruptio": "Erupción"
+  },
+  "iconos": {
+    "Boca del cráter": "cura"
   }
 }

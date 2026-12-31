@@ -3,14 +3,13 @@
   "version": 1,
   "cartas": [
     {
-      "nombre": "Circulus flammarum",
-      "castellano": "Cerco de llamas",
+      "nombre": "Cerco de llamas",
       "iniciativa": 17,
       "original": "infernal-vortex",
       "superior": {
         "tipo": "accion",
-        "titulo": "Percute 4 Iactus 2",
-        "texto": "Omnes hostes ad ipsam distantiam. | [fuego] et [aire] sub singulis miscentur.",
+        "titulo": "Golpear 4 Alcance 2",
+        "texto": "A todos los enemigos justo a esa distancia. | [fuego] y [aire] se combinan bajo cada uno.",
         "elemento": "incendio",
         "experiencia": {
           "tipo": "fija",
@@ -38,8 +37,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Vade 2",
-        "texto": "Elementum in via tua manet.",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
         "elemento": "agua",
         "experiencia": {
           "tipo": "",
@@ -55,14 +54,13 @@
       }
     },
     {
-      "nombre": "Terra combusta",
-      "castellano": "Tierra quemada",
+      "nombre": "Tierra quemada",
       "iniciativa": 19,
       "original": "lava-eruption",
       "superior": {
         "tipo": "accion",
-        "titulo": "Percute 1 Iactus 4",
-        "texto": "Omnes hostes. | [fuego] et [tierra] sub singulis miscentur.",
+        "titulo": "Golpear 1 Alcance 4",
+        "texto": "A todos los enemigos. | [fuego] y [tierra] se combinan bajo cada uno.",
         "elemento": "lava",
         "experiencia": {
           "tipo": "fija",
@@ -77,8 +75,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Vade 2",
-        "texto": "Elementum in via tua manet.",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
         "elemento": "aire",
         "experiencia": {
           "tipo": "",
@@ -94,14 +92,13 @@
       }
     },
     {
-      "nombre": "Procella",
-      "castellano": "Vendaval",
+      "nombre": "Vendaval",
       "iniciativa": 26,
       "original": "tremulant-cyclone",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Iactus 3",
+        "objetivo": "Alcance 3",
         "niveles": [
           {
             "valor": 1,
@@ -113,14 +110,14 @@
           },
           {
             "valor": 2,
-            "texto": "+ Pelle 1",
+            "texto": "+ Empujar 1",
             "elemento": "aire",
             "verso": "Aer, surge; flatu frange, flatu funde!",
             "lectura": "áer, súrge; flátu fránge, flátu fúnde",
             "significado": "Aire, levántate; rompe con tu soplo, dispersa con tu soplo."
           }
         ],
-        "comun": "Elementum sub singulis hostibus cadit.",
+        "comun": "El elemento cae bajo cada enemigo.",
         "soloDos": false,
         "dosVersos": true,
         "experiencia": {
@@ -141,8 +138,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Vade 2",
-        "texto": "Elementum in via tua manet.",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
         "elemento": "tierra",
         "experiencia": {
           "tipo": "",
@@ -158,14 +155,13 @@
       }
     },
     {
-      "nombre": "Grando",
-      "castellano": "Granizo",
+      "nombre": "Granizo",
       "iniciativa": 28,
       "original": "stoking-hail",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Unus hostis · Iactus 3",
+        "objetivo": "Un enemigo · Alcance 3",
         "niveles": [
           {
             "valor": 2,
@@ -177,14 +173,14 @@
           },
           {
             "valor": 2,
-            "texto": "+ Stupefac",
+            "texto": "+ Aturdir",
             "elemento": "agua",
             "verso": "Unda, gela guttas; gutta fiat grando!",
             "lectura": "únda, géla gútas; gúta fíat grándo",
             "significado": "Agua, congela las gotas; que la gota se haga granizo."
           }
         ],
-        "comun": "Elementum sub hoste cadit.",
+        "comun": "El elemento cae bajo el enemigo.",
         "soloDos": false,
         "dosVersos": true,
         "experiencia": {
@@ -200,8 +196,8 @@
       },
       "inferior": {
         "icono": "andar",
-        "titulo": "Vade 2",
-        "texto": "Elementum in via tua manet.",
+        "titulo": "Mover 2",
+        "texto": "El elemento queda en tu recorrido.",
         "elemento": "fuego",
         "experiencia": {
           "tipo": "",
@@ -217,14 +213,13 @@
       }
     },
     {
-      "nombre": "Diluvium",
-      "castellano": "Crecida",
+      "nombre": "Crecida",
       "iniciativa": 35,
       "original": "frigid-torrent",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Hostis vicinus",
+        "objetivo": "Enemigo adyacente",
         "niveles": [
           {
             "valor": 3,
@@ -236,14 +231,14 @@
           },
           {
             "valor": 3,
-            "texto": "+ Hostes 2\n+ Sperne 2 scuti",
+            "texto": "+ Objetivos 2\n+ Ignora 2 de escudo",
             "elemento": "tierra",
             "verso": "Terra, da pondus; lapis scutum findat, lapis loricam findat!",
             "lectura": "térra, da póndus; lápis skútum fíndat, lápis loríkam fíndat",
             "significado": "Tierra, da peso; que la piedra parta el escudo, que la piedra parta la coraza."
           }
         ],
-        "comun": "Elementum sub singulis hostibus cadit.",
+        "comun": "El elemento cae bajo cada enemigo.",
         "soloDos": false,
         "dosVersos": true,
         "experiencia": {
@@ -260,8 +255,8 @@
       "inferior": {
         "tipo": "accion",
         "icono": "ninguno",
-        "titulo": "Percute 3 Iactus 3",
-        "texto": "Trahe 2 | [agua] et [aire] miscentur ubi desinunt.",
+        "titulo": "Golpear 3 Alcance 3",
+        "texto": "Atraer 2 | [agua] y [aire] se combinan donde terminen.",
         "elemento": "escarcha",
         "experiencia": {
           "tipo": "fija",
@@ -281,14 +276,13 @@
       }
     },
     {
-      "nombre": "Ignis fatuus",
-      "castellano": "Fuego fatuo",
+      "nombre": "Fuego fatuo",
       "iniciativa": 40,
       "original": "ice-spikes",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Iactus 3",
+        "objetivo": "Alcance 3",
         "niveles": [
           {
             "valor": 1,
@@ -300,14 +294,14 @@
           },
           {
             "valor": 2,
-            "texto": "+ Vulnera",
+            "texto": "+ Herir",
             "elemento": "fuego",
             "verso": "Ignis, duc errantes; ignis ludat, ignis fallat!",
             "lectura": "ígnis, duk errántes; ígnis lúdat, ígnis fálat",
             "significado": "Fuego, guía a los errantes; que el fuego juegue, que el fuego engañe."
           }
         ],
-        "comun": "Elementum sub singulis hostibus cadit.",
+        "comun": "El elemento cae bajo cada enemigo.",
         "soloDos": false,
         "dosVersos": true,
         "experiencia": {
@@ -329,8 +323,8 @@
       "inferior": {
         "tipo": "accion",
         "icono": "ninguno",
-        "titulo": "Percute 5 Iactus 3",
-        "texto": "Ligatus manet. | [agua] et [tierra] sub eo miscentur.",
+        "titulo": "Golpear 5 Alcance 3",
+        "texto": "Queda inmovilizado. | [agua] y [tierra] se combinan bajo él.",
         "elemento": "lodo",
         "experiencia": {
           "tipo": "fija",
@@ -345,14 +339,13 @@
       }
     },
     {
-      "nombre": "Pagina vacua",
-      "castellano": "Página en blanco",
+      "nombre": "Página en blanco",
       "iniciativa": 45,
       "original": "formless-power",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Unus hostis · Iactus 2",
+        "objetivo": "Un enemigo · Alcance 2",
         "niveles": [
           {
             "valor": 2,
@@ -364,7 +357,7 @@
           },
           {
             "valor": 3,
-            "texto": "+1 iactus\n+ Elementum ad libitum",
+            "texto": "+1 de alcance\n+ Un elemento a elegir",
             "elemento": "eleccion",
             "verso": "Littera nova, veni; nomen tibi dabo!",
             "lectura": "lítera nóba, béni; nómen tíbi dábo",
@@ -372,14 +365,14 @@
           },
           {
             "valor": 4,
-            "texto": "+2 iactus\n+ Compositum",
+            "texto": "+2 de alcance\n+ Un compuesto",
             "elemento": "eleccion",
             "verso": "Duo nomina scribo, duo nomina ligo; pagina plena sit, plena!",
             "lectura": "dúo nómina skríbo, dúo nómina lígo; página pléna sit, pléna",
             "significado": "Escribo dos nombres, ato dos nombres; que la página esté llena, llena."
           }
         ],
-        "comun": "Elementum sub hoste cadit.",
+        "comun": "El elemento cae bajo el enemigo.",
         "soloDos": false,
         "experiencia": {
           "tipo": "resonante",
@@ -395,7 +388,7 @@
       "inferior": {
         "icono": "ninguno",
         "titulo": "",
-        "texto": "Per totam missionem, semel in omni ictu, elementum impendere potes: +1 toti ictui.",
+        "texto": "Toda la misión, una vez en cada ataque, puedes gastar un elemento: +1 a todo el ataque.",
         "experiencia": {
           "tipo": "fija",
           "valores": [
@@ -411,14 +404,13 @@
       }
     },
     {
-      "nombre": "Tabula lutea",
-      "castellano": "Tablilla de barro",
+      "nombre": "Tablilla de barro",
       "iniciativa": 48,
       "original": "pure-augmentation",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Unus hostis · Iactus 3",
+        "objetivo": "Un enemigo · Alcance 3",
         "niveles": [
           {
             "valor": 1,
@@ -445,7 +437,7 @@
             "significado": "Agua, borra los nombres; que el lodo caiga, que el lodo crezca, que el lodo encierre."
           }
         ],
-        "comun": "Elementum sub hoste cadit.",
+        "comun": "El elemento cae bajo el enemigo.",
         "soloDos": false,
         "experiencia": {
           "tipo": "resonante",
@@ -488,7 +480,7 @@
             "significado": "Fuego, quema las huellas; detrás de mí la llama, detrás de mí el humo, delante de mí nadie."
           }
         ],
-        "comun": "Elementum in via tua manet, excepto ubi desinis.",
+        "comun": "El elemento queda en tu recorrido, menos donde terminas.",
         "soloDos": false,
         "experiencia": {
           "tipo": "resonante",
@@ -506,14 +498,13 @@
       }
     },
     {
-      "nombre": "Lingua ignis",
-      "castellano": "Lengua de fuego",
+      "nombre": "Lengua de fuego",
       "iniciativa": 48,
       "original": "raw-enhancement",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Unus hostis · Iactus 3",
+        "objetivo": "Un enemigo · Alcance 3",
         "niveles": [
           {
             "valor": 1,
@@ -540,7 +531,7 @@
             "significado": "Aire, da tu soplo; la llama grita, la llama canta, la llama reina."
           }
         ],
-        "comun": "Elementum sub hoste cadit.",
+        "comun": "El elemento cae bajo el enemigo.",
         "soloDos": false,
         "experiencia": {
           "tipo": "resonante",
@@ -583,7 +574,7 @@
             "significado": "Tierra, bebe las olas; que el lodo crezca, que el lodo sujete, que nadie pase."
           }
         ],
-        "comun": "Elementum in via tua manet.",
+        "comun": "El elemento queda en tu recorrido.",
         "soloDos": false,
         "experiencia": {
           "tipo": "resonante",
@@ -601,14 +592,13 @@
       }
     },
     {
-      "nombre": "Rosa ventorum",
-      "castellano": "Rosa de los vientos",
+      "nombre": "Rosa de los vientos",
       "iniciativa": 54,
       "original": "shaping-the-ether",
       "superior": {
         "tipo": "conjuro",
         "efecto": "Daño",
-        "objetivo": "Unus hostis · Iactus 3",
+        "objetivo": "Un enemigo · Alcance 3",
         "niveles": [
           {
             "valor": 1,
@@ -635,7 +625,7 @@
             "significado": "Oriente, occidente, los astros, lo profundo: rosa, gira; rosa, detente."
           }
         ],
-        "comun": "[fuego] +2 dampni · [aire] Pelle 3\n[agua] Stupefac · [tierra] Hostes 2 | Electa sub singulis hostibus cadunt.",
+        "comun": "[fuego] +2 de daño · [aire] Empujar 3\n[agua] Aturdir · [tierra] Objetivos 2 | Lo elegido cae bajo cada enemigo.",
         "soloDos": false,
         "experiencia": {
           "tipo": "fija",
@@ -651,7 +641,7 @@
       "inferior": {
         "icono": "ninguno",
         "titulo": "",
-        "texto": "Per totam missionem, in fine vicis tue elementum intra 6 loca ponere potes. | −1 omnibus ictibus tuis.",
+        "texto": "Toda la misión, al terminar tu turno puedes dejar un elemento a 6 casillas o menos. | −1 a todos tus ataques.",
         "experiencia": {
           "tipo": "",
           "valores": [

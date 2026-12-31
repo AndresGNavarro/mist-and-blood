@@ -7,7 +7,7 @@ import { parroquianos } from '../src/reglas/taberna.ts';
 
 const momentos = guion.momentos as Momento[];
 const clips = (archivo: string): string[] => { const b = readFileSync(`public/heroes/${archivo}.glb`); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).animations.map((a: { name: string }) => a.name); };
-const SUCESOS: Record<Suceso, true> = { cena: true, pregunta: true, golpe: true, ventana: true, niebla: true, soplo: true, acero: true, miradas: true, quinta: true, cuida: true, atranca: true, amarras: true, acude: true, planta: true };
+const SUCESOS: Record<Suceso, true> = { cena: true, pregunta: true, golpe: true, ventana: true, niebla: true, soplo: true, acero: true, miradas: true, quinta: true, cuida: true, atranca: true, amenaza: true, aleja: true, acude: true, planta: true };
 
 test('cada momento tiene un texto que se lee de un vistazo y lo dice alguien que está en la escena', () => {
   for (const { texto, quien } of momentos) {
@@ -20,7 +20,7 @@ test('todo lo que pasa se sabe hacer, pasa una vez y en su orden', () => {
   const pasa = momentos.flatMap((m) => m.pasa ?? []);
   for (const s of pasa) expect(Object.keys(SUCESOS)).toContain(s);
   for (const s of Object.keys(SUCESOS)) expect(pasa.filter((p) => p === s).length, s).toBeGreaterThanOrEqual(1);
-  const orden = (['golpe', 'niebla', 'soplo', 'acero', 'quinta', 'atranca', 'amarras', 'acude', 'planta'] as Suceso[]).map((s) => pasa.indexOf(s));
+  const orden = (['golpe', 'niebla', 'soplo', 'acero', 'quinta', 'atranca', 'amenaza', 'aleja', 'acude', 'planta'] as Suceso[]).map((s) => pasa.indexOf(s));
   expect(orden).toEqual([...orden].sort((a, b) => a - b));
 });
 

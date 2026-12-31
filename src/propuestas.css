@@ -1,0 +1,14 @@
+.mazo h1 { font-size: 1.7rem; }
+.mazo h2 { margin-block-start: .3rem; font: 400 1.18rem/1.2 var(--titulo); }
+.lista { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.lista.una { grid-template-columns: 1fr; }
+.lista button { display: grid; gap: .05rem; padding-block: .45rem; text-align: start; }
+.lista small { color: var(--niebla); font-size: .87rem; }
+.lista [aria-pressed='true'] small { color: #4a4640; }
+#idea { min-block-size: 4.2em; color: var(--niebla); }
+.ajustes { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.ajustes label { display: inline-flex; align-items: center; gap: .4rem; min-block-size: 2rem; cursor: pointer; }
+.ajustes label:has(:checked) { background: none; color: inherit; }
+.ajustes input { position: static; opacity: 1; pointer-events: auto; accent-color: var(--hilo); }
+#narra { color: var(--hilo); min-block-size: 2.8em; }
+.lista button:disabled small { color: inherit; }

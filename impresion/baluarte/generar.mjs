@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TRAZOS } from '../iconos.ts';
+import sharp from 'sharp';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, '../..');
@@ -38,8 +39,10 @@ const comunes = {
   trazos: { ...Object.fromEntries([...elementos, ...estados].map((e) => [e, TRAZOS[e]])), remolino: TRAZOS.polvo },
   campana,
 };
+// Incrustar la marca a escala de cabecera mantiene el editor autónomo.
+const titulo = await sharp(join(raiz, 'public/titulo.webp')).resize(390).webp({ quality: 92 }).toBuffer();
 const partes = {
-  JUEGO: leer('../../public/titulo.svg').replace('<svg ', '<svg class="juego" '),
+  JUEGO: `<img class="juego" alt="Mist &amp; Blood" src="data:image/webp;base64,${titulo.toString('base64')}">`,
   FUENTES: fuentes + leer('carta.css'),
   ESTILO: leer('editor.css'),
   CODIGO: ['datos.js', 'dibujo.js', 'editor.js'].map(leer).join('\n'),

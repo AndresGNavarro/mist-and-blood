@@ -30,6 +30,8 @@ Copiar este archivo junto a la [guía](LEEME.md) como `ficha-nombre-del-lugar.md
 
 **Plano y límites** [enlace y extensión]. **Cruce que debe fallar** [trayecto bloqueado y motivo]. **Ocupación** [objetos, márgenes, excepciones y posiciones de espera].
 
+**[Mapa completo](LEEME.md#4-vista-aérea-de-todos-los-escenarios)** · Centro X y Z [ ] · Lado en metros [ ] · Enlace con `?vista=mapa` [ ] · Qué enemigos se pueden ver y cuándo [ ].
+
 ## Combate y nivel
 
 Completar si el escenario tiene combate, según el [sistema de niveles](../../GDD.md#preparar-un-escenario-con-niveles). **N** es el nivel de la misión, de 0 a 7, y **H**, el número de héroes. El oro, la experiencia al ganar, el daño de las trampas y los números de los enemigos salen de N y no se anotan. Escribir en cada casilla «no», «normal» o «élite».
@@ -64,6 +66,7 @@ Anotar cámara como `desde → mira` en X, Y, Z. Usar la misma lente, exposició
 | Toma | Cámara y estado | Evidencias antes y después | Observación y decisión |
 |---|---|---|---|
 | Vista general | [ ] | [ ] | [ ] |
+| Mapa al alejarse al máximo, zoom sobre el cursor o entre dos dedos y retorno por botón | [Dos zonas opuestas y un obstáculo] | [Horizontal y vertical] | [Comprobar que se conserva la ruta del grupo] |
 | Tablero con los cuatro héroes | [ ] | [ ] | [ ] |
 | Detalle de material o vegetación | [ ] | [ ] | [ ] |
 | Obstáculo entre cámara y grupo | [ ] | [ ] | [ ] |

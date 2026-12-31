@@ -43,3 +43,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffecbc; outline-offs
   button { font-size: 13px; padding: .35em .45em; min-height: 35px; }
   #recorrer { min-width: 64px; }
 }
+@media(max-width:910px) and (min-aspect-ratio:3/4), (max-height:650px) {
+  .en-mapa #ayuda, .en-mapa nav button:not(#mapa) { display: none; }
+  .en-mapa .barra { flex-direction: row; gap: 4px; }
+  .en-mapa footer { padding-bottom: max(1.6vh,env(safe-area-inset-bottom)); }
+  .en-mapa header { flex-direction: row; padding-block: 1.6vh; }
+  .en-mapa h1 { display: none; }
+  .en-mapa button { font-size: 14px; min-height: 36px; padding: .4rem .55rem; }
+  .en-mapa #recorrer { min-width: 5.1rem; }
+}

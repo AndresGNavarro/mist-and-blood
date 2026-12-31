@@ -100,9 +100,89 @@ def vestir(arm, piezas):
 LADO = 2048
 
 
-def hornear(ob, mats, nombre, al_repartir=None, detalle=None):
+def enfilar(ob, tiras, banda=.13, columnas=4):
+    """Las mechas de cada material de `tiras` comparten unas cuantas franjas al pie de la imagen, y el resto queda para el cuerpo:
+    miles de pedacitos sueltos se comerían casi todo el lugar. Cada mecha es una pieza suelta de malla, con su ancho y su largo en loc.
+    Devuelve los vértices de imagen de las mechas que no se hornean, porque repiten la franja de otra."""
+    me = ob.data
+    nombres = [m.name.split('.')[0] for m in me.materials]
+    suyo = list(range(len(me.vertices)))
+
+    def raiz(i):
+        while suyo[i] != i:
+            suyo[i] = suyo[suyo[i]]
+            i = suyo[i]
+        return i
+    caras = [p for p in me.polygons if nombres[p.material_index] in tiras]
+    for p in caras:
+        a = raiz(p.vertices[0])
+        for v in p.vertices[1:]:
+            suyo[raiz(v)] = a
+    mechas = {}
+    for p in caras:
+        mechas.setdefault((nombres[p.material_index], raiz(p.vertices[0])), []).extend(p.loop_indices)
+    atlas, loc = me.uv_layers['atlas'].data, me.uv_layers['loc'].data
+    filas, turno, repiten = math.ceil(sum(tiras.values()) / columnas), 0, []
+    for material, cuantas in tiras.items():
+        medidas = []
+        for (de, _), bucles in mechas.items():
+            if de == material:
+                xs, ys = [loc[i].uv[0] for i in bucles], [loc[i].uv[1] for i in bucles]
+                medidas.append((max(ys) - min(ys), min(xs), max(xs), min(ys), bucles))
+        medidas.sort(key=lambda q: -q[0])
+        for i, (largo, x0, x1, y0, bucles) in enumerate(medidas):
+            columna, fila = (turno + i % cuantas) % columnas, (turno + i % cuantas) // columnas
+            repite = i // cuantas != 1 if len(medidas) >= cuantas * 2 else i >= cuantas  # posan las segundas más largas: las primeras suelen ser rarezas
+            for j in bucles:
+                x, y = loc[j].uv
+                atlas[j].uv = ((columna + .015 + .97 * (y - y0) / max(largo, 1e-6)) / columnas + repite, banda * (fila + .2 + .6 * (x - x0) / max(x1 - x0, 1e-6)) / filas)
+            if repite:
+                repiten += bucles
+        turno += cuantas
+    de_mecha = {j for bucles in mechas.values() for j in bucles}
+    for i, q in enumerate(atlas):
+        if i not in de_mecha:
+            q.uv.y = banda + .003 + (.997 - banda) * q.uv.y
+    print('MECHAS', len(mechas), 'en', sum(tiras.values()), 'franjas')
+    return repiten
+
+
+def repartir(ob, detalle=None, tiras=None):
+    """Le da a cada cara su lugar en la imagen. Devuelve lo que dice `enfilar`."""
+    ob.data.uv_layers.new(name='atlas')
+    ob.data.uv_layers.active = ob.data.uv_layers['atlas']
+    nombres = [m.name.split('.')[0] for m in ob.data.materials]
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    if tiras:  # las mechas se reparten aparte: escondidas, no ocupan lugar
+        bpy.ops.mesh.select_all(action='DESELECT')
+        bpy.ops.mesh.select_mode(type='FACE')
+        for i, n in enumerate(nombres):
+            if n in tiras:
+                ob.active_material_index = i
+                bpy.ops.object.material_slot_select()
+        bpy.ops.mesh.hide(unselected=False)
+        bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0022, area_weight=.3, correct_aspect=True, scale_to_bounds=False)
+    if detalle:
+        bpy.ops.object.mode_set(mode='OBJECT')
+        uv = ob.data.uv_layers['atlas'].data
+        for cara in ob.data.polygons:
+            k = detalle.get(nombres[cara.material_index], 1)
+            for i in cara.loop_indices:
+                uv[i].uv = uv[i].uv * k
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(rotate=True, margin=.0022)
+    if tiras:
+        bpy.ops.mesh.reveal()
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return enfilar(ob, tiras) if tiras else []
+
+
+def hornear(ob, mats, nombre, al_repartir=None, detalle=None, tiras=None):
     """Pasa los materiales de nodos a tres imágenes que el juego puede usar: color, normales y oclusión/rugosidad/metal.
-    al_repartir se llama cuando cada cara ya tiene su lugar en la imagen. detalle dice cuánto más grande sale cada material en ella."""
+    al_repartir se llama cuando cada cara ya tiene su lugar en la imagen. detalle dice cuánto más grande sale cada material en ella y tiras, qué materiales son mechas que comparten lugar y en cuántas franjas."""
     import numpy as np
     esc = bpy.context.scene
     esc.render.engine, esc.cycles.device = 'CYCLES', 'GPU'
@@ -123,22 +203,7 @@ def hornear(ob, mats, nombre, al_repartir=None, detalle=None):
     esc.world.light_settings.distance = .22
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
-    ob.data.uv_layers.new(name='atlas')
-    ob.data.uv_layers.active = ob.data.uv_layers['atlas']
-    bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0022, area_weight=.3, correct_aspect=True, scale_to_bounds=False)
-    if detalle:
-        bpy.ops.object.mode_set(mode='OBJECT')
-        uv, nombres = ob.data.uv_layers['atlas'].data, [m.name.split('.')[0] for m in ob.data.materials]
-        for cara in ob.data.polygons:
-            k = detalle.get(nombres[cara.material_index], 1)
-            for i in cara.loop_indices:
-                uv[i].uv = uv[i].uv * k
-        bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.uv.select_all(action='SELECT')
-        bpy.ops.uv.pack_islands(rotate=True, margin=.0022)
-    bpy.ops.object.mode_set(mode='OBJECT')
+    repiten = repartir(ob, detalle, tiras)
     if al_repartir:
         al_repartir()
 
@@ -163,6 +228,8 @@ def hornear(ob, mats, nombre, al_repartir=None, detalle=None):
     orm = pasada('orm', 'EMIT', 'orm', False, 16)
     normal = pasada('normal', 'NORMAL', None, False, 24)
     ao = pasada('ao', 'AO', None, False, 64)
+    for i in repiten:  # mientras se horneaba estaban fuera de la imagen
+        ob.data.uv_layers['atlas'].data[i].uv.x -= 1
     a, b = np.empty(LADO * LADO * 4, np.float32), np.empty(LADO * LADO * 4, np.float32)
     orm.pixels.foreach_get(a)
     ao.pixels.foreach_get(b)
@@ -211,8 +278,9 @@ def guardar_zonas(ob, nombre):
     np.savez_compressed(os.path.join(AQUI, 'texturas', f'zonas_{nombre}.npz'), uv=puntos, loc=medidas, zona=np.array([t.material_index for t in ob.data.loop_triangles], np.uint8), nombres=np.array([m.name.split('.')[0] for m in ob.data.materials]))
 
 
-def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=(), detalle=None):
-    """Arma el personaje completo y lo guarda en public/heroes. Las piezas con material «luz» no se hornean: brillan solas."""
+def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, crecen=(), detalle=None, atras=0, tiras=None):
+    """Arma el personaje completo y lo guarda en public/heroes. Las piezas con material «luz» no se hornean: brillan solas.
+    `atras` son los metros que se recorre ya terminado, para que quien es muy largo quede centrado en su casilla."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0  # sin copias .blend1
     M, mats = materiales()
@@ -240,7 +308,7 @@ def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, 
         ob.data.attributes.remove(lejos)
         for v, d in zip(ob.data.vertices, sitio):
             v.co += d
-    imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre, detalle=detalle)
+    imagenes = hornear(ob, {k: m for k, m in mats.items() if k != 'luz'}, nombre, detalle=detalle, tiras=tiras)
     if lejos:
         for v, d in zip(ob.data.vertices, sitio):
             v.co -= d
@@ -253,6 +321,13 @@ def exportar(nombre, materiales, construir, huesos, pose, animaciones, zancada, 
         luz = unir(brillan, 'luz')
         luz.hide_render = False
         todo.append(luz)
+    if atras:
+        va = Matrix.Translation((0, atras, 0))
+        for o in todo:
+            o.data.transform(va)
+        huesos = [(n, va @ Vector(a), va @ Vector(b), padre) for n, a, b, padre in huesos]
+        quieta = pose
+        pose = lambda p: {n: va @ q @ va.inverted() for n, q in quieta(p).items()}
     arm = esqueleto(huesos, nombre.capitalize())
     arm['zancada'] = zancada
     vestir(arm, todo)

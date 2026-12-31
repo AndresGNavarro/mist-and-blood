@@ -159,10 +159,14 @@ export function conSonido(pool: Pool, mesa: Mesa): Pool {
       pool.rocaEnMaza(c, pie, dura, avance);
       toca(c, 'piedra', .58, { rapidez: 1.12, hasta: dura / c.ritmo });
     },
-    vierte(c, pie, nivel, dura) {
-      pool.vierte(c, pie, nivel, dura); toca(c, 'piedra', 0.5);
-      if (nivel > 1) c.despues(0.2, () => toca(c, 'crisol', 0.55 + 0.15 * nivel, { valle: 0.15, hasta: dura / c.ritmo }));
-      c.despues(0.36, () => { if (nivel > 1) elemento(c, nivel > 2 ? 'lava' : 'fuego', 0.3 * nivel); else { toca(c, 'alud', 0.8, { valle: 0.15 }); maza(c, 0.6); } cine(c, nivel > 2 ? 'volcan' : 'montana', [0.45, 0.72, 1.15][nivel - 1] ?? 1.15); });
+    armarRoca(c, dura, enciende) {
+      const piedra = pool.armarRoca(c, dura, enciende);
+      toca(c, 'piedra', .48, { hasta: (enciende ?? dura) / c.ritmo });
+      return { rompe() {
+        piedra.rompe();
+        toca(c, 'alud', enciende ? .52 : .72, { valle: .15, rapidez: 1.18 });
+        cine(c, 'montana', enciende ? .72 : .45);
+      } };
     },
     recupera(c, i, dura) { pool.recupera(c, i, dura); maza(c, 0.55); toca(c, 'escudo', 0.4, { rapidez: 1.15 }); toca(c, 'carta', 0.75, { valle: 0.2 }); },
     erupcion(c, blancos, vuela) {

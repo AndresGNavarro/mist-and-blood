@@ -397,11 +397,24 @@ BANDA = dict(parda=[(30, 24, 38), (54, 43, 54), (84, 68, 72), (130, 110, 102)], 
              venda=[(66, 48, 60), (110, 84, 80), (156, 126, 106), (200, 172, 140)], acolchado=[(34, 24, 36), (64, 46, 52), (98, 74, 70), (148, 118, 100)], madera=[(48, 28, 38), (86, 54, 50), (128, 86, 64), (178, 132, 94)],
              filo=[(44, 48, 70), (92, 100, 122), (142, 154, 168), (212, 220, 218)], malla=[(34, 38, 58), (70, 78, 102), (112, 124, 144), (178, 190, 196)], bronce=BRONCE, negro=[(10, 10, 20), (16, 16, 28), (26, 26, 42), (44, 46, 66)],
              hilo=[(126, 78, 46), (178, 118, 54), (216, 156, 74), (238, 196, 118)], soga=[(92, 62, 58), (146, 108, 80), (194, 156, 112), (228, 200, 152)], piel=[(80, 44, 54), (134, 80, 70), (180, 118, 92), (220, 166, 128)])
-ROPA |= {'bandido': BANDA, 'jefe': BANDA}
+ROPA['jefe'] = BANDA
+# El bandido, como en su lámina: carbón y pardo mojado, para que resalten el pañuelo ocre, la cofia, los anillos y la cuerda.
+ROPA['bandido'] = dict(manto=[(24, 20, 26), (48, 41, 45), (76, 66, 65), (118, 102, 93)], jira=[(27, 20, 25), (52, 39, 40), (82, 62, 57), (128, 102, 86)], calza=[(29, 21, 25), (57, 42, 41), (88, 66, 58), (134, 106, 88)],
+                       acolchado=[(20, 15, 21), (54, 40, 41), (88, 67, 60), (136, 107, 90)], cuero=[(30, 19, 23), (61, 39, 35), (96, 63, 48), (146, 104, 76)], cordel=[(52, 33, 31), (98, 65, 50), (146, 102, 72), (192, 148, 108)],
+                       venda=[(47, 35, 37), (86, 65, 58), (128, 100, 82), (176, 146, 116)], suela=[(14, 10, 14), (28, 20, 23), (48, 35, 34), (82, 62, 54)], ocre=[(62, 36, 30), (108, 68, 38), (152, 102, 52), (194, 148, 88)], doblez=[(38, 20, 22), (50, 28, 25), (62, 36, 28), (80, 48, 34)],
+                       lino=[(70, 65, 78), (118, 110, 114), (164, 154, 146), (206, 196, 176)], trapo=[(84, 68, 64), (136, 114, 98), (184, 160, 134), (222, 204, 174)], tez=[(74, 38, 36), (134, 78, 60), (178, 116, 86), (216, 162, 122)],
+                       marfil=[(108, 88, 74), (166, 142, 116), (206, 184, 152), (238, 222, 192)], iris=[(18, 12, 14), (46, 28, 20), (88, 56, 32), (134, 94, 54)], azabache=[(7, 6, 10), (15, 11, 15), (26, 19, 22), (42, 32, 33)],
+                       hilo=[(122, 76, 42), (172, 114, 52), (210, 150, 72), (234, 190, 112)], soga=[(76, 50, 44), (128, 92, 64), (178, 138, 96), (218, 186, 138)], madera=[(34, 20, 25), (66, 41, 36), (102, 67, 49), (150, 108, 78)],
+                       hierro=[(28, 29, 40), (58, 60, 72), (98, 100, 108), (164, 164, 160)], filo=[(38, 38, 48), (78, 78, 86), (122, 120, 122), (180, 176, 168)], corte=[(112, 114, 122), (164, 164, 164), (206, 204, 194), (240, 236, 220)],
+                       anilla=[(42, 42, 52), (92, 92, 100), (146, 144, 144), (206, 202, 190)], fondo=[(9, 8, 14), (16, 14, 20), (26, 23, 30), (44, 40, 46)], bronce=[(66, 42, 38), (124, 82, 48), (178, 126, 66), (232, 188, 114)])
 # El Farolero: gris y pardo de pantano, apenas verdoso, hueso viejo y una sola cosa viva, su luz.
 ROPA['farolero'] = dict(pluma=[(20, 23, 34), (48, 49, 53), (86, 83, 75), (126, 113, 93)], enves=[(18, 15, 28), (42, 34, 46), (74, 60, 64), (128, 106, 92)], pelo=[(30, 30, 42), (74, 72, 82), (124, 118, 114), (182, 172, 152)],
                         hueso=[(30, 22, 30), (98, 80, 72), (152, 130, 104), (204, 182, 146)], pata=[(38, 26, 36), (84, 58, 58), (132, 98, 82), (184, 148, 114)], garra=[(10, 10, 18), (24, 24, 36), (50, 50, 64), (128, 130, 140)],
                         tallo=[(44, 24, 32), (92, 56, 52), (146, 98, 74), (198, 150, 108)], vena=[(16, 8, 16), (36, 16, 20), (66, 32, 26), (116, 62, 38)], boca=[(44, 10, 22), (92, 24, 34), (140, 48, 48), (188, 92, 78)])
+# El Surcador: negro de lodo mojado, para que salten la placa de hueso y, en rojo teja, los filamentos con que siente el suelo.
+ROPA['surcador'] = dict(hueso=[(44, 32, 34), (122, 100, 82), (178, 152, 118), (226, 204, 164)], pellejo=[(21, 18, 28), (39, 33, 41), (58, 49, 54), (98, 84, 80)], crin=[(11, 10, 18), (27, 26, 37), (54, 52, 64), (102, 98, 106)],
+                        garra=[(34, 24, 28), (82, 62, 52), (132, 104, 76), (188, 158, 116)], hebra=[(64, 18, 22), (128, 48, 34), (186, 86, 50), (228, 144, 92)], encia=[(20, 8, 16), (46, 18, 26), (82, 34, 38), (128, 64, 58)],
+                        diente=[(110, 88, 76), (170, 146, 118), (214, 194, 160), (244, 230, 202)])
 
 
 def vestida(nombre, archivo):
@@ -416,8 +429,8 @@ def vestida(nombre, archivo):
     def pinta(zona, donde, paleta):
         dentro = donde > .5
         # Conservar los párpados y los rasgos de los rostros esculpidos sin el filtro grueso de la ropa.
-        fino = nombre in ('cronista', 'ballestera', 'velada') and zona in ('iris', 'tez', 'canas', 'azabache', 'labio', 'marfil')
-        if nombre in ('ballestera', 'velada') and zona == 'tez':
+        fino = nombre in ('cronista', 'ballestera', 'velada', 'bandido') and zona in ('iris', 'tez', 'canas', 'azabache', 'labio', 'marfil')
+        if nombre in ('ballestera', 'velada', 'bandido') and zona == 'tez':
             # La tez ya lleva luces y sombras esculpidas. Los cuantiles exageran el grano de la mandíbula.
             tono = borroso(crudo, 1.3)
             medios = np.quantile(tono[dentro], [.03, .97])
@@ -432,15 +445,22 @@ def vestida(nombre, archivo):
         orden = np.linspace(0, 1, 500)
         if nombre == 'velada' and zona in ('lino', 'lino_o', 'faja'):
             h = .24 * parejo(g) + .12 * parejo(borroso(g, 5)) + .64 * parejo(borroso(ao, 2))  # mandan los pliegues, no las manchas
+        if nombre == 'surcador' and zona in ('pellejo', 'hueso'):
+            h = .30 * parejo(g) + .10 * parejo(borroso(g, 5)) + .60 * parejo(borroso(ao, 3))  # igual aquí: el tono sigue la forma y no parece camuflaje
+        if nombre == 'bandido' and not fino:
+            h = .26 * parejo(g) + .10 * parejo(borroso(g, 5)) + .64 * parejo(borroso(ao, 2))
         q = np.interp(h, np.quantile(h[dentro], orden), orden).astype(np.float32) if dentro.any() else h
         if fino:
             return tonos(q, paleta, (.15, .48, .88), .16)
         if ((nombre == 'cronista' and zona in ('tunica', 'tunica_b', 'abrigo', 'paño', 'estola', 'pasta'))
                 or (nombre == 'ballestera' and zona in ('capa', 'musgo', 'cuero', 'coraza', 'tunica'))
-                or (nombre == 'velada' and zona in ('lino', 'lino_o', 'faja', 'guante', 'cuero', 'calzado'))):
+                or (nombre == 'velada' and zona in ('lino', 'lino_o', 'faja', 'guante', 'cuero', 'calzado'))
+                or (nombre == 'bandido' and zona in ('manto', 'jira', 'calza', 'acolchado', 'cuero', 'venda', 'ocre', 'lino', 'trapo', 'madera', 'filo'))):
             # Recuperar la trama fina del horneado y el roce en los dobleces.
             q = np.clip(q + .085 * np.clip((crudo - g) / (g + .01) * 5, -1.5, 1.5), 0, 1)
-        return tonos(q, paleta, (.24, .60, .92), .105 if nombre in ('cronista', 'ballestera', 'velada') else .03)
+        if nombre == 'surcador' and zona in ('pellejo', 'hueso', 'crin'):
+            return tonos(np.clip(q + .10 * np.clip((crudo - g) / (g + .01) * 4, -1.5, 1.5), 0, 1), paleta, (.16, .50, .90), .09)
+        return tonos(q, paleta, (.24, .60, .92), .105 if nombre in ('cronista', 'ballestera', 'velada', 'bandido') else .03)
     for zona, donde in zonas(nombre, N):
         if zona == 'rostro':
             rostro = donde

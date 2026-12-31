@@ -1,20 +1,27 @@
 # Prólogo en tres fases
 
-**Propuesta del 30 de diciembre de 2026, sin aprobar.** Todavía no cambia el juego, el GDD ni el lore. Los textos nuevos son borrador y no se han grabado.
+**Versión 2, 31 de diciembre de 2026.** Los textos son borrador y no se han grabado. El juego todavía no lo incluye.
 
-Tuyo: las tres fases, que los Faroleros lleguen cuando el último bandido esté por caer, que los refuerzos mezclen bandidos y Faroleros, y una moneda por enemigo. Lo demás es propuesta mía.
+| Decidido por ti | Propuesta mía, por confirmar |
+| --- | --- |
+| Tres fases: bandidos, Faroleros y los dos juntos | Cantidades por número de héroes, medidas con Black Barrow |
+| Una cinemática en la que el Farolero mata al último bandido, ya derrotado | Reglas y números del Farolero |
+| En la fase 3, bandidos y Faroleros llegan juntos, y eso es un misterio | La ronda de respiro |
+| Los héroes intentan recuperar la campana; el resto de la banda huye con ella en la carreta | Las monedas del suelo y el cofre |
+| Una moneda por enemigo | Todos los textos |
+| Después, el camino sigue por el bosque; el pueblo espera en la taberna con el acero de Mencía | |
+
+El jefe no pelea aquí: huye con la campana. Así entendí tu respuesta.
 
 ## La idea
 
-> **Los bandidos saben algo de la niebla que los héroes no: ahí dentro, una luz llama.**
+> **Un Farolero mata a un bandido. Un rato después, los Faroleros llegan con los bandidos.**
 
 1. **Los bandidos.** Pelea entre personas. Enseña a no quedarse solo.
-2. **La luz del puente.** Parece un vecino que vuelve con su farol. No lo es.
-3. **Apagados.** Los bandidos regresan a oscuras y en silencio, entre los Faroleros. Las criaturas los ignoran y van hacia el acero de los héroes, que brilla.
+2. **La luz.** El peligro ya no son las personas. Enseña a medir la distancia.
+3. **Juntos.** Los dos a la vez, entre los héroes y la campana. Nadie explica por qué.
 
-La fase 3 usa la frase de tu lámina («apaga tu antorcha y guarda silencio») y las campanillas envueltas en trapo que los bandidos ya llevan. Queda una pregunta abierta: quién les enseñó eso.
-
-Todo ocurre en la plazoleta, sin puertas ni cambio de mapa. Quien juega no sabe que hay tres fases: el objetivo cambia sobre la marcha.
+Todo ocurre en la plazoleta, hasta la entrada del puente. Quien juega no sabe que hay tres fases: el objetivo cambia sobre la marcha.
 
 ## Guion
 
@@ -26,52 +33,67 @@ La entrada queda como está, con sus cuatro frases ya grabadas: el jefe espera, 
 
 > **Narrador:** El jefe no levantó el asta. Se hizo a un lado y dejó que pelearan los suyos.
 
-### Fase 2 · La luz del puente
+### Cinemática · La luz
 
-*Empieza al cerrar la ronda en la que quede un solo bandido. Objetivo: sobrevive a lo que vino con la niebla.*
+*Empieza en cuanto cae el último bandido. Unos 20 segundos, y se puede saltar.*
 
-> **Narrador:** Cuando solo quedaba uno, se encendió una luz del otro lado del puente.
->
-> **Narrador:** Parecía un vecino que volvía con su farol.
->
-> **Bandido:** ¡Aquí! ¡Por aquí!
->
-> **Narrador:** Soltó su bolsa y corrió hacia ella.
->
-> **Narrador:** La luz no se movió. Después se abrieron dos alas.
->
-> **Jefe:** Apaguen todo. Y callados.
->
-> **Narrador:** Cuando los héroes voltearon, el jefe ya no estaba.
+| Toma | Qué se ve | Texto |
+| --- | --- | --- |
+| 1 | El último bandido, de rodillas. Suelta el podón | **Narrador:** El último bandido cayó de rodillas y soltó el arma. |
+| 2 | Detrás de él, en la niebla, se enciende un farol ámbar, como los de las puertas del pueblo | **Narrador:** Detrás de él se encendió una luz. Parecía un vecino que volvía con su farol. |
+| 3 | El bandido voltea y se arrastra hacia ella. La luz se mece, sin acercarse | **Bandido:** ¡Aquí! ¡Ayúdame! |
+| 4 | La luz sube, muy por encima de una persona. Se abren las alas | Sin texto. Solo el golpe de aire y el chillido |
+| 5 | El *Picotazo*, visto desde los héroes: la sombra cae y tapa al bandido | Sin texto |
+| 6 | Se encienden más luces cerca del puente. El sitio del jefe está vacío | **Narrador:** No era un vecino. Y no venía solo. |
 
-- El Farolero se lleva al último bandido. Su moneda queda donde estaba, así que nadie pierde oro.
-- Si los dos últimos caen en la misma ronda, se omiten las frases del bandido y la luz aparece igual.
+- Usa movimientos que el Farolero ya tiene: *Señuelo*, *Desplegar alas* y *Picotazo*, con sus sonidos. Falta el del bandido de rodillas.
+- El golpe no se muestra de cerca.
+
+### Fase 2 · Los Faroleros
+
+*Objetivo: vence a las criaturas.*
+
+- El primer Farolero, el élite, **se queda en la casilla del último bandido**. Los demás salen junto al puente.
+- Quien aún no haya jugado esa ronda conserva su turno. Los Faroleros actúan desde la siguiente, así que da tiempo de apartarse.
+- El bandido lo vencieron los héroes: su moneda cae en esa casilla, como la de cualquiera.
 
 ### Respiro
 
-Al caer el último Farolero se juega **una ronda sin enemigos**, para recoger monedas, descansar o acercarse al cofre. Hace el papel de la puerta cerrada en Gloomhaven.
+Al caer el último Farolero se juega **una ronda sin enemigos**, para recoger monedas, descansar o acercarse al puente. Hace el papel de la puerta cerrada en Gloomhaven.
 
-> **Narrador:** La plazoleta quedó en silencio.
+> **Narrador:** Del otro lado del puente rechinó una carreta. Iba cargada con la campana.
 
-### Fase 3 · Apagados
+*Objetivo: alcanza la carreta.*
 
-*Empieza al cerrar esa ronda. Objetivo: vence a todos.*
+### Fase 3 · Juntos
 
-> **Narrador:** En el puente se encendieron más luces.
+*Empieza al cerrar esa ronda. Objetivo: ábrete paso hasta la campana.*
+
+> **Narrador:** En el puente volvieron a encenderse las luces. Entre ellas venían caminando los bandidos.
 >
-> **Narrador:** Por el otro lado volvían los bandidos, a oscuras y con las campanillas envueltas en trapo.
+> **Narrador:** Las criaturas acababan de matar a uno de los suyos. Ahora iban juntos.
+
+- **Cierran por dos lados.** Unos bandidos cruzan el puente con los Faroleros; los demás salen del mercado, a la espalda del grupo.
+- **No se atacan entre sí,** ni siquiera si quedan juntos.
+- **El misterio se ve, no se explica.** Los bandidos vienen sin antorchas, callados y con las campanillas envueltas en trapo. El narrador no lo comenta: quien se fije tendrá la primera pista.
+
+### Cierre · Se va la campana
+
+> **Narrador:** Cuando cayó el último, la carreta ya se alejaba entre la niebla. El jefe iba arriba, con la campana y los que quedaban de la banda.
 >
-> **Narrador:** Las criaturas no voltearon a verlos. Iban hacia el acero de los forasteros.
-
-Llegan por dos lados: los bandidos, por el mercado; los Faroleros, por el puente. Bandidos y criaturas no se atacan entre sí.
-
-### Cierre
-
-> **Narrador:** Cuando cayó el último, se oyeron las ruedas de un carro en el camino de la capital.
+> **Narrador:** En La Barcaza ya estaba todo el pueblo, apretado alrededor de una sola luz.
 >
-> **Narrador:** El jefe no había esperado a los suyos.
+> **Mencía:** Con mi acero aguantamos aquí. Vayan por la campana.
+>
+> **Narrador:** Las huellas de la carreta se metían en el bosque.
 
-En el cofre hay un pago en monedas nuevas, todas iguales. Alguien había encargado la campana. No se dice quién. Si nadie lo abrió, la pista se muestra de todos modos y solo se pierde el oro.
+De ahí sale el siguiente escenario, el Camino del bosque.
+
+## Lo que queda abierto
+
+**Por qué los Faroleros van con los bandidos.** Falta que lo decidas. Una respuesta posible, solo para diseño: la luz y el ruido los atraen, y alguien le enseñó a la banda a caminar a oscuras y en silencio. Sale de la frase de tu lámina, «apaga tu antorcha y guarda silencio». Quien les enseñó podría ser quien compra el acero.
+
+**Los Ecos.** Eran la misión 2, en el pueblo, con la voz de Lope tocando a la puerta de la taberna. Si después del prólogo se va al bosque, sugiero moverlos ahí: la voz de Lope llamaría desde fuera del camino.
 
 ## Enemigos
 
@@ -136,7 +158,7 @@ En nivel 1 cada moneda vale 2.
 - **Todos sueltan moneda,** también en las fases 2 y 3. La regla de que los refuerzos no dejan oro evita alargar una misión a propósito; aquí la cantidad es fija.
 - **Las monedas del Farolero** son de los viajeros que atrapó.
 - **Las del suelo** se le cayeron a la banda: cinco junto al mercado y dos cerca del puente.
-- **El cofre** está junto a la carreta, detrás de los bandidos, y se ve desde el principio. Ir por él en la fase 1 deja a un héroe solo frente a *A traición*. Guarda **10 de oro**, que no están en la tabla, y la pista.
+- **El cofre** está junto a la carreta, detrás de los bandidos, y se ve desde el principio. Ir por él en la fase 1 deja a un héroe solo frente a *A traición*. Guarda **10 de oro**, que no están en la tabla, en monedas nuevas y todas iguales: alguien encargó la campana. No se dice quién. Si nadie lo abre, la pista se muestra al terminar y solo se pierde el oro.
 - **Al ganar,** 6 de experiencia por héroe, según la tabla.
 
 ## Casillas
@@ -151,23 +173,23 @@ Son las del pueblo, y todas están libres. Si alguien ocupa una al llegar una fa
 | 1 | Bandido | −2, −5 | – | normal | normal |
 | 1 | Bandido | −3, −1 | – | normal | normal |
 | 1 | Bandido | −3, −4 | – | normal | normal |
-| 2 | Farolero | −1, 1 | élite | élite | élite |
+| 2 | Farolero | Donde cayó el último bandido | élite | élite | élite |
 | 2 | Farolero | 0, 2 | normal | normal | normal |
 | 2 | Farolero | −2, 2 | – | normal | normal |
 | 2 | Farolero | −1, 3 | – | – | élite |
-| 3 | Bandido | −4, −4 | normal | normal | normal |
-| 3 | Bandido | −5, −5 | normal | normal | normal |
-| 3 | Bandido | −4, −6 | – | – | normal |
-| 3 | Bandido | −3, −7 | – | – | normal |
+| 3 | Bandido, por el puente | −2, 2 | normal | normal | normal |
+| 3 | Bandido, por el mercado | −4, −4 | normal | normal | normal |
+| 3 | Bandido, por el puente | −3, 2 | – | – | normal |
+| 3 | Bandido, por el mercado | −5, −5 | – | – | normal |
 | 3 | Farolero | 0, 2 | normal | normal | normal |
 | 3 | Farolero | −1, 3 | – | normal | élite |
 
 - **Monedas:** (−6, −4), (−5, −4), (−4, −5), (−5, −3), (−3, −6), (−1, 4) y (0, 3).
 - **Cofre:** (−6, −5).
 
-## Qué cambia si lo apruebas
+## Falta en el juego
 
-- **El jefe no pelea en el prólogo.** Hoy la misión termina al vencerlo. Aquí abre la escena, huye y queda como duelo posterior. Si peleara en la fase 3, la vida total de los enemigos subiría de 57 a 77 con dos héroes y de 117 a 157 con cuatro.
-- **El Farolero pasa a ser la primera criatura que se conoce.** El lore dice que son los Ecos.
-- **Falta hacer** cómo se distingue a simple vista un élite de uno normal.
-- **El programa** tendrá que manejar fases dentro de una misión; hoy coloca a todos al empezar.
+- **Fases dentro de una misión.** Hoy se coloca a todos al empezar, y el objetivo en pantalla todavía dice «Vence al jefe». Se cambia al construir el combate jugable.
+- **La cinemática** y el movimiento del bandido de rodillas.
+- **La carreta con la campana,** visible del otro lado del puente.
+- **Distinguir a simple vista** a un élite de uno normal.

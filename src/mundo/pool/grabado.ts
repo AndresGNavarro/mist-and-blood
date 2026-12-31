@@ -82,9 +82,12 @@ export const ronda = (n: number, r: number, alto: number, ancho: number, semilla
 
 // El remolino de ceniza, para lo que no es un elemento.
 const REMOLINO = `float e1=fract(a/TAU*3.+r*1.7-t*.12), e2=fract(a/TAU*3.+r*1.7-t*.12+.5); c=graba(.42+.55*abs(e1-.5)*2.,r*12.); c=mix(tinta,c,smoothstep(.022,.036,min(e1,1.-e1))); float ru=texture2D(trazos,v*.60+.5).g; c=mix(c,papel,ru*step(.42,r));`;
-type Mas = { vida?: Vida; /** pinta solo la mitad izquierda (-1) o la derecha (1) */ mitad?: () => number; gajo?: () => Gajo; alto?: number };
+export type Mas = { vida?: Vida; /** pinta solo la mitad izquierda (-1) o la derecha (1) */ mitad?: () => number; gajo?: () => Gajo; alto?: number };
+/** Otra manera de dibujar el suelo y las figuras de una casilla. Devuelven `false` si a ese elemento no le toca. */
+export type Suelos = { loseta(e: Efectos, pie: THREE.Vector3, tinte: Tinte, dura: number, mas: Mas): boolean; figuras(c: Campo, pie: THREE.Vector3, elemento: Elemento, dura: number, vida?: Vida, parte?: number, gajo?: Gajo): boolean };
 /** Loseta grabada: el motivo del elemento llena la casilla, con marco de tinta. */
 export function loseta(e: Efectos, pie: THREE.Vector3, tinte: Tinte, dura: number, radio = 1, hexagono = true, sube = .35, { vida, mitad, gajo, alto = 0 }: Mas = {}): void {
+  if (hexagono && radio === 1 && e.conCuerpo?.loseta(e, pie, tinte, dura, { vida, mitad, gajo, alto })) return;
   const perfil = hexagono && tinte in CORTES ? CORTES[tinte as Elemento] : undefined;
   const mat = velo('varying vec2 v; void main(){ v=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', `${BURIL}${/* glsl */ `
     uniform float t, abre, hexagono, mengua, late, fuera, corta, estilo, ritmo; uniform vec2 gajo; uniform vec3 lente; uniform sampler2D trazos; varying vec2 v;
@@ -314,6 +317,7 @@ const aureola = (c: Campo, pie: THREE.Vector3, tinte: Tinte, alto: number, radio
 
 /** Las figuras de un elemento alrededor de la casilla. `parte` se queda solo con las de un lado, y `gajo`, con las de su pedazo. Si es una sola, va detrás de quien esté en medio. */
 export function figuras(c: Campo, pie: THREE.Vector3, elemento: Elemento, dura: number, vida?: Vida, parte = 0, gajo?: Gajo): void {
+  if (c.efectos.conCuerpo?.figuras(c, pie, elemento, dura, vida, parte, gajo)) return;
   const { figura, ronda: r } = ASPECTOS[elemento]; if (!r) return;
   const relieve = c.efectos.corteDeTinta ? CORTES[elemento][5] : 1;
   if (c.efectos.corteDeTinta) {

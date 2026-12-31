@@ -20,22 +20,7 @@ Un punto dorado junto al nombre indica que falta un dato de la carta o que el te
 
 ## Iconos en los textos
 
-Las cartas están en latín medieval. Escribe las palabras y la carta dibuja el icono. Se reconocen en los dos idiomas; estas son las equivalencias:
-
-| Español | Latín |
-| --- | --- |
-| Golpear 2, Alcance 3 | Percute 2, Iactus 3 |
-| +2 de daño, +1 de alcance | +2 dampni, +1 iactus |
-| Mover 2, Recoger 1 | Vade 2, Collige 1 |
-| Atraer 2, Empujar 2 | Trahe 2, Pelle 2 |
-| Objetivos 2, Ignora 2 de escudo | Hostes 2, Sperne 2 scuti |
-| Represalia 1, experiencia 1 | talio 1, experientia 1 |
-| Esta ronda, · en área | Hoc orbe, · in circuitu |
-| Aturdir, Inmovilizar, Herir | Stupefac, Liga, Vulnera |
-| Silenciar, Envenenar, Sigilo | Silentium, Intoxica, Latebra |
-| Ventaja, Desventaja, Persistente | Avantagium, Disavantagium, Manens |
-
-Las reglas del juego leen esas palabras en latín para saber cuánto pega o mueve cada carta. Si cambias una, cámbiala también en `src/reglas`. La [tabla bilingüe](../../output/Cartas_en_latin.md) tiene todos los textos.
+El nombre y los textos van en español; solo las runas y los versos van en latín medieval, y están reunidos en [esta tabla](../../output/Runas_y_versos_en_latin.md). Escribe las palabras y la carta dibuja el icono:
 
 
 - «Golpear 2» muestra la espada con el daño. Si no hay alcance, es a un enemigo adyacente.
@@ -62,7 +47,7 @@ La casilla **La carta se olvida al usar esta acción** dibuja una carta tachada,
 
 La línea que separa las dos mitades se corre sola cuando una necesita más espacio.
 
-La página 20 del [manual 1.40](../manual-de-reglas-1.40.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
+La página 20 del [manual 1.41](../manual-de-reglas-1.41.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
 
 ## Datos iniciales
 
@@ -78,7 +63,6 @@ El editor trabaja con su propia copia. Para volver al punto de partida, abre **C
 
 También puedes duplicar una entrada de `cartas` en una copia de [mazo.json](mazo.json), editarla y cargar el archivo con **Abrir mazo**. Mantén el identificador del héroe (`baluarte` o `cronista`) y la versión de formato `1`. El orden de la lista determina el orden de impresión.
 
-- `castellano` es el nombre en español. Por él buscan la carta las reglas del juego, así que no lo cambies.
 - `nombre` e `iniciativa` identifican la carta. La iniciativa va de 1 a 99.
 - `original` es opcional: el nombre del archivo de su carta de referencia, sin `toa-` o `gh-` ni extensión.
 - `superior` e `inferior` llevan `tipo`. Con `accion`, rellena `titulo`, `texto` y una `nota` opcional; el título puede quedar vacío si hay texto.

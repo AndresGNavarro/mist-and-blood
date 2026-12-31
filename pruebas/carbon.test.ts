@@ -7,7 +7,7 @@ test('los números de Carbón y piedra salen de su carta', () => {
   expect(carbon.iniciativa).toBe(73);
   expect(([1, 2, 3] as const).map(conjuroCarbon).map((c) => [c.dano, c.elemento, c.ignora])).toEqual([[4, '', 0], [4, 'fuego', 2], [4, 'lava', 4]]);
   expect(([1, 2, 3] as const).map(conjuroHumo).map((c) => [c.pasos, c.elemento, c.estados])).toEqual([[3, '', ['desventaja']], [3, 'tierra', ['desventaja', 'inmovil']], [3, 'lava', ['desventaja', 'inmovil', 'herido']]]);
-  expect(carbon.inferior.comun).toContain(`Iactus ${alcanceHumo}`);
+  expect(carbon.inferior.comun).toContain(`Alcance ${alcanceHumo}`);
 });
 test('alcanza sus tres casillas, y cada enemigo da Furia y experiencia aunque su escudo aguante', () => {
   expect(area.map(clave)).toEqual(['0,-1', '1,0', '0,1']);

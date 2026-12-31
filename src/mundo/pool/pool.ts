@@ -85,8 +85,8 @@ export interface Pool {
   sujeta(c: Campo, m: Muneco, elemento: Elemento, dura: number): void;
   /** La piedra se arma en la cabeza de la maza. El avance del salto marca cuándo se funde. */
   rocaEnMaza(c: Campo, pie: THREE.Vector3, dura: number, avance: () => number): void;
-  /** Un crisol se vuelca sobre un enemigo. */
-  vierte(c: Campo, pie: THREE.Vector3, nivel: number, dura: number): void;
+  /** Piedra sobre la maza hasta el golpe. En Resonante prende al primer martillazo. */
+  armarRoca(c: Campo, dura: number, enciende?: number): { rompe(): void };
   /** Una carta usada sale del escudo y vuelve a su mano. */
   recupera(c: Campo, i: number, dura: number): void;
   /** Antes de estallar: todo se junta bajo él. */

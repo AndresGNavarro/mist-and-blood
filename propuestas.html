@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Propuestas de efectos</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/src/habilidades.css">
+  <link rel="stylesheet" href="/src/propuestas.css">
+</head>
+<body>
+  <main>
+    <section class="mazo" aria-labelledby="titulo">
+      <h1 id="titulo">Propuestas de efectos</h1>
+      <h2 id="t-hechizos">Hechizo</h2>
+      <div id="hechizos" class="lista" role="group" aria-labelledby="t-hechizos"></div>
+      <h2 id="t-suelos">Suelo</h2>
+      <div id="suelos" class="lista" role="group" aria-labelledby="t-suelos"></div>
+      <h2 id="t-compuestos">Compuestos del suelo</h2>
+      <div id="compuestos" class="lista" role="group" aria-labelledby="t-compuestos"></div>
+      <h2 id="t-penumbra">Con Luz u Oscuridad</h2>
+      <div id="penumbra" class="lista" role="group" aria-labelledby="t-penumbra"></div>
+      <h2 id="t-estilos">Estilo</h2>
+      <div id="estilos" class="lista una" role="group" aria-labelledby="t-estilos"></div>
+      <p id="idea"></p>
+      <button id="otra" type="button">Repetir</button>
+      <div class="ajustes">
+        <label><input id="repetir" type="checkbox"> Repetir sin parar</label>
+        <label><input id="lenta" type="checkbox"> Cámara lenta</label>
+      </div>
+      <div id="volumen" class="ajustes"></div>
+      <p id="narra" role="status"></p>
+    </section>
+    <section class="campo" aria-label="Patio">
+      <canvas id="campo"></canvas>
+      <div id="letreros" class="letreros"></div>
+      <p id="cargando" class="cargando" role="status">Preparando los hechizos y el suelo…</p>
+    </section>
+  </main>
+  <script type="module" src="/src/propuestas.ts"></script>
+</body>
+</html>

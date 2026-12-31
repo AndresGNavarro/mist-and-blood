@@ -1,0 +1,14 @@
+{
+  "modelo": "music_v2_5",
+  "evita": ["lyrics", "sung words", "pop", "electronic dance", "dubstep", "cheerful", "electric guitar solo", "lo-fi", "retro synth"],
+  "partes": [
+    { "seg": 24, "texto": "[Fog]\n{one cracked bronze bell tolls far away}\n{lonely solo cello over a cold low drone}\n{breathy wordless voices, almost silence}", "estilo": ["dark medieval fantasy trailer score", "120 BPM", "D minor", "cinematic orchestral", "cracked bronze church bell", "solo cello, slow and mournful", "hollow wind drone", "sparse and quiet", "instrumental", "live orchestra recording", "great production quality"] },
+    { "seg": 18, "texto": "[The bell is stolen]\n{everything stops, then a deep sub drop}\n{low strings tremolo, uneasy heartbeat pulse}", "estilo": ["dread", "120 BPM", "low string tremolo", "heartbeat on a deep frame drum", "bowed metal", "dissonant wordless choir whispers", "slowly rising tension", "instrumental"] },
+    { "seg": 10, "texto": "[They wait in the square]\n{war drums enter one by one}\n{fast ostinato strings climb to a single huge hit}", "estilo": ["building tension", "120 BPM", "taiko and war drums", "staccato cello ostinato", "low brass swells", "crescendo riser into a big hit", "instrumental"] },
+    { "seg": 4, "texto": "[Four heroes]\n{four massive orchestral hits, one on every second}", "estilo": ["four huge braam hits", "120 BPM", "epic brass", "anvil strike", "colossal drums", "instrumental"] },
+    { "seg": 12, "texto": "[The board]\n{tight ticking pulse, plucked strings, restrained drums, room for a voice}", "estilo": ["strategic tension", "120 BPM", "pizzicato and hurdy-gurdy ostinato", "ticking percussion", "low pulsing strings", "medium-low intensity", "instrumental"] },
+    { "seg": 10, "texto": "[The spell is spoken]\n{the drums fall away, a deep male choir hums under a long riser}\n{the riser reaches its peak and cuts at the very end}", "estilo": ["ritual", "120 BPM", "deep male choir drone, wordless", "long rising strings", "accelerating frame drum roll", "massive crescendo", "instrumental"] },
+    { "seg": 22, "texto": "[War]\n{full power: war drums, epic wordless choir, brass theme}\n{a new hit on every bar, ending on one abrupt final hit}", "estilo": ["epic battle climax", "120 BPM", "full orchestra", "thundering taiko and war drums", "powerful wordless choir", "heroic dark brass theme", "maximum intensity", "hard ending stop", "instrumental"] },
+    { "seg": 18, "texto": "[Title]\n{one gigantic hit and a cracked bronze bell}\n{the bell rings alone, solo cello returns with the first melody, fades into wind}", "estilo": ["solemn ending", "single colossal impact at the start", "cracked bronze church bell", "solo cello", "soft wordless choir", "long decay into silence", "instrumental"] }
+  ]
+}

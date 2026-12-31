@@ -6,8 +6,8 @@ import { activarCorazon, empezarTurno, experienciaPorUso, golpeMagma, magma, rec
 
 test('Corazón de magma tiene dos acciones físicas y tres usos con experiencia', () => {
   expect(magma.iniciativa).toBe(46);
-  expect(magma.superior).toMatchObject({ tipo: 'accion', titulo: 'Percute 2 Iactus 2', olvida: false });
-  expect(magma.inferior).toMatchObject({ tipo: 'accion', titulo: 'Manens', olvida: true });
+  expect(magma.superior).toMatchObject({ tipo: 'accion', titulo: 'Golpear 2 Alcance 2', olvida: false });
+  expect(magma.inferior).toMatchObject({ tipo: 'accion', titulo: 'Persistente', olvida: true });
   expect(experienciaPorUso).toEqual([1, 1, 1]);
 });
 
@@ -33,7 +33,7 @@ test('la Lava no daña al Baluarte, así que tampoco gasta usos ni acumula Furia
   const inicial = activarCorazon(vidaMaxima, 0);
   expect(danoDeTerreno('lava', 'baluarte')).toBe(0);
   expect(recibirDano(inicial, danoDeTerreno('lava', 'baluarte'))).toEqual(inicial);
-  expect(rasgoFuria).toBe('Petra ardens tibi non nocet.');
+  expect(rasgoFuria).toBe('La Lava no te hace daño.');
 });
 
 test('cada evento de daño consume un uso aunque la Furia esté llena, un bloqueo no cuenta', () => {

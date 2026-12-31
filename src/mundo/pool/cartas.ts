@@ -153,5 +153,5 @@ export const repertorio = (pool: Pool): ((c: Campo) => number)[] => {
   return [...prepararCosechaYMagma(pool),
     (c) => temblorArriba(c, pool, 4, calla), (c) => temblorAbajo(c, pool, 1, calla), (c) => temblorAbajo(c, pool, 2, calla), (c) => craterArriba(c, pool, 2, calla), (c) => craterArriba(c, pool, 3, calla), (c) => craterAbajo(c, pool, calla),
     (c) => aludArriba(c, pool, calla), (c) => aludAbajo(c, pool, calla), (c) => brasasArriba(c, pool, calla), (c) => brasasAbajo(c, pool, 2, calla), (c) => puasArriba(c, pool, calla), (c) => puasAbajo(c, pool, 1, calla), (c) => carbonArriba(c, pool, 3, calla), (c) => carbonAbajo(c, pool, 3, calla),
-    (c) => rocaArriba(c, pool, 2, calla), (c) => rocaArriba(c, pool, 3, calla), (c) => rocaAbajo(c, pool, calla), (c) => erupta(c, pool, calla), todasLasLosetas];
+    (c) => rocaArriba(c, pool, 1, calla), (c) => rocaArriba(c, pool, 2, calla), (c) => rocaArriba(c, pool, 3, calla), (c) => rocaAbajo(c, pool, calla), (c) => erupta(c, pool, calla), todasLasLosetas];
 };

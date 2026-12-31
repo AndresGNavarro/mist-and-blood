@@ -1,3 +1,4 @@
+import type { Suelos } from './pool/grabado.ts';
 import * as THREE from 'three';
 import { RADIO } from '../reglas/hexagonos.ts';
 import { arco, cinta } from './estelas.ts';
@@ -145,6 +146,9 @@ export function fogata(en: THREE.Vector3, radio: number, alto: number, t: THREE.
 export class Efectos {
   /** Solo para el terreno elemental. No cambia las reglas ni los gestos del héroe. */
   corteDeTinta = false;
+  /** Suelos con cuerpo de «El patio responde». Van con Corte de tinta; lo que no cubren se dibuja plano. */
+  suelos: Suelos | null = null;
+  get conCuerpo(): Suelos | null { return this.corteDeTinta ? this.suelos : null; }
   readonly grupo = new THREE.Group();
   readonly luz = new THREE.PointLight(ORO, 0, 9, 1.6); // siempre encendida en 0: agregar luces a medio juego traba el dibujo
   private vivos: Vivo[] = [];

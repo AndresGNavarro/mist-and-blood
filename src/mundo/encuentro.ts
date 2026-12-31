@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import guion from '../datos/escenas/encuentro.json';
 import type { Sonido } from '../musica.ts';
-import { CERCA, FORMACION, JEFE, puestos, VUELVEN, type Puesto } from '../reglas/encuentro.ts';
+import { CERCA, FORMACION, formar, JEFE, puestos, VUELVEN, type Puesto } from '../reglas/encuentro.ts';
 import { ANCHO, camino, celdaEn, centro, clave, distancia, RADIO, type Celda } from '../reglas/hexagonos.ts';
 import { HUESO, type Efectos } from './efectos.ts';
 import { encuadrar, type Encuadre } from './encuadre.ts';
@@ -9,6 +9,7 @@ import { BANDA } from './grupo.ts';
 import type { Heroe } from './heroe.ts';
 import { piso } from './terreno.ts';
 import { modeloRival } from './exterior.ts';
+import { MarcasMapa } from './marcha.ts';
 
 const VAHO = new THREE.Color('#2f7f86'), ROJO = new THREE.Color('#e8563e'), CLARO = new THREE.Color('#ece7da');
 const PASO = { jefe: 1.54 / 1.05, bandido: 1.45 / 0.92 }, TONOS = [1, 1.122, 1.335, 1.498]; // metros por segundo al andar, y la altura a la que suena cada acero
@@ -49,35 +50,44 @@ export class Encuentro {
   private toma: Encuadre = guion.tomas.llega;
   private tiembla = 0;
   private tablero = new THREE.Group();
+  private rivales?: MarcasMapa;
   private cargada = false;
-  constructor(private r: Reparto) { this.tablero.visible = false; r.escena.add(this.tablero); }
+  /** Quiénes pelean, por su lugar en la fila. La escena es de los cuatro; al tablero entran solo ellos. Se elige antes de `cargar`. */
+  pelean: number[];
+  /** Quienes no están en el tablero. */
+  readonly fuera = new Set<number>();
+  constructor(private r: Reparto) { this.pelean = r.figuras.map((_, i) => i); this.tablero.visible = false; r.escena.add(this.tablero); }
 
   /** Trae a la banda. Mientras no esté, el grupo puede seguir caminando. */
   async cargar(): Promise<void> {
-    const { escena, figuras, libres, cuadricula, compilar } = this.r;
+    const { escena, libres, cuadricula, compilar } = this.r, cuantos = this.pelean.length;
     const [jefe, bandido] = await Promise.all([modeloRival(BANDA.jefe), modeloRival(BANDA.bandido)]); let usado = false;
-    this.banda = puestos(figuras.length).map((puesto) => {
+    this.banda = puestos(cuantos).map((puesto) => {
       const heroe = puesto.quien === 'jefe' ? jefe : usado ? bandido.copia() : bandido, raiz = new THREE.Group(); usado ||= puesto.quien === 'bandido';
       raiz.add(heroe.modelo); raiz.position.copy(punto(puesto.sale)); escena.add(raiz); return { puesto, heroe, raiz };
     });
+    this.rivales = new MarcasMapa(this.banda.map((b) => b.raiz.position), true);
+    escena.add(this.rivales);
     const [cx, cz] = guion.centro, zona = [...libres.values()].filter((c) => { const [x, z] = centro(c); return Math.hypot(x - cx, (z - cz) * 1.25) < 11.5; });
-    const anillo = new THREE.RingGeometry(RADIO * 0.70, RADIO * 0.84, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2), casillas = [...FORMACION.slice(0, figuras.length), ...this.banda.map((b) => b.puesto.va)];
+    const anillo = new THREE.RingGeometry(RADIO * 0.70, RADIO * 0.84, 6, 1, Math.PI / 6).rotateX(-Math.PI / 2), casillas = [...FORMACION.slice(0, cuantos), ...this.banda.map((b) => b.puesto.va)];
     const marcas = new THREE.InstancedMesh(anillo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), casillas.length);
-    casillas.forEach((c, i) => { marcas.setMatrixAt(i, new THREE.Matrix4().setPosition(punto(c).add(new THREE.Vector3(0, 0.1, 0)))); marcas.setColorAt(i, i < figuras.length ? CLARO : ROJO); });
+    casillas.forEach((c, i) => { marcas.setMatrixAt(i, new THREE.Matrix4().setPosition(punto(c).add(new THREE.Vector3(0, 0.1, 0)))); marcas.setColorAt(i, i < cuantos ? CLARO : ROJO); });
     marcas.frustumCulled = false; marcas.renderOrder = 3; const lineas = cuadricula(zona); lineas.visible = true; lineas.renderOrder = 3; this.tablero.add(lineas, marcas);
     await compilar(); for (const b of this.banda) b.raiz.visible = false;
     this.cargada = true;
   }
+  /** ¿Ya se trajo a la banda? */
+  get preparada(): boolean { return this.cargada; }
   /** ¿Ya está el grupo lo bastante cerca para que salgan? */
   toca(c: Celda): boolean { return this.cargada && this.estado === 'lejos' && distancia(c, JEFE) <= CERCA; }
 
   empezar(): void {
-    this.estado = 'escena'; this.edad = this.tiembla = 0; this.luego = []; this.marchas = []; this.tablero.visible = false;
+    this.fuera.clear(); this.estado = 'escena'; this.edad = this.tiembla = 0; this.luego = []; this.marchas = []; this.tablero.visible = false;
     if (this.r.quieto.matches) { this.terminar(); return; }
     this.alCambiar('escena');
-    const { figuras, heroes, efectos } = this.r, [jefe, ...otros] = this.banda, frente = punto(FORMACION[0]), { narracion: cuenta } = guion, { narrador } = this;
+    const { figuras, heroes, efectos } = this.r, [jefe, ...otros] = this.banda, frente = punto(FORMACION[0]), lugar = formar(this.pelean, figuras.length), { narracion: cuenta } = guion, { narrador } = this;
     for (const b of this.banda) { b.raiz.visible = false; b.raiz.position.copy(punto(b.puesto.sale)); b.heroe.reposar(true); }
-    figuras.forEach((f, i) => { const h = heroes.get(i), fin = FORMACION[i]; h?.caminar(ANCHO); this.marchar(f, h, this.ruta(celdaEn(f.position.x, f.position.z), fin, f.position), ANCHO, () => { h?.caminar(0); h?.mirar(rumbo(punto(fin), punto(JEFE))); }); });
+    figuras.forEach((f, i) => { const h = heroes.get(i), fin = FORMACION[lugar[i]]; h?.caminar(ANCHO); this.marchar(f, h, this.ruta(celdaEn(f.position.x, f.position.z), fin, f.position), ANCHO, () => { h?.caminar(0); h?.mirar(rumbo(punto(fin), punto(JEFE))); }); });
     // El jefe sale solo, pega tres veces con el asta y silba.
     this.cortar(guion.tomas.llega); this.alumbra = jefe.raiz.position; narrador.decir(cuenta.llega);
     const para = Math.max(this.sale(jefe, PASO.jefe, 'caminar', frente) + 0.25, narrador.tarda(cuenta.llega)), llega = para + SE_DETIENE, silba = llega + SILBA, salen = Math.max(silba + 0.95, para + narrador.tarda(cuenta.llama));
@@ -94,14 +104,15 @@ export class Encuentro {
   }
   /** Deja a todos en su casilla, con el tablero a la vista. También sirve para saltarse la escena. */
   terminar(): void {
-    const { figuras, heroes, camara, asentar } = this.r, jefe = punto(JEFE), frente = punto(FORMACION[0]);
+    const { figuras, heroes, camara, asentar } = this.r, jefe = punto(JEFE), frente = punto(FORMACION[0]), lugar = formar(this.pelean, figuras.length);
     this.marchas = []; this.luego = []; this.tiembla = 0; this.alumbra = punto(this.banda[1].puesto.va);
-    figuras.forEach((f, i) => { f.position.copy(punto(FORMACION[i])); heroes.get(i)?.caminar(0); heroes.get(i)?.mirar(rumbo(f.position, jefe)); });
+    // Quien no pelea se queda con el primero, sin verse: así la vista y el mapa no lo siguen a otra parte.
+    figuras.forEach((f, i) => { const pelea = this.pelean.includes(i); if (!pelea) this.fuera.add(i); f.position.copy(pelea ? punto(FORMACION[lugar[i]]) : frente); heroes.get(i)?.caminar(0); heroes.get(i)?.mirar(rumbo(f.position, jefe)); });
     for (const { puesto, heroe, raiz } of this.banda) { raiz.visible = true; raiz.position.copy(punto(puesto.va)); heroe.reposar(); heroe.mirar(rumbo(raiz.position, frente)); }
     this.estado = 'listo'; this.tablero.visible = true; camara.clearViewOffset(); const [x, z] = guion.centro; asentar(new THREE.Vector3(x, piso(x, z), z)); this.alCambiar('listo');
   }
   /** Regresa al grupo unos pasos y vuelve a empezar. */
-  repetir(): void { this.r.figuras.forEach((f, i) => { f.position.copy(punto(VUELVEN[i])); this.r.heroes.get(i)?.mirar(-Math.PI / 2, true); }); this.empezar(); }
+  repetir(): void { const lugar = formar(this.pelean, this.r.figuras.length); this.r.figuras.forEach((f, i) => { f.position.copy(punto(VUELVEN[lugar[i]])); this.r.heroes.get(i)?.mirar(-Math.PI / 2, true); }); this.empezar(); }
 
   private cortar(t: Encuadre): void { this.toma = t; this.corte = this.edad; }
   private despues(en: number, hace: () => void): void { this.luego.push({ en, hace }); }
@@ -119,6 +130,11 @@ export class Encuentro {
 
   /** ¿Hay alguien de la banda a la vista? Sirve para rehacer las sombras. */
   get mueve(): boolean { return this.estado === 'escena'; }
+  /** El mapa solo muestra a la banda una vez que se ha revelado en la plaza. */
+  verMapa(mapa: boolean): void {
+    this.tablero.visible = this.estado === 'listo' && !mapa;
+    this.rivales?.mostrar(this.estado === 'listo' && mapa);
+  }
   actualizar(dt: number, mira: THREE.Vector3): void {
     if (this.estado === 'lejos') return;
     for (const b of this.banda) if (b.raiz.visible) b.heroe.actualizar(dt, !this.r.quieto.matches);
