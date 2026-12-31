@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import datos from '../datos/escenarios/junquera.json';
 import { gente, ocupa, piezas, type Habitante } from '../reglas/escenario.ts';
 import { preparar, type Obra } from './edificios.ts';
 import type { Hablante } from './frases.ts';
+import { cargarModelo } from './modelo.ts';
 import { sembrar } from './ruido.ts';
 import type { Material } from './taller.ts';
 import { entintar } from './tinta.ts';
@@ -19,7 +19,7 @@ const giroHacia = (de: number, a: number) => { const d = (a - de) % (Math.PI * 2
 export type Elenco = { base: THREE.Object3D; clips: THREE.AnimationClip[]; utiles: Map<string, string>; zancada: number };
 
 export async function cargarElenco(archivo: string): Promise<Elenco> {
-  const { scene, animations } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}heroes/${archivo}.glb`), e: Elenco = { base: scene, clips: animations, utiles: new Map(), zancada: 1.1 };
+  const { scene, animations } = await cargarModelo(`${import.meta.env.BASE_URL}heroes/${archivo}.glb`), e: Elenco = { base: scene, clips: animations, utiles: new Map(), zancada: 1.1 };
   scene.traverse((o) => {
     if (typeof o.userData.zancada === 'number') { e.zancada = o.userData.zancada; e.utiles = new Map((o.userData.utiles as string).split(',').map((p) => p.split(':') as [string, string])); }
     if (o instanceof THREE.Mesh) { const m = o.material as THREE.MeshStandardMaterial; m.envMapIntensity = 1.45; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8; }

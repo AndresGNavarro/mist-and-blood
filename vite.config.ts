@@ -25,6 +25,11 @@ export default defineConfig(({ mode }) => {
         rmSync(`${salida}/lore`, { recursive: true, force: true });
         for (const f of readdirSync(`${salida}/arte`)) if (f.endsWith('.png')) rmSync(`${salida}/arte/${f}`);
       } },
+      // Los personajes de `public/heroes` se quedan como salen de Blender, porque otras herramientas los leen. Solo se comprime la copia compilada.
+      { name: 'comprime-personajes', apply: 'build', closeBundle: async () => {
+        const { comprimirCarpeta } = await import('./arte3d/comprimir.ts'), { archivos, antes, ahora } = await comprimirCarpeta(`${salida}/heroes`);
+        console.log(`meshoptimizer: ${archivos} archivos de personajes, de ${(antes / 1e6).toFixed(1)} a ${(ahora / 1e6).toFixed(1)} MB`);
+      } },
       web && { name: 'aparta-lo-pesado', apply: 'build', closeBundle: () => {
         rmSync('dist-r2', { recursive: true, force: true });
         for (const f of readdirSync(salida, { recursive: true, encoding: 'utf8' })) {

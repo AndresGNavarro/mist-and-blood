@@ -20,6 +20,7 @@ import { cargarElenco, Vecino } from './gente.ts';
 import { GRUPO, type Miembro } from './grupo.ts';
 import { Heroe } from './heroe.ts';
 import { Luces, type Lampara } from './luces.ts';
+import { cargarModelo } from './modelo.ts';
 import { cargarPaisaje } from './paisaje.ts';
 import { Captura } from './captura.ts';
 import { acabadoTinta } from './pintura.ts';
@@ -167,7 +168,7 @@ export class Taberna {
     this.render.setAnimationLoop((ahora) => this.cuadro(ahora));
     // Lo de la escena se trae después, para no hacer esperar a quien entra.
     const carpeta = `${import.meta.env.BASE_URL}heroes/apertura_`;
-    this.cargada = Promise.all([new GLTFLoader().loadAsync(`${carpeta}gente.glb`).then(({ animations }) => elenco.clips.push(...animations)), ...this.comensales.map(({ heroe, quien }) => heroe.aprender('alerta', `${carpeta}${quien.marca}.glb`)), this.comensales[1].heroe.aprender('detener', `${carpeta}ballestera.glb`)]);
+    this.cargada = Promise.all([cargarModelo(`${carpeta}gente.glb`).then(({ animations }) => elenco.clips.push(...animations)), ...this.comensales.map(({ heroe, quien }) => heroe.aprender('alerta', `${carpeta}${quien.marca}.glb`)), this.comensales[1].heroe.aprender('detener', `${carpeta}ballestera.glb`)]);
     for (const s of ['golpe', 'quiebre', 'ventana', 'soplo', 'acero', 'botas', 'cuerda'] as const) this.musica.traer(s).catch(() => {}); // si falta un sonido, la escena sigue
   }
   /** Lo que se lee al poner el puntero sobre cada quien, antes o después de que entre la niebla. */

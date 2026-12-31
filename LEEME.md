@@ -125,6 +125,8 @@ El manual vigente es 1.38, pero estos archivos todavía implementan las reglas 1
 
 El PDF del lore, en `public/lore`, y cualquier PNG de `public/arte` no se incluyen al compilar (`npm run build` y `npm run web`).
 
+Al compilar, `arte3d/comprimir.ts` reduce los personajes con meshoptimizer: de 65 a 38 MB, con los mismos triángulos, texturas y animaciones. Los originales de `public/heroes` no cambian, porque `npm run pintar`, Blender y los visores los leen tal cual; tampoco hace falta un paso más al volver a exportar. Quien cargue un personaje en el juego debe usar `cargarModelo`, de `src/mundo/modelo.ts`, que lee las dos versiones. No cuantices las posiciones: los efectos de manos y armas saldrían a un metro de su lugar.
+
 Las grabaciones de prueba se llaman `hechizo_caso_voz.wav`, por ejemplo `zarka-tir_bien_Ana.wav`, en 16 kHz, mono y 16 bits.
 
 La voz se califica en el equipo y no se envía a ningún servidor. El registro guarda puntajes y nombres en el navegador, nunca el audio.

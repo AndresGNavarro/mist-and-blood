@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { cargarModelo } from './modelo.ts';
 
 const FUNDIDO = 0.25; // segundos para pasar de una animación a otra
 const GIRO = 7; // qué tan rápido voltea
@@ -45,7 +45,7 @@ export class Heroe {
   }
 
   static async cargar(archivo: string, proporcion: Proporcion = {}): Promise<Heroe> {
-    const { scene, animations } = await new GLTFLoader().loadAsync(archivo);
+    const { scene, animations } = await cargarModelo(archivo);
     for (const [hueso, k] of Object.entries(proporcion)) {
       const o = scene.getObjectByName(hueso);
       if (!o) throw new Error(`Al modelo le falta el hueso «${hueso}»`);
@@ -76,7 +76,7 @@ export class Heroe {
   }
   /** Aprende un movimiento que viene en otro archivo, hecho para su mismo esqueleto. Si trae varios, toma el que se llama igual. */
   async aprender(nombre: string, archivo: string): Promise<void> {
-    const { animations } = await new GLTFLoader().loadAsync(archivo), clip = animations.find((c) => c.name === nombre) ?? animations[0];
+    const { animations } = await cargarModelo(archivo), clip = animations.find((c) => c.name === nombre) ?? animations[0];
     const escala = (t: THREE.KeyframeTrack) => t.name.endsWith('.scale'), reposo = this.acciones.get('reposo')!.getClip();
     clip.tracks = [...clip.tracks.filter((t) => !escala(t)), ...reposo.tracks.filter(escala)]; // el tamaño de cada parte, y lo que va oculto, es como en reposo
     this.acciones.set(nombre, this.mezclador.clipAction(clip));
