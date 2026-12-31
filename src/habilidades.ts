@@ -19,6 +19,7 @@ import type { Pool } from './mundo/pool/pool.ts';
 import { archivos, conSonido, turnar, type Mesa } from './mundo/pool/sonido.ts';
 import { suelosVivos } from './mundo/pool/suelos/casillas.ts';
 import { SONIDO as SONIDO_BANDIDO } from './mundo/sonido_bandido.ts';
+import { SONIDO as SONIDO_JEFE } from './mundo/sonido_jefe.ts';
 import { SONIDO } from './mundo/sonido_farolero.ts';
 import { SONIDO as SONIDO_SURCADOR } from './mundo/sonido_surcador.ts';
 import { alud } from './reglas/alud.ts';
@@ -50,7 +51,7 @@ const NOMBRES: Record<Practicante, string> = { baluarte: 'Baluarte', ballestera:
 const RIVALES: Record<Rival, string> = { bandido: 'Bandido', jefe: 'Jefe bandido' };
 const CRIATURAS: Record<Criatura, string> = { farolero: 'El Farolero', surcador: 'El Surcador' };
 /** Cómo suena cada criatura. La que no aparece aquí todavía no tiene sonidos. */
-const SUENAN: Partial<Record<Criatura | Rival, Record<string, (c: Campo, mesa: Mesa) => void>>> = { bandido: SONIDO_BANDIDO, farolero: SONIDO, surcador: SONIDO_SURCADOR };
+const SUENAN: Partial<Record<Criatura | Rival, Record<string, (c: Campo, mesa: Mesa) => void>>> = { bandido: SONIDO_BANDIDO, jefe: SONIDO_JEFE, farolero: SONIDO, surcador: SONIDO_SURCADOR };
 const esRival = (q: string): q is Rival => q in RIVALES, esCriatura = (q: string): q is Criatura => q in CRIATURAS;
 
 const pedido = location.hash.slice(1), parametros = new URLSearchParams(location.search);

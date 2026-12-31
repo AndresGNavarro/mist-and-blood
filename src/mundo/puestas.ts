@@ -28,6 +28,7 @@ const SUELTA = 0.55, APAGA = 2.75; // cuándo suelta la cuerda y cuándo se apag
 const QUIEN = 0, HUESO = ACERO.baluarte; // quien cruza sin cuerda; solo se le ve de espaldas
 
 const SIEGA = { x: 14.2, z: 10.7, rumbo: 0.9 }; // dónde cortan el junco, y hacia dónde
+const CORTES = [0.4, 1.55]; // cuándo pasa la hoz por los tallos
 
 type Cosas = {
   escena: THREE.Scene; sol: THREE.DirectionalLight; contraluz: THREE.DirectionalLight; claro: THREE.IUniform<THREE.Vector3>;
@@ -183,16 +184,17 @@ export class Puestas {
     if (pasa(0.1)) this.sonar('orilla', 1.6);
     return [];
   }
-  /** Corta junco con la hoz, y los tallos caen. */
+  /** Junta los tallos con la izquierda y los corta por abajo con la hoz: arma el golpe despacio, corta rápido y regresa. */
   private siega(t: number, pasa: (c: number) => boolean): Tiron[] {
-    const { x, z, rumbo } = SIEGA, y = piso(x, z), f = new THREE.Vector3(Math.sin(rumbo), 0, Math.cos(rumbo)), d = new THREE.Vector3(-f.z, 0, f.x), golpe = (t % 0.85) / 0.85, va = golpe < 0.45 ? suave(0, 0.45, golpe) : 1 - suave(0.45, 1, golpe);
-    const mano = new THREE.Vector3(x, y + 0.42 + 0.12 * (1 - va), z).addScaledVector(f, 0.52 + 0.1 * Math.sin(va * Math.PI)).addScaledVector(d, mezcla(0.42, -0.12, va));
-    this.segador?.poner({ x, z, rumbo, t, anda: 0, inclina: 0.72 + 0.06 * va, toma: mano });
-    this.hoz.visible = this.tallos.visible = true; this.segador?.mano(this.hoz.position); this.hoz.rotation.set(0.25, rumbo - 0.9 + 1.5 * va, 0, 'YXZ');
+    const { x, z, rumbo } = SIEGA, y = piso(x, z), f = new THREE.Vector3(Math.sin(rumbo), 0, Math.cos(rumbo)), d = new THREE.Vector3(-f.z, 0, f.x);
+    const ultimo = CORTES.findLast((c) => t >= c - 0.6) ?? CORTES[0], u = t - ultimo, va = suave(-0.13, 0.1, u) * (1 - suave(0.24, 0.62, u)), jala = suave(0, 0.3, u) * (1 - suave(0.35, 0.75, u)); // `va` cruza la hoz de derecha a izquierda
+    const mano = new THREE.Vector3(x, y + 0.6 - 0.1 * va, z).addScaledVector(f, 0.5 + 0.08 * Math.sin(va * Math.PI)).addScaledVector(d, mezcla(0.4, -0.04, va)), junta = new THREE.Vector3(x, y + 0.98 + 0.05 * jala, z).addScaledVector(f, 0.56 - 0.12 * jala).addScaledVector(d, -0.14);
+    this.segador?.poner({ x, z, rumbo, t: 0.35 * t, anda: 0, inclina: 0.62 + 0.05 * va - 0.04 * jala, toma: mano, sujeta: junta });
+    this.hoz.visible = this.tallos.visible = true; this.segador?.mano(this.hoz.position); this.hoz.rotation.set(0.25, rumbo - 0.7 + 1.1 * va, 0, 'YXZ');
     this.tallos.position.set(x + f.x * 0.75, y - 0.05, z + f.z * 0.75);
-    this.tallos.children.forEach((c, i) => { const corta = 0.32 + 0.85 * Math.floor(i / 7) + 0.03 * (i % 7), k = suave(0, 0.55, t - corta) ** 1.6, lado = Math.atan2(-d.x, -d.z) + 0.5 * Math.sin(i * 2.4); c.rotation.set(k * 1.42 * Math.cos(lado) + 0.06 * Math.sin(i * 3 + t * 1.7), i, -k * 1.42 * Math.sin(lado) + 0.05 * Math.sin(i * 5 + t * 1.3), 'XZY'); });
+    this.tallos.children.forEach((c, i) => { const corta = CORTES[Math.floor(i / 7)] + 0.02 * (i % 7), k = suave(0, 0.8, t - corta) ** 1.6, lado = Math.atan2(-d.x, -d.z) + 0.5 * Math.sin(i * 2.4); c.rotation.set(k * 1.42 * Math.cos(lado) + 0.06 * Math.sin(i * 3 + t * 1.7), i, -k * 1.42 * Math.sin(lado) + 0.05 * Math.sin(i * 5 + t * 1.3), 'XZY'); });
     this.ayudante?.poner({ x: 12.7 - 0.5 * t, z: 12.1 + 0.62 * t, rumbo: -0.68, t });
-    for (const corte of [0.1, 0.95]) if (pasa(corte)) this.sonar('siega', 0.9, corte > 0.5 ? 1.06 : 1);
+    CORTES.forEach((c, i) => { if (pasa(c - 0.12)) this.sonar('siega', 0.9, i ? 1.06 : 1); });
     return [];
   }
   /** Todo el pueblo a oscuras, salvo los faroles de las puertas. */

@@ -4,7 +4,9 @@ Aprobado el 2026-12-26 como primera misión, antes de *Los Ecos*. Ya está en lo
 
 ![El bandido: tu lámina, el modelo de antes y el de ahora](bandidos/bandido_nuevo.jpg)
 
-El bandido se rehízo desde su lámina el 31 de diciembre de 2026; falta tu opinión. El jefe sigue con el modelo de siempre.
+El bandido se rehízo desde su lámina, y su modelo y sus sonidos están **aprobados** desde el 31 de diciembre de 2026. El jefe se rehízo ese mismo día a partir del diseño aprobado aquí, y su modelo y sus sonidos también están **aprobados**.
+
+![El jefe: el modelo de antes, el de ahora de frente y de espalda, y su cabeza](bandidos/jefe_nuevo.jpg)
 
 ![El bandido y su jefe, como eran al aprobarse](bandidos/par.jpg)
 
@@ -117,7 +119,8 @@ Empujar y atraer ya existen; aquí los usan los enemigos.
 Están hechos con el mismo cuerpo que los héroes y con la textura de tinta. La forma está en `arte3d/bandidos.py` y los movimientos, en `arte3d/habilidades_bandidos.py`.
 
 - **El bandido** está esculpido completo: cara, cofia, capucha y manos en `arte3d/figura_bandido.py`; ropa, cuerda, campanillas y podón en `arte3d/ropa_bandido.py`. Conserva sus seis movimientos y los instantes en que golpea.
-- **El jefe** todavía usa los ojos tomados de tu imagen y las piezas sencillas.
-- **Los sonidos del bandido** se hicieron con ElevenLabs el 31 de diciembre de 2026: 12 tomas, unos 140 créditos. Falta tu opinión y por ahora solo se oyen en el patio. Lo delatan las campanillas robadas, apagadas por el trapo; a traición las calla hasta que salta. Están en `src/mundo/sonido_bandido.ts`, con las capas `ladron_` de `capas.json`. El jefe todavía no tiene sonidos.
+- **El jefe** también está esculpido completo: cofia de anillos, pañuelo, capucha caída y guantes en `arte3d/figura_jefe.py`; ropa, capa, cota, collar, asta y soga en `arte3d/ropa_jefe.py`. No tiene lámina propia: sale del diseño aprobado en esta ficha. Conserva sus seis movimientos.
+- **Los sonidos del bandido** se hicieron con ElevenLabs el 31 de diciembre de 2026: 12 tomas, unos 140 créditos. Por ahora solo se oyen en el patio. Lo delatan las campanillas robadas, apagadas por el trapo; a traición las calla hasta que salta. Están en `src/mundo/sonido_bandido.ts`, con las capas `ladron_` de `capas.json`.
+- **Los sonidos del jefe** se hicieron el mismo día: 12 tomas, unos 120 créditos, y solo se oyen en el patio. No se esconde: pisa lento, mueve la malla y lo anuncia el cascabel del collar. El silbido y los golpes del asta son los que ya se oían en La Junquera. Al llamar a la banda, quienes acuden suenan como el bandido. Están en `src/mundo/sonido_jefe.ts`, con las capas `jefe_` de `capas.json`.
 
  Las láminas de esta ficha son anteriores a la tinta; para volver a dibujarlas: `node arte3d/exportar.mjs bandidos`, y quedan en `tmp/bandidos`.

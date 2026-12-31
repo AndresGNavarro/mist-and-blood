@@ -14,7 +14,7 @@ import { armarGolpe, Sacudida, type Golpe } from './ataques.ts';
 import { Belforte } from './belforte.ts';
 import { CLARO, NOCHE, pintarCielo } from './cielo.ts';
 import { Efectos, fogata } from './efectos.ts';
-import { Encuentro } from './encuentro.ts';
+import { Encuentro, type Aparte, type Reparto } from './encuentro.ts';
 import { Puestas } from './puestas.ts';
 import { Recorrido } from './recorrido.ts';
 import { campanaDePueblo } from './campanario.ts';
@@ -82,6 +82,8 @@ export class Pueblo {
   private gente: Gente;
   readonly niebla: Niebla;
   readonly encuentro: Encuentro;
+  private reparto: Reparto;
+  private aparte: Aparte | null = null;
   readonly recorrido: Recorrido;
   readonly puestas: Puestas;
   private aceros: string[] = []; // el hueso que lleva el acero de cada quien
@@ -102,6 +104,8 @@ export class Pueblo {
   private listo: Promise<void>;
   /** Señales que flotan sobre cada personaje cuando se ve desde el aire, en el orden de la fila. */
   senales: HTMLElement[] = [];
+  /** Monta otra escena en la plazoleta, con la misma cámara y el mismo grupo. */
+  montar<E extends Aparte>(crea: (r: Reparto) => E): E { const e = crea(this.reparto); this.aparte = e; return e; }
   /** Con la pausa se sigue dibujando, pero el tiempo no pasa. */
   pausa = false;
   /** Avisa cuando el grupo echa a andar. */
@@ -182,7 +186,8 @@ export class Pueblo {
       escena: this.escena, sol, contraluz, claro: this.acabado.uniforms.uClaro, mats, fotos: obra.fotos, reloj: tiempo, lamparas, puertas, lumbre, tormenta: this.tormenta, ciudad: this.ciudad, lago,
       campana: this.campana, figuras: this.figuras, heroes: this.heroes, calma: this.quieto, temblar: (f) => { if (!this.quieto.matches) this.sacudida.dar(f); },
     });
-    this.encuentro = new Encuentro({ camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => cuadricula(c, altura, piso), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) });
+    this.reparto = { camara: this.camara, escena: this.escena, efectos: this.efectos, figuras: this.figuras, heroes: this.heroes, libres: this.libres, quieto: this.quieto, cuadricula: (c) => cuadricula(c, altura, piso), compilar: () => this.compilar(), asentar: (p) => this.asentar(p) };
+    this.encuentro = new Encuentro(this.reparto);
     this.marcha.alPisar = (c) => {
       this.alPisar(c);
       // Con movimiento reducido se pueden recorrer muchas casillas en un solo cuadro.
@@ -203,7 +208,7 @@ export class Pueblo {
     this.listo = this.preparar(figuras);
   }
   private async preparar(figuras: Figura[]): Promise<void> {
-    await Promise.all([['#niebla', '#bandidos'].includes(location.hash) ? this.niebla.preparar() : null,
+    await Promise.all([['#niebla', '#bandidos', '#farolero'].includes(location.hash) ? this.niebla.preparar() : null,
       ...figuras.map((f, i) => (f.modelo ? this.vestir(i, f) : null)), this.gente.cargar().then(() => this.puestas.poblar(this.gente.elenco!)).catch((error) => console.error('No se pudo cargar a la gente del pueblo', error))]);
     this.efectos.calentar(); this.frases.hablantes = this.gente.hablantes;
     await this.compilar();
@@ -404,7 +409,7 @@ export class Pueblo {
       this.encuentro.empezar();
     }
     // Las sombras del pueblo son fijas: se rehacen seguido solo cuando alguien se mueve.
-    let mueve = this.marcha.andando || this.encuentro.mueve;
+    let mueve = this.marcha.andando || this.encuentro.mueve || !!this.aparte?.mueve;
     for (const h of this.heroes.values()) { h.actualizar(dt, !this.quieto.matches); mueve ||= !h.enReposo; }
     if (!this.quieto.matches && !this.niebla.puesta) mueve = this.gente.actualizar(dt, this.camara, this.figuras.map((f) => f.position), this.recorrido.despeja) || mueve;
     if (++this.sombras >= (mueve ? 2 : this.quieto.matches ? Infinity : 10)) { this.sombras = 0; this.render.shadowMap.needsUpdate = true; }
@@ -413,17 +418,17 @@ export class Pueblo {
     this.lluvia.visible = !this.quieto.matches && mapa < 0.5;
     this.marcasMapa.mostrar(mapa > 0.7);
     this.encuentro.verMapa(mapa > 0.7);
-    this.encuentro.actualizar(dt, this.vista.mira); this.recorrido.actualizar(dt, this.vista.mira);
+    this.encuentro.actualizar(dt, this.vista.mira); this.aparte?.verMapa(mapa > 0.7); this.aparte?.actualizar(dt, this.vista.mira); this.recorrido.actualizar(dt, this.vista.mira);
     if (this.recorrido.activo) { const { puesta, segundo, lleva, corta } = this.recorrido; this.luces.corte = corta; this.puestas.actualizar(puesta, segundo, lleva, this.camara); }
     if (this.niebla.puesta) { this.aceros.forEach((hueso, i) => { const { en } = this.niebla.aceros[i]; this.heroes.get(i)?.lugar(hueso, en); if (this.encuentro.fuera.has(i)) en.y = -60; }); this.niebla.actualizar(dt, this.camara, this.quieto.matches, mapa); }
     for (const [i, g] of this.golpes) if (g.actualizar(dt, this.heroes.get(i)!.va('golpe'), piso) && !this.quieto.matches) this.sacudida.dar((this.vista.fija ? 0.3 : 0.08) * (i ? 0.45 : 1)); // el mazazo es el que más pesa
-    this.efectos.actualizar(dt);
+    this.efectos.actualizar(dt); this.aparte?.alumbrar(dt);
     const temblor = this.sacudida.paso(dt); if (temblor.lengthSq()) this.camara.position.addScaledVector(temblor.applyQuaternion(this.camara.quaternion), 1 - mapa);
     this.camara.updateMatrixWorld(); this.frases.actualizar(dt, this.camara);
     this.hueco += ((this.vista.fija ? 1 : 0) - this.hueco) * Math.min(1, dt * 5); abrirHuecos(this.camara, this.figuras.map((f) => f.position), this.hueco, this.compositor.readBuffer.width, this.compositor.readBuffer.height);
     const exposicion = mezcla(this.quien >= 0 ? 1.35 : 1.95, 2.1, mapa);
     this.render.toneMappingExposure += (exposicion - this.render.toneMappingExposure) * (this.quieto.matches ? 1 : Math.min(1, dt * 3));
-    this.luces.actualizar(dt, this.vista.mira, this.encuentro.alumbra ?? this.figuras[Math.max(0, this.quien)].position, this.quieto.matches ? 0 : tiempo.value);
+    this.luces.actualizar(dt, this.vista.mira, this.aparte?.alumbra ?? this.encuentro.alumbra ?? this.figuras[Math.max(0, this.quien)].position, this.quieto.matches ? 0 : tiempo.value);
     this.destacar(dt);
     this.tormenta.actualizar(dt, this.camara.position, this.quieto.matches);
     this.senalar();

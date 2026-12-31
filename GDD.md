@@ -307,7 +307,7 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 
 - Los tres objetos son tapas que contienen la niebla. Se descubre al final del Libro I.
 - Salvedra y Nivaria buscan más poder, y eso lleva a una gran guerra.
-- Qué son las criaturas de la niebla está por desarrollar.
+- Qué son las criaturas de la niebla está por desarrollar. Hay una [idea a futuro](output/Vespera_Lore_nuevo.md#las-criaturas-de-la-niebla), sin cerrar, que también explica por qué los Faroleros van con los bandidos en el prólogo. No se dan pistas todavía.
 
 ## 8. Campaña y misiones
 
@@ -330,7 +330,7 @@ Cada casilla lleva **vida · mover · golpear**. Los marcados con * añaden al f
 | **2. Los Ecos** | 3 Ecos | 3 Ecos | 3 Ecos | No |
 | **3. El altar** | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | Guardián élite y 2 Ecos | 1 Eco por ronda, hasta 4 |
 
-**El prólogo, en tres fases (decidido el 31 de diciembre de 2026).** Primero los bandidos. Al caer el último, una cinemática: un Farolero lo mata, y empieza la pelea contra las criaturas. Después, bandidos y Faroleros llegan juntos para que nadie recupere la campana. Por qué van juntos es un misterio. Al vencerlos, el resto de la banda ya huyó en la carreta con la campana. El jefe no pelea. Las cantidades, los números y los textos están **en prueba**: ver el [guion](output/Prologo_tres_fases.md). Los datos del juego conservan la versión anterior, que termina al vencer al jefe.
+**El prólogo, en tres fases (decidido el 31 de diciembre de 2026).** Primero los bandidos. Al caer el último, una cinemática: un Farolero lo mata, y empieza la pelea contra las criaturas. Después, bandidos y Faroleros llegan juntos para que nadie recupere la campana. Por qué van juntos es un misterio, y el prólogo no da pistas. Al vencerlos, el resto de la banda ya huyó en la carreta con la campana. El jefe no pelea. Las cantidades, los números y los textos están **en prueba**: ver el [guion](output/Prologo_tres_fases.md). Los datos del juego conservan la versión anterior, que termina al vencer al jefe.
 
 **Después del prólogo (decidido el 31 de diciembre de 2026):** el camino sigue por el bosque, y el pueblo espera en la taberna, protegido por el acero de Mencía. **Por decidir:** si los Ecos se mudan al bosque y cuándo se pelea contra el jefe.
 
@@ -586,7 +586,7 @@ La música se generó con el plan gratuito de Suno. **No se puede vender el jueg
 
 ## 12. Pantallas
 
-Recorrido actual: **portada → presentación narrada → taberna → escena de apertura → pueblo con niebla → encuentro con los bandidos**. Ahí termina, con todos en sus casillas.
+Recorrido actual: **portada → presentación narrada → taberna → escena de apertura → pueblo con niebla → encuentro con los bandidos**. Ahí termina, con todos en sus casillas. La cinemática en la que llega el Farolero ya está armada y aprobada, y por ahora solo se ve al trabajar (`#farolero`): la disparará el combate.
 
 | Pantalla | Estado |
 | --- | --- |

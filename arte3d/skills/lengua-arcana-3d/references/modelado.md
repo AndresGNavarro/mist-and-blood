@@ -29,6 +29,8 @@ Sale de rehacer al bandido (`figura_bandido.py` y `ropa_bandido.py`), que pasó 
 - **Los dobleces van con tinta.** El acabado del juego alisa los pliegues suaves: dibuja los principales con `calco` y `linea` (punta fina, de 2 mm), saliendo de donde la tela se tensa.
 - **Lo que cubre el hombro también pesa en el brazo** (cerca de .7 en la punta). Si solo sigue al pecho, la manga lo atraviesa en reposo.
 - **Su paleta, no la del grupo.** En `pintar.py`, dale entrada propia en `ROPA` y agrégalo a los tratos de `fino`, `tez` y trama. El tono debe salir sobre todo de `ao`; con el horneado solo aparecen manchas de camuflaje.
+- **La cota de anillos va sin forro** donde cruza un brazo: al adelantarlo, la tela de abajo se asoma por delante. Revísala con `postura=golpe@.42`, no solo en reposo.
+- **Las telas y hojas grandes y lisas** (capa, hoja del asta) necesitan todavía menos horneado que el resto: mira `amplia` en `pintar.py`.
 - **Aligera al final.** `modelo.mjs partes bandido todo` dice cuántos triángulos lleva cada pieza. Quien sale repetido en un combate debe quedar cerca de los héroes, entre 55 y 80 mil.
 
 ## Compilación y control

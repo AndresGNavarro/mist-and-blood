@@ -9,7 +9,7 @@ const MAXIMO = 25 * 1024 * 1024; // lo más que Cloudflare acepta por archivo es
 
 // Lo que ven los invitados. Las demás páginas y archivos son de trabajo, y adelantarían criaturas y lugares que la historia todavía no cuenta.
 const PAGINAS = ['index.html', 'taberna.html', 'junquera.html', 'voz.html'], DE_TRABAJO = ['bosque.html', 'habilidades.html'];
-const SOLO_TALLER = [/^bosque\//, /^effekseer\//, /^heroes\/(farolero|surcador)/, /^musica\/patio\./];
+const SOLO_TALLER = [/^bosque\//, /^effekseer\//, /^heroes\/(farolero|surcador|caida_)/, /^musica\/patio\./];
 
 // `npm run build` compila todo en `dist`. `npm run web` (modo «web») prepara lo que se publica: `dist-web` y, aparte, `dist-r2` con el modelo de voz y su motor, que pasan del límite y los entrega `servidor/voz.ts`.
 export default defineConfig(({ mode }) => {

@@ -23,7 +23,7 @@
         { "de": {"mira": [7, 1, -4], "giro": -26, "alza": 27, "lejos": 56}, "a": {"mira": [3, 1, -5], "giro": -12, "alza": 24, "lejos": 46} },
         { "puesta": "lago", "de": {"mira": [32.4, 0.8, -15.8], "giro": -40, "alza": 7, "lejos": 15}, "a": {"mira": [31.6, 0.8, -16.4], "giro": -32, "alza": 6, "lejos": 13}, "tope": 1.1 }
       ] },
-    { "texto": "Lo corta en la orilla, y con él hace la cuerda que la une a otros pueblos.", "corte": 0.3,
+    { "texto": "Lo corta en la orilla, y con él hace la cuerda que la une a otros pueblos.", "corte": 0.36,
       "tomas": [
         { "puesta": "siega", "de": {"mira": [14.2, 1.05, 11.3], "giro": -86, "alza": 5, "lejos": 7.8}, "a": {"mira": [14.2, 1.05, 11.2], "giro": -91, "alza": 4, "lejos": 7}, "tope": 1.1 },
         { "de": {"mira": [-30.4, 1.5, -27.4], "giro": 72, "alza": 11, "lejos": 14.5}, "a": {"mira": [-28.8, 1.5, -26.8], "giro": 64, "alza": 9, "lejos": 12.5}, "tope": 1 }

@@ -35,7 +35,7 @@ La entrada queda como está, con sus cuatro frases ya grabadas: el jefe espera, 
 
 ### Cinemática · La luz
 
-*Empieza en cuanto cae el último bandido. Unos 20 segundos, y se puede saltar.*
+*Empieza en cuanto cae el último bandido. Dura 28 segundos y se puede saltar.*
 
 | Toma | Qué se ve | Texto |
 | --- | --- | --- |
@@ -44,9 +44,13 @@ La entrada queda como está, con sus cuatro frases ya grabadas: el jefe espera, 
 | 3 | El bandido voltea y se arrastra hacia ella. La luz se mece, sin acercarse | **Bandido:** ¡Aquí! ¡Ayúdame! |
 | 4 | La luz sube, muy por encima de una persona. Se abren las alas | Sin texto. Solo el golpe de aire y el chillido |
 | 5 | El *Picotazo*, visto desde los héroes: la sombra cae y tapa al bandido | Sin texto |
-| 6 | Se encienden más luces cerca del puente. El sitio del jefe está vacío | **Narrador:** No era un vecino. Y no venía solo. |
+| 6 | Se encienden más luces cerca del puente | **Narrador:** No era un vecino. Y no venía solo. |
 
-- Usa movimientos que el Farolero ya tiene: *Señuelo*, *Desplegar alas* y *Picotazo*, con sus sonidos. Falta el del bandido de rodillas.
+- **Ya está armada y aprobada (31 de diciembre de 2026).** Se ve en `http://localhost:5173/index.html#farolero`. Mientras no haya combate, también se abre con el botón «Ver «La luz»» al terminar el encuentro. No sale en la versión que se publica.
+- Usa movimientos que el Farolero ya tenía: *Señuelo*, *Desplegar alas* y *Picotazo*, con sus sonidos. Los del bandido son nuevos: cae de rodillas, se arrastra, pide ayuda y se cubre.
+- El Farolero sale poco a poco de la niebla: primero la luz, luego un bulto, después su sombra y, cuando el aletazo aparta la niebla, el cuerpo. Los demás llegan igual, uno tras otro.
+- En la primera toma el jefe mira desde su lugar. Desde la segunda ya no está, y nadie lo dice.
+- Los textos van en subtítulos: faltan las voces.
 - El golpe no se muestra de cerca.
 
 ### Fase 2 · Los Faroleros
@@ -75,7 +79,7 @@ Al caer el último Farolero se juega **una ronda sin enemigos**, para recoger mo
 
 - **Cierran por dos lados.** Unos bandidos cruzan el puente con los Faroleros; los demás salen del mercado, a la espalda del grupo.
 - **No se atacan entre sí,** ni siquiera si quedan juntos.
-- **El misterio se ve, no se explica.** Los bandidos vienen sin antorchas, callados y con las campanillas envueltas en trapo. El narrador no lo comenta: quien se fije tendrá la primera pista.
+- **El misterio queda entero.** Se ve que van juntos y nada más. Los bandidos de esta fase son iguales a los de la primera: ni la imagen, ni el narrador, ni el cofre dan una pista de cómo lo logran.
 
 ### Cierre · Se va la campana
 
@@ -91,7 +95,7 @@ De ahí sale el siguiente escenario, el Camino del bosque.
 
 ## Lo que queda abierto
 
-**Por qué los Faroleros van con los bandidos.** Falta que lo decidas. Una respuesta posible, solo para diseño: la luz y el ruido los atraen, y alguien le enseñó a la banda a caminar a oscuras y en silencio. Sale de la frase de tu lámina, «apaga tu antorcha y guarda silencio». Quien les enseñó podría ser quien compra el acero.
+**Por qué los Faroleros van con los bandidos.** Decidido el 31 de diciembre de 2026: es un misterio para más adelante y el prólogo no da pistas. La idea que tienes en mente está guardada en los [secretos del lore](Vespera_Lore_nuevo.md#las-criaturas-de-la-niebla).
 
 **Los Ecos.** Eran la misión 2, en el pueblo, con la voz de Lope tocando a la puerta de la taberna. Si después del prólogo se va al bosque, sugiero moverlos ahí: la voz de Lope llamaría desde fuera del camino.
 

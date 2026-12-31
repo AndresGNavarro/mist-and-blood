@@ -64,7 +64,7 @@ def postura():
     nombre = op.get('postura')
     if nombre:
         nombre, _, avance = nombre.partition('@')
-        todas = getattr(hab, 'animaciones', None)
+        todas = (lambda: getattr(hab, clave)({'bandido': bandidos.ACECHA, 'jefe': bandidos.MANDA}[clave])) if banda else getattr(hab, 'animaciones', None)
         todas = todas() if todas and not inspect.signature(todas).parameters else {}
         p = getattr(hab, nombre) if hasattr(hab, nombre) else todas[nombre][0] if nombre in todas else busca(nombre)
         return p(float(avance or 0)) if callable(p) else p

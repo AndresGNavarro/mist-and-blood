@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export const TINTA = new THREE.Color('#05070d');
 const MAX = 4; // personajes que abren hueco en lo que los tapa
 const vistos = { value: Array.from({ length: MAX }, () => new THREE.Vector4()) }, arriba = { value: new THREE.Vector3(0, 1, 0) }, marco = { value: new THREE.Vector4(1, 1, 1, 1) };
+/** Dónde hay una criatura a medio salir de la niebla, y en `w`, cuánto le falta para verse: ahí no se dibuja la línea. En `y`, cuánta niebla hay delante de lo que tiene detrás. */
+export const velados = { value: Array.from({ length: MAX }, () => new THREE.Vector4()) };
 type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
 
 /** Cambia la luz de todos los materiales de la página: tres escalones, sombra azul y brillos duros. Se llama antes de crear la escena. */

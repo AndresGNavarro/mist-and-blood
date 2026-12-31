@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/src/panel.css">
 </head>
 <body class="en-portada">
-  <script>if (['#junquera', '#muelle', '#niebla', '#bandidos'].includes(location.hash) || new URLSearchParams(location.search).get('vista') === 'mapa') document.body.className = '';</script>
+  <script>if (['#junquera', '#muelle', '#niebla', '#bandidos', '#farolero'].includes(location.hash) || new URLSearchParams(location.search).get('vista') === 'mapa') document.body.className = '';</script>
   <canvas id="pueblo" role="img" aria-label="El pueblo de La Junquera en 3D: molino, puente, casas de paja, capilla y lago"></canvas>
   <div id="senales" aria-hidden="true"></div>
   <main>
@@ -25,6 +25,7 @@
         <nav aria-label="La misión">
           <a class="principal" data-taller href="./habilidades.html#jefe">Ver sus habilidades</a>
           <button id="repetir" type="button">Repetir el encuentro</button>
+          <button id="llegada" type="button" hidden>Ver «La luz»</button>
         </nav>
       </section>
     </header>

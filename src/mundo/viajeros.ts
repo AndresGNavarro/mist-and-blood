@@ -61,7 +61,7 @@ export class FarolDeMano {
   guardar(): void { this.grupo.visible = false; this.luz.fuerza = 0; this.luz.en.y = LEJOS; }
 }
 
-export type Postura = { x: number; z: number; rumbo: number; /** Segundos de su animación. */ t: number; /** Cuánto camina y cuánto está quieto, de 0 a 1. */ anda?: number; /** Lo que toma con la derecha y qué tanto. */ toma?: THREE.Vector3; agarra?: number; /** Cuánto brilla su farol; sin esto, no lleva. */ farol?: number; /** Cuánto se agacha, en radianes. */ inclina?: number };
+export type Postura = { x: number; z: number; rumbo: number; /** Segundos de su animación. */ t: number; /** Cuánto camina y cuánto está quieto, de 0 a 1. */ anda?: number; /** Lo que toma con la derecha y qué tanto. */ toma?: THREE.Vector3; agarra?: number; /** Cuánto brilla su farol; sin esto, no lleva. */ farol?: number; /** Cuánto se agacha, en radianes. */ inclina?: number; /** Lo que sostiene con la izquierda, si no lleva farol. */ sujeta?: THREE.Vector3 };
 
 /** Alguien que sale solo en la presentación. Se coloca según el segundo de la toma, así que siempre sale igual. */
 export class Viajero {
@@ -71,6 +71,8 @@ export class Viajero {
   private anda: THREE.AnimationAction;
   private quieto: THREE.AnimationAction;
   private huesos: Record<string, THREE.Object3D> = {};
+  /** Cómo dejó la animación los huesos que luego se doblan a mano. */
+  private limpios = new Map<THREE.Object3D, THREE.Quaternion>();
 
   constructor({ base, clips, utiles }: Elenco, quien: string, private semilla: number, private suelo: (x: number, z: number) => number, quieto = 'escuchar', tono = '#c9c6c2', private escala = 1, anda = 'andar') {
     this.modelo = clone(base); this.modelo.scale.setScalar(escala); this.farol = new FarolDeMano(semilla);
@@ -91,17 +93,20 @@ export class Viajero {
   /** Dónde quedó su mano derecha. */
   mano(en = new THREE.Vector3()): THREE.Vector3 { return this.huesos.manoR.getWorldPosition(en); }
 
-  poner({ x, z, rumbo, t, anda = 1, toma, agarra = 1, farol, inclina = 0 }: Postura, y = this.suelo(x, z)): void {
+  poner({ x, z, rumbo, t, anda = 1, toma, agarra = 1, farol, inclina = 0, sujeta }: Postura, y = this.suelo(x, z)): void {
     const m = this.modelo, { huesos: h, escala: e } = this; m.visible = true; m.position.set(x, y, z); m.rotation.y = rumbo;
     for (const [a, peso] of [[this.anda, anda], [this.quieto, 1 - anda]] as const) { a.setEffectiveWeight(peso); a.time = (t * (a === this.anda ? PASO : 1) + this.semilla * 0.37) % a.getClip().duration; }
-    this.mezclador.update(0); m.updateWorldMatrix(true, true);
+    // La animación no reescribe un hueso si su valor no cambió: sin devolverlos antes, cada cuadro se doblaría sobre el anterior.
+    for (const [o, q] of this.limpios) o.quaternion.copy(q);
+    this.mezclador.update(0); for (const o of Object.values(h)) this.limpios.set(o, (this.limpios.get(o) ?? new THREE.Quaternion()).copy(o.quaternion));
+    m.updateWorldMatrix(true, true);
     if (inclina) { const c = h.columna, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(rumbo), 0, -Math.sin(rumbo)), inclina).multiply(c.getWorldQuaternion(new THREE.Quaternion())); c.quaternion.copy(c.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); c.updateWorldMatrix(false, true); }
     const frente = new THREE.Vector3(Math.sin(rumbo), 0, Math.cos(rumbo)), izquierda = new THREE.Vector3(frente.z, 0, -frente.x), abajo = new THREE.Vector3(0, -1, 0);
     if (toma && agarra > 0.01) {
       const mano = h.manoR.getWorldPosition(new THREE.Vector3()).lerp(toma, agarra);
       alcanzar(h.brazoR, h.antebrazoR, h.manoR, mano, abajo.clone().addScaledVector(frente, -0.5).addScaledVector(izquierda, -0.35));
     }
-    if (farol === undefined) { this.farol.guardar(); return; }
+    if (farol === undefined) { if (sujeta) alcanzar(h.brazoL, h.antebrazoL, h.manoL, sujeta, abajo.clone().addScaledVector(frente, -0.3).addScaledVector(izquierda, 0.6)); this.farol.guardar(); return; }
     const sube = 0.025 * Math.sin((t * PASO * Math.PI * 4) / this.anda.getClip().duration) * anda, mano = m.position.clone().addScaledVector(frente, mezcla(0.3, 0.38, anda) * e).addScaledVector(izquierda, 0.3 * e); mano.y += (1.16 + sube) * e;
     alcanzar(h.brazoL, h.antebrazoL, h.manoL, mano, abajo.clone().addScaledVector(frente, -0.3).addScaledVector(izquierda, 0.6));
     this.farol.colgar(h.manoL.getWorldPosition(new THREE.Vector3()), farol, t, 0.05 + 0.07 * anda);

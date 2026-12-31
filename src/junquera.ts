@@ -5,6 +5,7 @@ import misiones from './datos/misiones.json';
 import { mandosMapa } from './mapa.ts';
 import { botonCaptura } from './mundo/captura.ts';
 import { GRUPO } from './mundo/grupo.ts';
+import type { Llegada } from './mundo/llegada.ts';
 import { Pueblo, type Lugar } from './mundo/pueblo.ts';
 import { Musica } from './musica.ts';
 import { Narrador } from './narrador.ts';
@@ -19,6 +20,8 @@ import { taller } from './taller.ts';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const texto = $('texto'), lugares = $('lugares'), hexagonos = $<HTMLButtonElement>('hexagonos'), cargando = $('cargando');
 const musica = new Musica();
+/** «La luz» todavía no la dispara ningún combate y adelanta a una criatura: se ve al trabajar, no en lo que se publica. */
+const LLEGADA = import.meta.env.MODE !== 'web', aLaLuz = LLEGADA && location.hash === '#farolero';
 // En línea, avisa que llegaste antes de construir el pueblo, para que nadie te dé por ausente mientras carga.
 const compania = new Compania(location.hash === '#bandidos' ? 'bandidos' : 'niebla', (p) => irA(p === 'taberna' ? './taberna.html' : `./junquera.html#${p}`));
 if (['#niebla', '#bandidos'].includes(location.hash)) compania.acompanar();
@@ -79,8 +82,8 @@ requestAnimationFrame(() => setTimeout(async () => {
   pueblo.alCaminar = () => { $('guia').classList.add('vista'); if (!pueblo.vista.enMapa) seguir(); };
   pueblo.alEntrar = () => irA(pueblo.niebla.puesta ? './taberna.html#niebla' : './taberna.html');
   if (taller) musica.control($('opciones'));
-  /** Después de la escena de la taberna: el pueblo con niebla y, en la plazoleta, la banda. Con `enPlazoleta` sigue una partida que ya había llegado ahí: todos están en sus casillas, sin repetir la escena. */
-  const salirConNiebla = async (enPlazoleta = false) => {
+  /** Después de la escena de la taberna: el pueblo con niebla y, en la plazoleta, la banda. Con `enPlazoleta` sigue una partida que ya había llegado ahí: todos están en sus casillas, sin repetir la escena. Con `sigue`, continúa con «La luz». */
+  const salirConNiebla = async (enPlazoleta = false, sigue = false) => {
     const cuerpo = document.body.classList, escena = $('escena'), relato = $('relato'), mision = $('mision'), { encuentro } = pueblo, { nombre } = misiones.bandidos, narrador = new Narrador(musica, $('subtitulo'));
     const grupo = partidaAbierta()?.heroes.map((h) => h.heroe as string), pelean = GRUPO.flatMap(({ marca }, i) => (!grupo || grupo.includes(marca) ? [i] : [])); encuentro.pelean = pelean;
     void musica.tocar('niebla'); const banda = pueblo.conNiebla(); pueblo.salirDeTaberna(); if (enPlazoleta) cuerpo.add('pasando'); cuerpo.add('en-niebla'); seguir(); $('guia').textContent = matchMedia('(pointer: coarse)').matches ? guion.guiaTacto : guion.guia; $<HTMLAnchorElement>('volver').href = './taberna.html#niebla';
@@ -104,21 +107,44 @@ requestAnimationFrame(() => setTimeout(async () => {
       if (!vista && !enPlazoleta) narrador.contar(Object.values(guion.narracion)); // sin movimiento no hay escena, pero sí se cuenta
     };
     $('saltar').addEventListener('click', () => { if (encuentro.estado === 'escena') encuentro.terminar(); });
-    $('repetir').addEventListener('click', () => { enPlazoleta = false; encuentro.repetir(); });
+    let luz: Llegada | null = null;
+    $('repetir').addEventListener('click', () => { if (luz) { void verLuz(); return; } enPlazoleta = false; encuentro.repetir(); });
+    /** Cae el último bandido y llega El Farolero. */
+    const verLuz = async () => {
+      if (import.meta.env.MODE === 'web') return; // así no se publica ni su texto
+      if (!luz) {
+        const [{ Llegada }, { default: dice }, { acechan }, { turnar }] = await Promise.all([import('./mundo/llegada.ts'), import('./datos/escenas/farolero.json'), import('./reglas/faroleros.ts'), import('./mundo/pool/sonido.ts')]);
+        const toma = turnar(), escenaLuz = pueblo.montar((r) => new Llegada(r, pelean)), { narracion } = dice; await escenaLuz.cargar(); luz = escenaLuz;
+        luz.sonar = { suena: (n, como) => void musica.capa(toma(n), como), agacha: (a, b) => musica.agachar(a, b), tensa: (a, b) => musica.tensar(a, b) }; luz.callar = () => musica.callarCapas(); luz.narrador = narrador; luz.jefe = encuentro.jefe;
+        const CAPAS = ['bestia_acecho', 'bestia_farol', 'bestia_arrullo', 'bestia_alas', 'bestia_chillido', 'bestia_pico', 'rugido', 'barrida', 'peso', 'pisada', 'bloqueo', 'ladron_jadeo', 'ladron_harapos'] as const, trae = turnar();
+        for (const c of CAPAS) for (let i = 0; i < 2; i++) musica.traerCapa(trae(c)).catch(() => {});
+        luz.alCambiar = (paso) => {
+          const listo = paso === 'listo', vista = !escena.hidden; narrador.callar(); narrador.donde = listo ? $('subtitulo') : relato; escena.hidden = listo; mision.hidden = !listo; cuerpo.toggle('en-escena', !listo); cuerpo.toggle('en-mision', listo);
+          if (!listo) { $('saltar').focus({ preventScroll: true }); return; }
+          const son = acechan(pelean.length), elite = son.filter((s) => s.elite).length, normal = son.length - elite;
+          $('titulo').textContent = document.title = dice.titulo; texto.textContent = dice.objetivo; $('rivales').innerHTML = `<li><b>${normal}</b> ${normal > 1 ? 'Faroleros' : 'Farolero'}</li><li><b>${elite}</b> de élite</li>`; $('repetir').textContent = 'Repetir la escena'; $('llegada').hidden = true;
+          if (!vista) narrador.contar(Object.values(narracion)); // sin movimiento no hay escena, pero sí se cuenta
+        };
+        $('saltar').addEventListener('click', () => { if (luz?.estado === 'escena') luz.terminar(); });
+      }
+      encuentro.despejar(); luz.empezar();
+    };
+    $('llegada').hidden = !LLEGADA; $('llegada').addEventListener('click', () => void verLuz());
     // La pantalla inicial es de antes de la niebla: se abre de nuevo.
     $('inicio').addEventListener('click', (e) => { e.stopImmediatePropagation(); irA('./index.html'); }, { capture: true });
     if (!enPlazoleta) return;
     await banda; if (encuentro.preparada) encuentro.terminar(); else enPlazoleta = false; // sin la banda, se queda en el muelle
+    if (sigue && encuentro.preparada) await verLuz();
     cuerpo.remove('pasando');
   };
   // La loma es la toma de entrada: tras un momento baja sola a la cámara de juego, salvo que la persona ya esté haciendo otra cosa.
   const llegar = () => {
     const vista = new URLSearchParams(location.search).get('vista');
-    if (location.hash === '#niebla' || location.hash === '#bandidos') void salirConNiebla(location.hash === '#bandidos');
+    if (location.hash === '#niebla' || location.hash === '#bandidos' || aLaLuz) void salirConNiebla(location.hash !== '#niebla', aLaLuz);
     else if (location.hash === '#muelle') { pueblo.salirDeTaberna(); seguir(); }
     else if (vista === 'mapa') { pueblo.jugar(true); seguir(); }
     if (vista === 'mapa') { pueblo.vista.mapa(true, true); return; }
-    if (['#niebla', '#bandidos', '#muelle'].includes(location.hash)) return;
+    if (['#niebla', '#bandidos', '#farolero', '#muelle'].includes(location.hash)) return;
     const indice = datos.lugares.findIndex((l) => l.id === vista);
     const personaje = GRUPO.findIndex((h) => h.marca === vista);
     if (personaje >= 0) {

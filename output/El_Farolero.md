@@ -58,5 +58,4 @@ Sus sonidos se hicieron con ElevenLabs y están **aprobados** desde el 30 de dic
 ## Por decidir
 
 - Si se quedan las reglas propuestas: vida, acciones, iniciativas y tabla por nivel.
-- Por qué va con los bandidos al final del prólogo.
 - Si apagar una luz o guardar silencio, como dice la frase, sirve de algo contra él.

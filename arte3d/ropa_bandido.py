@@ -46,9 +46,9 @@ def hebilla(c, M, p, l, z, n, an, al, peso, r=.0030):
 
 
 # ---------- ropa ----------
-def jubon(c, M, P):
-    """Gambesón cosido en rombos: cada costura cae justo en una hilera de vértices."""
-    n, paso = 68, .0132
+def jubon(c, M, P, TORSO=TORSO, FALDA=FALDA, n=68):
+    """Gambesón cosido en rombos: cada costura cae justo en una hilera de vértices, así que n debe ser múltiplo de 4."""
+    paso = .0132
     filas = 31
 
     def rombos(i, j):
@@ -210,28 +210,31 @@ def botas(c, M, P):
     c.superficie('bota', caña, rango(0, 1, 18), range(8), M['cuero'], 'pierna.L', cu=True, espejo=True, angulo=60)
 
 
+def tira(c, M, P, g0, ancho, z0, z1, saca, k, FALDA=FALDA, roe=1.0):
+    """Una tira de tela rota que cuelga del cinto en el ángulo g0, de z0 a z1. roe es qué tan comidas están sus orillas."""
+    def fn(u, t):
+        z = mezcla(z0, z1, t)
+        lado = 1 if u > 0 else -1
+        muerde = 1 - .42 * roe * abs((t * 5.3 + k * .37 + lado * .2) % 1 - .5) * 2 * suave(.10, .5, t) - .60 * roe * abs(azar(t * 9, k * 2.3, lado * 4))
+        w = ancho * (1 - .20 * t) * max(.02, muerde) * suave(1.0, .66, t) ** .75
+        rx = en(FALDA, z)[0]
+        g = g0 + .10 * math.sin(k * 2.7) * t + u * w / rx
+        sale = saca * suave(0, .22, t) + .020 * t * math.sin(k * 1.9 + t * 2.4) + .010 * math.cos(u * 3) + .013 * math.sin(u * 5 + k + t * 5) * suave(0, .4, t)
+        return alrededor(FALDA, g, z, sale), (u * ancho + k * .21, z)
+    c.superficie('tira', fn, [-.5, -.18, .18, .5], rango(0, 1, 15), M['jira'], P.peso_ropa, mira='eje', angulo=62)
+
+
 def jirones(c, M, P):
     """Faldón hecho de tiras: largas adentro, cortas y anchas afuera."""
     P.paño(c, 'faldon', [(1.040, .150, .118, 0), (.92, .172, .142, 0), (.78, .192, .164, 0), (.72, .198, .172, .002)], -math.pi, math.pi, M['calza'], P.peso_ropa, 52, 8, roto=.55, semilla=4, ondas=9, onda=.012, recto=.2)
 
-    def tira(g0, ancho, z0, z1, saca, k):
-        def fn(u, t):
-            z = mezcla(z0, z1, t)
-            lado = 1 if u > 0 else -1
-            muerde = 1 - .42 * abs((t * 5.3 + k * .37 + lado * .2) % 1 - .5) * 2 * suave(.10, .5, t) - .60 * abs(azar(t * 9, k * 2.3, lado * 4))
-            w = ancho * (1 - .20 * t) * max(.02, muerde) * suave(1.0, .66, t) ** .75
-            rx = en(FALDA, z)[0]
-            g = g0 + .10 * math.sin(k * 2.7) * t + u * w / rx
-            sale = saca * suave(0, .22, t) + .020 * t * math.sin(k * 1.9 + t * 2.4) + .010 * math.cos(u * 3) + .013 * math.sin(u * 5 + k + t * 5) * suave(0, .4, t)
-            return alrededor(FALDA, g, z, sale), (u * ancho + k * .21, z)
-        c.superficie('tira', fn, [-.5, -.18, .18, .5], rango(0, 1, 15), M['jira'], P.peso_ropa, mira='eje', angulo=62)
     for k in range(22):
         g = k / 22 * TAU + .10 * math.sin(k * 5.1)
         abre = math.exp(-((g - TAU + .72) / .42) ** 2)  # sobre el muslo derecho se ve la calza con su remiendo
-        tira(g, .066 + .020 * math.sin(k * 3.3), 1.018, .470 + .080 * math.sin(k * 2.2 + 1.2) + .022 * (k % 3) + .27 * abre, .010, k)
+        tira(c, M, P, g, .066 + .020 * math.sin(k * 3.3), 1.018, .470 + .080 * math.sin(k * 2.2 + 1.2) + .022 * (k % 3) + .27 * abre, .010, k)
     for k in range(15):
         g = (k + .5) / 15 * TAU + .14 * math.sin(k * 3.7)
-        tira(g, .074 + .024 * math.sin(k * 2.1), 1.022, .640 + .110 * math.sin(k * 1.7 + .4) + .12 * math.exp(-((g - TAU + .72) / .42) ** 2), .020, k + 40)
+        tira(c, M, P, g, .074 + .024 * math.sin(k * 2.1), 1.022, .640 + .110 * math.sin(k * 1.7 + .4) + .12 * math.exp(-((g - TAU + .72) / .42) ** 2), .020, k + 40)
 
 
 # ---------- hombros ----------
@@ -342,18 +345,19 @@ def cota(c, M, P):
 
 
 # ---------- lo que lleva al cinto ----------
-def cinto(c, M, P):
-    P.cinturon(c, 'cinto', 1.034, .153, .122, .042, M['cuero'], cae=.020, lado=.9, hebilla=None, grueso=.009)
-    en_cinto = lambda g, h, s=.010: Vector((math.sin(g) * (.153 + s), -math.cos(g) * (.122 + s), 1.034 + h - .020 * (.5 + .5 * math.cos(g - .9))))
+def cinto(c, M, P, rx=.153, ry=.122, G=.42):
+    """rx y ry son sus radios; G, el ángulo de la hebilla."""
+    P.cinturon(c, 'cinto', 1.034, rx, ry, .042, M['cuero'], cae=.020, lado=.9, hebilla=None, grueso=.009)
+    en_cinto = lambda g, h, s=.010: Vector((math.sin(g) * (rx + s), -math.cos(g) * (ry + s), 1.034 + h - .020 * (.5 + .5 * math.cos(g - .9))))
     for h in (-.0165, .0165):
         c.tubo('vivo.c', [en_cinto(g, h) for g in rango(0, TAU, 44)], .0024, M['cuero'], 'cadera', 5)
-    p, l = en_cinto(.42, 0), en_cinto(.45, 0) - en_cinto(.39, 0)
-    hebilla(c, M, p, l, (0, 0, 1), (math.sin(.42), -math.cos(.42), 0), .023, .029, 'cadera', .0038)
-    for g in (.62, .74, .86, -.42, -.55):
+    p, l = en_cinto(G, 0), en_cinto(G + .03, 0) - en_cinto(G - .03, 0)
+    hebilla(c, M, p, l, (0, 0, 1), (math.sin(G), -math.cos(G), 0), .023, .029, 'cadera', .0038)
+    for g in (G + .20, G + .32, G + .44, G - .84, G - .97):
         c.remaches('ojal', [(en_cinto(g, 0), (math.sin(g), -math.cos(g), 0))], M['hierro'], 'cadera', r=.0045)
 
     def lengua(u, t):
-        q = en_cinto(.20 - .16 * t, 0, .016 + .034 * t)
+        q = en_cinto(G - .22 - .16 * t, 0, .016 + .034 * t)
         return q + Vector((u * .026 * (1 - .5 * suave(.85, 1, t)), -.012 * t, -.010 - t * .150)), (u * .026, t * .15)
     c.superficie('lengua', lengua, [-.5, .5], rango(0, 1, 8), M['cuero'], lambda p: {'cadera': suave(.93, 1.0, p.z), 'tela0a': 1 - suave(.93, 1.0, p.z)}, grosor=.004, solo_borde=False, mira='eje')
 
@@ -361,9 +365,9 @@ def cinto(c, M, P):
 CAMPANA = [(.001, 1.72), (.30, 1.70), (.46, 1.60), (.54, 1.42), (.60, 1.05), (.66, .70), (.74, .44), (.86, .30), (.92, .27), (.90, .22), (.98, .14), (1.04, .06), (1.04, 0), (.97, -.02), (.90, .05), (.74, .28), (.60, .60), (.52, 1.10), (.40, 1.50), (.001, 1.58)]
 
 
-def campanillas(c, M, P):
+def campanillas(c, M, P, lugares=((-.112, -.158, 'tela7a', (-.12, .10)), (-.022, -.182, 'tela0a', (.05, .10)))):
     """Robadas y envueltas en trapo para que no suenen."""
-    for k, (x, y, hueso, inc) in enumerate(((-.112, -.158, 'tela7a', (-.12, .10)), (-.022, -.182, 'tela0a', (.05, .10)))):
+    for k, (x, y, hueso, inc) in enumerate(lugares):
         r = .050
         arriba = Vector((x, y, 1.006))
         e = Vector((-inc[0], -inc[1], 1)).normalized()

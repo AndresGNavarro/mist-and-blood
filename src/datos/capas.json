@@ -1,4 +1,28 @@
 {
+  "jefe_cascabel": {"segundos": 1, "corte": [160, 8000], "usa": [1, 2], "pide": [
+    "One large round bronze crotal bell on a leather cord swinging once against chain mail, low warm single jingle with a short ring, instant start, one-shot, close, dry, no music, no human voice",
+    "Old heavy bronze sleigh bell, a single slow deep rattle of the iron ball inside, dark and calm, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "jefe_malla": {"segundos": 1, "corte": [140, 12000], "usa": [1, 2], "pide": [
+    "One heavy slow footstep of a big man in chain mail and iron leg plates, rings settling and leather straps creaking, instant start, one-shot, close, dry, no music, no human voice",
+    "Chain mail shoulder cape and iron bracers shifting as a big man turns his body, dense metallic rustle with thick wool cloak, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "jefe_tajo": {"segundos": 1, "corte": [70, 14000], "usa": [1, 2], "cumbre": 0.06, "pide": [
+    "Huge two-handed glaive blade cleaving through armor and leather in one wide swing, brutal heavy metal bite with a deep thud, instant start, one-shot, close, dry, no music, no human voice",
+    "Massive polearm billhook chopping hard into plate and padding, crunching iron impact with a long blade ring, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "jefe_embate": {"segundos": 1, "corte": [60, 11000], "usa": [1, 2], "cumbre": 0.06, "pide": [
+    "Thick wooden pole and a heavy armored body slamming into another armored person, deep blunt crash of wood, iron and mail, instant start, one-shot, close, dry, no music, no human voice",
+    "Big man ramming an oak staff crosswise into a shield, massive wooden crack and rattling metal, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "jefe_nudo": {"segundos": 1, "corte": [100, 12000], "usa": [1, 2], "cumbre": 0.08, "pide": [
+    "Thick rope noose landing around an armored body and cinching tight with a hard jerk, hemp fibers creaking under tension, instant start, one-shot, close, dry, no music, no human voice",
+    "Heavy hemp lasso snapping tight, slip knot zipping closed then a long strained rope groan, instant start, one-shot, close, dry, no music, no human voice"
+  ] },
+  "jefe_voz": {"segundos": 1, "corte": [90, 8000], "usa": [1, 2], "pide": [
+    "Big older man with a deep raspy voice growling with effort through a thick cloth mask as he swings a heavy weapon, short, no words, instant start, one-shot, close, dry, no music",
+    "Deep rough male grunt muffled by cloth, threatening and in control, short exhale after a heavy blow, no words, instant start, one-shot, close, dry, no music"
+  ] },
   "ladron_cascabel": {"segundos": 1, "corte": [160, 5200], "usa": [1, 2], "pide": [
     "Two small bronze hand bells wrapped tightly in cloth rags knocking together once on a leather belt, dull muffled metallic clunk with barely any ring, instant start, one-shot, close, dry, no music, no human voice",
     "Stolen bronze bells muffled with tied rags jostling as someone crouches, two soft dead clanks and a short choked ring, instant start, one-shot, close, dry, no music, no human voice"
@@ -270,5 +294,7 @@
     "Heavy iron seal stamped once on stone, deep solid metallic hit with ember hiss, powerful, close, no music, no melody, no voice",
     "Ancient rune branded into rock in one hit, dense thud and short burning sizzle, close, no music, no melody, no voice"
   ] },
+  "jefe_asta": {"segundos": 0, "de": "asta", "corte": [60, 14000], "dura": 1.2, "usa": [1] },
+  "jefe_silbido": {"segundos": 0, "de": "silbido", "corte": [200, 14000], "usa": [1] },
   "abismo": {"segundos": 0, "codigo": "abismo", "usa": [1] }
 }

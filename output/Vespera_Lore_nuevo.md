@@ -84,6 +84,12 @@ Los jugadores lo descubren al final del Libro I. Desde ahí, la pregunta de la c
 
 Qué son y de dónde vienen se descubrirá poco a poco. Falta desarrollarlo.
 
+**Idea a futuro, sin cerrar (31 de diciembre de 2026).** No se dan pistas de esto todavía, ni en textos, ni en imágenes, ni en misiones.
+
+- Más adelante se descubren poblaciones de gente que se perdió en la niebla y se transformó al quedarse ahí. Son los monstruos humanoides, que están en diseño.
+- Los bandidos del prólogo usan algo de esos monstruos para que las criaturas no los detecten, como quienes se cubren con restos de zombis en *The Walking Dead*. Por eso los Faroleros no los atacan.
+- **Por resolver:** qué usan de ellos.
+
 ### La gran guerra
 
 *Reservado para más adelante. No aparece en el Libro I ni en los textos del juego.*

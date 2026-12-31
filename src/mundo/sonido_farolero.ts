@@ -6,8 +6,10 @@ import type { Mesa, NombreCapa } from './pool/sonido.ts';
 const CICLO = 1.55, ANDA = 6 / (1.70 / CICLO); // segundos por ciclo de caminar, con una pisada cada medio ciclo, y cuánto camina en el patio, como en guion_farolero.ts
 const ALA = 0.25; // las alas llegan a su punto más fuerte en este segundo de la grabación: es la `cumbre` de su capa
 
+/** Lo que hace falta para que suene a tiempo, en el patio o en una escena. */
+export type Compas = Pick<Campo, 'en' | 'ritmo'>;
 /** Cómo suena El Farolero. Al acecho casi no se oye, para que asuste cuando abre las alas. */
-export const SONIDO: Record<Gesto, (c: Campo, mesa: Mesa) => void> = {
+export const SONIDO: Record<Gesto, (c: Compas, mesa: Mesa) => void> = {
   reposo(c, mesa) {
     const { toca } = voz(c, mesa);
     toca(0.3, 'bestia_acecho', 0.5, { valle: 0.12 }); toca(1.7, 'bestia_farol', 0.16, { valle: 0.05 }); toca(3.1, 'bestia_acecho', 0.3, { valle: 0.2, rapidez: 0.9 });
@@ -35,7 +37,7 @@ export const SONIDO: Record<Gesto, (c: Campo, mesa: Mesa) => void> = {
 };
 
 /** Para programar los sonidos de una criatura en el segundo de su movimiento. */
-export function voz(c: Campo, mesa: Mesa) {
+export function voz(c: Compas, mesa: Mesa) {
   const lento = () => (c.ritmo < 1 ? 0.6 : 1), azar = () => 0.97 + Math.random() * 0.06; // en cámara lenta suena más grave, y ninguna vez sale idéntica
   return { toca: (t: number, capa: NombreCapa, fuerza: number, { rapidez = 1, ...como }: Capa = {}) => c.en(t, () => mesa.suena(capa, { fuerza, ...como, rapidez: rapidez * azar() * lento() })) };
 }

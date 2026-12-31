@@ -3,6 +3,7 @@
 //   npm run capas                     las tomas que faltan
 //   npm run capas -- otra golpe-2     repite una o varias, si no convencen
 //   npm run capas -- nivelar          vuelve a cortar y nivelar todo, sin gastar
+// Con `de` en vez de `pide`, la capa sale de un sonido que ya está en public/sonidos, y tampoco cuesta.
 // En public quedan solo las tomas de `usa`: el juego las alterna para que un golpe no suene igual dos veces.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const ruta = (r) => fileURLToPath(new URL(r, import.meta.url)), python = ruta('.
 const crudo = (n) => ruta(`../tmp/capas/${n}.wav`), listo = (n) => ruta(`../public/sonidos/capas/${n}.mp3`);
 const capas = JSON.parse(readFileSync(ruta('../src/datos/capas.json'), 'utf8')), [que = '', ...cuales] = process.argv.slice(2);
 const todas = Object.entries(capas).filter(([, c]) => c.pide).flatMap(([capa, { pide, usa, segundos, corte, dura = 0, cumbre = 0, sube = false, centro = false }]) => pide.map((texto, i) => ({ nombre: `${capa}-${i + 1}`, pide: texto, usa: usa.includes(i + 1), segundos, corte, dura, cumbre, sube, centro })));
-const porCodigo = Object.entries(capas).filter(([, c]) => c.codigo).map(([capa, { codigo }]) => ({ nombre: `${capa}-1`, codigo, usa: true, sale: listo(`${capa}-1`) }));
+const porCodigo = Object.entries(capas).filter(([, c]) => c.codigo || c.de).map(([capa, { codigo, de, corte, dura = 0, cumbre = 0 }]) => ({ nombre: `${capa}-1`, codigo, entra: de && ruta(`../public/sonidos/${de}.mp3`), corte, dura, cumbre, sube: false, centro: false, usa: true, sale: listo(`${capa}-1`) }));
 if (!existsSync(python)) { console.error(`Falta el programa de voz en ${python}. En LEEME.md dice cómo instalarlo.`); process.exit(1); }
 if (!['', 'otra', 'nivelar'].includes(que) || (que === 'otra' && !cuales.length) || cuales.some((c) => !todas.some((t) => t.nombre === c))) { console.error(`Se usa así: npm run capas, npm run capas -- otra nombre o npm run capas -- nivelar. Hay: ${todas.map((t) => t.nombre).join(', ')}`); process.exit(1); }
 for (const c of ['../tmp/capas', '../public/sonidos/capas']) mkdirSync(ruta(c), { recursive: true });

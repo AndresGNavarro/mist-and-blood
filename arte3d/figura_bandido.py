@@ -199,17 +199,17 @@ def embozo(c, M):
         c.tubo(f'embozo{k}', pts, rad, M['manto'], lambda p: {'pecho': 1}, 9, angulo=80)
 
 
-def _piel(c, M, P, masa, lado, caras):
+def _piel(c, M, P, masa, lado, caras, material='tez'):
     """La mano se esculpe en milímetros desde la muñeca: X hacia el pulgar, Y hacia la palma y Z hacia los dedos."""
     v, f = masa.piel(caras)
     pts = [P.MUNECA + F * p.x * .001 - O * p.y * .001 + D * p.z * .001 for p in v]
     if lado == 'R':
         pts, f = [espejo(p) for p in pts], [q[::-1] for q in f]
-    c.malla('mano.' + lado, pts, f, [[(.52 + .0022 * (v[i].z % 7) - .12 * suave(8, -14, v[i].y) * 0, v[i].z * .001) for i in q] for q in f], M['tez'], 'mano.' + lado, angulo=74, mira=None)
+    c.malla('mano.' + lado, pts, f, [[(.52 + .0022 * (v[i].z % 7) - .12 * suave(8, -14, v[i].y) * 0, v[i].z * .001) for i in q] for q in f], M[material], 'mano.' + lado, angulo=74, mira=None)
 
 
-def manos(c, M, P):
-    # La derecha cierra el puño sobre el mango, que pasa por (12, 78) a lo largo de X.
+def puno():
+    """Un puño cerrado sobre un mango, que pasa por (12, 78) a lo largo de X."""
     A = Masa((-54, -34, -26), (62, 58, 122), 2.5)
     A.pon(A.cordon([(0, -4, -22), (0, -5, 14)], [23, 25], aplasta=((0, 1, 0), .74)))
     A.pon(A.huevo((1, -8, 46), (39, 14, 44)), 10)
@@ -219,7 +219,11 @@ def manos(c, M, P):
         pts = [(x * .9, -9, 62), (x, -15, 84)] + [(x, 12 - 26 * k * math.cos(a), 78 + 26 * k * math.sin(a)) for a in (.62, 1.45, 2.3, 3.2, 3.95)]
         A.pon(A.cordon(pts, [10, r * 1.18, r, r * 1.06, r * .95, r * .92, r * .80]), 3.5)
     A.pon(A.cordon([(26, 2, 22), (42, 12, 40), (45, 28, 57), (35, 40, 71), (22, 43, 80)], [15, 12.5, 10.5, 9.8, 8.2]), 5)
-    _piel(c, M, P, A, 'R', 1800)
+    return A
+
+
+def manos(c, M, P):
+    _piel(c, M, P, puno(), 'R', 1800)
     # La izquierda va abierta, tanteando: dedos separados y a medio doblar.
     B = Masa((-62, -40, -26), (86, 80, 178), 2.6)
     B.pon(B.cordon([(0, 0, -22), (0, -1, 14)], [23, 25], aplasta=((0, 1, 0), .74)))

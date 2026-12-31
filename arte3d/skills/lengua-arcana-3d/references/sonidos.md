@@ -9,6 +9,7 @@ Generar **gasta créditos de la persona**, unos 10 por segundo. Por eso el orden
 1. Anota de cada movimiento los segundos en que algo se oiría: pisadas, arranque, golpe, caída. Están en `habilidades_<clave>.py` y en su guion.
 2. Pregúntate **qué lo hace sonar a él y a nadie más**, y sácalo de su ficha y de lo que trae puesto. Los colmillos de El Surcador suenan casi como una carreta porque la gente confunde sus surcos con ruedas.
 3. Revisa lo que ya existe en `src/datos/capas.json`. `peso`, `barrida`, `rugido` y `pisada` sirven para casi todos y no cuestan.
+   Si el sonido ya está en `public/sonidos`, como `silbido` o `asta`, ponlo directo en `capas.json` con `"de": "silbido"` en vez de `pide`: `npm run capas` lo corta y no gasta.
 4. Escribe la propuesta en `tmp/modelos-3d/<clave>/sonidos.json`, con la forma de `capas.json` y un prefijo propio (`surca_`):
 
 ```json

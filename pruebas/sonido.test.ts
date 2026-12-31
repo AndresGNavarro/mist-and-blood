@@ -9,6 +9,7 @@ import type { Pool } from '../src/mundo/pool/pool.ts';
 import { HUECO, archivos, conSonido, turnar, type NombreCapa } from '../src/mundo/pool/sonido.ts';
 import { SONIDO as BANDIDO } from '../src/mundo/sonido_bandido.ts';
 import { SONIDO } from '../src/mundo/sonido_farolero.ts';
+import { SONIDO as JEFE } from '../src/mundo/sonido_jefe.ts';
 import { SONIDO as SURCADOR } from '../src/mundo/sonido_surcador.ts';
 import type { Capa } from '../src/musica.ts';
 
@@ -124,4 +125,19 @@ test('cada ataque del bandido se oye a tiempo, y a traición no suena ni una cam
   expect(Object.keys(oido).sort()).toEqual(['gancho', 'golpe', 'traicion']); expect([capas.ladron_tajo.cumbre, capas.ladron_garfio.cumbre]).toEqual([PEGA, PEGA]);
   expect(cuando('golpe', 'ladron_tajo')[0]).toBeCloseTo(LLEGA + 0.48 - PEGA); expect(cuando('gancho', 'ladron_garfio')[0]).toBeCloseTo(1.36 - PEGA); expect(cuando('traicion', 'ladron_tajo')[0]).toBeCloseTo(LLEGA + 1.13 - PEGA);
   expect(Math.min(...cuando('traicion', 'ladron_cascabel'))).toBeGreaterThan(LLEGA + 0.66); expect(Math.min(...cuando('golpe', 'ladron_cascabel'))).toBeLessThan(0.5);
+});
+
+test('cada ataque del jefe se oye a tiempo, y al llamar primero silba y después llega su gente', () => {
+  const LLEGA = 2 / (1.54 / 1.05) + 0.05, FIN = { golpe: LLEGA + 2.6, empellon: LLEGA + 2.5, soga: 4, llamar: 5.4 }, oido: Record<string, Suena[]> = {}; // tiempos de guiones_bandidos.ts
+  for (const [g, corre] of Object.entries(JEFE)) {
+    const suena: Suena[] = [], musica: number[] = [], cola: [number, () => void][] = []; let ahora = 0;
+    corre({ ritmo: 1, en: (t: number, f: () => void) => { cola.push([t, f]); } } as unknown as Campo, { suena: (capa, como) => { suena.push({ capa, como, en: ahora }); }, agacha: () => { musica.push(ahora); }, tensa: () => undefined });
+    for (const [t, f] of cola) { ahora = t; f(); }
+    for (const s of suena) { expect(s.en, g).toBeGreaterThanOrEqual(0); expect(s.en, g).toBeLessThan(FIN[g as keyof typeof FIN]); }
+    expect(musica, g).toHaveLength(1); oido[g] = suena;
+  }
+  const cuando = (g: string, capa: NombreCapa) => oido[g].filter((s) => s.capa === capa).map((s) => s.en);
+  expect(Object.keys(oido).sort()).toEqual(['empellon', 'golpe', 'llamar', 'soga']); expect([capas.jefe_tajo.cumbre, capas.jefe_embate.cumbre, capas.jefe_nudo.cumbre]).toEqual([0.06, 0.06, 0.08]);
+  expect(cuando('golpe', 'jefe_tajo')[0]).toBeCloseTo(LLEGA + 0.84 - 0.06); expect(cuando('empellon', 'jefe_embate')[0]).toBeCloseTo(LLEGA + 0.64 - 0.06); expect(cuando('soga', 'jefe_nudo')[0]).toBeCloseTo(1.48 - 0.08);
+  expect(cuando('llamar', 'jefe_asta')).toEqual([0.42, 0.74, 1.06]); expect(cuando('llamar', 'jefe_silbido')).toEqual([1.52]); expect(Math.min(...cuando('llamar', 'ladron_harapos'))).toBeGreaterThan(1.52);
 });
