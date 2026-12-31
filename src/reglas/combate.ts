@@ -34,9 +34,10 @@ export function leerDado(dado: number): Tiro {
 }
 
 /** Tira una vez, o dos con ventaja (1) o desventaja (-1). */
-export function tirar(modo: -1 | 0 | 1 = 0, azar?: () => number): number {
-  const dado = tirarD20(azar);
-  return modo ? (modo > 0 ? Math.max : Math.min)(dado, tirarD20(azar)) : dado;
+export function tirar(modo: -1 | 0 | 1 = 0, azar = Math.random, caras?: readonly number[]): number {
+  const lanzar = () => caras ? caras[Math.floor(azar() * caras.length)] : tirarD20(azar);
+  const dado = lanzar();
+  return modo ? (modo > 0 ? Math.max : Math.min)(dado, lanzar()) : dado;
 }
 
 /** Daño de un ataque antes del escudo. */

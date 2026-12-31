@@ -32,7 +32,7 @@ Escribe las palabras y la carta dibuja el icono:
 - «Recoger 1» muestra la moneda con su flecha, junto a la palabra.
 - Los títulos «Mover 3», «Recoger 1», «Atraer 2» y «Empujar 2» llevan el icono y la palabra. En los textos, «Atraer 2» y «Empujar 2» también: la palabra, el rombo con la flecha y la cifra.
 - `[fuego]`, `[agua]`, `[tierra]` y `[aire]` dibujan la ficha de ese elemento, y `[eleccion]`, la de cuatro colores. Si un renglón tiene varias opciones, sepáralas con « · »: «[fuego] +2 de daño · [aire] Empujar 3». Se alinean en columnas.
-- Los estados («Aturdir», «Inmovilizar», «Silenciar», «Herir», «Envenenar», «Sigilo», «Ventaja» y «Desventaja») llevan su hexágono detrás, también conjugados: «queda herido». A Maldición y Bendición les falta pasar su dibujo del manual a `impresion/iconos.ts`; ninguna carta las usa todavía.
+- Los estados («Aturdir», «Inmovilizar», «Silenciar», «Herir», «Envenenar», «Sigilo», «Ventaja» y «Desventaja») llevan su hexágono detrás, también conjugados: «queda herido». A Maldición (solo 1, 2 o 3 en la siguiente tirada) y Bendición (solo 18, 19 o 20) les falta pasar su dibujo del manual a `impresion/iconos.ts`; ninguna carta las usa todavía.
 - «Ignora 2 de escudo» cambia las dos últimas palabras por el escudo.
 - «Esta ronda, » al principio de un efecto muestra la carta con una vuelta: dura hasta cerrar la ronda.
 - «en área» muestra las seis casillas adyacentes en rojo.
@@ -46,7 +46,7 @@ La casilla **La carta se olvida al usar esta acción** dibuja una carta tachada,
 
 La línea que separa las dos mitades se corre sola cuando una necesita más espacio.
 
-La página 20 del [manual 1.38](../manual-de-reglas-1.38.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
+La página 20 del [manual 1.39](../manual-de-reglas-1.39.pdf) explica todos los iconos a quien juega y el [GDD](../../GDD.md#iconos-de-las-cartas) los lista con su dibujo, guardado en `impresion/iconos-cartas`. Si cambias uno aquí, actualiza los dos.
 
 ## Datos iniciales
 

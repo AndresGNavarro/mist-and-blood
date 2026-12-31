@@ -1,4 +1,4 @@
 {
-  "maldicion": { "nombre": "Maldición", "queda": "maldito", "clase": "tirada", "maximo": 16, "texto": "En su siguiente tirada no puede sacar más de 16: del 17 al 20 cuentan como 16." },
-  "bendicion": { "nombre": "Bendición", "queda": "bendito", "clase": "tirada", "minimo": 5, "texto": "En su siguiente tirada no puede sacar menos de 5: del 1 al 4 cuentan como 5." }
+  "maldicion": { "nombre": "Maldición", "queda": "maldito", "clase": "tirada", "caras": [1, 2, 3], "texto": "En su siguiente tirada del d20 solo puede sacar 1, 2 o 3." },
+  "bendicion": { "nombre": "Bendición", "queda": "bendito", "clase": "tirada", "caras": [18, 19, 20], "texto": "En su siguiente tirada del d20 solo puede sacar 18, 19 o 20." }
 }

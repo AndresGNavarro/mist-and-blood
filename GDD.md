@@ -2,7 +2,7 @@
 
 **Borrador 0.5 · 29 de diciembre de 2026 · Contiene los secretos de la historia**
 
-Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.38](impresion/manual-de-reglas-1.38.pdf) no coinciden en una regla, manda el manual.
+Resume qué es el juego, qué ya está resuelto y qué falta. El detalle vive en otros documentos, enlazados en cada sección. Si este documento y el [manual 1.39](impresion/manual-de-reglas-1.39.pdf) no coinciden en una regla, manda el manual.
 
 | Marca | Significa |
 | --- | --- |
@@ -52,7 +52,7 @@ Ya está decidido qué se gana: [experiencia y oro](#9-progresión). Falta decid
 
 ## 3. Reglas de combate
 
-**Decidido.** Están completas en el [manual 1.38](impresion/manual-de-reglas-1.38.pdf). En resumen:
+**Decidido.** Están completas en el [manual 1.39](impresion/manual-de-reglas-1.39.pdf). En resumen:
 
 - **Cartas.** Cada héroe tiene 8 y usa 2 por ronda. Cualquier mitad se puede cambiar por una acción básica: Golpear 2 o Mover 2.
 - **Ataque.** Número de la carta, más bonos, más d20, menos escudo. Un 1 falla y un 20 duplica.
@@ -106,22 +106,22 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | Varios que dan desventaja | Sigue siendo una sola |
 | Escudo o segundos de brecha | Se suman |
 | Silencio y Claridad | Gana el Silencio: ahí no se recita |
-| Fulgor y Eclipse | Valen los dos: la siguiente tirada queda entre 5 y 16 |
+| Fulgor y Eclipse | Bendición y Maldición se anulan. La siguiente tirada usa las 20 caras del d20. |
 | Brasa oculta con otros | Al entrar alguien, se apaga ella; los demás siguen |
 | Lava, Incendio o Ponzoña con otros | Los enemigos rodean la casilla |
 | Lava con otros y entra el Baluarte | No le afecta la Lava; los demás, sí |
 
 **En prueba:** en una casilla llena tampoco se renueva un compuesto repetido, para que no se quede llena para siempre. También hay que vigilar dos parejas fuertes: Fosa con Ponzoña, y Cristal con Manantial.
 
-**Eclipse** (luz + oscuridad): da **Maldición** a quien esté ahí al formarse o entre después, sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar más de 16; del 17 al 20 cuentan como 16. Ya no borra los elementos ni hace daño.
+**Eclipse** (luz + oscuridad) da **Maldición** a quien esté en la casilla al formarse o entre después. En su siguiente tirada del d20 solo puede sacar **1, 2 o 3**. El 1 falla y el 2 o el 3 dan +0.
 
-**Fulgor** (luz + fuego): es lo contrario. Da **Bendición** a quien esté ahí al formarse o entre después, también sea héroe o enemigo. En su siguiente tirada del d20 no puede sacar menos de 5; del 1 al 4 cuentan como 5. Ya no quita el sigilo ni da ventaja contra quien esté ahí.
+**Fulgor** (luz + fuego) da **Bendición** a quien esté en la casilla al formarse o entre después. En su siguiente tirada del d20 solo puede sacar **18, 19 o 20**. El 18 y el 19 dan +2 y el 20 duplica el ataque.
 
-**En prueba:** la fuerza de la Bendición. Del 2 al 10 el dado da +0, así que solo evita el fallo del 1, es decir, 1 de cada 20 tiradas.
+Ambos estados afectan por igual a héroes y enemigos. En mesa, repite el d20 hasta obtener uno de los tres números válidos. Con Ventaja o Desventaja, aplica la regla a cada dado antes de elegir el mejor o el peor. El estado se consume al resolver esa tirada, aunque el ataque tenga más objetivos.
 
 **Cristal** (luz + tierra): quien esté ahí tiene **Escudo 1** mientras no salga de la casilla, sea héroe o enemigo. Se suma a cualquier otro escudo. Ya no rebota proyectiles.
 
-**En prueba:** la fuerza de la Maldición. Como el 16 y el 17 ya dan lo mismo (+1), solo cambia el resultado con 18, 19 o 20, es decir, en 3 de cada 20 tiradas.
+**En prueba.** Sin Ventaja ni Desventaja, cada resultado válido tiene la misma probabilidad. Conviene comprobar en mesa el efecto de un crítico en una de cada tres tiradas con Bendición y de un fallo en una de cada tres con Maldición.
 
 ### Iconos de las cartas
 
@@ -187,7 +187,7 @@ La luz y la oscuridad, con sus nueve combinaciones, aparecen a partir del tercer
 | <img src="impresion/iconos-cartas/puntos.png" width="60" alt="Línea de puntos"> | Línea de puntos | Separa dos efectos de la misma mitad |
 | <img src="impresion/iconos-cartas/furia.png" width="60" alt="Furia"> | Furia | Reserva del Baluarte. Su carta tiene un espacio por punto |
 
-La página 20 del [manual 1.38](impresion/manual-de-reglas-1.38.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
+La página 20 del [manual 1.39](impresion/manual-de-reglas-1.39.pdf) los explica a quien juega; la 10 muestra las fichas de elementos. Cualquier icono nuevo se agrega en los dos sitios.
 
 ## 4. Recitar
 
@@ -459,7 +459,7 @@ La cuenta de la tabla es solo un ejemplo de cómo se escribe.
 | Cálculos | `src/reglas/niveles.ts` y `src/reglas/misiones.ts` |
 | Combinaciones, daño y escudo por verso, Maldición, Bendición, monedas y cofres | `src/datos/vigente` |
 
-La carpeta `vigente` guarda reglas de este documento que el juego todavía no usa: sigue con las 1.0. `pruebas/vigente.test.ts` avisa si las combinaciones, los números por verso o los límites del d20 no coinciden con este documento.
+La carpeta `vigente` guarda las reglas del manual. El simulador aplica Bendición y Maldición al formarse Fulgor y Eclipse o al entrar en sus casillas. Los demás terrenos conservan las reglas 1.0. El [ejemplo de simulación](LEEME.md#probar-fulgor-y-eclipse) permite probar ambos estados antes del tercer capítulo. `pruebas/vigente.test.ts` avisa si las combinaciones, los números por verso o los resultados permitidos del d20 no coinciden con este documento.
 
 `prepararMision` reúne todo: recibe la misión, los niveles del grupo y la dificultad, y devuelve el nivel, el pago y cada enemigo con sus números. `pagoDeMision` calcula lo que se lleva cada héroe al terminar.
 
@@ -604,13 +604,13 @@ Recorrido actual: **portada → presentación narrada → taberna → escena de 
 
 ## 14. Estado y etapas
 
-**El programa todavía usa las reglas 1.0.** Los datos, la voz, el simulador, las cartas y la prueba en papel están atrás del manual 1.38.
+**El programa todavía usa las reglas 1.0.** La migración al manual 1.39 es parcial. El simulador ya aplica Fulgor y Eclipse. Quedan por actualizar las demás reglas, los datos, la voz, las cartas y la prueba en papel.
 
 Orden sugerido, por confirmar:
 
 | Etapa | Qué incluye | Termina cuando |
 | --- | --- | --- |
-| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.38 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
+| **1. Cerrar reglas** | Mazos de los cuatro héroes con las reglas 1.39 y prueba en papel nueva | Se juegan 5 partidas con personas y las notas no piden cambios de fondo |
 | **2. Probar la voz** | Los conjuros en latín con el reconocimiento | Lo prueban 5 voces distintas y los errores que marca son reales |
 | **3. Un combate jugable** | La misión 1 completa, para una persona, con las reglas separadas de la pantalla para poder pasarlas a un servidor | Se gana o se pierde de principio a fin sin ayuda |
 | **4. En línea** | Sala, turnos compartidos y reconexión en la misión 1 | Cuatro personas la terminan desde cuatro lugares distintos |

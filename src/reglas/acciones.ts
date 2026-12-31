@@ -1,6 +1,5 @@
-import estados from '../datos/estados.json' with { type: 'json' };
+import { estados, type Estado } from './estados.ts';
 import reglas from '../datos/reglas.json' with { type: 'json' };
-import type { Estado } from './estados.ts';
 
 /** Lo que dice cada mitad de una carta. Lo usan el PDF y la pantalla de habilidades. */
 export type Accion = { tipo: string; gasta?: { elemento: string; suma?: number; quema?: boolean; otro?: boolean }; raiz?: string; forma?: string; alcance?: number; valor?: number; empuja?: number; choque?: number; aturde?: boolean; olvida?: boolean; devuelve?: number; reparte?: boolean; represalia?: number; atrae?: number; estado?: Estado; carga?: number; absorbe?: number; cruza?: boolean; levanta?: boolean;

@@ -1,5 +1,4 @@
-import estados from '../datos/estados.json' with { type: 'json' };
-import type { Estado } from './estados.ts';
+import { estados, type Estado } from './estados.ts';
 
 /** Una acción del mazo de un enemigo. La usan el simulador, el PDF y la pantalla de habilidades. */
 export type AccionEnemiga = {

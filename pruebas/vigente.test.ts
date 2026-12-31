@@ -7,6 +7,8 @@ import botin from '../src/datos/vigente/botin.json';
 import { combinaciones, solos } from '../src/datos/vigente/combinaciones.json';
 import conjuros from '../src/datos/vigente/conjuros.json';
 import estados from '../src/datos/vigente/estados.json';
+import { dar, terminarTurno, tirarConEstados, type Estados } from '../src/reglas/estados.ts';
+import { efecto, resuelve } from '../src/reglas/losetas.ts';
 
 // Las reglas del manual vigente viven aquí y en el GDD. Si solo se cambia una, estas pruebas avisan.
 const gdd = readFileSync('GDD.md', 'utf8'), par = (de: string[]) => [...de].sort().join('+');
@@ -42,9 +44,42 @@ test('el daño y el escudo por verso coinciden con el GDD', () => {
   }
 });
 
-test('Maldición y Bendición ponen los límites que dice el GDD', () => {
-  expect(gdd).toContain(`no puede sacar más de ${estados.maldicion.maximo};`);
-  expect(gdd).toContain(`no puede sacar menos de ${estados.bendicion.minimo};`);
+for (const [terreno, estado, caras] of [
+  ['fulgor', 'bendicion', [18, 19, 20]],
+  ['eclipse', 'maldicion', [1, 2, 3]],
+] as const) {
+  test(`${terreno} limita solo la próxima tirada a las tres caras del GDD`, () => {
+    const dato = estados[estado];
+    expect(dato.caras).toEqual(caras);
+    expect(dato.texto).toContain(`${caras[0]}, ${caras[1]} o ${caras[2]}`);
+    expect(efecto(terreno)).toContain(dato.texto);
+    expect(gdd.replaceAll('**', '')).toContain(`${dato.nombre} a quien esté en la casilla al formarse o entre después. ${dato.texto}`);
+    for (const momento of ['alFormarse', 'alEntrar'] as const) {
+      const [golpe] = resuelve([terreno], momento);
+      expect(golpe.estado).toBe(estado);
+      const quien: Estados = {};
+      const tiros = Array.from({ length: 60 }, (_, i) => {
+        dar(quien, golpe.estado!);
+        terminarTurno(quien);
+        return tirarConEstados(quien, false, () => i / 60);
+      });
+      expect(tiros).toEqual(caras.flatMap(cara => Array(20).fill(cara)));
+      expect(tirarConEstados(quien, false, () => 0.5)).toBe(11);
+    }
+  });
+}
+
+test('Fulgor y Eclipse se anulan y ambos se gastan en la misma tirada', () => {
+  const quien: Estados = {};
+  for (const golpe of resuelve(['fulgor', 'eclipse'], 'alEntrar')) dar(quien, golpe.estado!);
+  expect(tirarConEstados(quien, false, () => 0.5)).toBe(11);
+  expect(quien).toEqual({});
+});
+
+test('con ventaja o desventaja los dos dados respetan el estado de la tirada', () => {
+  const azar = [0, 0.99, 0.99, 0];
+  expect(tirarConEstados({ ventaja: 1, maldicion: 1 }, false, () => azar.shift()!)).toBe(3);
+  expect(tirarConEstados({ desventaja: 1, bendicion: 1 }, false, () => azar.shift()!)).toBe(18);
 });
 
 test('las cartas de los héroes solo dejan terreno que existe', () => {
